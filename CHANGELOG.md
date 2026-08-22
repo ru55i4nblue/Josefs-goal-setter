@@ -19,6 +19,14 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   cell of the month, which buries the deadlines around it; One-offs hides
   repeating work and leaves the dated tasks and projects. The choice sticks.
 
+### Fixed
+
+- **The topmost project bar was cut off and couldn't be scrolled to.** Once the
+  progress column held more than fits on screen, the top of it sat above the
+  scroll area with no way to reach it — the first project was clipped even with
+  the column scrolled all the way up. It now starts at the top when the content
+  is too tall, and still sits centred when there's room for it.
+
 ### Changed
 
 - **Finishing an undated task now shows on your bars.** Work with no deliver-by

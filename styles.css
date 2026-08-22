@@ -682,10 +682,17 @@ body.dark .checkbox.weekly.checked::after { color: #08130c; }
 .bars-col {
   flex: 0 0 33%;
   border-left: 1px solid var(--border);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  display: flex; flex-direction: column; align-items: center;
   gap: 16px;
   padding: 20px;
   overflow-y: auto;
+  /* "safe" matters: a plain `center` on a scrollable flex column pushes the
+     content's start above the scroll origin once it's taller than the column,
+     and scrollTop can't go below 0 — so the topmost project was unreachable.
+     Safe centring falls back to flex-start exactly when that would happen.
+     Browsers without it simply drop the declaration and top-align, which is the
+     behaviour we want anyway. */
+  justify-content: safe center;
 }
 .bars-col > .milestone-bars { max-width: 240px; }
 /* weekly stacked on top of daily, same thickness */

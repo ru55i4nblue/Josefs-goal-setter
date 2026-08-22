@@ -300,6 +300,12 @@ edge is `currentColor` rather than raw `--c` (which bottomed out at 2.75:1).
 A contrast probe that regex-scrapes numbers will read those as near-black and report a
 flat 1.00 for everything. Scale by 255 when the string starts `color(srgb`.
 
+**`justify-content: center` on a scrollable flex container clips the start.** Once the
+content is taller than the box, centring pushes its beginning above the scroll origin and
+`scrollTop` cannot go below 0, so the first item is unreachable — this hid the topmost
+project bar in `.bars-col`. Use `safe center`, which centres only while there is room.
+Anything scrollable and centred in this app should be checked for it.
+
 **Opacity is not a free way to de-emphasise.** The month grid is mostly past and
 out-of-month days; fading them at `.6`/`.38` put the dates at 2.89:1 and 1.62:1. They're
 distinguished by dropping the card surface instead, with the text left alone. When

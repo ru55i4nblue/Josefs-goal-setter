@@ -106,6 +106,14 @@ heading, never overdue, excluded from every date-scoped bar.
 
 - **Unfinished work carries forward.** Rollover used to delete past-dated one-offs, so
   nothing could ever *stay* overdue. Only completed ones are cleared, after archiving.
+- **A missed recurrence stays missed.** `nextInstance()` only ever scans forward, so a
+  recurring task could never satisfy `dueDateOf(t) < today` and was never overdue.
+  `dueDateOf()` now prefers `outstandingInstance()` — the oldest occurrence on or before
+  today that falls after the last clear — so a skipped instance keeps its own date until
+  the task is ticked. Bounded by `completedOn`/anchor/`createdAt` and by
+  `RECUR_OVERDUE_CAP` (90 days), which keeps both the reported date and the scan sane for
+  a task that has never once been cleared. The calendar is unaffected: it keys off
+  `recursOn()`, not `dueDateOf()`.
 - **Recurrence** goes through one predicate, `recursOn()`. A weekly task is anchored to
   the weekday of its `deliverBy`; a daily one to its `days`. `resetDueOn()` clears a
   completed instance at **the earlier of the next week boundary or its next recurrence**,

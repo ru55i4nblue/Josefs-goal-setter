@@ -148,6 +148,10 @@ const OBJECTIVE_MAX = 10;
 const PROJECT_SORTS = ['manual', 'date', 'category'];
 // what the calendar lists: everything, or only one-off work
 const CALENDAR_FILTERS = ['all', 'oneoffs'];
+// how far back a never-cleared recurring task may report as overdue. It stays
+// overdue indefinitely; this only stops the date itself becoming absurd, and
+// bounds the scan in outstandingInstance().
+const RECUR_OVERDUE_CAP = 90;
 
 function weekKeyFromKey(key) {
   const [y, m, d] = key.split('-').map(Number);
@@ -767,13 +771,38 @@ function resetDueOn(t) {
   }
   return weekReset;
 }
+/* The oldest occurrence still outstanding: the first one on or before today that
+   falls after the last time this task was cleared. nextInstance() only ever looks
+   forward, so a recurring task could never be overdue — miss Monday's and it
+   quietly re-pointed at next Monday as though nothing had been skipped. A missed
+   instance now stays dated where it was missed until the task is ticked off.
+   The scan is bounded at both ends: it starts the day after the last completion
+   (or at the task's anchor, or its creation date) and never reaches back further
+   than RECUR_OVERDUE_CAP. */
+function outstandingInstance(t, dateKey = todayKey()) {
+  if (!t.recurring || t.done) return null;
+  const floor = addDays(dateKey, -RECUR_OVERDUE_CAP);
+  let from = t.completedOn ? addDays(t.completedOn, 1) : (t.deliverBy || null);
+  if (!from && t.createdAt) {
+    const c = new Date(t.createdAt);
+    if (!isNaN(c)) from = todayKey(c);
+  }
+  if (!from || from < floor) from = floor;
+  if (from > dateKey) return null;              // anchored in the future
+  for (let d = from; d <= dateKey; d = addDays(d, 1)) {
+    if (recursOn(t, d)) return d;
+  }
+  return null;
+}
+
 // null when a task carries no deliver-by date at all. Every caller must cope —
 // use hasDate()/compareDue() rather than comparing the result directly.
 function dueDateOf(t) {
   // Routine is a standing list — it recurs rather than falling due, so it never
   // reports a date even though it is technically recurring.
   if (catType(t.categoryId) === 'routine') return null;
-  return t.recurring ? nextInstance(t) : (t.deliverBy || null);
+  if (!t.recurring) return t.deliverBy || null;
+  return outstandingInstance(t) || nextInstance(t);
 }
 const hasDate = (t) => !!dueDateOf(t);
 // Sort helper: dated work first, oldest first; undated sinks to the bottom.

@@ -21,6 +21,12 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- **A missed recurring task now stays overdue until you tick it off.** Recurring
+  work could never be overdue at all: miss Monday's and it quietly re-pointed at
+  next Monday as though nothing had been skipped, so it vanished from the overdue
+  count and the weekly backlog. A skipped instance now keeps the date it was
+  missed on — and keeps counting as overdue — until it's cleared. Completing it
+  moves it on to its next occurrence as before.
 - **The topmost project bar was cut off and couldn't be scrolled to.** Once the
   progress column held more than fits on screen, the top of it sat above the
   scroll area with no way to reach it — the first project was clipped even with

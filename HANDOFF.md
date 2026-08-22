@@ -272,10 +272,14 @@ daily/weekly rollover sweeps. All three now skip `isSubtask(t)`; sub-tasks are c
 their project is deleted, nothing else. `migrate()` also rescues sub-tasks already stranded
 in `state.archive` whose project still exists.
 
-**Undated is not always someday.** `scheduledDateOf()` gives a sub-task with no date
-of its own its *project's* deadline, and `progressForRange()` keys off that — so a project
-counts towards a milestone (and the weekly/daily bars) even when its parts are
-individually undated. `dueDateOf()` is deliberately NOT changed: the calendar, the overdue
+**Undated is not always someday.** `scheduledDateOf()` is the one place that decides what
+date a task counts on for the bars, and it has two exceptions to `dueDateOf()`:
+a **completed** undated task counts on its `completedOn`, so finishing it credits that
+week's bar and every milestone still ahead; and an **incomplete** undated sub-task inherits
+its *project's* deadline. Both land on the total and the done side consistently, so neither
+can dilute a bar. Order matters — `completedOn` is checked before the project fallback.
+`progressForRange()` keys off it, so a project counts towards a milestone even when its
+parts are individually undated. `dueDateOf()` is deliberately NOT changed: the calendar, the overdue
 check and the someday pile all still see those tasks as undated. An undated task outside a
 project is unaffected. This is the one exception to "undated work counts towards nothing".
 

@@ -683,6 +683,13 @@ const asProgress = (l) => {
 function scheduledDateOf(t) {
   const own = dueDateOf(t);
   if (own) return own;
+  // Finishing undated work should show. A completed task with no date counts on
+  // the day it was completed, so it lands in that week's bar and inside every
+  // milestone still ahead of it. Because it is done it joins the total and the
+  // done side together, which means it can only ever raise a bar, never dilute
+  // one. Unfinished undated work still counts towards nothing — it stays a
+  // someday pile and can't drag a bar down for work you never promised a date.
+  if (t.done && t.completedOn) return t.completedOn;
   if (!isSubtask(t)) return null;
   const p = getProject(t.parentId);
   return p ? projectDue(p) : null;

@@ -21,6 +21,14 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
+- **Finishing an undated task now shows on your bars.** Work with no deliver-by
+  date used to count towards nothing at all, so clearing a pile of it moved
+  neither the weekly bar nor a milestone. Completing one now adds its weight to
+  the week you completed it in and to every milestone still ahead — to the total
+  and the completed side together, so it can only ever raise a bar, never dilute
+  one. Undated work you *haven't* finished still counts towards nothing: it stays
+  a someday pile rather than dragging a bar down for something you never gave a
+  date to.
 - **A project's work now counts towards a milestone even when its sub-tasks
   carry no dates of their own.** They inherit the project's deadline for the
   progress bars, which is what you'd expect from work that has to be finished by

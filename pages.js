@@ -609,6 +609,10 @@ function renderCalendar() {
   const tk = todayKey();
   const days = monthGridDays(calMonthStart);
 
+  const filter = (state.settings && state.settings.calendarFilter) || 'all';
+  document.querySelectorAll('.calfilter-btn').forEach((b) =>
+    b.classList.toggle('active', b.dataset.calfilter === filter));
+
   const thisMonth = sameMonth(calMonthStart, tk);
   $('#weekLabel').textContent = monthLabel(calMonthStart) + (thisMonth ? ' · this month' : '');
   $('#weekToday').classList.toggle('active', thisMonth);
@@ -635,26 +639,46 @@ function renderCalendar() {
     cell.appendChild(num);
 
     const list = el('div', 'cal-items');
-    const items = calendarTasksFor(key);
+    // Projects first: a deadline for a whole body of work outranks any one task.
+    const projects = calendarProjectsFor(key);
+    const tasks = calendarTasksFor(key);
     // A month cell is short. Show what fits and count the rest, like Apple's does.
     const MAX = 3;
-    items.slice(0, MAX).forEach((t) => {
+    const shownProjects = projects.slice(0, MAX);
+    const shownTasks = tasks.slice(0, Math.max(0, MAX - shownProjects.length));
+
+    shownProjects.forEach((p) => {
+      const cat = getCat(p.categoryId);
+      const pill = el('div', 'cal-pill cal-project' + (cat ? ' tint-' + cat.color : ''));
+      const prog = projectProgress(p);
+      pill.textContent = p.name;
+      pill.title = `${p.name} — project, ${Math.round(prog.pct)}% done`;
+      pill.classList.add('editable');
+      pill.onclick = (e) => { e.stopPropagation(); openProject(p.id); };
+      list.appendChild(pill);
+    });
+
+    shownTasks.forEach((t) => {
+      const cat = getCat(t.categoryId);
       const pill = el('div', 'cal-pill'
+        + (cat ? ' tint-' + cat.color : '')
         + (t.weight >= 3 ? ' w-hi' : '')
         + (occurrenceDone(t, key) ? ' done' : ''));
-      const cat = getCat(t.categoryId);
-      if (cat) pill.classList.add('tint-' + cat.color);
       pill.textContent = t.title;
-      pill.title = `${t.title}${catHasWeight(t.categoryId) ? ` (×${t.weight})` : ''}`;
+      pill.title = `${t.title}${cat ? ' · ' + cat.name : ''}`
+        + `${catHasWeight(t.categoryId) ? ` (×${t.weight})` : ''}`
+        + `${t.recurring ? ' · repeats' : ''}`;
       if (key >= tk && t.id) {
         pill.classList.add('editable');
         pill.onclick = (e) => { e.stopPropagation(); openEditModal(t.id); };
       }
       list.appendChild(pill);
     });
-    if (items.length > MAX) {
+
+    const hidden = (projects.length - shownProjects.length) + (tasks.length - shownTasks.length);
+    if (hidden > 0) {
       const more = el('div', 'cal-more');
-      more.textContent = `+${items.length - MAX} more`;
+      more.textContent = `+${hidden} more`;
       list.appendChild(more);
     }
     cell.appendChild(list);
@@ -1210,6 +1234,12 @@ function wire() {
   $('#weekPrev').onclick = () => shiftMonth(-1);
   $('#weekNext').onclick = () => shiftMonth(1);
   $('#weekToday').onclick = calendarToToday;
+  document.querySelectorAll('.calfilter-btn').forEach((b) => {
+    b.onclick = () => {
+      state.settings.calendarFilter = b.dataset.calfilter;
+      save(); renderCalendar();
+    };
+  });
 
   /* ---- import ---- */
   $('#importCancel').onclick = () => $('#importModal').classList.add('hidden');

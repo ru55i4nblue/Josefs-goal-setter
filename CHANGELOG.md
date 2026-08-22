@@ -7,7 +7,26 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+
+- **Projects appear on the calendar**, on their own deadline — or, if they don't
+  have one, on the last thing inside them. They're drawn with a heavier label and
+  a solid edge so a project's deadline reads as the headline of that day rather
+  than another item on the list, and clicking one opens the project.
+- **Every calendar entry is colour-coded to its category**, matching the colour
+  it wears everywhere else in the app.
+- **A calendar filter: All / One-offs.** A daily repeating chore appears in every
+  cell of the month, which buries the deadlines around it; One-offs hides
+  repeating work and leaves the dated tasks and projects. The choice sticks.
+
+### Changed
+
+- **A project's work now counts towards a milestone even when its sub-tasks
+  carry no dates of their own.** They inherit the project's deadline for the
+  progress bars, which is what you'd expect from work that has to be finished by
+  then. Sub-tasks with their own dates already counted and are unaffected, and an
+  undated task that isn't in a project is still a someday pile — it stays out of
+  every bar, off the calendar and never overdue.
 
 ## [2.10.0] — 2026-08-22
 

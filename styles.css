@@ -830,17 +830,42 @@ body.dark .vtick { background: #000; opacity: .35; }
 /* --accent-text, not raw --purple: the palette is for fills, and --purple
    measured 3.95:1 as text here */
 .cal-cell.today .cal-daynum { color: var(--accent-text); }
+/* Every pill wears its category's colour: a wash of --c behind, and the text in
+   --c itself. The raw palette is a fill, not a text colour, so the light-family
+   themes darken it the way .cat-dot does — measured across all eight colours in
+   all four themes. Uncategorised work falls back to the neutral chip. */
 .cal-pill {
   font-size: 11.5px; line-height: 1.35; padding: 1px 5px; border-radius: 4px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: var(--chip-bg); color: var(--chip-text);
+  border-left: 2px solid transparent;
 }
+.cal-pill[class*="tint-"] {
+  background: color-mix(in srgb, var(--c) 15%, var(--bg-elev));
+  /* the edge tracks the label rather than raw --c: as a 2px marker on the pill's
+     own wash the raw palette bottomed out at 2.75:1, under the 3:1 floor */
+  border-left-color: currentColor;
+  color: var(--c);
+}
+/* The palette is tuned as a fill. As text on the pill's own wash it needs
+   pushing away from the background in both directions: down towards ink on the
+   light themes, up towards white on the dark ones. Measured for all eight
+   colours in all four themes — raw --c bottomed out at 3.27:1 on dark. */
+body:not(.dark) .cal-pill[class*="tint-"] {
+  color: color-mix(in srgb, var(--c) 64%, #0a1a17);
+}
+body.dark .cal-pill[class*="tint-"] {
+  color: color-mix(in srgb, var(--c) 62%, #ffffff);
+}
+/* A project is a deadline for a whole body of work, not a task — solid edge and
+   a heavier label so it reads as the header of the day rather than an item in it. */
+.cal-project { font-weight: 700; border-left-width: 4px; }
 .cal-pill.editable { cursor: pointer; }
 .cal-pill.editable:hover { outline: 1px solid var(--purple); }
-.cal-pill.w-hi { background: var(--accent-tint); color: var(--accent-text); font-weight: 700; }
+/* weight is shown by emphasis now, so it can't fight the category colour */
+.cal-pill.w-hi { font-weight: 700; }
+.cal-pill:not([class*="tint-"]).w-hi { background: var(--accent-tint); color: var(--accent-text); }
 .cal-pill.done { text-decoration: line-through; opacity: .6; }
-.cal-pill.weekly { background: rgba(43,255,136,.16); color: #0b7a44; font-weight: 600; }
-body.dark .cal-pill.weekly { color: var(--neon); }
 .cal-more { font-size: 10px; color: var(--text-faint); }
 
 /* day view modal */
@@ -1005,14 +1030,14 @@ body.dark .checkbox.neon.checked::after { color: #08130c; }
 /* .sort-btn is the Big Picture's project ordering; it wears the same segmented
    look but must stay a separate class — every .view-btn is wired to the
    taskmaster's view switch. */
-.view-btn, .sort-btn {
+.view-btn, .sort-btn, .calfilter-btn {
   background: none; border: none; cursor: pointer; font-family: inherit;
   /* --chip-text, not --text-soft: the idle label sits on --track, where
      --text-soft measured 3.68:1 in the light theme, under the 4.5 floor */
   font-size: 12.5px; font-weight: 600; color: var(--chip-text);
   padding: 5px 13px; border-radius: 6px;
 }
-.view-btn.active, .sort-btn.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+.view-btn.active, .sort-btn.active, .calfilter-btn.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
 .btn-small { padding: 6px 12px !important; font-size: 12.5px !important; }
 
 /* due-today callout inside each category box */

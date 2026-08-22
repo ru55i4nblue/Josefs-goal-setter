@@ -146,6 +146,8 @@ const OBJECTIVE_MAX = 10;
 // constants because migrate() reads it — a const sitting below its reader is
 // what caused the v4 data-loss incident.
 const PROJECT_SORTS = ['manual', 'date', 'category'];
+// what the calendar lists: everything, or only one-off work
+const CALENDAR_FILTERS = ['all', 'oneoffs'];
 
 function weekKeyFromKey(key) {
   const [y, m, d] = key.split('-').map(Number);
@@ -190,9 +192,10 @@ function monthGridDays(key) {
    work on the days it recurs. Routine never appears — it carries no date at all
    and is a standing list, so it would repeat in all 35 cells and bury the month. */
 function calendarTasksFor(dateKey) {
+  const oneOffsOnly = (state.settings && state.settings.calendarFilter) === 'oneoffs';
   const live = topLevelTasks(state.tasks).filter((t) => {
     if (catType(t.categoryId) === 'routine') return false;
-    if (t.recurring) return recursOn(t, dateKey);
+    if (t.recurring) return !oneOffsOnly && recursOn(t, dateKey);
     return dueDateOf(t) === dateKey;
   });
   if (dateKey >= todayKey()) return live;
@@ -202,7 +205,16 @@ function calendarTasksFor(dateKey) {
   if (!arch) return live;
   const seen = new Set(live.map((t) => t.id));
   return live.concat((arch.tasks || []).filter((t) =>
-    t && !seen.has(t.id) && catType(t.categoryId) !== 'routine'));
+    t && !seen.has(t.id) && catType(t.categoryId) !== 'routine'
+    && !(oneOffsOnly && t.recurring)));
+}
+
+/* Projects land on the calendar on their deadline — their own if they have one,
+   otherwise the last thing inside them, which is what projectDue() reports.
+   They are not tasks and carry no weight, so they're drawn as their own kind of
+   marker rather than mixed in with the task pills. */
+function calendarProjectsFor(dateKey) {
+  return (state.projects || []).filter((p) => projectDue(p) === dateKey);
 }
 // "3 – 9 Aug", for labelling a week without spelling both dates out in full.
 function weekRangeLabel(startKey) {
@@ -239,7 +251,7 @@ function defaultState() {
       widgetMode: 'categories', widgetCategory: 'daily', widgetTop: 5,
       weekStart: 1, milestones: [],
       objectiveProject: null, objectiveCount: 4,
-      projectSort: 'manual'
+      projectSort: 'manual', calendarFilter: 'all'
     },
     taskmasterView: 'categories',   // 'categories' (per-category boxes) | 'grouped' (one due-today box)
     lastDay: todayKey(),
@@ -314,6 +326,7 @@ function migrate(s) {
   s.settings.objectiveCount = Math.max(OBJECTIVE_MIN,
     Math.min(OBJECTIVE_MAX, Math.round(Number(s.settings.objectiveCount)) || 4));
   if (!PROJECT_SORTS.includes(s.settings.projectSort)) s.settings.projectSort = 'manual';
+  if (!CALENDAR_FILTERS.includes(s.settings.calendarFilter)) s.settings.calendarFilter = 'all';
 
   // Repair: completing a sub-task used to archive it, which took it out of
   // s.tasks — and project progress reads s.tasks, so finished work disappeared
@@ -661,11 +674,26 @@ const asProgress = (l) => {
 // Weighted progress over dated tasks falling in [fromKey..toKey]. With
 // includeOverdue, anything still outstanding from before the range is counted
 // too — a backlog you're carrying is part of where you actually stand.
+/* A sub-task with no date of its own is not someday work: its project carries a
+   deadline, and everything inside the project is due by it. For the date-scoped
+   bars only, such a sub-task inherits its project's date — which is what makes a
+   project count towards a milestone even when its parts are individually undated.
+   dueDateOf() is deliberately untouched: the calendar, the overdue check and the
+   someday pile all still see the task as undated. */
+function scheduledDateOf(t) {
+  const own = dueDateOf(t);
+  if (own) return own;
+  if (!isSubtask(t)) return null;
+  const p = getProject(t.parentId);
+  return p ? projectDue(p) : null;
+}
+
 function progressForRange(fromKey, toKey, includeOverdue) {
   const tk = todayKey();
   const pool = state.tasks.filter((t) => {
-    if (!catHasWeight(t.categoryId) || !hasDate(t)) return false;
-    const d = dueDateOf(t);
+    if (!catHasWeight(t.categoryId)) return false;
+    const d = scheduledDateOf(t);
+    if (!d) return false;
     if (d >= fromKey && d <= toKey) return true;
     return !!includeOverdue && !t.done && d < tk && d < fromKey;
   });

@@ -272,6 +272,13 @@ daily/weekly rollover sweeps. All three now skip `isSubtask(t)`; sub-tasks are c
 their project is deleted, nothing else. `migrate()` also rescues sub-tasks already stranded
 in `state.archive` whose project still exists.
 
+**Undated is not always someday.** `scheduledDateOf()` gives a sub-task with no date
+of its own its *project's* deadline, and `progressForRange()` keys off that — so a project
+counts towards a milestone (and the weekly/daily bars) even when its parts are
+individually undated. `dueDateOf()` is deliberately NOT changed: the calendar, the overdue
+check and the someday pile all still see those tasks as undated. An undated task outside a
+project is unaffected. This is the one exception to "undated work counts towards nothing".
+
 **The calendar is date-driven, not category-driven.** `calendarTasksFor()` in model.js is
 its only source: a task appears on the day `dueDateOf()` reports, recurring work on the days
 `recursOn()` says, and routine never — it carries no date and would otherwise repeat in all
@@ -279,6 +286,15 @@ its only source: a task appears on the day `dueDateOf()` reports, recurring work
 task on every date, which is harmless in a category box and catastrophic in a month grid.
 The day modal is a separate surface and still shows routine, deliberately — it is the only
 place those chores can be ticked against a date.
+
+**Calendar pills are coloured by category** via `tint-*` → `--c`, but `--c` is a *fill*.
+As pill text on its own 15% wash it measured 3.27:1 on dark, so the label mixes `--c`
+towards ink in the light family and towards white in the dark family, and the coloured
+edge is `currentColor` rather than raw `--c` (which bottomed out at 2.75:1).
+
+**`color-mix()` computes to `color(srgb r g b)` with 0–1 components**, not `rgb()` 0–255.
+A contrast probe that regex-scrapes numbers will read those as near-black and report a
+flat 1.00 for everything. Scale by 255 when the string starts `color(srgb`.
 
 **Opacity is not a free way to de-emphasise.** The month grid is mostly past and
 out-of-month days; fading them at `.6`/`.38` put the dates at 2.89:1 and 1.62:1. They're

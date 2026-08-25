@@ -246,6 +246,7 @@ function defaultState() {
     tasks: [],
     archive: [],        // completed tasks from custom categories
     deleted: [],        // recently deleted tasks, newest first (pruned after 30 days)
+    projectArchive: [], // finished projects, each carrying its own sub-tasks
     dailyArchive: [],   // [{date, tasks:[snapshot]}]
     weeklyArchive: [],  // [{week, tasks:[snapshot]}]
     dayOrders: {},      // { 'YYYY-MM-DD': { taskId: index } } — per-day manual order
@@ -293,9 +294,15 @@ function migrate(s) {
   // breaks every later pass over these lists — and a migrate() throw blocks all
   // saves, so one bad element could lock the app read-only.
   const isRecord = (t) => !!t && typeof t === 'object' && !Array.isArray(t);
+  if (!Array.isArray(s.projectArchive)) s.projectArchive = [];
   s.tasks = s.tasks.filter(isRecord);
   s.archive = s.archive.filter(isRecord);
   s.deleted = s.deleted.filter(isRecord);
+  // an archived project carries its sub-tasks with it, so both levels need cleaning
+  s.projectArchive = s.projectArchive.filter(isRecord).map((e) => {
+    e.tasks = Array.isArray(e.tasks) ? e.tasks.filter(isRecord) : [];
+    return e;
+  });
   // recently-deleted is a safety net, not storage — drop anything over 30 days old
   const cutoff = addDays(todayKey(), -30);
   s.deleted = s.deleted.filter((t) => (t.deletedAt || '9999') >= cutoff).slice(0, 200);
@@ -473,9 +480,21 @@ const isSubtask = (t) => !!t.parentId;
 const topLevelTasks = (list = state.tasks) => list.filter((t) => !isSubtask(t));
 
 function getProject(id) { return (state.projects || []).find((p) => p.id === id); }
+/* Projects pinned above a category's tasks, soonest deadline first. Taskmaster is
+   the "what now" view, so a project's date leads here regardless of the Big
+   Picture's own ordering; undated projects sink, and ties fall back to manual
+   order so the list can't wobble between renders. */
 function projectsOf(catId) {
+  const manual = (a, b) => (a.order || 0) - (b.order || 0);
   return (state.projects || []).filter((p) => p.categoryId === catId)
-    .sort((a, b) => (a.order || 0) - (b.order || 0));
+    .sort((a, b) => {
+      const da = projectDue(a);
+      const db = projectDue(b);
+      if (da && db) return da < db ? -1 : da > db ? 1 : manual(a, b);
+      if (da) return -1;
+      if (db) return 1;
+      return manual(a, b);
+    });
 }
 function subtasksOf(projectId) {
   return state.tasks.filter((t) => t.parentId === projectId)

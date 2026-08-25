@@ -80,7 +80,7 @@ state = {
             deliverBy: 'YYYY-MM-DD' | null,        // OPTIONAL
             steps: [ {id, title, done} ],           // no weight, no date
             done, completedAt, completedOn, order, createdAt} ],
-  archive: [], deleted: [], dailyArchive: [], weeklyArchive: [],
+  archive: [], deleted: [], projectArchive: [], dailyArchive: [], weeklyArchive: [],
   dayOrders: { 'YYYY-MM-DD': { taskId: index } },
   settings: { showImport, showWeightNotes, dateFormat, dueDisplay,
               widgetMode, widgetCategory, widgetTop,
@@ -271,6 +271,18 @@ list can't wobble between renders. The `.sort-btn` class deliberately is **not**
 `.view-btn` — pages.js binds every `.view-btn` on the page to `state.taskmasterView`, so
 reusing the class would have silently broken the Taskmaster switch; they share the CSS
 only.
+
+**Projects have two exits.** `deleteProject()` destroys; `archiveProject()` files the
+project and its sub-tasks whole into `state.projectArchive` (each entry is the project plus
+`archivedAt`/`archivedTime`/`pct`/`tasks`), and `restoreProject()` puts both levels back,
+re-homing anything whose category was deleted meanwhile. Archived projects are out of
+`state.projects`, so they leave Taskmaster, the Big Picture, the calendar and the bars for
+free — and they don't count towards `isStaleSchema()`'s project guard, which is correct.
+`migrate()` cleans both levels of the list.
+
+**`projectsOf()` orders by deadline; `sortedProjects()` obeys the Big Picture switch.**
+Two different questions — "what's next" versus "how do I want to browse these" — so they
+are deliberately separate functions. Don't collapse them.
 
 **A completed sub-task stays in `state.tasks`.** `projectProgress()` is
 `asProgress(subtasksOf(p.id))`, and `subtasksOf()` reads `state.tasks` — so anything that

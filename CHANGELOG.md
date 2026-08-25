@@ -9,6 +9,12 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- **Projects can be cleared.** A finished project is filed away whole — the
+  project and every sub-task in it — from **✓ Clear** in its dialog, so it stops
+  taking up room in Taskmaster, the Big Picture, the calendar and the bars
+  without being destroyed. Cleared projects live under **Archives → Projects**
+  with what they finished and when, and can be restored intact or deleted for
+  good. Undo is offered straight after clearing.
 - **Projects appear on the calendar**, on their own deadline — or, if they don't
   have one, on the last thing inside them. They're drawn with a heavier label and
   a solid edge so a project's deadline reads as the headline of that day rather
@@ -27,6 +33,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   count and the weekly backlog. A skipped instance now keeps the date it was
   missed on — and keeps counting as overdue — until it's cleared. Completing it
   moves it on to its next occurrence as before.
+- The summary line on archive cards was below the contrast floor in every theme
+  (2.62:1 in light, needs 4.5); it now reads 7.16:1.
 - **The topmost project bar was cut off and couldn't be scrolled to.** Once the
   progress column held more than fits on screen, the top of it sat above the
   scroll area with no way to reach it — the first project was clipped even with
@@ -35,6 +43,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
+- **Taskmaster orders its pinned projects by deadline**, soonest first, with
+  undated projects last — a project with no date of its own uses the last thing
+  inside it. The Big Picture keeps its own Manual / Date / Category ordering.
 - **Finishing an undated task now shows on your bars.** Work with no deliver-by
   date used to count towards nothing at all, so clearing a pile of it moved
   neither the weekly bar nor a milestone. Completing one now adds its weight to

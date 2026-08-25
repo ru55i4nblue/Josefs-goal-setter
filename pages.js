@@ -439,7 +439,8 @@ function renderArchive() {
     { id: 'daily', label: 'Daily (7 days)' },
     { id: 'weekly', label: 'Weekly (4 weeks)' }
   ].concat(state.categories.filter((c) => c.type === 'custom').map((c) => ({ id: 'cat:' + c.id, label: c.name })))
-    .concat([{ id: 'deleted', label: `Recently deleted${state.deleted.length ? ` (${state.deleted.length})` : ''}` }]);
+    .concat([{ id: 'projects', label: `Projects${(state.projectArchive || []).length ? ` (${state.projectArchive.length})` : ''}` },
+             { id: 'deleted', label: `Recently deleted${state.deleted.length ? ` (${state.deleted.length})` : ''}` }]);
 
   defs.forEach((d) => {
     const b = el('button', 'archive-tab' + (archiveTab === d.id ? ' active' : ''));
@@ -452,6 +453,7 @@ function renderArchive() {
   body.innerHTML = '';
 
   if (archiveTab === 'deleted') return renderDeleted(body);
+  if (archiveTab === 'projects') return renderProjectArchive(body);
   if (archiveTab.startsWith('cat:')) return renderCustomArchive(archiveTab.slice(4), body);
 
   const data = archiveTab === 'daily' ? state.dailyArchive : state.weeklyArchive;
@@ -493,6 +495,52 @@ function renderArchive() {
       }
       card.appendChild(row);
     });
+    body.appendChild(card);
+  });
+}
+
+function renderProjectArchive(body) {
+  const list = state.projectArchive || [];
+  if (!list.length) {
+    body.innerHTML = '<div class="empty-hint">No cleared projects yet. Clearing a project from its dialog files it here with all of its sub-tasks, and it can be put back at any time.</div>';
+    return;
+  }
+  list.forEach((entry) => {
+    const cat = getCat(entry.categoryId);
+    const subs = entry.tasks || [];
+    const done = subs.filter((t) => t.done).length;
+    const card = el('div', 'archive-card' + (cat ? ' tint-' + cat.color : ''));
+    card.innerHTML = `
+      <h3>${escapeHtml(entry.name)}</h3>
+      <div class="arch-sub">${done}/${subs.length} sub-task${subs.length === 1 ? '' : 's'} done
+        · ${entry.pct != null ? entry.pct : 0}% of its weight
+        · cleared ${escapeHtml(shortDate(entry.archivedAt))}${entry.archivedTime ? ' ' + escapeHtml(entry.archivedTime) : ''}</div>
+      <div class="arch-bar"><div class="proj-fill" style="width:${entry.pct != null ? entry.pct : 0}%"></div></div>`;
+
+    subs.forEach((t) => {
+      const row = el('div', 'arch-task');
+      row.innerHTML = `
+        <span class="${t.done ? 'ok' : 'no'}">${t.done ? '✓' : '○'}</span>
+        <span>${escapeHtml(t.title)}</span>
+        ${catHasWeight(t.categoryId) ? `<span class="weight-badge w${t.weight}">×${t.weight}</span>` : ''}
+        <span class="arch-time">${escapeHtml(t.completedAt || '—')}</span>`;
+      card.appendChild(row);
+    });
+
+    const restore = el('button', 'arch-readd btn-restore');
+    restore.textContent = '↩ Restore project';
+    restore.title = 'Put this project and its sub-tasks back';
+    restore.onclick = () => { restoreProject(entry.id); renderArchive(); };
+    card.appendChild(restore);
+
+    const purge = el('button', 'row-del purge-btn');
+    purge.textContent = '✕';
+    purge.title = 'Delete permanently';
+    purge.onclick = () => {
+      state.projectArchive = state.projectArchive.filter((x) => x.id !== entry.id);
+      save(); renderArchive();
+    };
+    card.appendChild(purge);
     body.appendChild(card);
   });
 }
@@ -1158,6 +1206,11 @@ function wire() {
   $('#projectClearDate').onclick = () => { $('#projectDate').value = ''; syncProjectModal(); };
   $('#projectDelete').onclick = () => {
     if (projectEditId) deleteProject(projectEditId);
+    closeProjectModal();
+    renderBigPicture();
+  };
+  $('#projectArchive').onclick = () => {
+    if (projectEditId) archiveProject(projectEditId);
     closeProjectModal();
     renderBigPicture();
   };

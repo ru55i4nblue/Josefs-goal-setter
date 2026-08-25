@@ -265,6 +265,49 @@ function deleteProject(id) {
     });
 }
 
+/* Clearing a finished project files it away whole — the project and every
+   sub-task inside it — so it stops occupying Taskmaster, the Big Picture and the
+   bars without being destroyed. Deleting is still the other option; this is the
+   one you want when the work is genuinely done. */
+function archiveProject(id) {
+  const p = getProject(id);
+  if (!p) return;
+  const at = state.projects.indexOf(p);
+  const subs = subtasksOf(id);
+  const prog = projectProgress(p);
+  state.projectArchive.unshift({
+    ...p, archivedAt: todayKey(), archivedTime: nowTime(),
+    pct: Math.round(prog.pct), tasks: subs
+  });
+  state.projects = state.projects.filter((x) => x.id !== id);
+  state.tasks = state.tasks.filter((t) => t.parentId !== id);
+  if (expandedProjectId === id) expandedProjectId = null;
+  afterChange();
+  toast(`Archived “${p.name}”${subs.length ? ` · ${subs.length} sub-task${subs.length === 1 ? '' : 's'}` : ''}`,
+    'Undo', () => {
+      state.projectArchive = state.projectArchive.filter((x) => x.id !== p.id);
+      state.projects.splice(Math.min(at, state.projects.length), 0, p);
+      subs.forEach((t) => state.tasks.push(t));
+      afterChange();
+    });
+}
+
+function restoreProject(id) {
+  const entry = (state.projectArchive || []).find((x) => x.id === id);
+  if (!entry) return;
+  state.projectArchive = state.projectArchive.filter((x) => x.id !== id);
+  const { archivedAt, archivedTime, pct, tasks, ...project } = entry;
+  // its category may have been deleted while it was away
+  if (!getCat(project.categoryId)) project.categoryId = defaultCatId();
+  state.projects.push(project);
+  (tasks || []).forEach((t) => {
+    if (!getCat(t.categoryId)) t.categoryId = project.categoryId;
+    state.tasks.push(t);
+  });
+  afterChange();
+  toast(`Restored “${project.name}”`);
+}
+
 function addTask(opts) {
   const title = (opts.title || '').trim();
   if (!title) return null;
@@ -1262,6 +1305,7 @@ function openProjectModal(id) {
   $('#projectModalTitle').textContent = p ? 'Edit project' : 'New project';
   $('#projectSave').textContent = p ? 'Save changes' : 'Add project';
   $('#projectDelete').classList.toggle('hidden', !p);
+  $('#projectArchive').classList.toggle('hidden', !p);
   $('#projectName').value = p ? p.name : '';
   $('#projectNote').value = p ? (p.note || '') : '';
   $('#projectDate').value = p ? (p.deliverBy || '') : '';

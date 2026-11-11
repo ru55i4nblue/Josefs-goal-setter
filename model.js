@@ -339,6 +339,15 @@ function migrate(s) {
   if (!PROJECT_SORTS.includes(s.settings.projectSort)) s.settings.projectSort = 'manual';
   if (!CALENDAR_FILTERS.includes(s.settings.calendarFilter)) s.settings.calendarFilter = 'all';
 
+  // Seed the recurring "cleared through" marker for saves written before it
+  // existed, so an already-completed task doesn't resurface its whole backlog.
+  s.tasks.forEach((t) => {
+    if (!t || !t.recurring) return;
+    if (typeof t.clearedThrough !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(t.clearedThrough)) {
+      t.clearedThrough = t.completedOn || null;
+    }
+  });
+
   // Repair: completing a sub-task used to archive it, which took it out of
   // s.tasks — and project progress reads s.tasks, so finished work disappeared
   // from its project instead of counting towards it, leaving every project bar
@@ -798,20 +807,44 @@ function resetDueOn(t) {
    The scan is bounded at both ends: it starts the day after the last completion
    (or at the task's anchor, or its creation date) and never reaches back further
    than RECUR_OVERDUE_CAP. */
-function outstandingInstance(t, dateKey = todayKey()) {
-  if (!t.recurring || t.done) return null;
-  const floor = addDays(dateKey, -RECUR_OVERDUE_CAP);
-  let from = t.completedOn ? addDays(t.completedOn, 1) : (t.deliverBy || null);
+/* The date through which every occurrence of a recurring task is accounted for.
+   This has to be its own field: clearDueRecurrences() wipes completedOn when a
+   recurrence resets, so using that as the marker made a just-completed task fall
+   all the way back to its anchor and report its whole history as overdue again. */
+function clearedThroughOf(t) {
+  const floor = addDays(todayKey(), -RECUR_OVERDUE_CAP - 1);
+  let from = t.clearedThrough || t.completedOn || null;
+  if (!from && t.deliverBy) from = addDays(t.deliverBy, -1);
   if (!from && t.createdAt) {
     const c = new Date(t.createdAt);
-    if (!isNaN(c)) from = todayKey(c);
+    if (!isNaN(c)) from = addDays(todayKey(c), -1);
   }
-  if (!from || from < floor) from = floor;
-  if (from > dateKey) return null;              // anchored in the future
-  for (let d = from; d <= dateKey; d = addDays(d, 1)) {
-    if (recursOn(t, d)) return d;
+  return (!from || from < floor) ? floor : from;
+}
+
+/* Occurrences that came and went without being cleared — strictly before today,
+   so today's instance is "due", not "missed". This is the backlog the user can
+   tick off one at a time or clear in one go. */
+function missedOccurrences(t, dateKey = todayKey()) {
+  if (!t.recurring) return [];
+  const out = [];
+  const start = addDays(clearedThroughOf(t), 1);
+  if (start >= dateKey) return out;
+  for (let d = start; d < dateKey; d = addDays(d, 1)) {
+    if (recursOn(t, d)) out.push(d);
   }
-  return null;
+  return out;
+}
+const missedCount = (t) => missedOccurrences(t).length;
+
+/* The oldest occurrence still outstanding: a missed one if there is one,
+   otherwise today's if it falls today and isn't done yet. */
+function outstandingInstance(t, dateKey = todayKey()) {
+  if (!t.recurring) return null;
+  const missed = missedOccurrences(t, dateKey);
+  if (missed.length) return missed[0];
+  if (t.done) return null;
+  return recursOn(t, dateKey) && clearedThroughOf(t) < dateKey ? dateKey : null;
 }
 
 // null when a task carries no deliver-by date at all. Every caller must cope —

@@ -142,13 +142,47 @@ function afterChange() {
   if (currentPage === 'bigpicture') renderBigPicture();
 }
 
+/* Clearing the whole backlog in one go. It deliberately stops short of today's
+   occurrence: a backlog is what you missed, not the thing that's due now. */
+function clearRecurringBacklog(id) {
+  const t = findTask(id);
+  if (!t || !t.recurring) return;
+  const missed = missedOccurrences(t);
+  if (!missed.length) return;
+  const prev = t.clearedThrough || null;
+  t.clearedThrough = missed[missed.length - 1];
+  afterChange();
+  toast(`Cleared ${missed.length} missed · “${t.title}”`, 'Undo', () => {
+    t.clearedThrough = prev;
+    afterChange();
+  });
+}
+
 function toggleTask(id) {
   const t = findTask(id);
   if (!t) return;
+  // A recurring task with a backlog clears one missed occurrence per tick, so the
+  // count comes down as you work through it. Only once the backlog is empty does
+  // ticking complete today's instance.
+  if (t.recurring && !t.done) {
+    const missed = missedOccurrences(t);
+    if (missed.length) {
+      t.clearedThrough = missed[0];
+      afterChange();
+      const left = missedCount(t);
+      toast(left
+        ? `Cleared ${shortDate(missed[0])} — ${left} still missed`
+        : `“${t.title}” is caught up`);
+      return;
+    }
+  }
   t.done = !t.done;
   t.completedAt = t.done ? nowTime() : null;
   // the DATE matters for recurrence: resetDueOn() measures from here
   t.completedOn = t.done ? todayKey() : null;
+  // and this one outlives the reset, so a completed instance can't come back as
+  // a missed one the moment clearDueRecurrences() clears completedOn
+  if (t.recurring) t.clearedThrough = t.done ? todayKey() : addDays(todayKey(), -1);
   // Completing a task in a custom category files it away in that category's
   // archive — but never a sub-task. Archiving removes it from
   // state.tasks, and subtasksOf() reads state.tasks — so the finished work
@@ -608,6 +642,19 @@ function taskRow(t, container, dateKey, cat) {
     const r = el('span', 'recur-badge');
     r.textContent = recurLabel(t); r.title = 'Recurring';
     row.appendChild(r);
+
+    // Two ways through a backlog: tick the box to clear the oldest one at a
+    // time, or press this to wipe the lot.
+    const missed = missedCount(t);
+    if (missed) {
+      const b = el('button', 'missed-badge');
+      b.textContent = `${missed} missed`;
+      b.title = `${missed} occurrence${missed === 1 ? '' : 's'} went by uncleared.
+`
+        + 'Tick the box to clear the oldest one; click here to clear them all.';
+      b.onclick = (e) => { e.stopPropagation(); clearRecurringBacklog(t.id); };
+      row.appendChild(b);
+    }
   }
   // deliver-by sits next to the weight; today/overdue are called out. Routine
   // never carries a date, so it gets no badge at all rather than an empty one.

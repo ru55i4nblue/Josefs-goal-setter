@@ -74,10 +74,18 @@ function tmSection(label, rows, urgent) {
     name.textContent = t.title;
     main.appendChild(name);
     const meta = el('div', 'tm-meta');
+    const missed = t.recurring ? missedCount(t) : 0;
     meta.innerHTML = `<span class="tm-cat ${cat.color}">${escapeHtml(cat.name)}</span>`
       + (t.recurring ? `<span class="recur-badge">${escapeHtml(recurLabel(t))}</span>` : '')
       + `<span class="tm-due${!due ? ' undated' : due < todayKey() ? ' overdue' : due === todayKey() ? ' today' : ''}">${escapeHtml(dueLabel(due))}</span>`;
     main.appendChild(meta);
+    if (missed) {
+      const mb = el('button', 'missed-badge');
+      mb.textContent = `${missed} missed`;
+      mb.title = 'Tick the box to clear the oldest; click here to clear them all.';
+      mb.onclick = (e) => { e.stopPropagation(); clearRecurringBacklog(t.id); };
+      meta.appendChild(mb);
+    }
     if (t.note && state.settings.showWeightNotes) {
       const note = el('div', 'task-note');
       note.textContent = t.note;

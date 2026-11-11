@@ -450,7 +450,20 @@ body.dark .checkbox.weekly.checked::after { color: #08130c; }
   background: var(--chip-bg); color: var(--chip-text);
   border: 1px solid transparent;
 }
-.recur-badge { font-size: 10px; color: var(--text-faint); flex-shrink: 0; }
+.recur-badge { font-size: 10px; color: var(--chip-text); flex-shrink: 0; }
+/* The backlog of a recurring task: a count that is also the "clear them all"
+   button. Uses the danger tokens because an uncleared backlog is a miss, not a
+   neutral label. */
+.missed-badge {
+  font-size: 10.5px; font-weight: 700; flex-shrink: 0; cursor: pointer;
+  font-family: inherit; line-height: 1.3;
+  padding: 1px 6px; border-radius: 999px;
+  /* currentColor, not --danger-line: as a 1px edge on the tint that measured
+     2.97:1, just under the 3:1 floor for a non-text indicator */
+  border: 1px solid currentColor;
+  background: var(--danger-tint); color: var(--danger-text);
+}
+.missed-badge:hover { background: var(--danger-text); color: var(--bg); border-color: var(--danger-text); }
 .row-edit, .row-del {
   background: none; border: none; cursor: pointer; flex-shrink: 0;
   color: var(--text-faint); font-size: 14px; opacity: 0; transition: opacity .15s;

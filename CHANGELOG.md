@@ -7,7 +7,22 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+
+- **A recurring task's backlog is now something you can work through.** One that
+  has gone uncleared shows a **"3 missed"** badge. Ticking the box clears the
+  oldest missed occurrence and the count comes down, so you can account for them
+  one at a time; clicking the badge clears the whole backlog at once, with Undo.
+  Clearing the backlog deliberately leaves today's occurrence alone — a backlog
+  is what you missed, not the thing due now.
+
+### Fixed
+
+- **Recurring tasks stayed overdue after you completed them.** Completing one
+  recorded the date, but the routine that brings a recurring task back round
+  erased that record — so the task fell all the way back to its start date and
+  reported every occurrence since as missed, however recently you'd done it. How
+  far a task has been cleared is now tracked separately and survives the reset.
 
 ## [2.11.0] — 2026-08-27
 

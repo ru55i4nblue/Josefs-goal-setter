@@ -79,7 +79,7 @@ state = {
             recurring, cadence:'daily'|'weekly', days:[],
             deliverBy: 'YYYY-MM-DD' | null,        // OPTIONAL
             steps: [ {id, title, done} ],           // no weight, no date
-            done, completedAt, completedOn, order, createdAt} ],
+            done, completedAt, completedOn, clearedThrough, order, createdAt} ],
   archive: [], deleted: [], projectArchive: [], dailyArchive: [], weeklyArchive: [],
   dayOrders: { 'YYYY-MM-DD': { taskId: index } },
   settings: { showImport, showWeightNotes, dateFormat, dueDisplay,
@@ -106,6 +106,14 @@ heading, never overdue, excluded from every date-scoped bar.
 
 - **Unfinished work carries forward.** Rollover used to delete past-dated one-offs, so
   nothing could ever *stay* overdue. Only completed ones are cleared, after archiving.
+- **`clearedThrough` is the recurring task's high-water mark** and must outlive the
+  reset. `clearDueRecurrences()` wipes `done`/`completedAt`/`completedOn` when a
+  recurrence comes round again, so `completedOn` cannot be the "last cleared" marker —
+  using it meant a just-completed task fell back to its anchor and re-reported its whole
+  history as missed. `missedOccurrences()` reads `clearedThrough`, ticking a task with a
+  backlog advances it one occurrence instead of completing anything, and
+  `clearRecurringBacklog()` jumps it to the last missed occurrence — never past it, so
+  today's instance survives. `migrate()` seeds it from `completedOn` for older saves.
 - **A missed recurrence stays missed.** `nextInstance()` only ever scans forward, so a
   recurring task could never satisfy `dueDateOf(t) < today` and was never overdue.
   `dueDateOf()` now prefers `outstandingInstance()` — the oldest occurrence on or before

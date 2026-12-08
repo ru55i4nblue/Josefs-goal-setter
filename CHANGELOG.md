@@ -9,6 +9,13 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
+- **The category colours are now derived rather than hand-picked.** Every
+  category in a theme shares one perceptual lightness, so no colour shouts
+  louder than another purely because of its hue — previously the dark theme's
+  green was dramatically brighter than its purple. Each hue keeps as much
+  saturation as it can at that lightness. The hues themselves are unchanged, so
+  your categories are still the colours you chose, and the same set now drives
+  the dots in the sticky widget, which used to be picked separately.
 - **Interface polish, from a set of UI rules.** Borders are now alpha rather than
   fixed colours, so the same edge reads correctly on both the page and the raised
   cards instead of being tuned to one of them. Progress bars interpolate their

@@ -161,9 +161,6 @@ body.pond .sidebar {
 }
 /* Lily-pad category colours: pad green and pond-adjacent hues stay legible on a
    pale water background, so only the ones that wash out get adjusted. */
-body.pond .tint-neon  { --c: #4f8a3a; }
-body.pond .tint-teal  { --c: #0f6f63; }
-body.pond .tint-gray  { --c: #5f7d76; }
 
 /* ===================== OUTER SPACE THEME =====================
    Jet black, an ultra-dark mode. It carries `dark` as well, so every body.dark
@@ -1258,18 +1255,36 @@ body.dark .checkbox.neon.checked::after { color: #08130c; }
    to carry a 2px outline — neon measured 2.3:1, amber 2.15:1, against a 3:1 floor
    for a non-text indicator — so light mode uses darkened variants and dark mode
    restores the vivid ones below. */
-.tint-purple { --c: #8b5cf6; }
-.tint-neon   { --c: #0f8f50; }
-.tint-blue   { --c: #3b82f6; }
-.tint-amber  { --c: #a86a04; }
-.tint-pink   { --c: #ec4899; }
-.tint-teal   { --c: #0d7d70; }
-.tint-red    { --c: #ef4444; }
-.tint-gray   { --c: #7b7a77; }
-body.dark .tint-neon  { --c: #2bff88; }
-body.dark .tint-amber { --c: #f59e0b; }
-body.dark .tint-teal  { --c: #14b8a6; }
-body.dark .tint-gray  { --c: #9b9a97; }
+/* ---------- category palette, derived in OKLCH ----------
+   Every colour in a family shares one lightness, so no category shouts louder
+   than another purely because of its hue — the measured spread went from 0.125
+   (light) and 0.273 (dark) down to under 0.003. Chroma is taken to each hue's
+   own gamut edge at that lightness rather than forced equal, because a shared
+   chroma would be capped by teal and amber at ~0.10 and leave purple and red
+   washed out. Hue is constant across themes; only lightness changes by family.
+   Regenerate rather than hand-edit: scripts in the session notes derive these
+   from (L, C-ceiling, hue) — nudging one value by eye undoes the whole point. */
+.tint-purple { --c: oklch(0.550 0.190 292.7); }
+.tint-neon   { --c: oklch(0.550 0.129 154.1); }
+.tint-blue   { --c: oklch(0.550 0.190 259.8); }
+.tint-amber  { --c: oklch(0.550 0.111 69.5); }
+.tint-pink   { --c: oklch(0.550 0.190 354.3); }
+.tint-teal   { --c: oklch(0.550 0.092 182.1); }
+.tint-red    { --c: oklch(0.550 0.190 25.3); }
+.tint-gray   { --c: oklch(0.550 0.005 91.5); }
+
+/* The dark family sits lighter so the same hues read on a dark surface. */
+body.dark .tint-purple { --c: oklch(0.750 0.131 292.7); }
+body.dark .tint-neon   { --c: oklch(0.750 0.176 154.1); }
+body.dark .tint-blue   { --c: oklch(0.750 0.120 259.8); }
+body.dark .tint-amber  { --c: oklch(0.750 0.152 69.5); }
+body.dark .tint-pink   { --c: oklch(0.750 0.161 354.3); }
+body.dark .tint-teal   { --c: oklch(0.750 0.125 182.1); }
+body.dark .tint-red    { --c: oklch(0.750 0.140 25.3); }
+body.dark .tint-gray   { --c: oklch(0.750 0.005 91.5); }
+
+/* pond shares the light family; only its neutral carries the theme's green. */
+body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 
 .cat-row {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;

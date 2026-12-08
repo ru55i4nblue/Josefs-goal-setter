@@ -154,11 +154,30 @@ specificity, so source order decides.
 - **Dark themes show depth with a lighter surface plus a hairline**, never a shadow — a
   black shadow on a dark background is invisible. `--shadow` in dark/space leads with
   `0 0 0 1px rgb(255 255 255 / .05)`.
-- The palette itself is still hand-tuned sRGB hex, **not** OKLCH-derived. Rebuilding it in
-  OKLCH would change every theme's appearance and invalidate every contrast figure in this
-  file; it's a deliberate non-change, not an oversight.
+- **The category palette is generated, not authored.** `node scripts/palette.js --emit`
+  prints the `.tint-*` block that both `styles.css` and `widget.css` carry; they must stay
+  identical. Every colour in a family shares one OKLCH lightness — 0.55 for the light
+  family, 0.75 for the dark one — which took the measured spread from 0.125 (light) and
+  0.273 (dark) to under 0.003. Chroma is each hue's own gamut maximum at that lightness
+  (×0.93 to stay off the boundary, capped at 0.19), *not* a shared value: a shared chroma
+  is limited by teal and amber to ~0.10 and leaves purple and red washed out. Hue is
+  constant across themes. **Re-emit rather than hand-editing** — nudging one value by eye
+  is exactly the inconsistency this replaced. Re-measure after any change: 640 points
+  across four themes and eight colours, text ≥ 4.5 and indicators ≥ 3.
 
-**Measuring colour: resolve through the engine, never by regex.** Three separate probes in
+**Measuring colour: resolve through a canvas, never by regex or `getComputedStyle`.**
+Four separate probes in one session reported false failures, each from a notation the
+parser didn't know: `#ffffff` read as black, `color(srgb 0.4 0.3 0.7)` as near-black,
+`color-mix()` tying fg to bg at exactly 1.00, and — once the palette moved to OKLCH —
+`oklch(0.55 0.19 25.3)` read as `rgb(0.55, 0.19, 25.3)`, because **Chrome returns `oklch()`
+unchanged from `getComputedStyle`** rather than converting to rgb. The only reliable
+method is a 1×1 canvas: set `ctx.fillStyle` to the value, fill, and read the pixel back —
+it normalises every notation the browser supports. A gradient needs its endpoints resolved
+from the tokens, since `backgroundColor` on a gradient-filled element is transparent and
+will silently measure the parent. **Identical values across every theme or every colour,
+or a flat 1.00, is a probe bug, not a finding.**
+
+**Old guidance, superseded:** Three separate probes in
 one session reported false failures because a hand-rolled parser met a notation it didn't
 know — `#ffffff` read as black, `color(srgb 0.4 0.3 0.7)` read as near-black, `color-mix()`
 tied fg to bg at exactly 1.00. Set the value on a throwaway element and read

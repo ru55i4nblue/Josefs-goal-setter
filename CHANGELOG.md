@@ -7,6 +7,18 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+
+- **Interface polish, from a set of UI rules.** Borders are now alpha rather than
+  fixed colours, so the same edge reads correctly on both the page and the raised
+  cards instead of being tuned to one of them. Progress bars interpolate their
+  gradients in OKLCH, so a two-colour bar no longer dulls through grey in the
+  middle. Pills nested inside calendar cells and task rows inside the due-today
+  callouts take the outer radius minus the padding, so their corners sit
+  concentric with the box around them. The dark theme carries a light hairline
+  for depth, because a black shadow on a dark surface shows nothing. And the
+  checkbox tick now resolves out of a blur instead of snapping in.
+
 ### Added
 
 - **A recurring task's backlog is now something you can work through.** One that

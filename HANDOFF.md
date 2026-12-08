@@ -140,6 +140,38 @@ Four: **light**, **dark**, **pond** (lily pads), **space** (jet black, sparkles)
 `body.space` only overrides what differs. Its block must stay *after* `body.dark`: equal
 specificity, so source order decides.
 
+**House UI conventions**, applied across the app:
+- **Nested radii**: an inner element that hugs its parent takes `outer radius − padding`.
+  `.cal-cell` and `.due-today-box` expose `--cell-r`/`--cell-pad` and `--box-r`/`--box-pad`
+  so the relationship is in the CSS rather than in two numbers that drift apart. Where
+  padding exceeds the radius the formula goes negative and the rule simply doesn't apply;
+  pills (`999px`) are deliberately round and exempt.
+- **Borders are alpha**, not fixed hexes, so one value reads on `--bg` and on `--bg-elev`
+  alike. Light family uses alpha black, dark family alpha white, and pond alpha *ink* so
+  its edges keep the theme's green cast. Measured: on `--bg-elev` this is a real gain
+  (light 1.09→1.17, dark 1.14→1.25, space 1.15→1.27).
+- **Two-colour gradients interpolate `in oklch`**, or the midpoint desaturates toward grey.
+- **Dark themes show depth with a lighter surface plus a hairline**, never a shadow — a
+  black shadow on a dark background is invisible. `--shadow` in dark/space leads with
+  `0 0 0 1px rgb(255 255 255 / .05)`.
+- The palette itself is still hand-tuned sRGB hex, **not** OKLCH-derived. Rebuilding it in
+  OKLCH would change every theme's appearance and invalidate every contrast figure in this
+  file; it's a deliberate non-change, not an oversight.
+
+**Measuring colour: resolve through the engine, never by regex.** Three separate probes in
+one session reported false failures because a hand-rolled parser met a notation it didn't
+know — `#ffffff` read as black, `color(srgb 0.4 0.3 0.7)` read as near-black, `color-mix()`
+tied fg to bg at exactly 1.00. Set the value on a throwaway element and read
+`getComputedStyle().color` back, with a sentinel to catch a rejected assignment. **A flat
+1.00 across every theme is a parser bug, not a finding.**
+
+**The PWA service worker will serve you stale CSS while you develop.** `sw.js` is
+network-first, but if the dev server is down for even a moment it caches that failure and
+then answers from cache — including for `fetch()` from the page, which fails outright while
+`curl` to the same URL succeeds. That mismatch is the tell. Unregister it and clear its
+caches in the pane (`navigator.serviceWorker.getRegistrations()` / `caches.keys()`), then
+reload; a plain reload is not enough.
+
 **There is a contrast standard here, and it is enforced by measurement.** Text ≥ 4.5:1,
 non-text indicators ≥ 3:1, in every theme. Nearly every visual bug found in this project
 has been "a fill colour used as text" — the raw palette is for fills; text reads from the

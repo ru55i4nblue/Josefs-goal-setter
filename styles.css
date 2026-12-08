@@ -6,8 +6,11 @@
   --text: #37352f;
   --text-soft: #787774;
   --text-faint: #9b9a97;
-  --border: #ededec;
-  --border-strong: #e0e0de;
+  /* Alpha, not a fixed hex: the same edge then reads correctly on --bg and on
+     --bg-elev instead of being tuned to one of them. Values match what the old
+     hexes rendered as over this theme's background. */
+  --border: rgb(0 0 0 / 0.07);
+  --border-strong: rgb(0 0 0 / 0.12);
   --hover: #efefee;
   --track: #e9e9e7;
   --modal-backdrop: rgba(15, 15, 15, 0.35);
@@ -49,12 +52,14 @@ body.dark {
   --text: #e9e9e7;
   --text-soft: #9b9a97;
   --text-faint: #6f6f6c;
-  --border: #2a2a2a;
-  --border-strong: #353535;
+  --border: rgb(255 255 255 / 0.075);
+  --border-strong: rgb(255 255 255 / 0.12);
   --hover: #2a2a2a;
   --track: #2e2e2e;
   --modal-backdrop: rgba(0, 0, 0, 0.6);
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 6px 22px rgba(0, 0, 0, 0.45);
+  /* A dark theme can't show depth with shadow — it barely registers on a dark
+     surface. The hairline does the lifting, the shadow only grounds it. */
+  --shadow: 0 0 0 1px rgb(255 255 255 / 0.05), 0 1px 3px rgba(0, 0, 0, 0.4), 0 6px 22px rgba(0, 0, 0, 0.45);
 
   --chip-bg: #323232;
   --chip-text: #b9b8b4;
@@ -84,8 +89,9 @@ body.pond {
   --text: #17352f;
   --text-soft: #3f6159;
   --text-faint: #6b8a82;
-  --border: #d5e6e3;
-  --border-strong: #bad5d0;
+  /* pond is a tinted theme, so its edges carry the ink hue rather than neutral grey */
+  --border: rgb(23 53 47 / 0.10);
+  --border-strong: rgb(23 53 47 / 0.19);
   --hover: #dfecea;
   --track: #d3e5e1;
   --modal-backdrop: rgba(18, 44, 39, 0.38);
@@ -171,8 +177,8 @@ body.space {
   --text: #eef0f6;
   --text-soft: #a8adbd;
   --text-faint: #6e7488;
-  --border: #1a1b23;
-  --border-strong: #2c2e39;
+  --border: rgb(238 240 246 / 0.11);
+  --border-strong: rgb(238 240 246 / 0.18);
   --hover: #14151c;
   --track: #17181f;
   --modal-backdrop: rgba(0, 0, 0, 0.8);
@@ -276,7 +282,7 @@ html, body {
 .weekly-bar-fill {
   position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--neon-deep), var(--neon));
+  background: linear-gradient(90deg in oklch, var(--neon-deep), var(--neon));
   box-shadow: 0 0 14px var(--neon-glow);
   transition: width .9s cubic-bezier(.22,1,.36,1);
 }
@@ -439,8 +445,14 @@ html, body {
   animation: pop .25s ease;
 }
 body.dark .checkbox.weekly.checked::after { color: #08130c; }
-@keyframes pop { 0% { transform: scale(.3); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+/* The outgoing/incoming glyph softens through blur rather than snapping. */
+@keyframes pop {
+  0%   { transform: scale(.3);  filter: blur(4px); opacity: 0; }
+  60%  { transform: scale(1.25); filter: blur(0);  opacity: 1; }
+  100% { transform: scale(1);   filter: blur(0);  opacity: 1; }
+}
 
+.due-today-box .task-row { border-radius: calc(var(--box-r) - var(--box-pad)); }
 .task-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .weight-badge {
   flex-shrink: 0;
@@ -664,7 +676,7 @@ body.dark .checkbox.weekly.checked::after { color: #08130c; }
 }
 .milestone-fill {
   height: 100%; border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent-solid), var(--purple));
+  background: linear-gradient(90deg in oklch, var(--accent-solid), var(--purple));
   transition: width .45s cubic-bezier(.22,1,.36,1);
 }
 .milestone-sub {
@@ -679,7 +691,7 @@ body.dark .checkbox.weekly.checked::after { color: #08130c; }
 }
 .project-bar:hover { border-color: var(--c, var(--border-strong)); background: var(--hover); }
 .project-bar .milestone-fill {
-  background: linear-gradient(90deg, var(--c, var(--accent-solid)), var(--accent-solid));
+  background: linear-gradient(90deg in oklch, var(--c, var(--accent-solid)), var(--accent-solid));
 }
 
 .milestone-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
@@ -731,11 +743,11 @@ body.dark .checkbox.weekly.checked::after { color: #08130c; }
   transition: height .85s cubic-bezier(.34,1.56,.64,1);
 }
 .vbar-fill.weekly {
-  background: linear-gradient(0deg, var(--neon-deep), var(--neon));
+  background: linear-gradient(0deg in oklch, var(--neon-deep), var(--neon));
   box-shadow: 0 0 16px var(--neon-glow);
 }
 .vbar-fill.daily {
-  background: linear-gradient(0deg, var(--purple-deep), var(--purple));
+  background: linear-gradient(0deg in oklch, var(--purple-deep), var(--purple));
   box-shadow: 0 0 18px var(--purple-glow);
 }
 .vbar-fill.bump { animation: bump .55s ease; }
@@ -833,9 +845,12 @@ body.dark .archive-card[class*="tint-"] .arch-bar > .proj-fill {
   /* --text-faint measured 2.81:1 here in light; these are labels, not decoration */
   color: var(--chip-text); text-align: center; padding-bottom: 4px; font-weight: 600;
 }
+/* --cell-r / --cell-pad drive the nesting below: a pill inside this cell takes
+   the outer radius minus the padding, so the two curves stay concentric. */
 .cal-cell {
-  min-height: 92px; border: 1px solid var(--border); border-radius: 8px;
-  padding: 6px 7px; background: var(--bg-elev); cursor: pointer;
+  --cell-r: 8px; --cell-pad: 6px;
+  min-height: 92px; border: 1px solid var(--border); border-radius: var(--cell-r);
+  padding: var(--cell-pad) 7px; background: var(--bg-elev); cursor: pointer;
   display: flex; flex-direction: column; gap: 3px; overflow: hidden;
   transition: border-color .15s, transform .1s;
 }
@@ -866,7 +881,8 @@ body.dark .archive-card[class*="tint-"] .arch-bar > .proj-fill {
    themes darken it the way .cat-dot does — measured across all eight colours in
    all four themes. Uncategorised work falls back to the neutral chip. */
 .cal-pill {
-  font-size: 11.5px; line-height: 1.35; padding: 1px 5px; border-radius: 4px;
+  font-size: 11.5px; line-height: 1.35; padding: 1px 5px;
+  border-radius: calc(var(--cell-r, 8px) - var(--cell-pad, 6px));
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: var(--chip-bg); color: var(--chip-text);
   border-left: 2px solid transparent;
@@ -1072,8 +1088,10 @@ body.dark .checkbox.neon.checked::after { color: #08130c; }
 .btn-small { padding: 6px 12px !important; font-size: 12.5px !important; }
 
 /* due-today callout inside each category box */
+/* same relationship for the rows that sit inside the due-today / overdue callouts */
 .due-today-box {
-  border: 1px solid var(--purple); border-radius: 8px;
+  --box-r: 8px; --box-pad: 6px;
+  border: 1px solid var(--purple); border-radius: var(--box-r);
   background: rgba(139, 92, 246, .07);
   padding: 6px 8px 8px; margin-bottom: 6px;
 }

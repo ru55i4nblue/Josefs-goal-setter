@@ -31,4 +31,16 @@ for (const ic of ['icon.png', 'icon-180.png', 'icon-192.png', 'icon-512.png']) {
   fs.copyFileSync(path.join(root, 'build', ic), path.join(out, 'build', ic));
 }
 
-console.log('Assembled www/ (PWA build).');
+// Stamp the version in from the one place that holds it. The PWA has no Electron
+// to ask, and a hand-written copy here would be one more thing to forget at
+// release time.
+const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+const indexPath = path.join(out, 'index.html');
+const html = fs.readFileSync(indexPath, 'utf8');
+const marker = '<script src="model.js"></script>';
+if (!html.includes(marker)) throw new Error('build-web: version stamp anchor missing from index.html');
+fs.writeFileSync(indexPath,
+  html.replace(marker, `<script>window.__APP_VERSION=${JSON.stringify(version)};</script>
+  ${marker}`));
+
+console.log('Assembled www/ (PWA build) — version ' + version + '.');

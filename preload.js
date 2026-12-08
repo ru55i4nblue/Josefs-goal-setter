@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('goalAPI', {
   writeLog: (filename, content) => ipcRenderer.invoke('write-log', { filename, content }),
   openLogsFolder: () => ipcRenderer.invoke('open-logs-folder'),
   writeIcs: (filename, content) => ipcRenderer.invoke('write-ics', { filename, content }),
+  getVersion: () => ipcRenderer.invoke('app-version'),
   getAutostart: () => ipcRenderer.invoke('get-autostart'),
   setAutostart: (enabled) => ipcRenderer.invoke('set-autostart', enabled),
   // both sticky widgets share these, keyed by id ('all' | 'objective')

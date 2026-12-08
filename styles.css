@@ -1394,6 +1394,12 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px;
 }
 .account-signout { padding: 4px 0 !important; font-size: 12px; }
+/* Build number, bottom-left. --chip-text rather than a faint grey: it is small
+   and rarely looked at, which is exactly when it has to stay legible. */
+.app-version {
+  font-size: 10.5px; color: var(--chip-text); padding: 2px 10px 6px;
+  font-variant-numeric: tabular-nums; letter-spacing: .02em; user-select: text;
+}
 /* --chip-text, not --text-faint: this line reports whether sync is working, so
    it has to be readable rather than decorative */
 .sync-status {

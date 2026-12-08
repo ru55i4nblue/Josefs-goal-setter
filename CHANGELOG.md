@@ -7,7 +7,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+
+- **The version number now shows in the bottom-left corner**, under the sidebar
+  buttons, so you can tell at a glance which build you're looking at. It's
+  selectable, in case you ever need to quote it.
 
 ## [2.12.0] — 2026-12-08
 

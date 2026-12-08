@@ -97,6 +97,12 @@ ipcMain.handle('open-logs-folder', () => {
 });
 
 // Launch-at-login (Windows/macOS). Reflects/sets the OS startup item for this app.
+// Read package.json directly rather than app.getVersion(): that only reports the
+// app's version when Electron is launched with the app directory, and falls back
+// to Electron's own version otherwise — which is how this first shipped 31.7.7.
+const APP_VERSION = require('./package.json').version;
+ipcMain.handle('app-version', () => APP_VERSION);
+
 ipcMain.handle('get-autostart', () => app.getLoginItemSettings().openAtLogin);
 ipcMain.handle('set-autostart', (_e, enabled) => {
   app.setLoginItemSettings({ openAtLogin: !!enabled, openAsHidden: false });

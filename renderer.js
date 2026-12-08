@@ -1439,6 +1439,20 @@ function applyTheme() {
   const sel = $('#setTheme');
   if (sel) sel.value = t;
 }
+/* The version is read from package.json — through Electron on the desktop, and
+   from the stamp build-web.js writes into the PWA — so there is no third copy to
+   forget to bump at release. */
+function showAppVersion() {
+  const el = $('#appVersion');
+  if (!el) return;
+  const paint = (v) => { if (!v) return; el.textContent = 'v' + v; el.title = 'Goal Setter ' + v; };
+  if (window.goalAPI && window.goalAPI.getVersion) {
+    window.goalAPI.getVersion().then(paint).catch(() => paint(window.__APP_VERSION));
+  } else {
+    paint(window.__APP_VERSION);
+  }
+}
+
 function applyPlatformUI() {
   if (!window.goalAPI) {
     // whole cards where every control is desktop-only, individual controls where
@@ -1487,6 +1501,7 @@ rolloverIfNeeded();
 applyTheme();
 wire();
 applyPlatformUI();
+showAppVersion();
 render();
 setupSync();
 scheduleLogCheck();

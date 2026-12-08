@@ -258,6 +258,15 @@ npm run build:web         # just assemble www/
 node scripts/release-notes.js v2.7.0   # preview a release's notes
 ```
 
+**The version on screen comes from `package.json`, by two different routes.** The desktop
+reads it in main.js (`require('./package.json').version`) and hands it over on the
+`app-version` channel; the PWA has no Electron to ask, so `build-web.js` stamps
+`window.__APP_VERSION` into `www/index.html` as it assembles. `showAppVersion()` tries the
+IPC first and falls back to the stamp. **Do not use `app.getVersion()`** — it reports the
+app's version only when Electron is launched with the app directory and returns Electron's
+own version otherwise, which is how this first displayed "v31.7.7". There is no third copy
+to bump at release: `package.json` is the only place the number lives.
+
 **Two different packagers, and the difference bites.** `update.bat` runs
 `npm run package` (**electron-packager**), which ships the whole folder minus an ignore
 list. Releases run `npm run dist` / `dist:mac` (**electron-builder**), governed by the

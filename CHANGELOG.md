@@ -7,6 +7,16 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [2.15.1] — 2026-12-19
+
+### Fixed
+
+- **The theme gallery's colour previews were blank in the desktop app.** Each
+  preview collapsed to a hairline, so every theme looked identical. It showed
+  correctly in a browser, which is where it had been tested — the desktop app
+  runs an older engine whose default for the element differed. Pinned down so
+  it no longer depends on the engine.
+
 ## [2.15.0] — 2026-12-19
 
 ### Added
@@ -660,7 +670,8 @@ First public release. Windows installer and macOS disk images published from CI.
 - Recurring tasks showing as already completed when viewing a future day.
 - macOS CI builds failing while attempting to publish a release.
 
-[Unreleased]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.15.0...HEAD
+[Unreleased]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.15.1...HEAD
+[2.15.1]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.15.0...v2.15.1
 [2.15.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.13.0...v2.15.0
 [2.13.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.12.0...v2.13.0
 [2.12.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.11.0...v2.12.0

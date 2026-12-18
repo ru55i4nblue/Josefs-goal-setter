@@ -1852,14 +1852,21 @@ body[data-theme="bloom"] {
   border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow);
 }
 .theme-card {
-  display: flex; flex-direction: column; gap: 6px; padding: 6px; font: inherit; color: var(--text);
+  /* align-items explicitly: a <button> is a flex container here, and the UA
+     stylesheet's own value for one differs by Chromium version. Electron 31
+     resolved it to flex-start, which collapsed the preview below to its 2px of
+     border while a newer browser stretched it — so it looked right in testing
+     and blank in the shipped app. */
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 6px;
+  font: inherit; color: var(--text);
   background: transparent; border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; text-align: left;
 }
 .theme-card:hover { background: var(--hover); }
 .theme-card:focus-visible { outline: 2px solid var(--accent-solid); outline-offset: 1px; }
 .theme-card.active { border-color: var(--accent-solid); box-shadow: 0 0 0 1px var(--accent-solid); }
 .theme-prev {
-  position: relative; display: block; height: 44px; border: 1px solid; border-radius: 6px; overflow: hidden;
+  position: relative; display: block; width: 100%; box-sizing: border-box;
+  height: 44px; border: 1px solid; border-radius: 6px; overflow: hidden;
 }
 .theme-prev i { position: absolute; left: 0; top: 0; bottom: 0; width: 30%; }
 .theme-prev b { position: absolute; bottom: 8px; height: 8px; border-radius: 4px; }

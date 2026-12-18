@@ -12,7 +12,7 @@ macOS) that is also a PWA for phones, with optional live sync via Supabase.
 - **Project folder:** `C:\Users\ru55i\Documents\Claude Files\Goal Setter`
 - **GitHub:** https://github.com/ru55i4nblue/Josefs-goal-setter (public)
   - ⚠️ The repo was **renamed** from `goal-setter`; old URLs still redirect.
-- **Current version:** 2.13.0 (tag `v2.13.0`) · **save format v4**
+- **Current version:** 2.14.0 (tag `v2.14.0`) · **save format v4**
 - **Stack:** vanilla HTML/CSS/JS — no framework, no build step — wrapped in Electron.
 
 ## The idea

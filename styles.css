@@ -1841,3 +1841,28 @@ body[data-theme="bloom"] {
   --accent-solid-text: #ffffff;
 }
 /* GEN:themes-end */
+
+/* ===================== THEME GALLERY ===================== */
+.theme-gallery {
+  position: fixed; left: 230px; bottom: 12px; z-index: 60;
+  width: 308px; max-height: calc(100vh - 24px); overflow-y: auto;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+  padding: 10px; background: var(--bg-elev);
+  border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.theme-card {
+  display: flex; flex-direction: column; gap: 6px; padding: 6px; font: inherit; color: var(--text);
+  background: transparent; border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; text-align: left;
+}
+.theme-card:hover { background: var(--hover); }
+.theme-card:focus-visible { outline: 2px solid var(--accent-solid); outline-offset: 1px; }
+.theme-card.active { border-color: var(--accent-solid); box-shadow: 0 0 0 1px var(--accent-solid); }
+.theme-prev {
+  position: relative; display: block; height: 44px; border: 1px solid; border-radius: 6px; overflow: hidden;
+}
+.theme-prev i { position: absolute; left: 0; top: 0; bottom: 0; width: 30%; }
+.theme-prev b { position: absolute; bottom: 8px; height: 8px; border-radius: 4px; }
+.theme-prev b:nth-of-type(1) { left: 38%; width: 34%; }
+.theme-prev b:nth-of-type(2) { left: 38%; width: 18%; bottom: 20px; }
+.theme-name { font-size: 12px; font-weight: 600; }
+@media (max-width: 700px) { .theme-gallery { left: 12px; right: 12px; width: auto; } }

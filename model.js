@@ -128,6 +128,16 @@ const THEME_ICONS = { light: '☀️', dark: '🌙', pond: '🪷', space: '✦',
   ember: '🔥', tide: '🌊', moss: '🌿', clay: '🏺', dusk: '🌆', fern: '🍃', cherry: '🍒', saffron: '🌼', abyss: '🕳️', bloom: '🌸' };
 // Themes in the dark family wear `dark` as well as their own class, so every
 // existing body.dark rule applies and they only override what differs.
+// [background, surface, primary, accent] — only for the gallery previews
+const THEME_SWATCH = {
+  light: ['#ffffff', '#f7f7f5', '#8b5cf6', '#2bff88'], dark: ['#191919', '#202020', '#a78bfa', '#2bff88'],
+  pond: ['#eef5f5', '#f8fbfa', '#2f6b5f', '#5f9e46'], space: ['#000000', '#08080b', '#a78bfa', '#67e8f9'],
+  ember: ['#140e0a', '#221813', '#ff6a1a', '#ffc36b'], tide: ['#edf5f7', '#ffffff', '#1f5ad8', '#2ec5b6'],
+  moss: ['#0f1511', '#1a241c', '#a4e360', '#f2d466'], clay: ['#f8f1e7', '#fffcf7', '#c3410d', '#2f6d5e'],
+  dusk: ['#15112a', '#221a3f', '#9278ff', '#ff7eb7'], fern: ['#edf7ef', '#fcfefb', '#0b7952', '#93eac0'],
+  cherry: ['#170b0f', '#27141a', '#ff3356', '#ffb3bf'], saffron: ['#fff8e5', '#fefdf8', '#eca400', '#2b3991'],
+  abyss: ['#07111b', '#0d1d2c', '#21c7ed', '#ff8a78'], bloom: ['#fff1f6', '#ffffff', '#d92a75', '#ff9b43'],
+};
 const DARK_FAMILY = ['dark', 'space', 'ember', 'moss', 'dusk', 'cherry', 'abyss'];
 const themeId = (t) => (THEMES.some(([id]) => id === t) ? t : 'light');
 const themeLabel = (t) => (THEMES.find(([id]) => id === themeId(t)) || THEMES[0])[1];

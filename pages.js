@@ -1280,11 +1280,27 @@ function wire() {
   $('#menuToggle').onclick = () => document.body.classList.toggle('sidebar-open');
   $('#sidebarBackdrop').onclick = () => document.body.classList.remove('sidebar-open');
 
-  $('#themeToggle').onclick = () => {
-    const i = THEMES.findIndex(([id]) => id === themeId(state.theme));
-    state.theme = THEMES[(i + 1) % THEMES.length][0];
-    save(); applyTheme(); pushWidget();
+  /* theme gallery: a popover of previews instead of cycling one button */
+  const gallery = $('#themeGallery');
+  const themeBtn = $('#themeToggle');
+  THEMES.forEach(([id, label]) => {
+    const [bg, sf, pr, ac] = THEME_SWATCH[id];
+    const c = document.createElement('button');
+    c.type = 'button'; c.className = 'theme-card'; c.dataset.theme = id;
+    c.setAttribute('role', 'menuitemradio');
+    c.innerHTML = `<span class="theme-prev" style="background:${bg};border-color:${sf}"><i style="background:${sf}"></i><b style="background:${pr}"></b><b style="background:${ac}"></b></span><span class="theme-name"></span>`;
+    c.querySelector('.theme-name').textContent = `${THEME_ICONS[id]} ${label}`;
+    c.onclick = () => { state.theme = id; save(); applyTheme(); pushWidget(); };
+    gallery.appendChild(c);
+  });
+  const setGallery = (open) => {
+    gallery.classList.toggle('hidden', !open);
+    themeBtn.setAttribute('aria-expanded', open);
+    if (open) { const a = gallery.querySelector('.active'); if (a) a.scrollIntoView({ block: 'nearest' }); }
   };
+  themeBtn.onclick = (e) => { e.stopPropagation(); setGallery(gallery.classList.contains('hidden')); };
+  document.addEventListener('click', (e) => { if (!gallery.contains(e.target)) setGallery(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !gallery.classList.contains('hidden')) { setGallery(false); themeBtn.focus(); } });
   $('#setTheme').onchange = (e) => {
     state.theme = themeId(e.target.value);
     save(); applyTheme(); pushWidget();

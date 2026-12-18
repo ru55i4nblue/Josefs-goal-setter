@@ -7,9 +7,14 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-## [2.14.0] — 2026-12-18
+## [2.15.0] — 2026-12-19
 
 ### Added
+
+- **A theme gallery.** The theme button now opens a grid of all fourteen
+  themes with a colour preview of each, instead of cycling through them one
+  click at a time. Picking one applies it straight away; the Settings dropdown
+  still works the same way.
 
 - **Ten new colour themes:** Ember, Tide, Moss, Clay, Dusk, Fern, Cherry, Saffron,
   Abyss and Bloom. They appear in the theme picker alongside the existing ones,
@@ -655,8 +660,8 @@ First public release. Windows installer and macOS disk images published from CI.
 - Recurring tasks showing as already completed when viewing a future day.
 - macOS CI builds failing while attempting to publish a release.
 
-[Unreleased]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.14.0...HEAD
-[2.14.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.13.0...v2.14.0
+[Unreleased]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.15.0...HEAD
+[2.15.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.13.0...v2.15.0
 [2.13.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.12.0...v2.13.0
 [2.12.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.11.0...v2.12.0
 [2.11.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.10.0...v2.11.0

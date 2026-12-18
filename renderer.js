@@ -1433,10 +1433,14 @@ function applyTheme() {
   document.body.dataset.theme = t;
   const btn = $('#themeToggle');
   if (btn) {
-    const next = THEMES[(THEMES.findIndex(([id]) => id === t) + 1) % THEMES.length];
     btn.textContent = `${THEME_ICONS[t]} Theme: ${themeLabel(t)}`;
-    btn.title = `Switch to ${themeLabel(next[0])}`;
+    btn.title = 'Choose a theme';
   }
+  document.querySelectorAll('#themeGallery .theme-card').forEach((c) => {
+    const on = c.dataset.theme === t;
+    c.classList.toggle('active', on);
+    c.setAttribute('aria-checked', on);
+  });
   const sel = $('#setTheme');
   if (sel) sel.value = t;
 }

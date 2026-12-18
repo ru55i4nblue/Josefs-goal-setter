@@ -101,7 +101,19 @@ function splice(file, body) {
   else s = s.replace(/\s*$/, '\n') + '\n' + blk + '\n';
   fs.writeFileSync(file, s);
 }
+// The gallery previews need [background, surface, primary, accent] per theme.
+// They come from the same table as the themes themselves: a hand-kept copy in
+// model.js would drift the moment a palette is regenerated, and a missing entry
+// used to throw inside wire(), which runs before render() — a boot failure, not
+// a missing preview.
+function swatchBlock() {
+  const rows = P.map(([id, , , bg, sf, pr, ac]) =>
+    `  ${id}: ['${bg.toLowerCase()}', '${sf.toLowerCase()}', '${pr.toLowerCase()}', '${ac.toLowerCase()}'],`);
+  return 'const THEME_SWATCH_GEN = {\n' + rows.join('\n') + '\n};';
+}
+
 const ks = P.map(tokens);
 splice('styles.css', '/* Palette themes: Ember, Tide, Moss, Clay, Dusk, Fern, Cherry, Saffron, Abyss, Bloom.\n   Dark ones also wear body.dark (see DARK_FAMILY in model.js). */\n' + ks.map(mainBlock).join('\n'));
 splice('widget.css', ks.map(widgetBlock).join('\n'));
+splice('model.js', swatchBlock());
 ks.forEach((k) => console.log(k.id, 'accText', cr(k.accText, k.T.bg).toFixed(1), 'solid', cr(k.solidText, k.solid).toFixed(1), 'chip', cr(k.chipText, k.chipBg).toFixed(1), 'text', cr(k.T.tx, k.T.bg).toFixed(1)));

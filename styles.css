@@ -1845,7 +1845,8 @@ body[data-theme="bloom"] {
 /* ===================== THEME GALLERY ===================== */
 .theme-gallery {
   position: fixed; left: 230px; bottom: 12px; z-index: 60;
-  width: 308px; max-height: calc(100vh - 24px); overflow-y: auto;
+  /* dvh, not vh: this ships as an iOS PWA, where vh ignores the browser chrome */
+  width: 308px; max-height: calc(100dvh - 24px); overflow-y: auto;
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
   padding: 10px; background: var(--bg-elev);
   border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -1864,5 +1865,6 @@ body[data-theme="bloom"] {
 .theme-prev b { position: absolute; bottom: 8px; height: 8px; border-radius: 4px; }
 .theme-prev b:nth-of-type(1) { left: 38%; width: 34%; }
 .theme-prev b:nth-of-type(2) { left: 38%; width: 18%; bottom: 20px; }
+.theme-prev-none { background: var(--track); border-color: var(--border); }
 .theme-name { font-size: 12px; font-weight: 600; }
 @media (max-width: 700px) { .theme-gallery { left: 12px; right: 12px; width: auto; } }

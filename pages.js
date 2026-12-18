@@ -1284,11 +1284,14 @@ function wire() {
   const gallery = $('#themeGallery');
   const themeBtn = $('#themeToggle');
   THEMES.forEach(([id, label]) => {
-    const [bg, sf, pr, ac] = THEME_SWATCH[id];
+    // no swatch is a missing preview, never a thrown error inside wire()
+    const [bg, sf, pr, ac] = themeSwatch(id) || [];
     const c = document.createElement('button');
     c.type = 'button'; c.className = 'theme-card'; c.dataset.theme = id;
     c.setAttribute('role', 'menuitemradio');
-    c.innerHTML = `<span class="theme-prev" style="background:${bg};border-color:${sf}"><i style="background:${sf}"></i><b style="background:${pr}"></b><b style="background:${ac}"></b></span><span class="theme-name"></span>`;
+    c.innerHTML = bg
+      ? `<span class="theme-prev" style="background:${bg};border-color:${sf}"><i style="background:${sf}"></i><b style="background:${pr}"></b><b style="background:${ac}"></b></span><span class="theme-name"></span>`
+      : '<span class="theme-prev theme-prev-none"></span><span class="theme-name"></span>';
     c.querySelector('.theme-name').textContent = `${THEME_ICONS[id]} ${label}`;
     c.onclick = () => { state.theme = id; save(); applyTheme(); pushWidget(); };
     gallery.appendChild(c);

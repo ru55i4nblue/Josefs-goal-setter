@@ -81,9 +81,10 @@ function buildSection(sec) {
 
 function applyData(d) {
   // space is a dark-family theme — it wears `dark` too, then overrides
-  document.body.classList.toggle('dark', d.theme === 'dark' || d.theme === 'space');
+  document.body.classList.toggle('dark', ['dark', 'space', 'ember', 'moss', 'dusk', 'cherry', 'abyss'].includes(d.theme));
   document.body.classList.toggle('pond', d.theme === 'pond');
   document.body.classList.toggle('space', d.theme === 'space');
+  document.body.dataset.theme = d.theme || 'light';
   const host = $('#sections');
   host.innerHTML = '';
   (d.sections || []).forEach((sec) => host.appendChild(buildSection(sec)));

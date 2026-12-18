@@ -109,6 +109,116 @@ function tmSection(label, rows, urgent) {
 }
 
 /* ============================================================
+   Dashboard — the home page
+   ------------------------------------------------------------
+   Read-only overview. Every panel is filled by an existing model helper (see
+   dashboardNow / upcomingDays in model.js for the two new compositions); nothing
+   here keeps state of its own. Ticking a row and the pencil reuse the same
+   toggleTask / openEditModal as every other page.
+   ============================================================ */
+function dashRow(t, due, project) {
+  const cat = getCat(t.categoryId) || { name: '?', color: 'gray' };
+  const row = el('div', 'tm-row' + (t.done ? ' done' : ''));
+  const box = el('div', `checkbox ${cat.color}` + (t.done ? ' checked' : ''));
+  box.onclick = () => toggleTask(t.id);
+  row.appendChild(box);
+
+  const main = el('div', 'task-main');
+  const name = el('div', 'task-name');
+  name.textContent = t.title;
+  main.appendChild(name);
+  const meta = el('div', 'tm-meta');
+  const tk = todayKey();
+  // A sub-task is labelled with its project; everything else with its category.
+  meta.innerHTML = (project
+      ? `<span class="tm-cat ${cat.color} dash-proj">↳ ${escapeHtml(project.name)}</span>`
+      : `<span class="tm-cat ${cat.color}">${escapeHtml(cat.name)}</span>`)
+    + (t.recurring ? `<span class="recur-badge">${escapeHtml(recurLabel(t))}</span>` : '')
+    + `<span class="tm-due${due < tk ? ' overdue' : ' today'}">${escapeHtml(dueLabel(due))}</span>`;
+  main.appendChild(meta);
+  row.appendChild(main);
+
+  const badge = el('span', 'weight-badge w' + t.weight);
+  badge.textContent = '×' + t.weight;
+  row.appendChild(badge);
+  const edit = el('button', 'row-edit');
+  edit.textContent = '✎'; edit.title = 'Edit';
+  edit.onclick = () => openEditModal(t.id);
+  row.appendChild(edit);
+  return row;
+}
+
+function renderDashboard() {
+  const host = $('#page-dashboard');
+  if (!host || host.classList.contains('hidden')) return;
+
+  // Where I stand — same numbers, same helpers as the Taskmaster side column.
+  const range = weekRangeOf();
+  const w = progressForRange(range.from, range.to, true);
+  const overdue = overdueTasks();
+  renderClearIndicator(overdue, ['#dashClear', '#dashClearIcon', '#dashClearText']);
+  $('#dashWeekRange').textContent = `${shortDate(range.from)} – ${shortDate(range.to)}`;
+  $('#dashWeekPct').textContent = Math.round(w.pct) + '%';
+  $('#dashWeekFill').style.width = w.pct + '%';
+  $('#dashWeekMeta').textContent = w.total
+    ? `${w.done}/${w.total} weight${overdue.length ? ` · ${overdue.length} overdue` : ''}`
+    : 'add dated tasks to begin';
+
+  // Now — overdue, then due today; sub-tasks included and labelled.
+  const now = dashboardNow();
+  const nowHost = $('#dashNow');
+  nowHost.innerHTML = '';
+  const section = (label, rows) => {
+    const wrap = el('div', 'tm-section urgent');
+    const head = el('div', 'tm-head');
+    head.innerHTML = `<span>${escapeHtml(label)}</span><span class="tm-count">${rows.length}</span>`;
+    wrap.appendChild(head);
+    rows.forEach((r) => wrap.appendChild(dashRow(r.t, r.due, r.project)));
+    nowHost.appendChild(wrap);
+  };
+  if (now.overdue.length) section('Overdue', now.overdue);
+  if (now.dueToday.length) section('Due today', now.dueToday);
+  if (!now.overdue.length && !now.dueToday.length) {
+    nowHost.innerHTML = '<div class="empty-hint">Nothing overdue or due today.</div>';
+  }
+
+  // Projects and milestones — the very renderers the Taskmaster column uses.
+  renderProjectBars($('#dashProjects'));
+  renderMilestones($('#dashMilestones'));
+  if (!(state.projects || []).length && !(state.settings.milestones || []).length) {
+    $('#dashProjects').innerHTML = '<div class="empty-hint">No projects or milestones yet.</div>';
+  }
+
+  // Next seven days.
+  const nextHost = $('#dashNext');
+  nextHost.innerHTML = '';
+  upcomingDays().forEach(({ key, tasks, projects }) => {
+    const day = el('div', 'dash-day' + (tasks.length || projects.length ? '' : ' empty'));
+    const head = el('button', 'dash-day-head');
+    head.type = 'button';
+    head.textContent = `${prettyDate(key)} · ${relativeDue(key)}`;
+    head.title = 'Open this day in the calendar';
+    head.onclick = () => { showPage('calendar'); openDayModal(key); };
+    day.appendChild(head);
+    projects.forEach((p) => {
+      const b = el('button', 'dash-item dash-item-proj');
+      b.type = 'button';
+      b.textContent = `◎ ${p.name} — deadline`;
+      b.onclick = () => openProject(p.id);
+      day.appendChild(b);
+    });
+    tasks.forEach((t) => {
+      const b = el('button', 'dash-item');
+      b.type = 'button';
+      b.textContent = t.title + (t.recurring ? ' ' + recurLabel(t) : '');
+      b.onclick = () => openEditModal(t.id);
+      day.appendChild(b);
+    });
+    nextHost.appendChild(day);
+  });
+}
+
+/* ============================================================
    Create page — category manager
    ============================================================ */
 function renderCatManager() {

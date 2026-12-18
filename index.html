@@ -34,7 +34,10 @@
     <aside class="sidebar">
       <div class="sidebar-title">Goal&nbsp;Setter</div>
       <nav class="nav">
-        <button class="nav-item active" data-page="taskmaster">
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-ico">▣</span> Dashboard
+        </button>
+        <button class="nav-item" data-page="taskmaster">
           <span class="nav-ico">◈</span> Taskmaster
         </button>
         <button class="nav-item" data-page="bigpicture">
@@ -69,8 +72,45 @@
       <div id="appVersion" class="app-version"></div>
     </aside>
 
-    <!-- ===================== TASKMASTER (main) ===================== -->
-    <main id="page-taskmaster" class="page page-today">
+    <!-- ===================== DASHBOARD (home) =====================
+         Read-only overview; every panel is filled from model helpers by
+         renderDashboard(). Detail and editing stay on the other pages. -->
+    <main id="page-dashboard" class="page page-dashboard">
+      <h1 class="archive-title">Dashboard</h1>
+      <div class="dash-grid">
+        <section class="dash-panel dash-standing">
+          <h2 class="dash-h">Where I stand</h2>
+          <div id="dashClear" class="clear-indicator">
+            <span id="dashClearIcon" class="clear-icon">✓</span>
+            <span id="dashClearText" class="clear-text">Up to date</span>
+          </div>
+          <div class="milestone dash-week">
+            <div class="milestone-head">
+              <span class="milestone-name">This week <span id="dashWeekRange" class="week-range"></span></span>
+              <span id="dashWeekPct" class="milestone-pct">0%</span>
+            </div>
+            <div class="milestone-track"><div id="dashWeekFill" class="milestone-fill"></div></div>
+            <div id="dashWeekMeta" class="milestone-sub"></div>
+          </div>
+        </section>
+        <section class="dash-panel dash-now">
+          <h2 class="dash-h">Now</h2>
+          <div id="dashNow"></div>
+        </section>
+        <section class="dash-panel dash-tracked">
+          <h2 class="dash-h">Projects &amp; milestones</h2>
+          <div id="dashProjects" class="milestone-bars"></div>
+          <div id="dashMilestones" class="milestone-bars"></div>
+        </section>
+        <section class="dash-panel dash-next">
+          <h2 class="dash-h">Next seven days</h2>
+          <div id="dashNext"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===================== TASKMASTER ===================== -->
+    <main id="page-taskmaster" class="page page-today hidden">
       <section class="lists-col">
         <div class="tm-toolbar">
           <div class="view-switch">

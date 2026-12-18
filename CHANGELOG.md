@@ -7,7 +7,17 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+
+- **A Dashboard is now the home page.** One screen shows where you stand (the
+  overdue indicator and this week's weighted progress), what needs doing now
+  (overdue, then due today), your projects and milestones as progress bars, and
+  the next seven days. It reads the same figures as the Taskmaster side column,
+  and the existing pages stay for detail and editing.
+- **Overdue sub-tasks are now listed.** They already counted towards the overdue
+  indicator but were hidden from every task list, since a project stands in for
+  its sub-tasks. The Dashboard's Now list includes them, labelled with their
+  project, so the list always adds up to the number beside it.
 
 ## [2.13.0] — 2026-12-08
 

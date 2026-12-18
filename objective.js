@@ -109,9 +109,10 @@ function stepList(t) {
 }
 
 function applyData(d) {
-  document.body.classList.toggle('dark', d.theme === 'dark' || d.theme === 'space');
+  document.body.classList.toggle('dark', ['dark', 'space', 'ember', 'moss', 'dusk', 'cherry', 'abyss'].includes(d.theme));
   document.body.classList.toggle('pond', d.theme === 'pond');
   document.body.classList.toggle('space', d.theme === 'space');
+  document.body.dataset.theme = d.theme || 'light';
 
   // the project's category colour drives --c, which the fill and the card's
   // edge read from; text keeps its own tokens, since a fill colour used as text

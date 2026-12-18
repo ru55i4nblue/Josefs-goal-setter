@@ -868,3 +868,38 @@ function compareDue(a, b) {
   if (db) return 1;
   return 0;
 }
+
+/* ---------- dashboard helpers ----------
+   The dashboard owns no state; these only compose the helpers above. */
+
+/* What needs doing now: overdue, then due today. Unlike every task list, this
+   deliberately INCLUDES sub-tasks — a project stands in for its sub-tasks
+   elsewhere, but overdueTasks() counts them towards the overdue indicator, so a
+   list that hid them could never account for the number beside it. The overdue
+   half is overdueTasks() itself, which keeps list and indicator in agreement by
+   construction. Each row carries its project (or null) so a sub-task can be
+   labelled with where it lives. */
+function dashboardNow(dateKey = todayKey()) {
+  const byDueThenWeight = (a, b) =>
+    dueDateOf(a).localeCompare(dueDateOf(b)) || b.weight - a.weight;
+  const row = (t) => ({ t, due: dueDateOf(t), project: isSubtask(t) ? getProject(t.parentId) || null : null });
+  const overdue = overdueTasks(dateKey).slice().sort(byDueThenWeight);
+  const dueToday = state.tasks
+    .filter((t) => !t.done && hasDate(t) && catHasWeight(t.categoryId) && dueDateOf(t) === dateKey)
+    .sort(byDueThenWeight);
+  return { overdue: overdue.map(row), dueToday: dueToday.map(row) };
+}
+
+/* The seven days after today, each with what the calendar would show for it.
+   Top-level only, like the calendar: a project lands on its deadline as a
+   marker, so its sub-tasks aren't repeated underneath it. */
+function upcomingDays(dateKey = todayKey(), n = 7) {
+  return Array.from({ length: n }, (_, i) => {
+    const key = addDays(dateKey, i + 1);
+    return {
+      key,
+      tasks: calendarTasksFor(key).filter((t) => !t.done),
+      projects: calendarProjectsFor(key)
+    };
+  });
+}

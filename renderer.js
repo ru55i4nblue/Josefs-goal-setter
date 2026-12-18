@@ -418,6 +418,7 @@ function recurLabel(t) {
 function render() {
   renderTaskArea();
   renderBars();
+  renderDashboard();
   pushWidget();
 }
 
@@ -938,8 +939,7 @@ function renderBars() {
 
 // Projects sit in the bars column alongside the milestones — same card shape, so
 // the column reads as one list of things being tracked rather than two.
-function renderProjectBars() {
-  const host = $('#projectBars');
+function renderProjectBars(host = $('#projectBars')) {
   if (!host) return;
   host.innerHTML = '';
   (state.projects || []).forEach((p) => {
@@ -974,12 +974,13 @@ function renderProjectBars() {
 
 // "Are we straight?" answered before any percentage. Undated work is a someday
 // pile and never counts against being up to date.
-function renderClearIndicator(overdue = overdueTasks()) {
-  const box = $('#clearIndicator');
+function renderClearIndicator(overdue = overdueTasks(), ids = ['#clearIndicator', '#clearIcon', '#clearText']) {
+  const [box, icon, text] = ids.map((id) => $(id));
+  if (!box) return;
   const behind = overdue.length > 0;
   box.classList.toggle('behind', behind);
-  $('#clearIcon').textContent = behind ? '!' : '✓';
-  $('#clearText').textContent = behind
+  icon.textContent = behind ? '!' : '✓';
+  text.textContent = behind
     ? `${overdue.length} overdue · ${sumWeight(overdue)} weight`
     : 'Up to date';
   box.title = behind
@@ -987,8 +988,8 @@ function renderClearIndicator(overdue = overdueTasks()) {
     : 'Nothing is past its deliver-by date';
 }
 
-function renderMilestones() {
-  const host = $('#milestoneBars');
+function renderMilestones(host = $('#milestoneBars')) {
+  if (!host) return;
   host.innerHTML = '';
   const list = (state.settings.milestones || []);
   list.forEach((m) => {
@@ -1473,14 +1474,15 @@ function setStartupLabel(on) {
   $('#startupToggle').textContent = '⏻ Launch at startup: ' + (on ? 'on' : 'off');
 }
 
-let currentPage = 'taskmaster';
-const PAGES = ['taskmaster', 'bigpicture', 'create', 'calendar', 'archives', 'settings'];
+let currentPage = 'dashboard';
+const PAGES = ['dashboard', 'taskmaster', 'bigpicture', 'create', 'calendar', 'archives', 'settings'];
 function showPage(page) {
   currentPage = page;
   PAGES.forEach((p) => $('#page-' + p).classList.toggle('hidden', p !== page));
   document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
   if (page === 'archives') renderArchive();
   if (page === 'calendar') renderCalendar();
+  if (page === 'dashboard') renderDashboard();
   if (page === 'taskmaster') renderTaskArea();
   if (page === 'create') { renderCatManager(); fillCategorySelect($('#cCategory'), defaultCatId()); }
   if (page === 'settings') renderSettings();

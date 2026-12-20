@@ -185,6 +185,29 @@ const CALENDAR_FILTERS = ['all', 'oneoffs'];
 // bounds the scan in outstandingInstance().
 const RECUR_OVERDUE_CAP = 90;
 
+// ---- logged metrics -------------------------------------------------------
+// A metric is a thing the user records by hand, one value per day; `logs` holds
+// those values. Charts read nothing else, so a metric's kind decides its input
+// control, its clamping and which aggregations make sense for it.
+//   number   free value with a unit (kg, pages)
+//   scale    bounded rating, default 1-10
+//   bool     done / not done, stored 1 or 0
+//   duration minutes, entered as minutes
+//   count    non-negative whole number (reps, sessions)
+// Declared up here with the other constants because migrate() reads them — a
+// const sitting below its reader is what caused the v4 data-loss incident.
+const METRIC_KINDS = ['number', 'scale', 'bool', 'duration', 'count'];
+const METRIC_NAME_MAX = 48;
+const METRIC_UNIT_MAX = 12;
+const SCALE_FLOOR = 1;
+const SCALE_CEIL = 10;
+// Metrics borrow the category palette so charts match the rest of the app.
+const METRIC_COLORS = ['blue', 'cyan', 'green', 'amber', 'red', 'purple', 'gray'];
+// Logs are the only data here with no natural ceiling: one metric logged daily
+// is 365 rows a year, and the whole state is one JSON blob that syncs on every
+// save. Three years is far more history than any chart range offers.
+const LOG_HISTORY_DAYS = 1095;
+
 function weekKeyFromKey(key) {
   const [y, m, d] = key.split('-').map(Number);
   return weekKey(new Date(y, m - 1, d));
@@ -279,6 +302,8 @@ function defaultState() {
     archive: [],        // completed tasks from custom categories
     deleted: [],        // recently deleted tasks, newest first (pruned after 30 days)
     projectArchive: [], // finished projects, each carrying its own sub-tasks
+    metrics: [],        // things the user logs by hand; see METRIC_KINDS
+    logs: [],           // [{id, metricId, date, value, note}] — one per metric per day
     dailyArchive: [],   // [{date, tasks:[snapshot]}]
     weeklyArchive: [],  // [{week, tasks:[snapshot]}]
     dayOrders: {},      // { 'YYYY-MM-DD': { taskId: index } } — per-day manual order
@@ -370,6 +395,62 @@ function migrate(s) {
     Math.min(OBJECTIVE_MAX, Math.round(Number(s.settings.objectiveCount)) || 4));
   if (!PROJECT_SORTS.includes(s.settings.projectSort)) s.settings.projectSort = 'manual';
   if (!CALENDAR_FILTERS.includes(s.settings.calendarFilter)) s.settings.calendarFilter = 'all';
+
+  // ---- metrics and their logs ----
+  // Same hardening as tasks and archive above: a damaged save or a foreign sync
+  // payload must not be able to throw in here, because a migrate() throw blocks
+  // every save and would lock the app read-only.
+  if (!Array.isArray(s.metrics)) s.metrics = [];
+  if (!Array.isArray(s.logs)) s.logs = [];
+  const seenMetric = new Set();
+  s.metrics = s.metrics.filter(isRecord).filter((m) => {
+    if (typeof m.id !== 'string' || !m.id || seenMetric.has(m.id)) return false;
+    seenMetric.add(m.id);
+    return true;
+  }).map((m, i) => {
+    m.name = String(m.name == null ? '' : m.name).slice(0, METRIC_NAME_MAX).trim() || 'Metric';
+    if (!METRIC_KINDS.includes(m.kind)) m.kind = 'number';
+    m.unit = String(m.unit == null ? '' : m.unit).slice(0, METRIC_UNIT_MAX);
+    if (!METRIC_COLORS.includes(m.color)) m.color = METRIC_COLORS[i % METRIC_COLORS.length];
+    // A scale needs a sane window; everything else is free unless bounds were set.
+    // Read a bound as a number only when one is really there: Number(null) is 0
+    // and Number('') is 0, so a plain Number.isFinite() test turns "no bound"
+    // into "bound of zero" on the SECOND migrate, and clampMetric would then
+    // floor every future reading to 0. migrate() runs on every load, so that
+    // silently flattens the whole history on the next launch.
+    const bound = (v) => (v === null || v === undefined || v === '' || Number.isNaN(Number(v))
+      || !Number.isFinite(Number(v))) ? null : Number(v);
+    if (m.kind === 'scale') {
+      m.min = bound(m.min) === null ? SCALE_FLOOR : bound(m.min);
+      m.max = bound(m.max) === null ? SCALE_CEIL : bound(m.max);
+      if (m.max <= m.min) { m.min = SCALE_FLOOR; m.max = SCALE_CEIL; }
+    } else {
+      m.min = bound(m.min);
+      m.max = bound(m.max);
+    }
+    if (typeof m.target !== 'number' || !Number.isFinite(m.target)) m.target = null;
+    if (typeof m.archived !== 'boolean') m.archived = false;
+    if (typeof m.order !== 'number') m.order = i;
+    return m;
+  });
+  // One entry per metric per day. Later entries win, so a sync that merged two
+  // edits of the same day collapses to the newer value rather than charting
+  // both. Orphans (metric deleted) are kept: deleting a metric should not be
+  // what destroys the history, and every reader skips ids it cannot resolve.
+  const byDay = new Map();
+  s.logs = s.logs.filter(isRecord).filter((l) => {
+    if (typeof l.metricId !== 'string' || !l.metricId) return false;
+    if (typeof l.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(l.date)) return false;
+    const v = Number(l.value);
+    if (!Number.isFinite(v)) return false;
+    l.value = v;
+    if (typeof l.id !== 'string' || !l.id) l.id = uid();
+    l.note = typeof l.note === 'string' ? l.note : '';
+    byDay.set(l.metricId + '|' + l.date, l);
+    return true;
+  }).filter((l) => byDay.get(l.metricId + '|' + l.date) === l);
+  const logFloor = addDays(todayKey(), -LOG_HISTORY_DAYS);
+  s.logs = s.logs.filter((l) => l.date >= logFloor).sort((a2, b2) => a2.date < b2.date ? -1 : 1);
 
   // Seed the recurring "cleared through" marker for saves written before it
   // existed, so an already-completed task doesn't resurface its whole backlog.
@@ -521,6 +602,86 @@ const isSubtask = (t) => !!t.parentId;
 const topLevelTasks = (list = state.tasks) => list.filter((t) => !isSubtask(t));
 
 function getProject(id) { return (state.projects || []).find((p) => p.id === id); }
+
+/* ---------- logged metrics ---------- */
+function getMetric(id) { return (state.metrics || []).find((m) => m.id === id); }
+function activeMetrics() {
+  return (state.metrics || []).filter((m) => !m.archived).sort((a, b) => a.order - b.order);
+}
+// What a metric's value may be. Returns null for "no reading", which is not the
+// same as zero: a day you did not log is a gap in the line, a day you logged 0
+// is a point at zero.
+function clampMetric(metric, raw) {
+  if (raw === '' || raw == null) return null;
+  let v = Number(raw);
+  if (!Number.isFinite(v)) return null;
+  if (metric.kind === 'bool') return v ? 1 : 0;
+  if (metric.kind === 'count') v = Math.max(0, Math.round(v));
+  if (metric.kind === 'duration') v = Math.max(0, v);
+  if (typeof metric.min === 'number') v = Math.max(metric.min, v);
+  if (typeof metric.max === 'number') v = Math.min(metric.max, v);
+  return v;
+}
+function logOf(metricId, date) {
+  return (state.logs || []).find((l) => l.metricId === metricId && l.date === date);
+}
+function logValue(metricId, date) {
+  const l = logOf(metricId, date);
+  return l ? l.value : null;
+}
+// Upsert. A null value clears the day rather than storing a zero.
+function setLog(metricId, date, raw, note) {
+  const metric = getMetric(metricId);
+  if (!metric) return null;
+  const v = clampMetric(metric, raw);
+  const existing = logOf(metricId, date);
+  if (v === null) {
+    if (existing) state.logs = state.logs.filter((l) => l !== existing);
+    return null;
+  }
+  if (existing) {
+    existing.value = v;
+    if (note !== undefined) existing.note = String(note || '');
+    return existing;
+  }
+  const entry = { id: uid(), metricId, date, value: v, note: String(note || '') };
+  state.logs.push(entry);
+  state.logs.sort((a, b) => a.date < b.date ? -1 : 1);
+  return entry;
+}
+// A dense day-by-day series, oldest first, with null where nothing was logged —
+// charts need the gaps to be visible rather than silently closed up.
+function metricSeries(metricId, days, endKey = todayKey()) {
+  const out = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const date = addDays(endKey, -i);
+    out.push({ date, value: logValue(metricId, date) });
+  }
+  return out;
+}
+function metricAgg(metricId, days, agg = 'avg', endKey = todayKey()) {
+  const vals = metricSeries(metricId, days, endKey)
+    .map((p) => p.value).filter((v) => v !== null);
+  if (!vals.length) return null;
+  if (agg === 'sum') return vals.reduce((a, b) => a + b, 0);
+  if (agg === 'min') return Math.min(...vals);
+  if (agg === 'max') return Math.max(...vals);
+  if (agg === 'last') return vals[vals.length - 1];
+  if (agg === 'count') return vals.length;
+  return vals.reduce((a, b) => a + b, 0) / vals.length;
+}
+// Consecutive days up to today with a reading. Today not yet logged does not
+// break the run — the day is not over — so the count starts at yesterday.
+function metricStreak(metricId, endKey = todayKey()) {
+  let n = 0;
+  let date = endKey;
+  if (logValue(metricId, date) === null) date = addDays(date, -1);
+  while (logValue(metricId, date) !== null) { n++; date = addDays(date, -1); }
+  return n;
+}
+function loggedDayCount(metricId, days, endKey = todayKey()) {
+  return metricSeries(metricId, days, endKey).filter((p) => p.value !== null).length;
+}
 /* Projects pinned above a category's tasks, soonest deadline first. Taskmaster is
    the "what now" view, so a project's date leads here regardless of the Big
    Picture's own ordering; undated projects sink, and ties fall back to manual

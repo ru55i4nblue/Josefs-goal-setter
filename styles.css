@@ -1672,7 +1672,6 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
 }
 .ch-card { display: flex; flex-direction: column; min-width: 0; }
-.ch-lg { grid-column: span 2; }
 .ch-head { display: flex; align-items: center; gap: 8px; }
 .ch-head .dash-h { margin-bottom: 0; }
 .ch-edit {
@@ -2003,19 +2002,26 @@ body.side-collapsed .theme-gallery { left: 64px; }
 .dash-grid {
   gap: 10px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* No panel is wider than a quarter except the project wall: a chart given
+     half the page stretches its plot area and says no more for it. */
   grid-template-areas:
-    "standing ratings  ratings  now"
-    "habits   habits   projects projects"
-    "next     next     projects projects";
+    "standing ratings  habits   now"
+    "projects projects projects next";
 }
 .dash-kpis { margin-bottom: 10px; }
 .dash-top { margin-bottom: 10px; }
 .dash-charts { gap: 10px; margin-top: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.ch-lg { grid-column: span 2; }
+/* A "wide" chart is one quarter like the rest; the setting now only affects
+   its height, since width was never what made these readable. */
+.ch-lg { grid-column: span 1; }
 
 /* Keep each row near a third of the viewport so three fit without scrolling. */
 .dash-grid > .dash-panel { max-height: 300px; overflow: auto; }
-.dash-projects { max-height: 610px; }
+/* The project wall is the point of the page now, so it is not clipped: with
+   three projects the third was cut off mid-box behind a scrollbar. */
+/* Has to match `.dash-grid > .dash-panel`'s specificity or the 300px cap on
+   that rule still wins and the third project stays cut off. */
+.dash-grid > .dash-projects { max-height: none; overflow: visible; }
 .ch-svg { height: 96px; }
 .ch-lg .ch-svg { height: 128px; }
 .wk-bar { height: 56px; }
@@ -2025,7 +2031,7 @@ body.side-collapsed .theme-gallery { left: 64px; }
 @media (max-width: 1500px) {
   .dash-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "standing ratings" "now habits" "projects projects" "next next";
+    grid-template-areas: "standing ratings" "habits now" "projects projects" "next next";
   }
   .dash-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -1707,6 +1707,24 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .ch-pick input:disabled + .ch-sw { opacity: .4; }
 @media (max-width: 760px) { .ch-lg { grid-column: span 1; } }
 
+/* ---------- dashboard KPI strip ---------- */
+.dash-kpis {
+  display: grid; gap: 1px; margin-bottom: 16px; background: var(--border);
+  border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+}
+.kpi { background: var(--bg-elev); padding: 11px 13px; min-width: 0; }
+.kpi-l {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-faint);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kpi-v {
+  font-size: 25px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15;
+  color: var(--c, var(--text)); font-variant-numeric: tabular-nums;
+}
+.kpi-s { font-size: 10.5px; color: var(--text-faint); }
+@media (max-width: 760px) { .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* GEN:themes-start (scripts/gen-themes.js) */
 /* Palette themes: Ember, Tide, Moss, Clay, Dusk, Fern, Cherry, Saffron, Abyss, Bloom.
    Dark ones also wear body.dark (see DARK_FAMILY in model.js). */

@@ -160,6 +160,7 @@ function renderDashboard() {
   $('#dashWeekRange').textContent = `${shortDate(range.from)} – ${shortDate(range.to)}`;
   $('#dashWeekPct').textContent = Math.round(w.pct) + '%';
   $('#dashWeekFill').style.width = w.pct + '%';
+  renderKpis(w, overdue);
   $('#dashWeekMeta').textContent = w.total
     ? `${w.done}/${w.total} weight${overdue.length ? ` · ${overdue.length} overdue` : ''}`
     : 'add dated tasks to begin';
@@ -1699,7 +1700,7 @@ function logControl(m) {
 
   ctl.appendChild(logField(m, current, 'log-inp'));
   const u = el('span', 'log-unit');
-  u.textContent = m.unit || (m.kind === 'duration' ? 'min' : '');
+  u.textContent = m.unit;
   ctl.appendChild(u);
   return ctl;
 }
@@ -1874,14 +1875,17 @@ function openMetricModal(metric) {
 function syncMetricFields() {
   const kind = $('#metricKind').value;
   $('#metricRangeWrap').classList.toggle('hidden', kind !== 'scale');
-  $('#metricUnitWrap').classList.toggle('hidden', kind === 'bool' || kind === 'scale');
+  $('#metricUnitWrap').classList.toggle('hidden',
+    kind === 'bool' || kind === 'scale' || kind === 'duration');
 }
 
 function saveMetricModal() {
   const name = $('#metricName').value.trim().slice(0, 48);
   if (!name) { $('#metricName').focus(); return; }
   const kind = $('#metricKind').value;
-  const unit = (kind === 'bool' || kind === 'scale') ? '' : $('#metricUnit').value.trim().slice(0, 12);
+  const unit = (kind === 'duration') ? 'min'
+    : (kind === 'bool' || kind === 'scale') ? ''
+    : $('#metricUnit').value.trim().slice(0, 12);
   let min = null, max = null;
   if (kind === 'scale') {
     min = Number($('#metricMin').value);
@@ -2222,4 +2226,54 @@ function wireChartModal() {
   $('#chartSave').onclick = saveChartModal;
   $('#chartDelete').onclick = deleteChartModal;
   $('#chartCancel').onclick = () => $('#chartModal').classList.add('hidden');
+}
+
+/* ---- KPI strip ---- */
+// Four come free from tasks; the rest are the user's own metrics, newest
+// reading first, so the strip is useful before any metric exists and gets
+// richer as they log.
+function renderKpis(week, overdue) {
+  const host = $('#dashKpis');
+  if (!host) return;
+  host.innerHTML = '';
+  const tiles = [];
+
+  tiles.push({ label: 'Week done', value: Math.round(week.pct) + '%', tone: 'neon',
+    sub: week.total ? `${week.done}/${week.total} weight` : 'no dated tasks' });
+
+  tiles.push({ label: 'Overdue', value: String(overdue.length), tone: overdue.length ? 'red' : 'gray',
+    sub: overdue.length ? `${overdue.reduce((a, t) => a + (t.weight || 0), 0)} weight` : 'all clear' });
+
+  const metrics = activeMetrics();
+  if (metrics.length) {
+    const anyOn = (d) => metrics.some((m) => logValue(m.id, d) !== null);
+    let streak = 0, cur = todayKey();
+    if (!anyOn(cur)) cur = addDays(cur, -1);
+    while (anyOn(cur)) { streak++; cur = addDays(cur, -1); }
+    let covered = 0;
+    for (let i = 0; i < 28; i++) if (anyOn(addDays(todayKey(), -i))) covered++;
+    tiles.push({ label: 'Log streak', value: String(streak), tone: 'amber',
+      sub: streak === 1 ? 'day' : 'days' });
+    tiles.push({ label: 'Logged', value: Math.round((covered / 28) * 100) + '%', tone: 'teal',
+      sub: `${covered}/28 days` });
+
+    metrics.slice(0, 2).forEach((m) => {
+      const latest = metricAgg(m.id, 7, 'last');
+      const avg = metricAgg(m.id, 30, m.kind === 'bool' ? 'count' : 'avg');
+      tiles.push({ label: m.name, tone: m.color,
+        value: latest === null ? '\u2014' : niceNum(latest) + (m.unit ? '\u2009' + m.unit : ''),
+        sub: avg === null ? 'nothing logged' : (m.kind === 'bool' ? `${avg} of 30d` : `30d avg ${niceNum(avg)}`) });
+    });
+  } else {
+    tiles.push({ label: 'Metrics', value: '0', tone: 'gray', sub: 'add one on the Log page' });
+  }
+
+  tiles.forEach((t) => {
+    const cell = el('div', 'kpi tint-' + t.tone);
+    const l = el('div', 'kpi-l'); l.textContent = t.label;
+    const v = el('div', 'kpi-v'); v.textContent = t.value;
+    const sb = el('div', 'kpi-s'); sb.textContent = t.sub;
+    cell.appendChild(l); cell.appendChild(v); cell.appendChild(sb);
+    host.appendChild(cell);
+  });
 }

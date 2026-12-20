@@ -407,24 +407,6 @@ function migrate(s) {
     Math.min(OBJECTIVE_MAX, Math.round(Number(s.settings.objectiveCount)) || 4));
   if (!PROJECT_SORTS.includes(s.settings.projectSort)) s.settings.projectSort = 'manual';
   if (!CALENDAR_FILTERS.includes(s.settings.calendarFilter)) s.settings.calendarFilter = 'all';
-  // Saved charts. A chart pointing at a deleted metric is repaired rather than
-  // dropped, and only discarded when nothing it referenced is left -- the same
-  // reasoning as keeping orphan logs.
-  if (!Array.isArray(s.settings.dashCharts)) s.settings.dashCharts = [];
-  const metricIds = new Set((s.metrics || []).map((m) => m.id));
-  s.settings.dashCharts = s.settings.dashCharts.filter(isRecord).map((c, i) => {
-    if (typeof c.id !== 'string' || !c.id) c.id = uid();
-    c.title = String(c.title == null ? '' : c.title).slice(0, CHART_TITLE_MAX);
-    if (!CHART_TYPES.includes(c.type)) c.type = 'line';
-    if (!CHART_RANGES.some(([r]) => r === c.range)) c.range = '30d';
-    if (!CHART_AGGS.includes(c.agg)) c.agg = 'avg';
-    if (!CHART_SIZES.includes(c.size)) c.size = 'sm';
-    c.metricIds = (Array.isArray(c.metricIds) ? c.metricIds : [])
-      .filter((id) => typeof id === 'string' && metricIds.has(id))
-      .slice(0, CHART_MAX_SERIES);
-    if (typeof c.order !== 'number') c.order = i;
-    return c;
-  }).filter((c) => c.metricIds.length);
 
   // ---- metrics and their logs ----
   // Same hardening as tasks and archive above: a damaged save or a foreign sync
@@ -440,7 +422,12 @@ function migrate(s) {
   }).map((m, i) => {
     m.name = String(m.name == null ? '' : m.name).slice(0, METRIC_NAME_MAX).trim() || 'Metric';
     if (!METRIC_KINDS.includes(m.kind)) m.kind = 'number';
-    m.unit = String(m.unit == null ? '' : m.unit).slice(0, METRIC_UNIT_MAX);
+    // A duration is stored in minutes, so it must not carry a unit of its own:
+    // letting one read "h" while the value is minutes makes the figure lie
+    // (380 minutes displayed as "380h"). Scales and booleans have no unit either.
+    m.unit = (m.kind === 'duration') ? 'min'
+      : (m.kind === 'bool' || m.kind === 'scale') ? ''
+      : String(m.unit == null ? '' : m.unit).slice(0, METRIC_UNIT_MAX);
     if (!METRIC_COLORS.includes(m.color)) m.color = METRIC_COLORS[i % METRIC_COLORS.length];
     // A scale needs a sane window; everything else is free unless bounds were set.
     // Read a bound as a number only when one is really there: Number(null) is 0
@@ -481,6 +468,28 @@ function migrate(s) {
   }).filter((l) => byDay.get(l.metricId + '|' + l.date) === l);
   const logFloor = addDays(todayKey(), -LOG_HISTORY_DAYS);
   s.logs = s.logs.filter((l) => l.date >= logFloor).sort((a2, b2) => a2.date < b2.date ? -1 : 1);
+
+  // Charts are validated AFTER metrics, because they resolve metric ids: run
+  // against the raw list and a null entry from a damaged save throws here,
+  // which blocks every save and locks the app read-only.
+  // Saved charts. A chart pointing at a deleted metric is repaired rather than
+  // dropped, and only discarded when nothing it referenced is left -- the same
+  // reasoning as keeping orphan logs.
+  if (!Array.isArray(s.settings.dashCharts)) s.settings.dashCharts = [];
+  const metricIds = new Set((s.metrics || []).map((m) => m.id));
+  s.settings.dashCharts = s.settings.dashCharts.filter(isRecord).map((c, i) => {
+    if (typeof c.id !== 'string' || !c.id) c.id = uid();
+    c.title = String(c.title == null ? '' : c.title).slice(0, CHART_TITLE_MAX);
+    if (!CHART_TYPES.includes(c.type)) c.type = 'line';
+    if (!CHART_RANGES.some(([r]) => r === c.range)) c.range = '30d';
+    if (!CHART_AGGS.includes(c.agg)) c.agg = 'avg';
+    if (!CHART_SIZES.includes(c.size)) c.size = 'sm';
+    c.metricIds = (Array.isArray(c.metricIds) ? c.metricIds : [])
+      .filter((id) => typeof id === 'string' && metricIds.has(id))
+      .slice(0, CHART_MAX_SERIES);
+    if (typeof c.order !== 'number') c.order = i;
+    return c;
+  }).filter((c) => c.metricIds.length);
 
   // Seed the recurring "cleared through" marker for saves written before it
   // existed, so an already-completed task doesn't resurface its whole backlog.

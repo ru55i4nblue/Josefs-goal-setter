@@ -53,7 +53,12 @@ if (patterns.includes('manifest.webmanifest')) {
 const mainSrc = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
 for (const m of mainSrc.matchAll(/loadFile\(\s*['"]([^'"]+)['"]/g)) add(m[1], 'main.js loadFile');
 for (const m of mainSrc.matchAll(/file:\s*['"]([^'"]+\.html)['"]/g)) add(m[1], 'main.js WIDGETS');
-for (const m of mainSrc.matchAll(/__dirname,\s*['"]([^'"]+)['"]/g)) add(m[1], 'main.js preload');
+// Folders the app creates at run time are not shipped assets, so a join against
+// __dirname is not by itself a packaging reference. Only flag real files.
+const RUNTIME_DIRS = new Set(['.inbox']);
+for (const m of mainSrc.matchAll(/__dirname,\s*['"]([^'"]+)['"]/g)) {
+  if (!RUNTIME_DIRS.has(m[1])) add(m[1], 'main.js preload');
+}
 
 const missingFromList = [];
 const missingOnDisk = [];

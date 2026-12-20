@@ -96,6 +96,53 @@ ipcMain.handle('open-logs-folder', () => {
   shell.openPath(logsDir());
 });
 
+/* ---------- metric inbox ----------
+   A drop folder so another tool -- in practice Claude, running on this machine
+   -- can hand readings to the app without any credential: it writes a small
+   JSON file here and the app ingests it on next focus. Deliberately a folder
+   and not a network endpoint, so nothing has to hold a key, and the readings
+   reach the phone through the sync that already exists.
+   Lives beside the app rather than in userData so it is easy to find and to
+   point a tool at. Applied files are moved aside, never deleted, so a bad
+   parse can be inspected afterwards. */
+const inboxDir = () => path.join(__dirname, '.inbox');
+const inboxDone = () => path.join(inboxDir(), 'applied');
+
+ipcMain.handle('inbox:read', () => {
+  const dir = inboxDir();
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir)
+    .filter((f) => f.toLowerCase().endsWith('.json'))
+    .sort()
+    .slice(0, 50)   // a runaway writer must not stall the renderer
+    .map((f) => {
+      const full = path.join(dir, f);
+      try {
+        const stat = fs.statSync(full);
+        if (!stat.isFile() || stat.size > 512 * 1024) return { file: f, error: 'too large' };
+        return { file: f, json: fs.readFileSync(full, 'utf8') };
+      } catch (e) { return { file: f, error: String(e.message || e) }; }
+    });
+});
+
+// Move a handled file into applied/, stamped so repeated names cannot collide.
+ipcMain.handle('inbox:archive', (_e, { file, ok } = {}) => {
+  const safe = String(file || '').replace(/[^a-z0-9._-]/gi, '_');
+  const src = path.join(inboxDir(), safe);
+  if (!safe || !fs.existsSync(src)) return false;
+  try {
+    fs.mkdirSync(inboxDone(), { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    fs.renameSync(src, path.join(inboxDone(), `${ok ? 'ok' : 'failed'}-${stamp}-${safe}`));
+    return true;
+  } catch (e) { return false; }
+});
+
+ipcMain.handle('inbox:open-folder', () => {
+  fs.mkdirSync(inboxDir(), { recursive: true });
+  shell.openPath(inboxDir());
+});
+
 // Launch-at-login (Windows/macOS). Reflects/sets the OS startup item for this app.
 // Read package.json directly rather than app.getVersion(): that only reports the
 // app's version when Electron is launched with the app directory, and falls back

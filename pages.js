@@ -2277,3 +2277,108 @@ function renderKpis(week, overdue) {
     host.appendChild(cell);
   });
 }
+
+/* ===================== metric inbox ===================== */
+// Readings handed over by another tool (in practice Claude) as JSON dropped in
+// .inbox/. Shape, all fields but `entries` optional:
+//   { "date": "2026-12-20", "entries": { "Sleep": 420, "Mood": 6, "Gym": true } }
+// `entries` may also be an array of { metric, value, date, note }.
+// Matching is by name, case- and space-insensitive. A name we cannot resolve is
+// reported rather than guessed at or turned into a new metric: silently
+// inventing a metric from a typo would quietly fork someone's history.
+
+const normName = (s) => String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' ');
+
+function coerceInboxValue(metric, raw) {
+  if (typeof raw === 'boolean') return raw ? 1 : 0;
+  if (typeof raw === 'number') return raw;
+  const t = String(raw == null ? '' : raw).trim().toLowerCase();
+  if (!t) return null;
+  if (['yes', 'y', 'true', 'done', 'ok'].includes(t)) return 1;
+  if (['no', 'n', 'false', 'skip', 'skipped', 'missed'].includes(t)) return 0;
+  // "7h30", "7h", "90m", "1:30" for durations; plain numbers otherwise
+  if (metric.kind === 'duration') {
+    let m = t.match(/^(\d+(?:\.\d+)?)\s*h(?:ours?)?\s*(\d+)?\s*m?(?:ins?|inutes?)?$/);
+    if (m) return Math.round(parseFloat(m[1]) * 60 + (m[2] ? parseInt(m[2], 10) : 0));
+    m = t.match(/^(\d+):(\d{1,2})$/);
+    if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    m = t.match(/^(\d+(?:\.\d+)?)\s*m(?:ins?|inutes?)?$/);
+    if (m) return Math.round(parseFloat(m[1]));
+  }
+  const n = parseFloat(t.replace(/[^0-9.\-]/g, ''));
+  return Number.isFinite(n) ? n : null;
+}
+
+function parseInboxPayload(text) {
+  let data;
+  try { data = JSON.parse(text); } catch (e) { return { error: 'not valid JSON: ' + e.message }; }
+  if (!data || typeof data !== 'object') return { error: 'top level must be an object' };
+  const fallbackDate = typeof data.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.date)
+    ? data.date : todayKey();
+  let rows = [];
+  if (Array.isArray(data.entries)) {
+    rows = data.entries.filter((e) => e && typeof e === 'object')
+      .map((e) => ({ name: e.metric != null ? e.metric : e.name, value: e.value,
+        date: e.date, note: e.note }));
+  } else if (data.entries && typeof data.entries === 'object') {
+    rows = Object.entries(data.entries).map(([name, value]) => ({ name, value }));
+  } else {
+    return { error: 'no "entries" object or array' };
+  }
+  if (!rows.length) return { error: '"entries" is empty' };
+
+  const byName = new Map(activeMetrics().map((m) => [normName(m.name), m]));
+  const applied = [], skipped = [];
+  rows.forEach((r) => {
+    const metric = byName.get(normName(r.name));
+    if (!metric) { skipped.push({ name: String(r.name), why: 'no metric with that name' }); return; }
+    const date = typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : fallbackDate;
+    // Refuse the future outright: a wrong date silently overwrites the wrong day.
+    if (date > todayKey()) { skipped.push({ name: metric.name, why: 'date is in the future' }); return; }
+    const v = coerceInboxValue(metric, r.value);
+    if (v === null) { skipped.push({ name: metric.name, why: 'could not read the value' }); return; }
+    applied.push({ metric, date, value: v, note: typeof r.note === 'string' ? r.note : '' });
+  });
+  return { applied, skipped };
+}
+
+async function ingestInbox(announce) {
+  if (!window.goalAPI || !goalAPI.inboxRead) return null;
+  let files = [];
+  try { files = await goalAPI.inboxRead(); } catch (e) { return null; }
+  if (!files.length) return null;
+
+  let wrote = 0, failedFiles = 0;
+  const allSkipped = [];
+  for (const f of files) {
+    if (f.error) { failedFiles++; await goalAPI.inboxArchive(f.file, false); continue; }
+    const res = parseInboxPayload(f.json);
+    if (res.error) {
+      failedFiles++;
+      allSkipped.push({ name: f.file, why: res.error });
+      await goalAPI.inboxArchive(f.file, false);
+      continue;
+    }
+    res.applied.forEach((a) => { setLog(a.metric.id, a.date, a.value, a.note); wrote++; });
+    res.skipped.forEach((s) => allSkipped.push(s));
+    // A file that resolved nothing is marked failed so it stands out in applied/.
+    await goalAPI.inboxArchive(f.file, res.applied.length > 0);
+  }
+  if (wrote) { save(); renderLog(); renderDashboard(); }
+
+  if (announce !== false && (wrote || allSkipped.length)) {
+    const bits = [];
+    if (wrote) bits.push(`${wrote} reading${wrote > 1 ? 's' : ''} added`);
+    if (allSkipped.length) bits.push(`${allSkipped.length} skipped`);
+    toast(bits.join(' \u00b7 '), allSkipped.length ? 'Why?' : null,
+      allSkipped.length ? () => alert(allSkipped.map((s) => `${s.name}: ${s.why}`).join('\n')) : null);
+  }
+  return { wrote, skipped: allSkipped.length, failedFiles };
+}
+
+function wireInbox() {
+  if (!window.goalAPI || !goalAPI.inboxRead) return;   // PWA: no file access, sync brings the data
+  ingestInbox(false);
+  window.addEventListener('focus', () => ingestInbox());
+  setInterval(() => ingestInbox(), 60000);
+}

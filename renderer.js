@@ -1510,6 +1510,7 @@ wire();
 wireLog();
 wireMetricModal();
 wireChartModal();
+wireInbox();
 applyPlatformUI();
 showAppVersion();
 render();

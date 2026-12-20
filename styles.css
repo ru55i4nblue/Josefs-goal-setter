@@ -1866,6 +1866,111 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .day-action.is-done .ring-done { background: var(--ok-text); color: var(--bg); border-color: var(--ok-text); }
 .day-action:hover { filter: brightness(1.06); }
 
+/* ---------- collapsible sidebar, nav at the foot ---------- */
+.sidebar { transition: width .2s cubic-bezier(.22,1,.36,1); overflow: hidden; }
+.sidebar-head { display: flex; align-items: center; gap: 8px; }
+.sidebar-head .sidebar-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
+.side-collapse {
+  background: none; border: 0; color: var(--text-faint); cursor: pointer;
+  font-size: 15px; line-height: 1; padding: 4px 6px; border-radius: 6px; flex: none;
+}
+.side-collapse:hover { background: var(--hover); color: var(--text); }
+.nav { margin-top: 0; }
+
+body.side-collapsed .sidebar { width: 56px; padding-left: 6px; padding-right: 6px; }
+/* Everything but the nav and the collapse control is hidden rather than
+   squeezed: a 56px column cannot hold an email address or a theme name, and
+   half a word is worse than none. */
+body.side-collapsed .sidebar-title,
+body.side-collapsed .nav-label,
+body.side-collapsed .sidebar-btn,
+body.side-collapsed .account-row,
+body.side-collapsed .app-version { display: none; }
+body.side-collapsed .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+body.side-collapsed .nav-ico { margin: 0; }
+body.side-collapsed .side-collapse { transform: rotate(180deg); margin: 0 auto; }
+body.side-collapsed .theme-gallery { left: 64px; }
+
+/* ---------- ratings, anchors, boxes ---------- */
+.rt-days, .hb-days {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+  font-size: 10px; color: var(--text-faint); text-align: center; margin-top: 2px;
+}
+.hb-days { padding-left: 76px; padding-right: 32px; }
+
+.habits { display: flex; flex-direction: column; gap: 6px; }
+.hb-row { display: flex; align-items: center; gap: 8px; }
+.hb-name {
+  width: 68px; flex: none; font-size: 12px; color: var(--text-soft);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hb-cells { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.hb-cell { height: 20px; border-radius: 4px; display: block; }
+.hb-cell.yes { background: var(--c, var(--accent-solid)); }
+/* Missed and never-logged must not look alike: one is a fact about the day,
+   the other is the absence of one. */
+.hb-cell.no { background: color-mix(in oklab, var(--c, var(--accent-solid)) 16%, transparent); }
+.hb-cell.none {
+  background: transparent;
+  border: 1px dashed color-mix(in oklab, var(--text-soft) 50%, transparent);
+}
+.hb-n { width: 24px; flex: none; font-size: 11px; color: var(--text-faint); text-align: right; }
+
+.boxes { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+.box {
+  display: flex; align-items: center; gap: 8px; padding: 8px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); min-width: 0;
+}
+.box.is-overdue { border-color: color-mix(in oklab, var(--danger-text) 45%, transparent); }
+.box-body { flex: 1; min-width: 0; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.box-name {
+  display: block; font-size: 12px; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.box-due { display: block; font-size: 10px; color: var(--text-faint); }
+.box.is-overdue .box-due { color: var(--danger-text); }
+
+.pbox {
+  border: 1px solid var(--border); border-left: 2px solid var(--c, var(--accent-solid));
+  border-radius: var(--radius); padding: 8px; margin-bottom: 8px; background: var(--bg-elev);
+}
+.pbox-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.pbox-name {
+  background: none; border: 0; padding: 0; cursor: pointer; font: 700 12px inherit;
+  color: var(--text); text-transform: uppercase; letter-spacing: .04em;
+}
+.pbox-pct { margin-left: auto; font-size: 11px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.pbox-parts { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); }
+.part {
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
+  background: var(--bg); min-width: 0;
+}
+.part.is-overdue { border-color: color-mix(in oklab, var(--danger-text) 45%, transparent); }
+.part.is-done { opacity: .55; }
+.part-top { display: flex; align-items: center; gap: 6px; }
+.part-name {
+  background: none; border: 0; padding: 0; cursor: pointer; font: 600 12px inherit; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+/* The next step is what the box is for, so it gets the room, not the title. */
+.part-next {
+  font-size: 11px; color: var(--text-soft); margin-top: 2px; padding-left: 24px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.part-next.is-quiet { color: var(--text-faint); font-style: italic; }
+.part-steps { display: flex; gap: 2px; margin-top: 4px; padding-left: 24px; }
+.part-steps i { width: 12px; height: 3px; border-radius: 2px; background: var(--border-strong); display: block; }
+.part-steps i.on { background: var(--c, var(--accent-solid)); }
+
+.dash-grid { grid-template-areas: "standing ratings" "now habits" "tasks tasks" "projects projects" "next next"; }
+.dash-ratings { grid-area: ratings; }
+.dash-habits { grid-area: habits; }
+.dash-tasks { grid-area: tasks; }
+.dash-projects { grid-area: projects; }
+@media (max-width: 1040px) {
+  .dash-grid { grid-template-areas: "standing" "ratings" "now" "habits" "tasks" "projects" "next"; }
+}
+
 /* GEN:themes-start (scripts/gen-themes.js) */
 /* Palette themes: Ember, Tide, Moss, Clay, Dusk, Fern, Cherry, Saffron, Abyss, Bloom.
    Dark ones also wear body.dark (see DARK_FAMILY in model.js). */

@@ -168,15 +168,11 @@ function renderDashboard() {
 
   renderTodayGrid();
 
-  // Projects and milestones — the very renderers the Taskmaster column uses.
-  renderProjectBars($('#dashProjects'));
-  renderMilestones($('#dashMilestones'));
-  if (!(state.projects || []).length && !(state.settings.milestones || []).length) {
-    $('#dashProjects').innerHTML = '<div class="empty-hint">No projects or milestones yet.</div>';
-  }
-
+  renderRatings();
+  renderHabits();
+  renderTaskBoxes();
+  renderProjectBoxes();
   renderWeekStrip();
-  renderObjectivePanel();
   renderDashCharts();
 }
 
@@ -2383,17 +2379,71 @@ function declareCharts(list) {
   return made;
 }
 
+// Projects arrive as a name plus the parts they break into, and each part may
+// list its steps. That maps onto the three levels already in the model --
+// project, sub-task, step -- so nothing new had to be stored.
+function declareProjects(list) {
+  const made = [];
+  if (!Array.isArray(list)) return made;
+  const catByName = new Map((state.categories || []).map((c) => [normName(c.name), c]));
+  list.filter((d) => d && typeof d === 'object').forEach((d) => {
+    const name = String(d.name == null ? '' : d.name).trim().slice(0, 60);
+    if (!name) return;
+    // Never a second project of the same name: re-applying must not duplicate.
+    let proj = (state.projects || []).find((x) => normName(x.name) === normName(name));
+    if (!proj) {
+      const cat = catByName.get(normName(d.category)) || getCat(defaultCatId());
+      proj = addProject({ name, categoryId: cat && cat.id, deliverBy: d.due || null, note: d.note || '' });
+      if (!proj) return;
+      made.push(name);
+    }
+    (Array.isArray(d.parts) ? d.parts : []).forEach((part) => {
+      const title = String((part && part.title) || part || '').trim();
+      if (!title) return;
+      if (subtasksOf(proj.id).some((x) => normName(x.title) === normName(title))) return;
+      addTask({
+        title, categoryId: proj.categoryId, parentId: proj.id,
+        weight: Number(part && part.weight) || 2,
+        deliverBy: (part && part.due) || null,
+        steps: (part && Array.isArray(part.steps)) ? part.steps.map((x) => ({ title: String(x) })) : []
+      });
+    });
+  });
+  return made;
+}
+
+function declareTasks(list) {
+  const made = [];
+  if (!Array.isArray(list)) return made;
+  const catByName = new Map((state.categories || []).map((c) => [normName(c.name), c]));
+  list.filter((d) => d && typeof d === 'object').forEach((d) => {
+    const title = String(d.title == null ? '' : d.title).trim();
+    if (!title) return;
+    if ((state.tasks || []).some((t) => !t.done && normName(t.title) === normName(title))) return;
+    const cat = catByName.get(normName(d.category));
+    addTask({
+      title, categoryId: cat && cat.id, weight: Number(d.weight) || 2,
+      deliverBy: d.due || null, note: d.note || '',
+      steps: Array.isArray(d.steps) ? d.steps.map((x) => ({ title: String(x) })) : []
+    });
+    made.push(title);
+  });
+  return made;
+}
+
 function parseInboxPayload(text) {
   let data;
   try { data = JSON.parse(text); } catch (e) { return { error: 'not valid JSON: ' + e.message }; }
   if (!data || typeof data !== 'object') return { error: 'top level must be an object' };
   const declared = declareMetrics(data.metrics);
   const builtCharts = declareCharts(data.charts);
-  // A file that only declares metrics or charts is complete in itself. Judge it
-  // on having declared something, not on having made something new: applying
-  // the same setup twice is a no-op, not a failure.
-  if (!data.entries && (data.metrics || data.charts)) {
-    return { applied: [], skipped: [], declared, builtCharts, setupOnly: true };
+  const builtProjects = declareProjects(data.projects);
+  const builtTasks = declareTasks(data.tasks);
+  // A file that only declares things is complete in itself. Judge it on having
+  // declared something, not on having made something new: applying the same
+  // setup twice is a no-op, not a failure.
+  if (!data.entries && (data.metrics || data.charts || data.projects || data.tasks)) {
+    return { applied: [], skipped: [], declared, builtCharts, builtProjects, builtTasks, setupOnly: true };
   }
   const fallbackDate = typeof data.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.date)
     ? data.date : todayKey();
@@ -2427,7 +2477,7 @@ function parseInboxPayload(text) {
     }
     applied.push({ metric, date, value: v, note: typeof r.note === 'string' ? r.note : '' });
   });
-  return { applied, skipped, declared, builtCharts };
+  return { applied, skipped, declared, builtCharts, builtProjects, builtTasks };
 }
 
 async function ingestInbox(announce) {
@@ -2436,7 +2486,7 @@ async function ingestInbox(announce) {
   try { files = await goalAPI.inboxRead(); } catch (e) { return null; }
   if (!files.length) return null;
 
-  let wrote = 0, failedFiles = 0, madeMetrics = 0, madeCharts = 0;
+  let wrote = 0, failedFiles = 0, madeMetrics = 0, madeCharts = 0, madeOther = 0;
   const allSkipped = [];
   for (const f of files) {
     if (f.error) { failedFiles++; await goalAPI.inboxArchive(f.file, false); continue; }
@@ -2453,21 +2503,23 @@ async function ingestInbox(announce) {
       : ((res.declared && res.declared.made.length) || 0) + ((res.builtCharts || []).length);
     madeMetrics += (res.declared && res.declared.made.length) || 0;
     madeCharts += (res.builtCharts || []).length;
+    madeOther += ((res.builtProjects || []).length) + ((res.builtTasks || []).length);
     // A file that resolved nothing is marked failed so it stands out in applied/.
     await goalAPI.inboxArchive(f.file, res.applied.length > 0 || setup > 0);
   }
-  if (wrote || madeMetrics || madeCharts) { save(); renderLog(); renderDashboard(); }
+  if (wrote || madeMetrics || madeCharts || madeOther) { save(); renderLog(); renderDashboard(); }
 
-  if (announce !== false && (wrote || allSkipped.length || madeMetrics || madeCharts)) {
+  if (announce !== false && (wrote || allSkipped.length || madeMetrics || madeCharts || madeOther)) {
     const bits = [];
     if (madeMetrics) bits.push(`${madeMetrics} metric${madeMetrics > 1 ? 's' : ''} created`);
     if (madeCharts) bits.push(`${madeCharts} chart${madeCharts > 1 ? 's' : ''} added`);
+    if (madeOther) bits.push(`${madeOther} project/task${madeOther > 1 ? 's' : ''} added`);
     if (wrote) bits.push(`${wrote} reading${wrote > 1 ? 's' : ''} added`);
     if (allSkipped.length) bits.push(`${allSkipped.length} skipped`);
     toast(bits.join(' \u00b7 '), allSkipped.length ? 'Why?' : null,
       allSkipped.length ? () => alert(allSkipped.map((s) => `${s.name}: ${s.why}`).join('\n')) : null);
   }
-  return { wrote, skipped: allSkipped.length, failedFiles, madeMetrics, madeCharts };
+  return { wrote, skipped: allSkipped.length, failedFiles, madeMetrics, madeCharts, madeOther };
 }
 
 function wireInbox() {
@@ -2702,4 +2754,230 @@ function holdToConfirm(btn, onConfirm) {
       if (confirm(btn.dataset.confirm || 'Are you sure?')) onConfirm();
     }
   });
+}
+
+/* ---- sidebar collapse ---- */
+function applySidebar() {
+  const off = !!state.settings.sidebarCollapsed;
+  document.body.classList.toggle('side-collapsed', off);
+  const b = $('#sidebarCollapse');
+  if (b) {
+    b.setAttribute('aria-expanded', off ? 'false' : 'true');
+    b.title = off ? 'Expand sidebar' : 'Collapse sidebar';
+  }
+}
+function wireSidebar() {
+  const b = $('#sidebarCollapse');
+  if (!b) return;
+  b.onclick = () => {
+    state.settings.sidebarCollapsed = !state.settings.sidebarCollapsed;
+    save();
+    applySidebar();
+  };
+  applySidebar();
+}
+
+/* ===================== ratings, anchors, task + project boxes ===================== */
+
+// Everything rated out of ten on one chart: they share a scale, so they are
+// genuinely comparable and belong together.
+function renderRatings() {
+  const host = $('#dashRatings');
+  if (!host) return;
+  host.innerHTML = '';
+  const rated = activeMetrics().filter((m) => m.kind === 'scale');
+  if (!rated.length) {
+    host.appendChild(el('p', 'empty-hint')).textContent = 'No rated metrics yet.';
+    return;
+  }
+  const series = rated.map((m) => ({ metric: m, points: metricSeries(m.id, 7) }));
+  const lo = Math.min(...rated.map((m) => m.min ?? 1));
+  const hi = Math.max(...rated.map((m) => m.max ?? 10));
+  const W = 320, H = 132, pad = { l: 20, r: 6, t: 8, b: 16 };
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ch-svg', preserveAspectRatio: 'none' });
+  [hi, (hi + lo) / 2, lo].forEach((v, i) => {
+    const y = pad.t + (i / 2) * (H - pad.t - pad.b);
+    svg.appendChild(svgEl('line', { x1: pad.l, y1: y, x2: W - pad.r, y2: y, class: 'ch-grid' }));
+    const t = svgEl('text', { x: pad.l - 4, y: y + 3, class: 'ch-axis', 'text-anchor': 'end' });
+    t.textContent = niceNum(v);
+    svg.appendChild(t);
+  });
+  drawLine(svg, series, { lo, hi }, W, H, pad);
+  host.appendChild(svg);
+
+  const days = el('div', 'rt-days');
+  metricSeries(rated[0].id, 7).forEach((pt) => {
+    const d = el('span');
+    d.textContent = ['S', 'M', 'T', 'W', 'T', 'F', 'S'][weekdayOf(pt.date)];
+    days.appendChild(d);
+  });
+  host.appendChild(days);
+
+  const legend = el('div', 'ch-legend');
+  series.forEach((sr) => {
+    const item = el('span', 'ch-leg');
+    item.appendChild(el('i', 'tint-' + sr.metric.color));
+    const last = sr.points[sr.points.length - 1].value;
+    item.appendChild(document.createTextNode(
+      sr.metric.name + (last === null ? '' : ` ${niceNum(last)}`)));
+    legend.appendChild(item);
+  });
+  host.appendChild(legend);
+}
+
+// Did it / didn't, one row per anchor, seven cells each. A cell is the
+// metric's own colour when done, faint when not, and outlined when the day was
+// never logged -- so "missed" and "no record" stay distinguishable.
+function renderHabits() {
+  const host = $('#dashHabits');
+  if (!host) return;
+  host.innerHTML = '';
+  const bools = activeMetrics().filter((m) => m.kind === 'bool');
+  if (!bools.length) {
+    host.appendChild(el('p', 'empty-hint')).textContent = 'No done/not-done metrics yet.';
+    return;
+  }
+  const grid = el('div', 'habits');
+  bools.forEach((m) => {
+    const row = el('div', 'hb-row tint-' + m.color);
+    const name = el('span', 'hb-name');
+    name.textContent = m.name;
+    row.appendChild(name);
+    const cells = el('span', 'hb-cells');
+    const pts = metricSeries(m.id, 7);
+    pts.forEach((pt) => {
+      const c = el('span', 'hb-cell');
+      if (pt.value === null) { c.classList.add('none'); c.title = `${shortDate(pt.date)}: not logged`; }
+      else if (pt.value) { c.classList.add('yes'); c.title = `${shortDate(pt.date)}: done`; }
+      else { c.classList.add('no'); c.title = `${shortDate(pt.date)}: not done`; }
+      cells.appendChild(c);
+    });
+    row.appendChild(cells);
+    const n = el('span', 'hb-n');
+    n.textContent = pts.filter((p) => p.value === 1).length + '/7';
+    row.appendChild(n);
+    grid.appendChild(row);
+  });
+  host.appendChild(grid);
+
+  const days = el('div', 'hb-days');
+  metricSeries(bools[0].id, 7).forEach((pt) => {
+    const d = el('span');
+    d.textContent = ['S', 'M', 'T', 'W', 'T', 'F', 'S'][weekdayOf(pt.date)];
+    days.appendChild(d);
+  });
+  host.appendChild(days);
+}
+
+// Loose jobs, one box each.
+function renderTaskBoxes() {
+  const host = $('#dashTasks');
+  if (!host) return;
+  host.innerHTML = '';
+  const loose = (state.tasks || [])
+    .filter((t) => !t.done && !isSubtask(t) && !t.recurring)
+    .sort((a, b) => compareDue(a, b) || b.weight - a.weight);
+  if (!loose.length) {
+    host.appendChild(el('p', 'empty-hint')).textContent = 'Nothing outstanding.';
+    return;
+  }
+  const grid = el('div', 'boxes');
+  loose.forEach((t) => grid.appendChild(taskBox(t)));
+  host.appendChild(grid);
+}
+
+function taskBox(t) {
+  const due = dueDateOf(t);
+  const over = due && due < todayKey();
+  const box = el('div', 'box' + (over ? ' is-overdue' : ''));
+  const ring = statusRing(over ? 'overdue' : 'pending');
+  ring.onclick = (e) => { e.stopPropagation(); toggleTask(t.id); renderDashboard(); };
+  box.appendChild(ring);
+  const body = el('button', 'box-body');
+  body.type = 'button';
+  body.onclick = () => openEditModal(t.id);
+  const nm = el('span', 'box-name');
+  nm.textContent = t.title;
+  body.appendChild(nm);
+  if (due) {
+    const d = el('span', 'box-due');
+    d.textContent = over ? relativeDue(due) : shortDate(due);
+    body.appendChild(d);
+  }
+  box.appendChild(body);
+  return box;
+}
+
+// A project is a bounding box; each of its parts is a box inside it showing
+// the next step waiting in that part.
+function renderProjectBoxes() {
+  const host = $('#dashProjectBoxes');
+  if (!host) return;
+  host.innerHTML = '';
+  const projects = sortedProjects();
+  if (!projects.length) {
+    host.appendChild(el('p', 'empty-hint')).textContent = 'No projects yet.';
+    return;
+  }
+  projects.forEach((p) => {
+    const colour = (getCat(p.categoryId) || {}).color || 'gray';
+    const wrap = el('section', 'pbox tint-' + colour);
+    const head = el('div', 'pbox-head');
+    const nm = el('button', 'pbox-name');
+    nm.type = 'button';
+    nm.textContent = p.name;
+    nm.onclick = () => openProjectModal(p.id);
+    head.appendChild(nm);
+    const parts = subtasksOf(p.id);
+    const openParts = parts.filter((x) => !x.done);
+    const pct = parts.length ? Math.round(((parts.length - openParts.length) / parts.length) * 100) : 0;
+    const badge = el('span', 'pbox-pct');
+    badge.textContent = pct + '%';
+    head.appendChild(badge);
+    wrap.appendChild(head);
+
+    if (!parts.length) {
+      wrap.appendChild(el('p', 'empty-hint')).textContent = 'No parts yet.';
+    } else {
+      const inner = el('div', 'pbox-parts');
+      parts.forEach((part) => inner.appendChild(partBox(part)));
+      wrap.appendChild(inner);
+    }
+    host.appendChild(wrap);
+  });
+}
+
+function partBox(part) {
+  const steps = Array.isArray(part.steps) ? part.steps : [];
+  const nextStep = steps.find((st) => !st.done);
+  const due = dueDateOf(part);
+  const over = !part.done && due && due < todayKey();
+  const box = el('div', 'part' + (part.done ? ' is-done' : over ? ' is-overdue' : ''));
+  const top = el('div', 'part-top');
+  const ring = statusRing(part.done ? 'done' : over ? 'overdue' : 'pending');
+  ring.onclick = (e) => { e.stopPropagation(); toggleTask(part.id); renderDashboard(); };
+  top.appendChild(ring);
+  const nm = el('button', 'part-name');
+  nm.type = 'button';
+  nm.textContent = part.title;
+  nm.onclick = () => openEditModal(part.id);
+  top.appendChild(nm);
+  box.appendChild(top);
+  // The point of the box: what is actually next in this part.
+  const next = el('div', 'part-next');
+  next.textContent = part.done ? 'done'
+    : nextStep ? nextStep.title
+    : steps.length ? 'all steps done' : 'no steps yet';
+  if (!part.done && !nextStep) next.classList.add('is-quiet');
+  box.appendChild(next);
+  if (steps.length) {
+    const prog = el('div', 'part-steps');
+    steps.forEach((st) => {
+      const d = el('i', st.done ? 'on' : '');
+      d.title = st.title;
+      prog.appendChild(d);
+    });
+    box.appendChild(prog);
+  }
+  return box;
 }

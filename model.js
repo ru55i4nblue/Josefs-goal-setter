@@ -329,7 +329,8 @@ function defaultState() {
       weekStart: 1, milestones: [],
       objectiveProject: null, objectiveCount: 4,
       projectSort: 'manual', calendarFilter: 'all',
-      dashCharts: []      // saved dashboard charts; see CHART_TYPES
+      dashCharts: [],     // saved dashboard charts; see CHART_TYPES
+      sidebarCollapsed: false
     },
     taskmasterView: 'categories',   // 'categories' (per-category boxes) | 'grouped' (one due-today box)
     lastDay: todayKey(),
@@ -479,6 +480,7 @@ function migrate(s) {
   // Saved charts. A chart pointing at a deleted metric is repaired rather than
   // dropped, and only discarded when nothing it referenced is left -- the same
   // reasoning as keeping orphan logs.
+  if (typeof s.settings.sidebarCollapsed !== 'boolean') s.settings.sidebarCollapsed = false;
   if (!Array.isArray(s.settings.dashCharts)) s.settings.dashCharts = [];
   const metricIds = new Set((s.metrics || []).map((m) => m.id));
   s.settings.dashCharts = s.settings.dashCharts.filter(isRecord).map((c, i) => {

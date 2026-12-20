@@ -1512,6 +1512,7 @@ wireLog();
 wireMetricModal();
 wireChartModal();
 wireInbox();
+wireSidebar();
 applyPlatformUI();
 showAppVersion();
 render();

@@ -16,5 +16,6 @@ contextBridge.exposeInMainWorld('goalAPI', {
   // metric inbox: files another tool drops for the app to ingest
   inboxRead: () => ipcRenderer.invoke('inbox:read'),
   inboxArchive: (file, ok) => ipcRenderer.invoke('inbox:archive', { file, ok }),
-  inboxOpenFolder: () => ipcRenderer.invoke('inbox:open-folder')
+  inboxOpenFolder: () => ipcRenderer.invoke('inbox:open-folder'),
+  inboxPath: () => ipcRenderer.invoke('inbox:path')
 });

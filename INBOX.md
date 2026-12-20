@@ -1,12 +1,19 @@
 # Metric inbox
 
 A drop folder that lets another tool add readings without holding any
-credential. Write a JSON file into `.inbox/`; the desktop app ingests it on
+credential. Write a JSON file into the inbox; the desktop app ingests it on
 next focus (and every minute while open), then moves the file into
-`.inbox/applied/`. Normal Supabase sync carries the readings to other devices,
-so the phone needs no file access.
+`applied/` beside it. Normal Supabase sync carries the readings to other
+devices, so the phone needs no file access.
 
-`.inbox/` is gitignored.
+The inbox is:
+
+    <Documents>/Goal Setter/inbox
+
+A project-local `.inbox/` is also watched, as a convenience when running from
+source; it is gitignored. Do not rely on it for an installed build, where the
+app directory sits inside the packaged bundle and nothing outside can reach
+it. **Settings → Open inbox folder** opens the real one.
 
 ## Format
 

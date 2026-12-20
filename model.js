@@ -204,7 +204,11 @@ const SCALE_CEIL = 10;
 // Metrics borrow the category palette so charts match the rest of the app.
 // These must be names the .tint-* classes actually define, or the swatch
 // silently falls back to the accent colour and every metric looks alike.
-const METRIC_COLORS = ['blue', 'teal', 'neon', 'amber', 'red', 'purple', 'pink', 'gray'];
+// Ordered so consecutive metrics land far apart in hue. Assigned in list
+// order, so neighbours in this array are the ones most likely to share a
+// chart: teal (182) next to neon (154) put two near-identical greens on the
+// same line chart. Worst adjacent gap is now about 129 degrees.
+const METRIC_COLORS = ['neon', 'pink', 'blue', 'amber', 'purple', 'red', 'teal', 'gray'];
 // Logs are the only data here with no natural ceiling: one metric logged daily
 // is 365 rows a year, and the whole state is one JSON blob that syncs on every
 // save. Three years is far more history than any chart range offers.

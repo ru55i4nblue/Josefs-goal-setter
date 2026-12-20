@@ -2289,13 +2289,20 @@ function renderKpis(week, overdue) {
 
 const normName = (s) => String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' ');
 
+const YES = ['yes', 'y', 'true', 'done', 'ok'];
+const NO = ['no', 'n', 'false', 'skip', 'skipped', 'missed'];
+const isYesNo = (raw) => typeof raw === 'boolean'
+  || YES.includes(String(raw).trim().toLowerCase())
+  || NO.includes(String(raw).trim().toLowerCase());
+
 function coerceInboxValue(metric, raw) {
-  if (typeof raw === 'boolean') return raw ? 1 : 0;
+  // "done" only means something for a done/not metric. Letting it through for a
+  // duration stored 1, so a day of deep work that was merely marked complete
+  // became "1 min" on the dashboard -- a figure that looks like data and is not.
+  if (isYesNo(raw)) return metric.kind === 'bool' ? (raw === true || YES.includes(String(raw).trim().toLowerCase()) ? 1 : 0) : null;
   if (typeof raw === 'number') return raw;
   const t = String(raw == null ? '' : raw).trim().toLowerCase();
   if (!t) return null;
-  if (['yes', 'y', 'true', 'done', 'ok'].includes(t)) return 1;
-  if (['no', 'n', 'false', 'skip', 'skipped', 'missed'].includes(t)) return 0;
   // "7h30", "7h", "90m", "1:30" for durations; plain numbers otherwise
   if (metric.kind === 'duration') {
     let m = t.match(/^(\d+(?:\.\d+)?)\s*h(?:ours?)?\s*(\d+)?\s*m?(?:ins?|inutes?)?$/);
@@ -2309,10 +2316,82 @@ function coerceInboxValue(metric, raw) {
   return Number.isFinite(n) ? n : null;
 }
 
+// An explicit `metrics` block declares metrics to create if missing. This is
+// not the same as inventing one from an unmatched name in `entries`: that is
+// still refused, because a typo there would fork a series in two. A declaration
+// is deliberate, names the kind, and is how a dashboard gets set up in one go.
+// Existing metrics are left alone -- a declaration never rewrites one, so
+// re-applying the same file cannot silently change a kind under live readings.
+function declareMetrics(list) {
+  const made = [], kept = [];
+  if (!Array.isArray(list)) return { made, kept };
+  const byName = new Map(activeMetrics().map((m) => [normName(m.name), m]));
+  list.filter((d) => d && typeof d === 'object').forEach((d) => {
+    const name = String(d.name == null ? '' : d.name).trim().slice(0, METRIC_NAME_MAX);
+    if (!name) return;
+    if (byName.has(normName(name))) { kept.push(name); return; }
+    const kind = METRIC_KINDS.includes(d.kind) ? d.kind : 'number';
+    const used = (state.metrics || []).map((m) => m.color);
+    const color = METRIC_COLORS.find((c) => !used.includes(c))
+      || METRIC_COLORS[used.length % METRIC_COLORS.length];
+    const m = {
+      id: uid(), name, kind,
+      unit: kind === 'duration' ? 'min'
+        : (kind === 'bool' || kind === 'scale') ? ''
+        : String(d.unit == null ? '' : d.unit).trim().slice(0, METRIC_UNIT_MAX),
+      min: kind === 'scale' ? (Number.isFinite(Number(d.min)) ? Number(d.min) : SCALE_FLOOR) : null,
+      max: kind === 'scale' ? (Number.isFinite(Number(d.max)) ? Number(d.max) : SCALE_CEIL) : null,
+      target: Number.isFinite(Number(d.target)) ? Number(d.target) : null,
+      color, order: (state.metrics || []).length, archived: false
+    };
+    state.metrics.push(m);
+    byName.set(normName(name), m);
+    made.push(name);
+  });
+  return { made, kept };
+}
+
+// A `charts` block builds dashboard charts by metric name. Anything it cannot
+// resolve is dropped by migrate() anyway, so this only has to be honest about
+// what it managed to build.
+function declareCharts(list) {
+  const made = [];
+  if (!Array.isArray(list)) return made;
+  const byName = new Map(activeMetrics().map((m) => [normName(m.name), m]));
+  const existing = new Set((state.settings.dashCharts || []).map((c) => c.title));
+  list.filter((c) => c && typeof c === 'object').forEach((c) => {
+    const ids = (Array.isArray(c.metrics) ? c.metrics : [])
+      .map((n) => byName.get(normName(n))).filter(Boolean)
+      .map((m) => m.id).slice(0, CHART_MAX_SERIES);
+    if (!ids.length) return;
+    const title = String(c.title == null ? '' : c.title).slice(0, CHART_TITLE_MAX);
+    if (title && existing.has(title)) return;      // re-applying must not duplicate
+    state.settings.dashCharts.push({
+      id: uid(), title,
+      type: CHART_TYPES.includes(c.type) ? c.type : 'line',
+      range: CHART_RANGES.some(([r]) => r === c.range) ? c.range : '7d',
+      agg: CHART_AGGS.includes(c.agg) ? c.agg : 'avg',
+      size: CHART_SIZES.includes(c.size) ? c.size : 'sm',
+      metricIds: ids, order: (state.settings.dashCharts || []).length
+    });
+    if (title) existing.add(title);
+    made.push(title || ids.length + ' series');
+  });
+  return made;
+}
+
 function parseInboxPayload(text) {
   let data;
   try { data = JSON.parse(text); } catch (e) { return { error: 'not valid JSON: ' + e.message }; }
   if (!data || typeof data !== 'object') return { error: 'top level must be an object' };
+  const declared = declareMetrics(data.metrics);
+  const builtCharts = declareCharts(data.charts);
+  // A file that only declares metrics or charts is complete in itself. Judge it
+  // on having declared something, not on having made something new: applying
+  // the same setup twice is a no-op, not a failure.
+  if (!data.entries && (data.metrics || data.charts)) {
+    return { applied: [], skipped: [], declared, builtCharts, setupOnly: true };
+  }
   const fallbackDate = typeof data.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.date)
     ? data.date : todayKey();
   let rows = [];
@@ -2325,6 +2404,7 @@ function parseInboxPayload(text) {
   } else {
     return { error: 'no "entries" object or array' };
   }
+
   if (!rows.length) return { error: '"entries" is empty' };
 
   const byName = new Map(activeMetrics().map((m) => [normName(m.name), m]));
@@ -2336,10 +2416,15 @@ function parseInboxPayload(text) {
     // Refuse the future outright: a wrong date silently overwrites the wrong day.
     if (date > todayKey()) { skipped.push({ name: metric.name, why: 'date is in the future' }); return; }
     const v = coerceInboxValue(metric, r.value);
-    if (v === null) { skipped.push({ name: metric.name, why: 'could not read the value' }); return; }
+    if (v === null) {
+      skipped.push({ name: metric.name, why: isYesNo(r.value)
+        ? `"${r.value}" needs a done/not metric; this one is a ${metric.kind}`
+        : 'could not read the value' });
+      return;
+    }
     applied.push({ metric, date, value: v, note: typeof r.note === 'string' ? r.note : '' });
   });
-  return { applied, skipped };
+  return { applied, skipped, declared, builtCharts };
 }
 
 async function ingestInbox(announce) {
@@ -2348,7 +2433,7 @@ async function ingestInbox(announce) {
   try { files = await goalAPI.inboxRead(); } catch (e) { return null; }
   if (!files.length) return null;
 
-  let wrote = 0, failedFiles = 0;
+  let wrote = 0, failedFiles = 0, madeMetrics = 0, madeCharts = 0;
   const allSkipped = [];
   for (const f of files) {
     if (f.error) { failedFiles++; await goalAPI.inboxArchive(f.file, false); continue; }
@@ -2361,19 +2446,25 @@ async function ingestInbox(announce) {
     }
     res.applied.forEach((a) => { setLog(a.metric.id, a.date, a.value, a.note); wrote++; });
     res.skipped.forEach((s) => allSkipped.push(s));
+    const setup = res.setupOnly ? 1
+      : ((res.declared && res.declared.made.length) || 0) + ((res.builtCharts || []).length);
+    madeMetrics += (res.declared && res.declared.made.length) || 0;
+    madeCharts += (res.builtCharts || []).length;
     // A file that resolved nothing is marked failed so it stands out in applied/.
-    await goalAPI.inboxArchive(f.file, res.applied.length > 0);
+    await goalAPI.inboxArchive(f.file, res.applied.length > 0 || setup > 0);
   }
-  if (wrote) { save(); renderLog(); renderDashboard(); }
+  if (wrote || madeMetrics || madeCharts) { save(); renderLog(); renderDashboard(); }
 
-  if (announce !== false && (wrote || allSkipped.length)) {
+  if (announce !== false && (wrote || allSkipped.length || madeMetrics || madeCharts)) {
     const bits = [];
+    if (madeMetrics) bits.push(`${madeMetrics} metric${madeMetrics > 1 ? 's' : ''} created`);
+    if (madeCharts) bits.push(`${madeCharts} chart${madeCharts > 1 ? 's' : ''} added`);
     if (wrote) bits.push(`${wrote} reading${wrote > 1 ? 's' : ''} added`);
     if (allSkipped.length) bits.push(`${allSkipped.length} skipped`);
     toast(bits.join(' \u00b7 '), allSkipped.length ? 'Why?' : null,
       allSkipped.length ? () => alert(allSkipped.map((s) => `${s.name}: ${s.why}`).join('\n')) : null);
   }
-  return { wrote, skipped: allSkipped.length, failedFiles };
+  return { wrote, skipped: allSkipped.length, failedFiles, madeMetrics, madeCharts };
 }
 
 function wireInbox() {

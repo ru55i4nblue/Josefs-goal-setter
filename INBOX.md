@@ -30,6 +30,32 @@ so the phone needs no file access.
   durations `7h30`, `6:45`, `90m`.
 - Values are clamped to the metric's kind and range, exactly as typed entry is.
 
+## Setting up metrics and charts
+
+A file may also declare metrics and charts, which is how a dashboard gets built
+in one go:
+
+```json
+{ "metrics": [
+    { "name": "Sleep", "kind": "duration" },
+    { "name": "Mood",  "kind": "scale", "min": 1, "max": 10 },
+    { "name": "Steps", "kind": "number", "unit": "k", "target": 8 }
+  ],
+  "charts": [
+    { "title": "Mood", "metrics": ["Mood"], "type": "line", "range": "7d", "size": "lg" }
+  ] }
+```
+
+A declaration never rewrites an existing metric, and a chart with a title that
+already exists is not added twice, so the same file can be applied repeatedly
+without changing anything the second time. `metrics`, `charts` and `entries`
+can all appear in one file; declarations are applied first, so entries can
+refer to metrics the same file just created.
+
+This is deliberately not the same as creating a metric from an unmatched name
+in `entries`, which stays refused: a declaration states the kind on purpose,
+whereas a typo in `entries` would fork a series in two.
+
 ## What it refuses, and why
 
 - **An unknown metric name is skipped, not created.** Inventing a metric from a

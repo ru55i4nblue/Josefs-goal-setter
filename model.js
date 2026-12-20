@@ -225,10 +225,12 @@ const CHART_TITLE_MAX = 40;
 // large the full width. Declared above migrate() like the rest.
 // A twelve-column grid, so a tile can be a quarter, a third, a half or the
 // full width -- a third is not expressible on four columns.
-const TILE_COLUMNS = 12;
-const TILE_SIZES = ['sm', 'md', 'lg', 'xl'];
-const TILE_SPAN = { sm: 3, md: 4, lg: 6, xl: 12 };
-const TILE_LABEL = { sm: 'Quarter', md: 'Third', lg: 'Half', xl: 'Full width' };
+// Sixty columns, because that is the smallest number divisible by three, four
+// and five -- a fifth, a quarter and a third all have to be exact.
+const TILE_COLUMNS = 60;
+const TILE_SIZES = ['xs', 'sm', 'md', 'lg', 'xl'];
+const TILE_SPAN = { xs: 12, sm: 15, md: 20, lg: 30, xl: 60 };
+const TILE_LABEL = { xs: 'Fifth', sm: 'Quarter', md: 'Third', lg: 'Half', xl: 'Full width' };
 // How tall a tile is relative to its width. 'wide' is the 2:3 height-to-width
 // the user asked for; 'auto' lets content decide, as it used to.
 const TILE_RATIOS = ['wide', 'square', 'auto'];
@@ -239,8 +241,13 @@ const WEEK_MODES = ['rolling', 'calendar'];
 // 'standing' and 'now' are gone; each project is its own tile, keyed
 // 'project:<id>', alongside 'chart:<id>'.
 const BUILTIN_TILES = ['ratings', 'habits', 'next'];
+// Graphs get a quarter, projects a third, everything else a fifth.
 const DEFAULT_TILE_SIZE = { ratings: 'sm', habits: 'sm', next: 'sm' };
-const PROJECT_TILE_SIZE = 'md';   // a third of the row
+const PROJECT_TILE_SIZE = 'md';
+const PLAIN_TILE_SIZE = 'xs';
+// A chart is only graph-shaped if it plots a series; a donut or a single
+// figure is not, and does not need the width.
+const GRAPH_CHART_TYPES = ['line', 'bar'];
 const CHART_MAX_SERIES = 4;   // past this a line chart is unreadable
 const chartRangeDays = (id) => (CHART_RANGES.find((r) => r[0] === id) || CHART_RANGES[1])[1];
 

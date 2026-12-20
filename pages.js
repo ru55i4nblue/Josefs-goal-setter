@@ -2874,6 +2874,7 @@ function renderHabits() {
   const days = tileWeekDays('habits');
   const H = 96;
   const strip = el('div', 'stack');
+  const wrap = el('div', 'stack-wrap');
   days.forEach((date) => {
     const col = el('button', 'st-col');
     col.type = 'button';
@@ -2903,7 +2904,7 @@ function renderHabits() {
     col.appendChild(lab);
     strip.appendChild(col);
   });
-  host.appendChild(strip);
+  wrap.appendChild(strip);
 
   const key = el('div', 'st-key');
   bools.forEach((m) => {
@@ -2912,7 +2913,8 @@ function renderHabits() {
     item.appendChild(document.createTextNode(m.name));
     key.appendChild(item);
   });
-  host.appendChild(key);
+  wrap.appendChild(key);
+  host.appendChild(wrap);
 }
 
 // A project is a bounding box; each of its parts is a box inside it showing
@@ -3003,7 +3005,11 @@ function tileLayout() {
   const known = new Set(layout.map((t) => t.id));
   // Anything created after the layout was saved still has to appear. Projects
   // default to medium: a part box per row needs more than a quarter.
-  chartIds.forEach((id) => { if (!known.has(id)) layout.push({ id, size: 'sm' }); });
+  chartIds.forEach((id) => {
+    if (known.has(id)) return;
+    const c = (state.settings.dashCharts || []).find((x) => 'chart:' + x.id === id);
+    layout.push({ id, size: c && GRAPH_CHART_TYPES.includes(c.type) ? 'sm' : PLAIN_TILE_SIZE });
+  });
   projIds.forEach((id) => { if (!known.has(id)) layout.push({ id, size: PROJECT_TILE_SIZE }); });
   // And anything deleted has to stop taking up a slot.
   state.settings.dashLayout = layout.filter((t) =>

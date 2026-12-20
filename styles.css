@@ -1995,7 +1995,7 @@ body.side-collapsed .theme-gallery { left: 64px; }
    to fill a half-empty row, which is what the two-column grid was doing. */
 .dash-grid {
   gap: 10px;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(60, minmax(0, 1fr));
   /* No fixed areas any more. Tiles sit in the order the layout saves and span
      one, two or four columns, so dragging one anywhere needs no rule per
      panel and resizing one does not disturb the others. */
@@ -2050,14 +2050,17 @@ body.side-collapsed .theme-gallery { left: 64px; }
   background: linear-gradient(158deg,
     color-mix(in oklab, var(--text) 3%, var(--bg-elev)) 0%, var(--bg-elev) 100%);
 }
-.ch-add { background: color-mix(in oklab, var(--bg-elev) 45%, transparent); }
+/* The add tile has no saved size, so without a span it falls to one column of
+   sixty and renders as a sliver. */
+.ch-add { background: color-mix(in oklab, var(--bg-elev) 45%, transparent); grid-column: span 12; }
 
 /* ---------- draggable, resizable tiles ---------- */
 .dash-grid > [data-mod] { position: relative; grid-column: span 1; }
-[data-mod].tile-sm { grid-column: span 3; }
-[data-mod].tile-md { grid-column: span 4; }
-[data-mod].tile-lg { grid-column: span 6; }
-[data-mod].tile-xl { grid-column: span 12; }
+[data-mod].tile-xs { grid-column: span 12; }   /* a fifth  */
+[data-mod].tile-sm { grid-column: span 15; }  /* a quarter */
+[data-mod].tile-md { grid-column: span 20; }  /* a third  */
+[data-mod].tile-lg { grid-column: span 30; }  /* a half   */
+[data-mod].tile-xl { grid-column: span 60; }  /* full     */
 /* Controls inside a tile must stay clickable, so they opt out of the drag. */
 .dash-grid [data-mod] button,
 .dash-grid [data-mod] input,
@@ -2082,7 +2085,7 @@ body.side-collapsed .theme-gallery { left: 64px; }
 .rt-days span, .st-d { font-variant-numeric: tabular-nums; }
 
 @media (max-width: 1040px) {
-  [data-mod] { grid-column: span 12 !important; }
+  [data-mod] { grid-column: span 60 !important; }
 }
 
 /* ---------- nav along the foot of the window ---------- */
@@ -2222,6 +2225,33 @@ body[data-tile-ratio="auto"] .dash-grid > [data-mod] { aspect-ratio: auto; }
 .dock .account-actions { display: flex; gap: 4px; }
 .dock .nav-bar { border: 0; background: transparent; padding: 0; width: auto; flex: 1; }
 .dock .theme-gallery { bottom: 44px; left: auto; right: 10px; }
+
+/* ---------- anchors: four bars over three, key alongside ---------- */
+.stack-wrap { display: flex; gap: 10px; align-items: stretch; height: 100%; min-height: 0; }
+/* Four across and two rows, so seven days read as 4 over 3 rather than as a
+   thin seven-column strip that leaves the module half empty. */
+.stack {
+  flex: 1; min-width: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr); gap: 4px; align-items: stretch;
+}
+.st-col { height: 100%; justify-content: flex-end; }
+.st-bar { height: auto; flex: 1; min-height: 14px; }
+.st-key {
+  flex: 0 0 auto; margin-top: 0; align-content: center;
+  display: flex; flex-direction: column; gap: 3px; justify-content: center;
+}
+
+/* ---------- graphs fill their module ---------- */
+.dash-grid > [data-mod] > :last-child { display: flex; flex-direction: column; }
+#dashRatings, #dashHabits, #dashNext, .ch-body { flex: 1; min-height: 0; }
+#dashRatings .ch-svg, .ch-body .ch-svg { flex: 1; height: auto; min-height: 60px; }
+.ch-lg .ch-svg { height: auto; }
+.week-strip { flex: 1; align-items: stretch; }
+.wk-col { height: 100%; justify-content: flex-end; }
+.wk-bar { height: auto; flex: 1; min-height: 14px; }
+.ch-donut-wrap { flex: 1; align-items: center; }
+.ch-nums { flex: 1; align-content: center; }
 
 /* GEN:themes-start (scripts/gen-themes.js) */
 /* Palette themes: Ember, Tide, Moss, Clay, Dusk, Fern, Cherry, Saffron, Abyss, Bloom.

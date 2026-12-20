@@ -161,6 +161,7 @@ function renderDashboard() {
   $('#dashWeekPct').textContent = Math.round(w.pct) + '%';
   $('#dashWeekFill').style.width = w.pct + '%';
   renderKpis(w, overdue);
+  renderDayAction();
   $('#dashWeekMeta').textContent = w.total
     ? `${w.done}/${w.total} weight${overdue.length ? ` · ${overdue.length} overdue` : ''}`
     : 'add dated tasks to begin';
@@ -2206,16 +2207,44 @@ function wireChartModal() {
 // Four come free from tasks; the rest are the user's own metrics, newest
 // reading first, so the strip is useful before any metric exists and gets
 // richer as they log.
+// The one thing to do today, where the eye lands first, rather than behind a
+// tab. It states whether today is already logged, so it doubles as the status.
+function renderDayAction() {
+  const host = $('#dashAction');
+  if (!host) return;
+  host.innerHTML = '';
+  const metrics = activeMetrics();
+  if (!metrics.length) {
+    const b = el('button', 'day-action');
+    b.innerHTML = '<b>+</b> Add your first metric';
+    b.onclick = () => { showPage('log'); openMetricModal(); };
+    host.appendChild(b);
+    return;
+  }
+  const logged = metrics.filter((m) => logValue(m.id, todayKey()) !== null).length;
+  const all = logged === metrics.length;
+  const b = el('button', 'day-action' + (all ? ' is-done' : ''));
+  b.appendChild(statusRing(all ? 'done' : 'pending'));
+  const t = el('span');
+  t.textContent = all ? 'Today logged' : `Log today · ${logged}/${metrics.length}`;
+  b.appendChild(t);
+  b.onclick = () => showPage('log');
+  host.appendChild(b);
+}
+
 function renderKpis(week, overdue) {
   const host = $('#dashKpis');
   if (!host) return;
   host.innerHTML = '';
   const tiles = [];
 
-  tiles.push({ label: 'Week done', value: Math.round(week.pct) + '%', tone: 'neon',
+  // Only tint what the colour is telling you something about. Four house
+  // colours across four unrelated figures is decoration, and it drains the red
+  // on "overdue" of the one job it has.
+  tiles.push({ label: 'Week done', value: Math.round(week.pct) + '%', tone: null,
     sub: week.total ? `${week.done}/${week.total} weight` : 'no dated tasks' });
 
-  tiles.push({ label: 'Overdue', value: String(overdue.length), tone: overdue.length ? 'red' : 'gray',
+  tiles.push({ label: 'Overdue', value: String(overdue.length), tone: overdue.length ? 'red' : null,
     sub: overdue.length ? `${overdue.reduce((a, t) => a + (t.weight || 0), 0)} weight` : 'all clear' });
 
   const metrics = activeMetrics();
@@ -2226,9 +2255,9 @@ function renderKpis(week, overdue) {
     while (anyOn(cur)) { streak++; cur = addDays(cur, -1); }
     let covered = 0;
     for (let i = 0; i < 28; i++) if (anyOn(addDays(todayKey(), -i))) covered++;
-    tiles.push({ label: 'Log streak', value: String(streak), tone: 'amber',
+    tiles.push({ label: 'Log streak', value: String(streak), tone: null,
       sub: streak === 1 ? 'day' : 'days' });
-    tiles.push({ label: 'Logged', value: Math.round((covered / 28) * 100) + '%', tone: 'teal',
+    tiles.push({ label: 'Logged', value: Math.round((covered / 28) * 100) + '%', tone: null,
       sub: `${covered}/28 days` });
 
     metrics.slice(0, 2).forEach((m) => {
@@ -2239,11 +2268,11 @@ function renderKpis(week, overdue) {
         sub: avg === null ? 'nothing logged' : (m.kind === 'bool' ? `${avg} of 30d` : `30d avg ${niceNum(avg)}`) });
     });
   } else {
-    tiles.push({ label: 'Metrics', value: '0', tone: 'gray', sub: 'add one on the Log page' });
+    tiles.push({ label: 'Metrics', value: '0', tone: null, sub: 'add one on the Log page' });
   }
 
   tiles.forEach((t) => {
-    const cell = el('div', 'kpi tint-' + t.tone);
+    const cell = el('div', 'kpi' + (t.tone ? ' tint-' + t.tone : ''));
     const l = el('div', 'kpi-l'); l.textContent = t.label;
     const v = el('div', 'kpi-v'); v.textContent = t.value;
     const sb = el('div', 'kpi-s'); sb.textContent = t.sub;

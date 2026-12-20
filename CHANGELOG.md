@@ -7,6 +7,27 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [2.16.1] — 2026-12-20
+
+### Added
+
+- **The inbox can set up metrics and charts, not just readings.** A file may
+  carry `metrics` and `charts` blocks, so a whole dashboard arrives in one
+  drop. Applying the same file twice changes nothing the second time.
+
+### Fixed
+
+- **Syncing could wipe every metric and logged reading.** The guard that
+  stops an empty or older cloud copy replacing your tasks and projects knew
+  nothing about metrics, and any build before 2.16 sends state with no
+  metrics in it at all — so the first sync after opening the app adopted it
+  and took the lot. Readings only ever lived on the device that logged them,
+  so the cloud could not give them back. Seen for real: a dashboard built
+  itself and vanished seconds later with no error.
+- **The metric inbox was in a folder you could not reach.** It sat beside the
+  app's own files, which in an installed build means inside the packaged
+  bundle. It is now `Documents/Goal Setter/inbox`.
+
 ## [2.16.0] — 2026-12-20
 
 ### Added
@@ -690,7 +711,8 @@ First public release. Windows installer and macOS disk images published from CI.
 - Recurring tasks showing as already completed when viewing a future day.
 - macOS CI builds failing while attempting to publish a release.
 
-[Unreleased]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.16.0...HEAD
+[Unreleased]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.16.1...HEAD
+[2.16.1]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.16.0...v2.16.1
 [2.16.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.15.1...v2.16.0
 [2.15.1]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.15.0...v2.15.1
 [2.15.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.13.0...v2.15.0

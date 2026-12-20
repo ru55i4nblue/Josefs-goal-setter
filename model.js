@@ -220,8 +220,34 @@ const CHART_RANGES = [['7d', 7], ['30d', 30], ['90d', 90], ['365d', 365]];
 const CHART_AGGS = ['avg', 'sum', 'min', 'max', 'last', 'count'];
 const CHART_SIZES = ['sm', 'lg'];
 const CHART_TITLE_MAX = 40;
+// ---- dashboard tiles ----
+// Sizes borrowed from the phone: small is a quarter of the row, medium a half,
+// large the full width. Declared above migrate() like the rest.
+const TILE_SIZES = ['sm', 'md', 'lg'];
+const TILE_SPAN = { sm: 1, md: 2, lg: 4 };
+// The built-in panels. Charts join the same grid, keyed 'chart:<id>'.
+// How the weekly graphs pick their seven days.
+const WEEK_MODES = ['rolling', 'calendar'];
+const BUILTIN_TILES = ['standing', 'now', 'ratings', 'habits', 'projects', 'next'];
+const DEFAULT_TILE_SIZE = { standing: 'sm', now: 'sm', ratings: 'sm', habits: 'sm',
+  projects: 'lg', next: 'sm' };
 const CHART_MAX_SERIES = 4;   // past this a line chart is unreadable
 const chartRangeDays = (id) => (CHART_RANGES.find((r) => r[0] === id) || CHART_RANGES[1])[1];
+
+// The seven days the weekly graphs cover. Rolling ends today; calendar snaps
+// to the Sunday-to-Saturday week containing today, so the same weekday always
+// sits in the same column and weeks can be compared against each other.
+function weekWindowEnd() {
+  if ((state.settings && state.settings.weekMode) !== 'calendar') return todayKey();
+  const sat = 6 - weekdayOf(todayKey());      // 0 = Sunday ... 6 = Saturday
+  return addDays(todayKey(), sat);
+}
+function weekWindowDays() {
+  const end = weekWindowEnd();
+  return Array.from({ length: 7 }, (_, i) => addDays(end, i - 6));
+}
+// Day of the month, which is what the user asked the axis to read.
+const dayNum = (key) => String(Number(key.slice(8, 10)));
 
 function weekKeyFromKey(key) {
   const [y, m, d] = key.split('-').map(Number);
@@ -330,7 +356,9 @@ function defaultState() {
       objectiveProject: null, objectiveCount: 4,
       projectSort: 'manual', calendarFilter: 'all',
       dashCharts: [],     // saved dashboard charts; see CHART_TYPES
-      sidebarCollapsed: false
+      sidebarCollapsed: false,
+      dashLayout: [],     // [{id, size}] — tile order and size; see TILE_SIZES
+      weekMode: 'rolling' // 'rolling' = last 7 days, 'calendar' = Sun–Sat
     },
     taskmasterView: 'categories',   // 'categories' (per-category boxes) | 'grouped' (one due-today box)
     lastDay: todayKey(),
@@ -481,6 +509,24 @@ function migrate(s) {
   // dropped, and only discarded when nothing it referenced is left -- the same
   // reasoning as keeping orphan logs.
   if (typeof s.settings.sidebarCollapsed !== 'boolean') s.settings.sidebarCollapsed = false;
+  // Tile layout. Unknown ids are dropped and missing built-ins appended, so a
+  // layout saved by an older or newer build still opens on a sane dashboard
+  // rather than a blank one.
+  if (!WEEK_MODES.includes(s.settings.weekMode)) s.settings.weekMode = 'rolling';
+  if (!Array.isArray(s.settings.dashLayout)) s.settings.dashLayout = [];
+  const seenTile = new Set();
+  s.settings.dashLayout = s.settings.dashLayout.filter(isRecord).filter((t) => {
+    if (typeof t.id !== 'string' || !t.id || seenTile.has(t.id)) return false;
+    if (!BUILTIN_TILES.includes(t.id) && !t.id.startsWith('chart:')) return false;
+    seenTile.add(t.id);
+    return true;
+  }).map((t) => {
+    if (!TILE_SIZES.includes(t.size)) t.size = DEFAULT_TILE_SIZE[t.id] || 'sm';
+    return t;
+  });
+  BUILTIN_TILES.forEach((id) => {
+    if (!seenTile.has(id)) s.settings.dashLayout.push({ id, size: DEFAULT_TILE_SIZE[id] || 'sm' });
+  });
   if (!Array.isArray(s.settings.dashCharts)) s.settings.dashCharts = [];
   const metricIds = new Set((s.metrics || []).map((m) => m.id));
   s.settings.dashCharts = s.settings.dashCharts.filter(isRecord).map((c, i) => {

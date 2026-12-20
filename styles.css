@@ -1500,12 +1500,8 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .dash-grid {
   display: grid; gap: 16px; align-items: start;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-areas: "standing tracked" "now next";
 }
-.dash-standing { grid-area: standing; }
-.dash-now { grid-area: now; }
 .dash-tracked { grid-area: tracked; }
-.dash-next { grid-area: next; }
 /* The panels were var(--bg) -- the same colour as the page behind them -- so
    nothing but a hairline border said where one stopped. They now sit on their
    own surface with a gradient down and a lit top edge, which reads as a raised
@@ -1988,9 +1984,6 @@ body.side-collapsed .theme-gallery { left: 64px; }
 .part-steps i.on { background: var(--c, var(--accent-solid)); }
 
 .dash-grid { grid-template-areas: "standing ratings" "now habits" "tasks tasks" "projects projects" "next next"; }
-.dash-ratings { grid-area: ratings; }
-.dash-habits { grid-area: habits; }
-.dash-projects { grid-area: projects; }
 @media (max-width: 1040px) {
   .dash-grid { grid-template-areas: "standing" "ratings" "now" "habits" "tasks" "projects" "next"; }
 }
@@ -2002,18 +1995,16 @@ body.side-collapsed .theme-gallery { left: 64px; }
 .dash-grid {
   gap: 10px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  /* No panel is wider than a quarter except the project wall: a chart given
-     half the page stretches its plot area and says no more for it. */
-  grid-template-areas:
-    "standing ratings  habits   now"
-    "projects projects projects next";
+  /* No fixed areas any more. Tiles sit in the order the layout saves and span
+     one, two or four columns, so dragging one anywhere needs no rule per
+     panel and resizing one does not disturb the others. */
+  grid-auto-flow: row dense;
+  grid-auto-rows: minmax(0, auto);
 }
 .dash-kpis { margin-bottom: 10px; }
 .dash-top { margin-bottom: 10px; }
-.dash-charts { gap: 10px; margin-top: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* A "wide" chart is one quarter like the rest; the setting now only affects
    its height, since width was never what made these readable. */
-.ch-lg { grid-column: span 1; }
 
 /* Keep each row near a third of the viewport so three fit without scrolling. */
 .dash-grid > .dash-panel { max-height: 300px; overflow: auto; }
@@ -2031,18 +2022,13 @@ body.side-collapsed .theme-gallery { left: 64px; }
 @media (max-width: 1500px) {
   .dash-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "standing ratings" "habits now" "projects projects" "next next";
   }
-  .dash-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+  }
 @media (max-width: 1040px) {
   .dash-grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "standing" "ratings" "now" "habits" "projects" "next";
   }
-  .dash-charts { grid-template-columns: minmax(0, 1fr); }
-  .ch-lg { grid-column: span 1; }
-  .dash-grid > .dash-panel { max-height: none; }
+      .dash-grid > .dash-panel { max-height: none; }
 }
 
 /* ---------- surfaces: the smaller blocks get the same treatment ---------- */
@@ -2065,6 +2051,58 @@ body.side-collapsed .theme-gallery { left: 64px; }
     color-mix(in oklab, var(--text) 3%, var(--bg-elev)) 0%, var(--bg-elev) 100%);
 }
 .ch-add { background: color-mix(in oklab, var(--bg-elev) 45%, transparent); }
+
+/* ---------- draggable, resizable tiles ---------- */
+.dash-grid > [data-mod] { position: relative; grid-column: span 1; }
+[data-mod].tile-sm { grid-column: span 1; }
+[data-mod].tile-md { grid-column: span 2; }
+[data-mod].tile-lg { grid-column: span 4; }
+.dash-grid > [data-mod] { cursor: grab; }
+.dash-grid > [data-mod]:active { cursor: grabbing; }
+/* Controls inside a tile must stay clickable, so they opt out of the drag. */
+.dash-grid [data-mod] button,
+.dash-grid [data-mod] input,
+.dash-grid [data-mod] select { cursor: pointer; }
+.is-dragging { opacity: .45; }
+/* The insertion point is shown on the tile you are over, on the side it
+   would land, rather than by shuffling the whole grid under the cursor. */
+.drop-before::after, .drop-after::after {
+  content: ""; position: absolute; top: 4px; bottom: 4px; width: 3px; border-radius: 2px;
+  background: var(--accent-solid); pointer-events: none;
+}
+.drop-before::after { left: -7px; }
+.drop-after::after { right: -7px; }
+
+.tile-ctl {
+  position: absolute; top: 6px; right: 6px; display: none; gap: 3px;
+  background: color-mix(in oklab, var(--bg) 78%, transparent);
+  border: 1px solid var(--border); border-radius: 999px; padding: 3px 5px;
+}
+[data-mod]:hover .tile-ctl, .tile-ctl:focus-within { display: flex; }
+.tile-sz {
+  border: 1px solid var(--text-faint); background: transparent; padding: 0;
+  border-radius: 2px; cursor: pointer; display: block;
+}
+.tile-sz-sm { width: 7px; height: 7px; }
+.tile-sz-md { width: 11px; height: 7px; }
+.tile-sz-lg { width: 15px; height: 7px; }
+.tile-sz:hover { border-color: var(--text); }
+.tile-sm > .tile-ctl .tile-sz-sm,
+.tile-md > .tile-ctl .tile-sz-md,
+.tile-lg > .tile-ctl .tile-sz-lg { background: var(--accent-solid); border-color: var(--accent-solid); }
+
+/* ---------- week mode switch ---------- */
+.wm { display: flex; gap: 2px; background: var(--track); border-radius: 999px; padding: 2px; }
+.wm-btn {
+  border: 0; background: transparent; color: var(--text-soft); cursor: pointer;
+  font: 600 11px inherit; padding: 4px 10px; border-radius: 999px;
+}
+.wm-btn.on { background: var(--bg-elev); color: var(--text); }
+.rt-days span, .st-d { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1040px) {
+  [data-mod].tile-md, [data-mod].tile-lg { grid-column: span 1; }
+}
 
 /* GEN:themes-start (scripts/gen-themes.js) */
 /* Palette themes: Ember, Tide, Moss, Clay, Dusk, Fern, Cherry, Saffron, Abyss, Bloom.

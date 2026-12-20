@@ -80,11 +80,12 @@
     <main id="page-dashboard" class="page page-dashboard">
       <div class="dash-top">
         <h1 class="archive-title">Dashboard</h1>
+        <div id="dashWeekMode" class="wm"></div>
         <div id="dashAction"></div>
       </div>
       <div id="dashKpis" class="dash-kpis"></div>
-      <div class="dash-grid">
-        <section class="dash-panel dash-standing">
+      <div id="dashGrid" class="dash-grid">
+        <section class="dash-panel dash-standing" data-mod="standing" draggable="true">
           <h2 class="dash-h">Where I stand</h2>
           <div id="dashClear" class="clear-indicator">
             <span id="dashClearIcon" class="clear-icon">✓</span>
@@ -99,28 +100,27 @@
             <div id="dashWeekMeta" class="milestone-sub"></div>
           </div>
         </section>
-        <section class="dash-panel dash-now">
+        <section class="dash-panel dash-now" data-mod="now" draggable="true">
           <h2 class="dash-h">Today</h2>
           <div id="dashNow"></div>
         </section>
-        <section class="dash-panel dash-ratings">
+        <section class="dash-panel dash-ratings" data-mod="ratings" draggable="true">
           <h2 class="dash-h">How the week felt</h2>
           <div id="dashRatings"></div>
         </section>
-        <section class="dash-panel dash-next">
+        <section class="dash-panel dash-next" data-mod="next" draggable="true">
           <h2 class="dash-h">Week ahead</h2>
           <div id="dashNext"></div>
         </section>
-        <section class="dash-panel dash-habits">
+        <section class="dash-panel dash-habits" data-mod="habits" draggable="true">
           <h2 class="dash-h">Daily anchors</h2>
           <div id="dashHabits"></div>
         </section>
-        <section class="dash-panel dash-projects">
+        <section class="dash-panel dash-projects" data-mod="projects" draggable="true">
           <h2 class="dash-h">Projects</h2>
           <div id="dashProjectBoxes"></div>
         </section>
       </div>
-      <div id="dashCharts" class="dash-charts"></div>
     </main>
 
     <!-- ===================== TASKMASTER ===================== -->

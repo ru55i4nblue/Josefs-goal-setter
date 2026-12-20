@@ -162,6 +162,7 @@ function renderDashboard() {
   $('#dashWeekFill').style.width = w.pct + '%';
   renderKpis(w, overdue);
   renderDayAction();
+  renderWeekMode();
   $('#dashWeekMeta').textContent = w.total
     ? `${w.done}/${w.total} weight${overdue.length ? ` · ${overdue.length} overdue` : ''}`
     : 'add dated tasks to begin';
@@ -173,6 +174,9 @@ function renderDashboard() {
   renderProjectBoxes();
   renderWeekStrip();
   renderDashCharts();
+  $('#dashGrid').querySelectorAll('[data-mod]').forEach((n) => tileChrome(n, n.dataset.mod));
+  applyDashLayout();
+  wireTileDnd();
 }
 
 /* ============================================================
@@ -2104,9 +2108,9 @@ function renderChartBody(host, chart) {
 let editingChart = null;
 
 function renderDashCharts() {
-  const host = $('#dashCharts');
+  const host = $('#dashGrid');
   if (!host) return;
-  host.innerHTML = '';
+  host.querySelectorAll('.ch-card, .ch-add').forEach((n) => n.remove());
   const charts = (state.settings.dashCharts || []).slice().sort((a, b) => a.order - b.order);
   charts.forEach((c) => host.appendChild(chartCard(c)));
 
@@ -2119,7 +2123,9 @@ function renderDashCharts() {
 }
 
 function chartCard(chart) {
-  const card = el('section', 'dash-panel ch-card' + (chart.size === 'lg' ? ' ch-lg' : ''));
+  const card = el('section', 'dash-panel ch-card');
+  card.dataset.mod = 'chart:' + chart.id;
+  card.draggable = true;
   const head = el('div', 'ch-head');
   const h = el('h2', 'dash-h');
   h.textContent = chart.title || chart.metricIds.map((id) => (getMetric(id) || {}).name).filter(Boolean).join(' / ');
@@ -2242,6 +2248,19 @@ function renderDayAction() {
   b.appendChild(t);
   b.onclick = () => showPage('log');
   host.appendChild(b);
+}
+
+function renderWeekMode() {
+  const host = $('#dashWeekMode');
+  if (!host) return;
+  host.innerHTML = '';
+  [['rolling', 'Last 7'], ['calendar', 'Sun\u2013Sat']].forEach(([mode, label]) => {
+    const b = el('button', 'wm-btn' + (state.settings.weekMode === mode ? ' on' : ''));
+    b.type = 'button';
+    b.textContent = label;
+    b.onclick = () => { state.settings.weekMode = mode; save(); renderDashboard(); };
+    host.appendChild(b);
+  });
 }
 
 function renderKpis(week, overdue) {
@@ -2806,7 +2825,8 @@ function renderRatings() {
     host.appendChild(el('p', 'empty-hint')).textContent = 'No rated metrics yet.';
     return;
   }
-  const series = rated.map((m) => ({ metric: m, points: metricSeries(m.id, 7) }));
+  const end = weekWindowEnd();
+  const series = rated.map((m) => ({ metric: m, points: metricSeries(m.id, 7, end) }));
   const { lo, hi } = chartBounds(series) || { lo: 1, hi: 10 };
   const W = 320, H = 132, pad = { l: 20, r: 6, t: 8, b: 16 };
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ch-svg', preserveAspectRatio: 'none' });
@@ -2821,9 +2841,10 @@ function renderRatings() {
   host.appendChild(svg);
 
   const days = el('div', 'rt-days');
-  metricSeries(rated[0].id, 7).forEach((pt) => {
+  weekWindowDays().forEach((key) => {
     const d = el('span');
-    d.textContent = ['S', 'M', 'T', 'W', 'T', 'F', 'S'][weekdayOf(pt.date)];
+    d.textContent = dayNum(key);
+    d.title = prettyDate(key);
     days.appendChild(d);
   });
   host.appendChild(days);
@@ -2852,7 +2873,7 @@ function renderHabits() {
     host.appendChild(el('p', 'empty-hint')).textContent = 'No done/not-done metrics yet.';
     return;
   }
-  const days = metricSeries(bools[0].id, 7).map((p) => p.date);
+  const days = weekWindowDays();
   const H = 96;
   const strip = el('div', 'stack');
   days.forEach((date) => {
@@ -2880,7 +2901,7 @@ function renderHabits() {
     n.textContent = done.length || '';
     col.appendChild(n);
     const lab = el('span', 'st-d');
-    lab.textContent = ['S', 'M', 'T', 'W', 'T', 'F', 'S'][weekdayOf(date)];
+    lab.textContent = dayNum(date);
     col.appendChild(lab);
     strip.appendChild(col);
   });
@@ -2890,7 +2911,7 @@ function renderHabits() {
   bools.forEach((m) => {
     const item = el('span', 'st-keyitem');
     item.appendChild(el('i', 'tint-' + m.color));
-    const n = metricSeries(m.id, 7).filter((p) => p.value === 1).length;
+    const n = metricSeries(m.id, 7, weekWindowEnd()).filter((p) => p.value === 1).length;
     item.appendChild(document.createTextNode(`${m.name} ${n}/7`));
     key.appendChild(item);
   });
@@ -2969,4 +2990,119 @@ function partBox(part) {
     box.appendChild(prog);
   }
   return box;
+}
+
+/* ===================== dashboard tiles: order and size ===================== */
+// Panels and charts share one grid. The saved layout decides the order and how
+// many columns each spans; nothing is positioned by hand, so a tile can be
+// dragged anywhere and resized without the rest needing to know.
+
+function tileLayout() {
+  const layout = state.settings.dashLayout || [];
+  const chartIds = (state.settings.dashCharts || []).map((c) => 'chart:' + c.id);
+  const known = new Set(layout.map((t) => t.id));
+  // A chart built after the layout was saved still has to appear.
+  chartIds.forEach((id) => { if (!known.has(id)) layout.push({ id, size: 'sm' }); });
+  // And one that was deleted has to stop taking up a slot.
+  state.settings.dashLayout = layout.filter((t) =>
+    BUILTIN_TILES.includes(t.id) || chartIds.includes(t.id));
+  return state.settings.dashLayout;
+}
+
+function applyDashLayout() {
+  const grid = $('#dashGrid');
+  if (!grid) return;
+  tileLayout().forEach((t) => {
+    const node = grid.querySelector(`[data-mod="${CSS.escape(t.id)}"]`);
+    if (!node) return;
+    TILE_SIZES.forEach((sz) => node.classList.toggle('tile-' + sz, sz === t.size));
+    grid.appendChild(node);          // appending in order is the reorder
+  });
+  // The add-a-chart tile carries no id, so ordering the real tiles around it
+  // leaves it wherever it was -- which is first. It belongs at the end.
+  const add = grid.querySelector('.ch-add');
+  if (add) grid.appendChild(add);
+}
+
+function setTileSize(id, size) {
+  const t = tileLayout().find((x) => x.id === id);
+  if (!t || !TILE_SIZES.includes(size)) return;
+  t.size = size;
+  save();
+  applyDashLayout();
+}
+
+function moveTile(dragId, overId, after) {
+  const layout = tileLayout();
+  const from = layout.findIndex((t) => t.id === dragId);
+  if (from < 0) return;
+  const [moved] = layout.splice(from, 1);
+  let to = layout.findIndex((t) => t.id === overId);
+  if (to < 0) to = layout.length - 1;
+  layout.splice(after ? to + 1 : to, 0, moved);
+  save();
+  applyDashLayout();
+}
+
+// A size control on each tile. Three buttons rather than a cycling one, so the
+// current size is visible without clicking to find out.
+function tileChrome(node, id) {
+  if (node.querySelector('.tile-ctl')) return;
+  const ctl = el('div', 'tile-ctl');
+  [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']].forEach(([sz, label]) => {
+    const b = el('button', 'tile-sz tile-sz-' + sz);
+    b.type = 'button';
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    b.onclick = (e) => { e.stopPropagation(); setTileSize(id, sz); };
+    ctl.appendChild(b);
+  });
+  node.appendChild(ctl);
+}
+
+let dragId = null;
+function wireTileDnd() {
+  const grid = $('#dashGrid');
+  if (!grid || grid.dataset.dnd === '1') return;
+  grid.dataset.dnd = '1';
+
+  grid.addEventListener('dragstart', (e) => {
+    const tile = e.target.closest('[data-mod]');
+    if (!tile) return;
+    // Dragging from inside a control would fight the control itself.
+    if (e.target.closest('button, input, select, a')) { e.preventDefault(); return; }
+    dragId = tile.dataset.mod;
+    tile.classList.add('is-dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', dragId);
+  });
+  grid.addEventListener('dragend', () => {
+    dragId = null;
+    grid.querySelectorAll('.is-dragging, .drop-before, .drop-after')
+      .forEach((n) => n.classList.remove('is-dragging', 'drop-before', 'drop-after'));
+  });
+  grid.addEventListener('dragover', (e) => {
+    if (!dragId) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const over = e.target.closest('[data-mod]');
+    grid.querySelectorAll('.drop-before, .drop-after')
+      .forEach((n) => n.classList.remove('drop-before', 'drop-after'));
+    if (!over || over.dataset.mod === dragId) return;
+    // Which half of the tile the cursor is on decides which side it lands.
+    const r = over.getBoundingClientRect();
+    over.classList.add(e.clientX > r.left + r.width / 2 ? 'drop-after' : 'drop-before');
+  });
+  grid.addEventListener('drop', (e) => {
+    if (!dragId) return;
+    e.preventDefault();
+    const over = e.target.closest('[data-mod]');
+    if (over && over.dataset.mod !== dragId) {
+      const r = over.getBoundingClientRect();
+      moveTile(dragId, over.dataset.mod, e.clientX > r.left + r.width / 2);
+    }
+    dragId = null;
+    grid.querySelectorAll('.is-dragging, .drop-before, .drop-after')
+      .forEach((n) => n.classList.remove('is-dragging', 'drop-before', 'drop-after'));
+  });
 }

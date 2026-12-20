@@ -228,9 +228,10 @@ const TILE_SPAN = { sm: 1, md: 2, lg: 4 };
 // The built-in panels. Charts join the same grid, keyed 'chart:<id>'.
 // How the weekly graphs pick their seven days.
 const WEEK_MODES = ['rolling', 'calendar'];
-const BUILTIN_TILES = ['standing', 'now', 'ratings', 'habits', 'projects', 'next'];
-const DEFAULT_TILE_SIZE = { standing: 'sm', now: 'sm', ratings: 'sm', habits: 'sm',
-  projects: 'lg', next: 'sm' };
+// 'standing' and 'now' are gone; each project is its own tile, keyed
+// 'project:<id>', alongside 'chart:<id>'.
+const BUILTIN_TILES = ['ratings', 'habits', 'next'];
+const DEFAULT_TILE_SIZE = { ratings: 'sm', habits: 'sm', next: 'sm' };
 const CHART_MAX_SERIES = 4;   // past this a line chart is unreadable
 const chartRangeDays = (id) => (CHART_RANGES.find((r) => r[0] === id) || CHART_RANGES[1])[1];
 
@@ -517,7 +518,8 @@ function migrate(s) {
   const seenTile = new Set();
   s.settings.dashLayout = s.settings.dashLayout.filter(isRecord).filter((t) => {
     if (typeof t.id !== 'string' || !t.id || seenTile.has(t.id)) return false;
-    if (!BUILTIN_TILES.includes(t.id) && !t.id.startsWith('chart:')) return false;
+    if (!BUILTIN_TILES.includes(t.id)
+        && !t.id.startsWith('chart:') && !t.id.startsWith('project:')) return false;
     seenTile.add(t.id);
     return true;
   }).map((t) => {

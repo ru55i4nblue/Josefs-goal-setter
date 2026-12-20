@@ -152,23 +152,9 @@ function renderDashboard() {
   const host = $('#page-dashboard');
   if (!host || host.classList.contains('hidden')) return;
 
-  // Where I stand — same numbers, same helpers as the Taskmaster side column.
-  const range = weekRangeOf();
-  const w = progressForRange(range.from, range.to, true);
-  const overdue = overdueTasks();
-  renderClearIndicator(overdue, ['#dashClear', '#dashClearIcon', '#dashClearText']);
-  $('#dashWeekRange').textContent = `${shortDate(range.from)} – ${shortDate(range.to)}`;
-  $('#dashWeekPct').textContent = Math.round(w.pct) + '%';
-  $('#dashWeekFill').style.width = w.pct + '%';
-  renderKpis(w, overdue);
   renderDayAction();
   renderWeekMode();
-  $('#dashWeekMeta').textContent = w.total
-    ? `${w.done}/${w.total} weight${overdue.length ? ` · ${overdue.length} overdue` : ''}`
-    : 'add dated tasks to begin';
-
-  renderTodayGrid();
-
+  renderOverdue();
   renderRatings();
   renderHabits();
   renderProjectBoxes();
@@ -2911,8 +2897,7 @@ function renderHabits() {
   bools.forEach((m) => {
     const item = el('span', 'st-keyitem');
     item.appendChild(el('i', 'tint-' + m.color));
-    const n = metricSeries(m.id, 7, weekWindowEnd()).filter((p) => p.value === 1).length;
-    item.appendChild(document.createTextNode(`${m.name} ${n}/7`));
+    item.appendChild(document.createTextNode(m.name));
     key.appendChild(item);
   });
   host.appendChild(key);
@@ -2921,17 +2906,14 @@ function renderHabits() {
 // A project is a bounding box; each of its parts is a box inside it showing
 // the next step waiting in that part.
 function renderProjectBoxes() {
-  const host = $('#dashProjectBoxes');
-  if (!host) return;
-  host.innerHTML = '';
-  const projects = sortedProjects();
-  if (!projects.length) {
-    host.appendChild(el('p', 'empty-hint')).textContent = 'No projects yet.';
-    return;
-  }
-  projects.forEach((p) => {
+  const grid = $('#dashGrid');
+  if (!grid) return;
+  grid.querySelectorAll('[data-mod^="project:"]').forEach((n) => n.remove());
+  sortedProjects().forEach((p) => {
     const colour = (getCat(p.categoryId) || {}).color || 'gray';
-    const wrap = el('section', 'pbox tint-' + colour);
+    const tile = el('section', 'dash-panel pbox tint-' + colour);
+    tile.dataset.mod = 'project:' + p.id;
+    tile.draggable = true;
     const head = el('div', 'pbox-head');
     const nm = el('button', 'pbox-name');
     nm.type = 'button';
@@ -2939,21 +2921,17 @@ function renderProjectBoxes() {
     nm.onclick = () => openProjectModal(p.id);
     head.appendChild(nm);
     const parts = subtasksOf(p.id);
-    const openParts = parts.filter((x) => !x.done);
-    const pct = parts.length ? Math.round(((parts.length - openParts.length) / parts.length) * 100) : 0;
+    const open = parts.filter((x) => !x.done);
     const badge = el('span', 'pbox-pct');
-    badge.textContent = pct + '%';
+    badge.textContent = parts.length
+      ? `${parts.length - open.length}/${parts.length}` : '\u2014';
     head.appendChild(badge);
-    wrap.appendChild(head);
-
-    if (!parts.length) {
-      wrap.appendChild(el('p', 'empty-hint')).textContent = 'No parts yet.';
-    } else {
-      const inner = el('div', 'pbox-parts');
-      parts.forEach((part) => inner.appendChild(partBox(part)));
-      wrap.appendChild(inner);
-    }
-    host.appendChild(wrap);
+    tile.appendChild(head);
+    const inner = el('div', 'pbox-parts');
+    if (!parts.length) inner.appendChild(el('p', 'empty-hint')).textContent = 'No parts yet.';
+    else parts.forEach((part) => inner.appendChild(partBox(part)));
+    tile.appendChild(inner);
+    grid.appendChild(tile);
   });
 }
 
@@ -2962,9 +2940,9 @@ function partBox(part) {
   const nextStep = steps.find((st) => !st.done);
   const due = dueDateOf(part);
   const over = !part.done && due && due < todayKey();
-  const box = el('div', 'part' + (part.done ? ' is-done' : over ? ' is-overdue' : ''));
+  const box = el('div', 'part' + (part.done ? ' is-done' : ''));
   const top = el('div', 'part-top');
-  const ring = statusRing(part.done ? 'done' : over ? 'overdue' : 'pending');
+  const ring = statusRing(part.done ? 'done' : 'pending');
   ring.onclick = (e) => { e.stopPropagation(); toggleTask(part.id); renderDashboard(); };
   top.appendChild(ring);
   const nm = el('button', 'part-name');
@@ -3000,12 +2978,15 @@ function partBox(part) {
 function tileLayout() {
   const layout = state.settings.dashLayout || [];
   const chartIds = (state.settings.dashCharts || []).map((c) => 'chart:' + c.id);
+  const projIds = (state.projects || []).map((p) => 'project:' + p.id);
   const known = new Set(layout.map((t) => t.id));
-  // A chart built after the layout was saved still has to appear.
+  // Anything created after the layout was saved still has to appear. Projects
+  // default to medium: a part box per row needs more than a quarter.
   chartIds.forEach((id) => { if (!known.has(id)) layout.push({ id, size: 'sm' }); });
-  // And one that was deleted has to stop taking up a slot.
+  projIds.forEach((id) => { if (!known.has(id)) layout.push({ id, size: 'md' }); });
+  // And anything deleted has to stop taking up a slot.
   state.settings.dashLayout = layout.filter((t) =>
-    BUILTIN_TILES.includes(t.id) || chartIds.includes(t.id));
+    BUILTIN_TILES.includes(t.id) || chartIds.includes(t.id) || projIds.includes(t.id));
   return state.settings.dashLayout;
 }
 
@@ -3105,4 +3086,52 @@ function wireTileDnd() {
     grid.querySelectorAll('.is-dragging, .drop-before, .drop-after')
       .forEach((n) => n.classList.remove('is-dragging', 'drop-before', 'drop-after'));
   });
+}
+
+/* ---- overdue, behind a toggle ---- */
+// Overdue used to be marked on every affected row, which put red on the
+// dashboard permanently. It is one button now: a count you can ignore, and a
+// list when you want to know where.
+function renderOverdue() {
+  const btn = $('#overdueToggle'), pop = $('#overduePop');
+  if (!btn || !pop) return;
+  const rows = dashboardNow();
+  const items = rows.overdue.concat(rows.dueToday.filter((r) => false));
+  btn.classList.toggle('hidden', !items.length);
+  if (!items.length) { pop.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); return; }
+  btn.textContent = `${items.length} overdue`;
+  pop.innerHTML = '';
+  items.forEach((r) => {
+    const row = el('div', 'od-row');
+    const ring = statusRing('pending');
+    ring.title = 'Tick off';
+    ring.onclick = () => { toggleTask(r.t.id); renderDashboard(); };
+    row.appendChild(ring);
+    const nm = el('button', 'od-name');
+    nm.type = 'button';
+    nm.textContent = r.t.title;
+    nm.onclick = () => openEditModal(r.t.id);
+    row.appendChild(nm);
+    const when = el('span', 'od-when');
+    when.textContent = relativeDue(r.due);
+    row.appendChild(when);
+    pop.appendChild(row);
+  });
+  if (!btn.dataset.wired) {
+    btn.dataset.wired = '1';
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const open = pop.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    };
+    document.addEventListener('click', (e) => {
+      if (!pop.classList.contains('hidden') && !pop.contains(e.target) && e.target !== btn) {
+        pop.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { pop.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+  }
 }

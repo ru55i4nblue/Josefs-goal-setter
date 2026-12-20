@@ -54,24 +54,6 @@
       <div id="appVersion" class="app-version"></div>
 
       <div class="sidebar-spacer"></div>
-
-      <nav class="nav">
-        <button class="nav-item active" data-page="dashboard" title="Dashboard">
-          <span class="nav-ico">▣</span> <span class="nav-label">Dashboard</span>
-        </button>
-        <button class="nav-item" data-page="create" title="Create">
-          <span class="nav-ico">＋</span> <span class="nav-label">Create</span>
-        </button>
-        <button class="nav-item" data-page="log" title="Log">
-          <span class="nav-ico">◉</span> <span class="nav-label">Log</span>
-        </button>
-        <button class="nav-item" data-page="archives" title="Archives">
-          <span class="nav-ico">▤</span> <span class="nav-label">Archives</span>
-        </button>
-        <button class="nav-item" data-page="settings" title="Settings">
-          <span class="nav-ico">⚙</span> <span class="nav-label">Settings</span>
-        </button>
-      </nav>
     </aside>
 
     <!-- ===================== DASHBOARD (home) =====================
@@ -80,30 +62,13 @@
     <main id="page-dashboard" class="page page-dashboard">
       <div class="dash-top">
         <h1 class="archive-title">Dashboard</h1>
+        <button id="overdueToggle" class="od-toggle hidden" type="button"
+                aria-haspopup="dialog" aria-expanded="false"></button>
+        <div id="overduePop" class="od-pop hidden" role="dialog" aria-label="Overdue"></div>
         <div id="dashWeekMode" class="wm"></div>
         <div id="dashAction"></div>
       </div>
-      <div id="dashKpis" class="dash-kpis"></div>
       <div id="dashGrid" class="dash-grid">
-        <section class="dash-panel dash-standing" data-mod="standing" draggable="true">
-          <h2 class="dash-h">Where I stand</h2>
-          <div id="dashClear" class="clear-indicator">
-            <span id="dashClearIcon" class="clear-icon">✓</span>
-            <span id="dashClearText" class="clear-text">Up to date</span>
-          </div>
-          <div class="milestone dash-week">
-            <div class="milestone-head">
-              <span class="milestone-name">This week <span id="dashWeekRange" class="week-range"></span></span>
-              <span id="dashWeekPct" class="milestone-pct">0%</span>
-            </div>
-            <div class="milestone-track"><div id="dashWeekFill" class="milestone-fill"></div></div>
-            <div id="dashWeekMeta" class="milestone-sub"></div>
-          </div>
-        </section>
-        <section class="dash-panel dash-now" data-mod="now" draggable="true">
-          <h2 class="dash-h">Today</h2>
-          <div id="dashNow"></div>
-        </section>
         <section class="dash-panel dash-ratings" data-mod="ratings" draggable="true">
           <h2 class="dash-h">How the week felt</h2>
           <div id="dashRatings"></div>
@@ -115,10 +80,6 @@
         <section class="dash-panel dash-habits" data-mod="habits" draggable="true">
           <h2 class="dash-h">Daily anchors</h2>
           <div id="dashHabits"></div>
-        </section>
-        <section class="dash-panel dash-projects" data-mod="projects" draggable="true">
-          <h2 class="dash-h">Projects</h2>
-          <div id="dashProjectBoxes"></div>
         </section>
       </div>
     </main>
@@ -412,6 +373,24 @@
         </div>
       </section>
     </main>
+  
+    <nav class="nav nav-bar">
+        <button class="nav-item active" data-page="dashboard" title="Dashboard">
+          <span class="nav-ico">▣</span> <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="create" title="Create">
+          <span class="nav-ico">＋</span> <span class="nav-label">Create</span>
+        </button>
+        <button class="nav-item" data-page="log" title="Log">
+          <span class="nav-ico">◉</span> <span class="nav-label">Log</span>
+        </button>
+        <button class="nav-item" data-page="archives" title="Archives">
+          <span class="nav-ico">▤</span> <span class="nav-label">Archives</span>
+        </button>
+        <button class="nav-item" data-page="settings" title="Settings">
+          <span class="nav-ico">⚙</span> <span class="nav-label">Settings</span>
+        </button>
+      </nav>
   </div>
 
   <!-- ADD / EDIT TASK MODAL -->

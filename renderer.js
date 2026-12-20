@@ -1479,7 +1479,7 @@ function setStartupLabel(on) {
 }
 
 let currentPage = 'dashboard';
-const PAGES = ['dashboard', 'taskmaster', 'bigpicture', 'create', 'calendar', 'archives', 'settings'];
+const PAGES = ['dashboard', 'taskmaster', 'bigpicture', 'create', 'calendar', 'log', 'archives', 'settings'];
 function showPage(page) {
   currentPage = page;
   PAGES.forEach((p) => $('#page-' + p).classList.toggle('hidden', p !== page));
@@ -1491,6 +1491,7 @@ function showPage(page) {
   if (page === 'create') { renderCatManager(); fillCategorySelect($('#cCategory'), defaultCatId()); }
   if (page === 'settings') renderSettings();
   if (page === 'bigpicture') renderBigPicture();
+  if (page === 'log') renderLog();
 }
 
 // Opening a project from anywhere lands in the same place: the Big Picture tab
@@ -1506,6 +1507,8 @@ function openProject(id) {
 rolloverIfNeeded();
 applyTheme();
 wire();
+wireLog();
+wireMetricModal();
 applyPlatformUI();
 showAppVersion();
 render();

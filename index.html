@@ -49,6 +49,9 @@
         <button class="nav-item" data-page="calendar">
           <span class="nav-ico">▦</span> Calendar
         </button>
+        <button class="nav-item" data-page="log">
+          <span class="nav-ico">◉</span> Log
+        </button>
         <button class="nav-item" data-page="archives">
           <span class="nav-ico">▤</span> Archives
         </button>
@@ -269,6 +272,36 @@
     </main>
 
     <!-- ===================== ARCHIVES PAGE ===================== -->
+    <main id="page-log" class="page page-log hidden">
+      <div class="log-head">
+        <h1 class="archive-title">Today's log</h1>
+        <span id="logStreak" class="log-chip"></span>
+        <span id="logCoverage" class="log-chip"></span>
+        <div class="log-step">
+          <button id="logPrev" class="log-arrow" title="Previous day">&lsaquo;</button>
+          <b id="logDate"></b>
+          <button id="logNext" class="log-arrow" title="Next day">&rsaquo;</button>
+        </div>
+      </div>
+      <div class="log-cols">
+        <section class="dash-panel">
+          <h2 class="dash-h">Metrics</h2>
+          <div id="logRows" class="log-rows"></div>
+          <div class="log-actions">
+            <button id="logNewMetric" class="btn">+ New metric</button>
+            <span id="logSaved" class="log-note">saves locally &middot; syncs like tasks</span>
+          </div>
+          <div id="logMissed" class="log-missed hidden"></div>
+        </section>
+        <section class="dash-panel">
+          <h2 class="dash-h">Recent</h2>
+          <div id="logSparkPick" class="log-pick"></div>
+          <div id="logSpark" class="log-spark"></div>
+          <div id="logSparkNote" class="log-note"></div>
+        </section>
+      </div>
+    </main>
+
     <main id="page-archives" class="page page-archives hidden">
       <h1 class="archive-title">Archives</h1>
       <div id="archiveTabs" class="archive-tabs"></div>
@@ -481,6 +514,49 @@
                 title="File this project and its sub-tasks away in Archives">✓ Clear</button>
         <button id="projectCancel" class="btn-ghost">Cancel</button>
         <button id="projectSave" class="btn-primary">Add project</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- METRIC MODAL -->
+  <div id="metricModal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3 id="metricModalTitle">New metric</h3>
+      <p class="modal-hint">Something you record once a day. The kind decides the
+        control you get on the Log page and how charts may add it up.</p>
+
+      <label class="field-label">Name</label>
+      <input id="metricName" class="text-input" type="text" maxlength="48"
+             placeholder="e.g. Sleep" />
+
+      <label class="field-label">Kind</label>
+      <select id="metricKind" class="text-input">
+        <option value="number">Number &mdash; a free value</option>
+        <option value="scale">Scale &mdash; a bounded rating</option>
+        <option value="bool">Done / not done</option>
+        <option value="duration">Duration &mdash; in minutes</option>
+        <option value="count">Count &mdash; whole numbers</option>
+      </select>
+
+      <div id="metricUnitWrap">
+        <label class="field-label">Unit
+          <span class="field-optional">optional &mdash; shown beside the field</span></label>
+        <input id="metricUnit" class="text-input" type="text" maxlength="12"
+               placeholder="e.g. kg, pages, h" />
+      </div>
+
+      <div id="metricRangeWrap" class="hidden">
+        <label class="field-label">Range</label>
+        <div class="date-field">
+          <input id="metricMin" class="text-input" type="number" value="1" />
+          <input id="metricMax" class="text-input" type="number" value="10" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="metricDelete" class="btn-danger hidden">Delete</button>
+        <button id="metricCancel" class="btn-ghost">Cancel</button>
+        <button id="metricSave" class="btn-primary">Add metric</button>
       </div>
     </div>
   </div>

@@ -202,7 +202,9 @@ const METRIC_UNIT_MAX = 12;
 const SCALE_FLOOR = 1;
 const SCALE_CEIL = 10;
 // Metrics borrow the category palette so charts match the rest of the app.
-const METRIC_COLORS = ['blue', 'cyan', 'green', 'amber', 'red', 'purple', 'gray'];
+// These must be names the .tint-* classes actually define, or the swatch
+// silently falls back to the accent colour and every metric looks alike.
+const METRIC_COLORS = ['blue', 'teal', 'neon', 'amber', 'red', 'purple', 'pink', 'gray'];
 // Logs are the only data here with no natural ceiling: one metric logged daily
 // is 365 rows a year, and the whole state is one JSON blob that syncs on every
 // save. Three years is far more history than any chart range offers.

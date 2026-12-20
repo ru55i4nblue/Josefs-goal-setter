@@ -1594,3 +1594,333 @@ function wire() {
     if (e.key === 'Escape') document.querySelectorAll('.modal-overlay').forEach((m) => m.classList.add('hidden'));
   });
 }
+
+/* ===================== Log page ===================== */
+// The day being edited. Not persisted: reopening the page should land on today,
+// not wherever a week-old backfill left the stepper.
+let logDay = todayKey();
+let sparkMetric = null;
+
+function renderLog() {
+  if (logDay > todayKey()) logDay = todayKey();
+  $('#logDate').textContent = prettyDate(logDay);
+  $('#logNext').disabled = logDay >= todayKey();
+
+  const metrics = activeMetrics();
+  const box = $('#logRows');
+  box.innerHTML = '';
+
+  if (!metrics.length) {
+    const empty = el('div', 'log-empty');
+    empty.innerHTML = '<p>No metrics yet.</p>'
+      + '<p class="log-note">A metric is something you record once a day &mdash; hours slept, '
+      + 'a 1&ndash;10 rating, done / not done, a count. Charts read nothing else.</p>';
+    box.appendChild(empty);
+  }
+
+  metrics.forEach((m) => box.appendChild(logRow(m)));
+  renderLogStats();
+  renderSpark();
+}
+
+function logRow(m) {
+  const row = el('div', 'log-row');
+  const dot = el('span', 'log-dot');
+  dot.classList.add('tint-' + m.color);
+  row.appendChild(dot);
+
+  const name = el('span', 'log-name');
+  name.appendChild(document.createTextNode(m.name));
+  const sub = el('small');
+  sub.textContent = m.kind === 'scale' ? `scale ${m.min}\u2013${m.max}`
+    : m.kind === 'bool' ? 'done / not'
+    : m.kind === 'duration' ? 'duration'
+    : m.kind === 'count' ? ('count' + (m.unit ? ', ' + m.unit : ''))
+    : 'number';
+  name.appendChild(sub);
+  row.appendChild(name);
+
+  const stat = el('span', 'log-meta');
+  const avg = metricAgg(m.id, 30, m.kind === 'bool' ? 'count' : 'avg');
+  stat.textContent = avg === null ? '\u2014'
+    : m.kind === 'bool' ? `${avg} / 30d`
+    : `${round1(avg)} avg`;
+  row.appendChild(stat);
+
+  row.appendChild(logControl(m));
+  // Clicking the name switches which metric the sparkline shows.
+  name.onclick = () => { sparkMetric = m.id; renderSpark(); };
+  return row;
+}
+
+const round1 = (n) => Math.round(n * 10) / 10;
+
+function logControl(m) {
+  const ctl = el('span', 'log-ctl');
+  const current = logValue(m.id, logDay);
+
+  if (m.kind === 'bool') {
+    const tog = el('button', 'log-tog');
+    const knob = el('b');
+    tog.appendChild(knob);
+    tog.classList.toggle('on', current === 1);
+    tog.setAttribute('aria-pressed', current === 1 ? 'true' : 'false');
+    tog.onclick = () => { writeLog(m, current === 1 ? null : 1); };
+    ctl.appendChild(tog);
+    return ctl;
+  }
+
+  if (m.kind === 'scale') {
+    const span = (m.max - m.min);
+    // A long scale as buttons would wrap badly; past 12 steps fall back to a field.
+    if (span <= 11) {
+      for (let v = m.min; v <= m.max; v++) {
+        const pill = el('button', 'log-pill');
+        pill.textContent = v;
+        pill.classList.toggle('on', current === v);
+        pill.onclick = () => writeLog(m, current === v ? null : v);
+        ctl.appendChild(pill);
+      }
+      return ctl;
+    }
+  }
+
+  if (m.kind === 'count') {
+    const minus = el('button', 'log-stp'); minus.textContent = '\u2212';
+    const plus = el('button', 'log-stp'); plus.textContent = '+';
+    const inp = logField(m, current, 'log-inp log-inp-mid');
+    minus.onclick = () => writeLog(m, Math.max(0, (current || 0) - 1));
+    plus.onclick = () => writeLog(m, (current || 0) + 1);
+    ctl.appendChild(minus); ctl.appendChild(inp); ctl.appendChild(plus);
+    if (m.unit) { const u = el('span', 'log-unit'); u.textContent = m.unit; ctl.appendChild(u); }
+    return ctl;
+  }
+
+  ctl.appendChild(logField(m, current, 'log-inp'));
+  const u = el('span', 'log-unit');
+  u.textContent = m.unit || (m.kind === 'duration' ? 'min' : '');
+  ctl.appendChild(u);
+  return ctl;
+}
+
+function logField(m, current, cls) {
+  const inp = el('input', cls);
+  inp.type = 'number';
+  inp.inputMode = 'decimal';
+  inp.value = current === null ? '' : current;
+  inp.placeholder = '\u2013';
+  if (typeof m.min === 'number') inp.min = m.min;
+  if (typeof m.max === 'number') inp.max = m.max;
+  // Commit on blur and on Enter, not on every keystroke: typing "10" would
+  // otherwise write 1 first, and a clamped metric would snap the field under
+  // the cursor mid-entry.
+  const commit = () => writeLog(m, inp.value === '' ? null : inp.value, true);
+  inp.onblur = commit;
+  inp.onkeydown = (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
+    if (e.key === 'Escape') { inp.value = current === null ? '' : current; inp.blur(); }
+  };
+  return inp;
+}
+
+// Single write path, so every control saves and repaints the same way.
+function writeLog(m, raw, quiet) {
+  setLog(m.id, logDay, raw);
+  save();
+  renderLog();
+  if (!quiet) flashSaved();
+}
+
+let savedTimer = null;
+function flashSaved() {
+  const note = $('#logSaved');
+  if (!note) return;
+  note.textContent = 'Saved';
+  note.classList.add('on');
+  clearTimeout(savedTimer);
+  savedTimer = setTimeout(() => {
+    note.classList.remove('on');
+    note.textContent = 'saves locally \u00b7 syncs like tasks';
+  }, 1400);
+}
+
+function renderLogStats() {
+  const metrics = activeMetrics();
+  const streakEl = $('#logStreak'), covEl = $('#logCoverage'), missEl = $('#logMissed');
+  if (!metrics.length) {
+    streakEl.textContent = ''; covEl.textContent = '';
+    missEl.classList.add('hidden');
+    return;
+  }
+  // The page's streak is "days where anything at all was logged" — a per-metric
+  // streak belongs next to that metric, not in the page header.
+  const anyOn = (d) => metrics.some((m) => logValue(m.id, d) !== null);
+  let streak = 0, cur = todayKey();
+  if (!anyOn(cur)) cur = addDays(cur, -1);
+  while (anyOn(cur)) { streak++; cur = addDays(cur, -1); }
+  streakEl.textContent = streak ? `${streak} day streak` : 'no streak yet';
+
+  let covered = 0;
+  const missed = [];
+  for (let i = 27; i >= 0; i--) {
+    const d = addDays(todayKey(), -i);
+    if (anyOn(d)) covered++;
+    else if (i > 0 && i < 7) missed.push(d);
+  }
+  covEl.textContent = `${covered} / 28 logged`;
+
+  if (missed.length) {
+    missEl.classList.remove('hidden');
+    missEl.innerHTML = '';
+    missEl.appendChild(document.createTextNode(
+      `${missed.length} day${missed.length > 1 ? 's' : ''} unlogged this week \u2014 `));
+    missed.forEach((d, i) => {
+      if (i) missEl.appendChild(document.createTextNode(', '));
+      const b = el('button', 'log-jump');
+      b.textContent = shortDate(d);
+      b.onclick = () => { logDay = d; renderLog(); };
+      missEl.appendChild(b);
+    });
+  } else {
+    missEl.classList.add('hidden');
+  }
+}
+
+function renderSpark() {
+  const metrics = activeMetrics();
+  const pick = $('#logSparkPick'), note = $('#logSparkNote'), host = $('#logSpark');
+  pick.innerHTML = ''; host.innerHTML = '';
+  if (!metrics.length) { note.textContent = ''; return; }
+  if (!metrics.some((m) => m.id === sparkMetric)) sparkMetric = metrics[0].id;
+
+  metrics.forEach((m) => {
+    const b = el('button', 'log-pickbtn');
+    b.textContent = m.name;
+    b.classList.add('tint-' + m.color);
+    b.classList.toggle('on', m.id === sparkMetric);
+    b.onclick = () => { sparkMetric = m.id; renderSpark(); };
+    pick.appendChild(b);
+  });
+
+  const m = getMetric(sparkMetric);
+  const series = metricSeries(sparkMetric, 14);
+  const vals = series.map((p) => p.value).filter((v) => v !== null);
+  const top = vals.length ? Math.max(...vals) : 1;
+  const base = m.kind === 'bool' ? 0 : Math.min(0, ...(vals.length ? vals : [0]));
+  const span = (top - base) || 1;
+
+  const W = 360, H = 96, pad = 6, bw = (W - pad * 2) / 14;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('class', 'spark-svg tint-' + m.color);
+  series.forEach((p, i) => {
+    const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    const logged = p.value !== null;
+    const h = logged ? Math.max(3, ((p.value - base) / span) * (H - 26)) : 10;
+    r.setAttribute('x', pad + i * bw + 2);
+    r.setAttribute('y', H - 18 - h);
+    r.setAttribute('width', Math.max(4, bw - 4));
+    r.setAttribute('height', h);
+    r.setAttribute('rx', 3);
+    // A day with no reading is drawn as a grey stub, never as a zero bar —
+    // "didn't log" and "logged zero" must not look the same.
+    r.setAttribute('class', logged
+      ? (p.date === logDay ? 'spark-bar on' : 'spark-bar')
+      : 'spark-gap');
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+    t.textContent = `${shortDate(p.date)}: ${logged ? p.value : 'not logged'}`;
+    r.appendChild(t);
+    r.addEventListener('click', () => { logDay = p.date; renderLog(); });
+    svg.appendChild(r);
+  });
+  host.appendChild(svg);
+  const gaps = series.filter((p) => p.value === null).length;
+  note.textContent = `Last 14 days \u00b7 ${14 - gaps} logged`
+    + (gaps ? ` \u00b7 ${gaps} grey = not logged` : '') + ' \u00b7 click a bar to edit that day';
+}
+
+function wireLog() {
+  $('#logPrev').onclick = () => { logDay = addDays(logDay, -1); renderLog(); };
+  $('#logNext').onclick = () => {
+    if (logDay < todayKey()) { logDay = addDays(logDay, 1); renderLog(); }
+  };
+  $('#logNewMetric').onclick = openMetricModal;
+}
+
+/* ---- metric modal ---- */
+let editingMetric = null;
+
+function openMetricModal(metric) {
+  editingMetric = metric || null;
+  $('#metricModalTitle').textContent = metric ? 'Edit metric' : 'New metric';
+  $('#metricSave').textContent = metric ? 'Save' : 'Add metric';
+  $('#metricName').value = metric ? metric.name : '';
+  $('#metricKind').value = metric ? metric.kind : 'number';
+  $('#metricUnit').value = metric ? (metric.unit || '') : '';
+  $('#metricMin').value = metric && typeof metric.min === 'number' ? metric.min : 1;
+  $('#metricMax').value = metric && typeof metric.max === 'number' ? metric.max : 10;
+  // Editing the kind of a metric that already holds readings would silently
+  // re-interpret them (a 1-10 mood becoming minutes), so the kind locks once
+  // there is history. Delete it or make a second metric instead.
+  const hasHistory = metric && (state.logs || []).some((l) => l.metricId === metric.id);
+  $('#metricKind').disabled = !!hasHistory;
+  $('#metricDelete').classList.toggle('hidden', !metric);
+  syncMetricFields();
+  $('#metricModal').classList.remove('hidden');
+  $('#metricName').focus();
+}
+
+function syncMetricFields() {
+  const kind = $('#metricKind').value;
+  $('#metricRangeWrap').classList.toggle('hidden', kind !== 'scale');
+  $('#metricUnitWrap').classList.toggle('hidden', kind === 'bool' || kind === 'scale');
+}
+
+function saveMetricModal() {
+  const name = $('#metricName').value.trim().slice(0, 48);
+  if (!name) { $('#metricName').focus(); return; }
+  const kind = $('#metricKind').value;
+  const unit = (kind === 'bool' || kind === 'scale') ? '' : $('#metricUnit').value.trim().slice(0, 12);
+  let min = null, max = null;
+  if (kind === 'scale') {
+    min = Number($('#metricMin').value);
+    max = Number($('#metricMax').value);
+    if (!Number.isFinite(min) || !Number.isFinite(max) || max <= min) { min = 1; max = 10; }
+  }
+  if (editingMetric) {
+    Object.assign(editingMetric, { name, unit, min, max });
+    if (!$('#metricKind').disabled) editingMetric.kind = kind;
+  } else {
+    const used = (state.metrics || []).map((m) => m.color);
+    const color = METRIC_COLORS.find((c) => !used.includes(c)) || METRIC_COLORS[used.length % METRIC_COLORS.length];
+    state.metrics.push({
+      id: uid(), name, kind, unit, min, max, target: null, color,
+      order: (state.metrics || []).length, archived: false
+    });
+  }
+  save();
+  $('#metricModal').classList.add('hidden');
+  renderLog();
+}
+
+function deleteMetricModal() {
+  if (!editingMetric) return;
+  const n = (state.logs || []).filter((l) => l.metricId === editingMetric.id).length;
+  // The readings are deliberately left behind: migrate() keeps orphans, so
+  // re-adding a metric with the same id would restore them. Say so plainly.
+  const msg = n ? `Delete "${editingMetric.name}"? Its ${n} reading${n > 1 ? 's' : ''} stay stored but stop being charted.`
+                : `Delete "${editingMetric.name}"?`;
+  if (!confirm(msg)) return;
+  state.metrics = state.metrics.filter((m) => m.id !== editingMetric.id);
+  save();
+  $('#metricModal').classList.add('hidden');
+  renderLog();
+}
+
+function wireMetricModal() {
+  $('#metricKind').onchange = syncMetricFields;
+  $('#metricSave').onclick = saveMetricModal;
+  $('#metricDelete').onclick = deleteMetricModal;
+  $('#metricCancel').onclick = () => $('#metricModal').classList.add('hidden');
+  $('#metricName').onkeydown = (e) => { if (e.key === 'Enter') saveMetricModal(); };
+}

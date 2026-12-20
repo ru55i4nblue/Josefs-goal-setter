@@ -1537,6 +1537,115 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 }
 @media (max-width: 760px) { .page-dashboard { padding: 18px 16px; } }
 
+/* ---------- Log page ---------- */
+.page-log { padding: 26px 28px; }
+.log-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.log-chip {
+  background: var(--track); border: 1px solid var(--border); border-radius: 999px;
+  padding: 4px 11px; font-size: 11.5px; color: var(--text-soft);
+}
+.log-step {
+  margin-left: auto; display: flex; align-items: center; gap: 4px;
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 9px; padding: 4px;
+}
+.log-step b { font-size: 13px; min-width: 124px; text-align: center; }
+.log-arrow {
+  background: transparent; border: 0; color: var(--text-soft); font-size: 17px; line-height: 1;
+  padding: 3px 9px; border-radius: 7px; cursor: pointer;
+}
+.log-arrow:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.log-arrow:disabled { opacity: .3; cursor: default; }
+.log-cols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+
+.log-rows { display: flex; flex-direction: column; }
+.log-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.log-row:last-child { border-bottom: 0; }
+/* .tint-* sets --c, not a background, so the swatch has to read it. */
+.log-dot { width: 9px; height: 9px; border-radius: 3px; flex: none; background: var(--c, var(--accent-solid)); }
+.log-name {
+  font-size: 13px; font-weight: 600; width: 118px; flex: none; cursor: pointer;
+  background: none; border: 0; color: var(--text); text-align: left; padding: 0;
+}
+.log-name small { display: block; font-weight: 400; color: var(--text-faint); font-size: 10px; }
+.log-meta { font-size: 10.5px; color: var(--text-faint); margin-left: auto; white-space: nowrap; }
+/* The controls are the point of the row, so they keep their width and the
+   name truncates instead. */
+.log-ctl { display: flex; align-items: center; gap: 5px; flex: none; }
+.log-inp {
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 7px;
+  color: var(--text); font: 600 14px inherit; padding: 6px 9px; width: 78px; text-align: right;
+}
+.log-inp-mid { width: 58px; text-align: center; }
+.log-inp:focus { outline: 2px solid var(--accent-solid); outline-offset: -1px; }
+.log-unit { color: var(--text-faint); font-size: 11px; min-width: 22px; }
+.log-pill {
+  width: 24px; height: 27px; border-radius: 6px; background: var(--track); color: var(--text-soft);
+  font: 600 11px inherit; border: 1px solid transparent; cursor: pointer; padding: 0;
+}
+.log-pill:hover { background: var(--hover); }
+.log-pill.on { background: var(--accent-solid); color: #fff; }
+.log-stp {
+  width: 27px; height: 27px; border-radius: 7px; background: var(--track); color: var(--text);
+  border: 1px solid var(--border); font-size: 14px; line-height: 1; cursor: pointer; padding: 0;
+}
+.log-stp:hover { background: var(--hover); }
+.log-tog {
+  width: 46px; height: 25px; border-radius: 13px; background: var(--track);
+  border: 1px solid var(--border); position: relative; cursor: pointer; padding: 0;
+  transition: background .14s ease;
+}
+.log-tog b {
+  position: absolute; top: 2px; left: 2px; width: 19px; height: 19px; border-radius: 50%;
+  background: var(--bg-elev); box-shadow: 0 1px 2px rgba(0,0,0,.35); transition: left .14s ease;
+}
+.log-tog.on { background: var(--ok-text); border-color: transparent; }
+.log-tog.on b { left: 23px; background: #fff; }
+
+.log-actions { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.log-note { font-size: 11px; color: var(--text-faint); }
+.log-note.on { color: var(--ok-text); font-weight: 600; }
+.log-empty { padding: 6px 0 2px; }
+.log-empty p { font-size: 13px; margin-bottom: 6px; }
+.log-missed {
+  margin-top: 12px; padding: 9px 12px; border-radius: var(--radius);
+  background: var(--danger-tint); color: var(--danger-text);
+  border: 1px solid color-mix(in oklab, var(--danger-text) 34%, transparent);
+  font-size: 11.5px;
+}
+.log-jump {
+  background: none; border: 0; padding: 0; font: 600 11.5px inherit; cursor: pointer;
+  color: inherit; text-decoration: underline;
+}
+.log-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.log-pickbtn {
+  background: var(--track); border: 1px solid var(--border); border-radius: 999px;
+  padding: 4px 10px; font-size: 11px; color: var(--text-soft); cursor: pointer;
+}
+.log-pickbtn.on { background: var(--c, var(--accent-solid)); border-color: transparent; color: #fff; }
+.log-spark { margin-bottom: 6px; }
+.spark-svg { width: 100%; height: 96px; display: block; }
+.spark-bar { fill: var(--c, var(--accent-solid)); cursor: pointer; }
+.spark-bar.on { fill: var(--neon); }
+.spark-bar:hover { opacity: .8; }
+/* A day with no reading is a hollow outlined stub, never a solid bar: absence
+   is carried by shape as well as colour, so it cannot be mistaken for a low
+   reading. The outline is the part that has to be legible -- a plain faint
+   fill measured 1.12:1 against the panel, which is invisible. At 85% of
+   --text-soft the stroke holds 3.41:1 in the worst theme (light), over the
+   3:1 floor for a non-text indicator, while staying quieter than real data. */
+.spark-gap {
+  fill: var(--track);
+  stroke: color-mix(in oklab, var(--text-soft) 85%, transparent);
+  stroke-width: 1; cursor: pointer; shape-rendering: crispEdges;
+}
+
+@media (max-width: 1040px) { .log-cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .page-log { padding: 18px 16px; }
+  .log-name { width: 92px; }
+  .log-pill { width: 21px; }
+}
+
 /* GEN:themes-start (scripts/gen-themes.js) */
 /* Palette themes: Ember, Tide, Moss, Clay, Dusk, Fern, Cherry, Saffron, Abyss, Bloom.
    Dark ones also wear body.dark (see DARK_FAMILY in model.js). */

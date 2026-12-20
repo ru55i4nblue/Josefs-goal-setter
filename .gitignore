@@ -17,3 +17,6 @@ Thumbs.db
 
 # editor / tooling
 .claude/
+
+# local planning notes (not for the public repo)
+DASHBOARD-PLAN.md

@@ -158,7 +158,6 @@ function renderDashboard() {
   renderRatings();
   renderHabits();
   renderProjectBoxes();
-  renderWeekStrip();
   renderDashCharts();
   $('#dashGrid').querySelectorAll('[data-mod]').forEach((n) => tileChrome(n, n.dataset.mod));
   applyDashLayout();
@@ -2102,11 +2101,24 @@ function renderChartBody(host, chart) {
 let editingChart = null;
 
 function renderDashCharts() {
-  const host = $('#dashGrid');
+  const host = $('#dashGrid'), rail = $('#dashRail');
   if (!host) return;
   host.querySelectorAll('.ch-card, .ch-add').forEach((n) => n.remove());
+  if (rail) rail.innerHTML = '';
   const charts = (state.settings.dashCharts || []).slice().sort((a, b) => a.order - b.order);
-  charts.forEach((c) => host.appendChild(chartCard(c)));
+  // A single figure reads better in a column down the side than as another
+  // box in the grid, where it is mostly empty space around one number.
+  charts.forEach((c) => {
+    // In the rail one figure is one card, so three figures divide the column
+    // in three. A number chart over several metrics would otherwise be a
+    // single card holding them all, and the column would not divide evenly.
+    if (rail && c.type === 'number') {
+      c.metricIds.forEach((id) => {
+        const m = getMetric(id);
+        if (m) rail.appendChild(statCard(c, m));
+      });
+    } else host.appendChild(chartCard(c));
+  });
 
   const add = el('button', 'ch-add');
   add.innerHTML = '<b>+</b><span>Add a chart</span><small>metric \u00b7 type \u00b7 range</small>';
@@ -2116,10 +2128,33 @@ function renderDashCharts() {
   host.appendChild(add);
 }
 
-function chartCard(chart) {
-  const card = el('section', 'dash-panel ch-card');
-  card.dataset.mod = 'chart:' + chart.id;
-  card.draggable = true;
+// One figure, its own box, filling it.
+function statCard(chart, metric) {
+  const card = el('section', 'dash-panel ch-card ch-rail');
+  const h = el('h2', 'dash-h');
+  h.textContent = metric.name;
+  card.appendChild(h);
+  const body = el('div', 'ch-body');
+  const days = chartRangeDays(chart.range);
+  const val = metricAgg(metric.id, days, chart.agg);
+  const v = el('div', 'ch-num-v tint-' + metric.color);
+  v.textContent = val === null ? '\u2014' : niceNum(val);
+  if (val !== null && metric.unit) {
+    const u = el('span', 'ch-num-u');
+    u.textContent = metric.unit;
+    v.appendChild(u);
+  }
+  body.appendChild(v);
+  const sub = el('div', 'ch-num-s');
+  sub.textContent = `${chart.agg} \u00b7 ${chart.range} \u00b7 ${loggedDayCount(metric.id, days)} logged`;
+  body.appendChild(sub);
+  card.appendChild(body);
+  return card;
+}
+
+function chartCard(chart, inRail) {
+  const card = el('section', 'dash-panel ch-card' + (inRail ? ' ch-rail' : ''));
+  if (!inRail) { card.dataset.mod = 'chart:' + chart.id; card.draggable = true; }
   const head = el('div', 'ch-head');
   const h = el('h2', 'dash-h');
   h.textContent = chart.title || chart.metricIds.map((id) => (getMetric(id) || {}).name).filter(Boolean).join(' / ');
@@ -2874,6 +2909,9 @@ function renderHabits() {
   const days = tileWeekDays('habits');
   const H = 96;
   const strip = el('div', 'stack');
+  // Seven over two rows: four, then three centred beneath the gaps between
+  // them. An eight-cell grid with the last row offset by half a cell does it.
+  strip.dataset.rows = '4-3';
   const wrap = el('div', 'stack-wrap');
   days.forEach((date) => {
     const col = el('button', 'st-col');
@@ -3005,15 +3043,18 @@ function tileLayout() {
   const known = new Set(layout.map((t) => t.id));
   // Anything created after the layout was saved still has to appear. Projects
   // default to medium: a part box per row needs more than a quarter.
+  const railIds = (state.settings.dashCharts || [])
+    .filter((c) => c.type === 'number').map((c) => 'chart:' + c.id);
   chartIds.forEach((id) => {
-    if (known.has(id)) return;
+    if (known.has(id) || railIds.includes(id)) return;
     const c = (state.settings.dashCharts || []).find((x) => 'chart:' + x.id === id);
     layout.push({ id, size: c && GRAPH_CHART_TYPES.includes(c.type) ? 'sm' : PLAIN_TILE_SIZE });
   });
   projIds.forEach((id) => { if (!known.has(id)) layout.push({ id, size: PROJECT_TILE_SIZE }); });
   // And anything deleted has to stop taking up a slot.
   state.settings.dashLayout = layout.filter((t) =>
-    BUILTIN_TILES.includes(t.id) || chartIds.includes(t.id) || projIds.includes(t.id));
+    (BUILTIN_TILES.includes(t.id) || chartIds.includes(t.id) || projIds.includes(t.id))
+    && !railIds.includes(t.id));
   return state.settings.dashLayout;
 }
 

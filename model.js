@@ -240,9 +240,9 @@ const TILE_RATIO_CSS = { wide: '3 / 2', square: '1 / 1', auto: 'auto' };
 const WEEK_MODES = ['rolling', 'calendar'];
 // 'standing' and 'now' are gone; each project is its own tile, keyed
 // 'project:<id>', alongside 'chart:<id>'.
-const BUILTIN_TILES = ['ratings', 'habits', 'next'];
+const BUILTIN_TILES = ['ratings', 'habits'];
 // Graphs get a quarter, projects a third, everything else a fifth.
-const DEFAULT_TILE_SIZE = { ratings: 'sm', habits: 'sm', next: 'sm' };
+const DEFAULT_TILE_SIZE = { ratings: 'sm', habits: 'sm' };
 const PROJECT_TILE_SIZE = 'md';
 const PLAIN_TILE_SIZE = 'xs';
 // A chart is only graph-shaped if it plots a series; a donut or a single

@@ -7,6 +7,31 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [2.17.0] — 2026-12-20
+
+### Changed
+
+- **The dashboard shows marks instead of sentences.** "Today" was rows
+  reading name, category, due date and weight; it is now a count line and a
+  grid of chips, each with a ring you click to tick off. Pending, overdue
+  and done are the ring's colour rather than three more words. "Next seven
+  days" was seven lines of prose and is now seven bars, height by weight, so
+  a heavy day is visible without reading anything.
+- **Taskmaster, Big Picture and Calendar are no longer tabs.** The sidebar is
+  Dashboard, Create, Log, Archives and Settings. Nothing was deleted: a day
+  now opens its own window from the week strip, and a project opens its
+  editor, so neither leaves you on a page with no way back.
+- **Deleting needs a press and hold.** Let go early and nothing happens. The
+  warning sits on the button — "Delete · keeps 3 readings" — instead of in a
+  dialog that is easy to dismiss without reading.
+- Glow removed from progress bars and the checked checkbox: a blurred edge
+  makes the end of a bar harder to read against its track.
+
+### Added
+
+- **An Objective panel** on the dashboard: progress as a ring, the next task
+  to do, and a dot for each one still outstanding.
+
 ## [2.16.1] — 2026-12-20
 
 ### Added
@@ -711,7 +736,8 @@ First public release. Windows installer and macOS disk images published from CI.
 - Recurring tasks showing as already completed when viewing a future day.
 - macOS CI builds failing while attempting to publish a release.
 
-[Unreleased]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.16.1...HEAD
+[Unreleased]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.17.0...HEAD
+[2.17.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.16.1...v2.17.0
 [2.16.1]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.16.0...v2.16.1
 [2.16.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.15.1...v2.16.0
 [2.15.1]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.15.0...v2.15.1

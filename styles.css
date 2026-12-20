@@ -280,7 +280,6 @@ html, body {
   position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
   border-radius: 999px;
   background: linear-gradient(90deg in oklch, var(--neon-deep), var(--neon));
-  box-shadow: 0 0 14px var(--neon-glow);
   transition: width .9s cubic-bezier(.22,1,.36,1);
 }
 
@@ -433,8 +432,12 @@ html, body {
   transition: background .18s ease, border-color .18s ease, transform .12s ease;
 }
 .checkbox:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, var(--text-soft)) 22%, transparent); }
-.checkbox.daily.checked { background: var(--purple); border-color: var(--purple); box-shadow: 0 0 10px var(--purple-glow); }
-.checkbox.weekly.checked { background: var(--neon); border-color: var(--neon); box-shadow: 0 0 10px var(--neon-glow); }
+/* No glow on the control or on a bar fill: a blurred edge makes the end of a
+   bar harder to read against its track, and the filled colour already says
+   "checked" without help. The small status dots keep theirs -- they are
+   accents, not values to be read off. */
+.checkbox.daily.checked { background: var(--purple); border-color: var(--purple); }
+.checkbox.weekly.checked { background: var(--neon); border-color: var(--neon); }
 .checkbox.checked::after {
   content: "✓"; position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
@@ -741,7 +744,6 @@ body.dark .checkbox.weekly.checked::after { color: #08130c; }
 }
 .vbar-fill.weekly {
   background: linear-gradient(0deg in oklch, var(--neon-deep), var(--neon));
-  box-shadow: 0 0 16px var(--neon-glow);
 }
 .vbar-fill.daily {
   background: linear-gradient(0deg in oklch, var(--purple-deep), var(--purple));
@@ -1799,6 +1801,53 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .dash-objective { grid-area: objective; }
 @media (max-width: 1040px) {
   .dash-grid { grid-template-areas: "standing" "now" "tracked" "next" "objective"; }
+}
+
+/* ---------- hold to confirm ---------- */
+/* Press and hold to delete. Releasing early drains the fill and does nothing,
+   so a mis-click cannot destroy anything -- and unlike confirm(), there is no
+   dialog to dismiss by reflex. */
+.btn-danger[data-hold] {
+  position: relative; overflow: hidden;
+  touch-action: none; user-select: none;
+}
+.btn-danger[data-hold]::before {
+  content: ""; position: absolute; inset: 0; width: 0;
+  background: color-mix(in oklab, var(--danger-text) 55%, transparent);
+  pointer-events: none; transition: width .25s ease;   /* drains back on release */
+}
+/* The fill is the transition itself, so it keeps time without JS. */
+.btn-danger[data-hold].holding::before { width: 100%; transition: width .9s linear; }
+.btn-danger[data-hold] > * { position: relative; }
+
+/* ---------- toggle squash ---------- */
+/* The knob stretches along the direction of travel, then lands round. */
+.log-tog b { transition: left .18s cubic-bezier(.22,1,.36,1), width .18s ease, background .14s ease; }
+.log-tog:active b { width: 25px; }
+.log-tog.on:active b { left: 17px; }
+
+/* ---------- tab pill glide ---------- */
+/* The active marker slides between items rather than blinking from one to the
+   next, so the eye can follow where it went. */
+.nav-item { position: relative; }
+.nav-item::before {
+  content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--accent-solid);
+  transform: scaleY(0); transform-origin: center;
+  transition: transform .22s cubic-bezier(.22,1,.36,1);
+}
+.nav-item.active::before { transform: scaleY(1); }
+
+/* ---------- origin-aware popovers ---------- */
+/* A menu grows out of the control that opened it, not from nowhere. */
+.theme-gallery { transform-origin: left bottom; animation: pop .16s cubic-bezier(.22,1,.36,1); }
+.modal { transform-origin: center; animation: pop .14s cubic-bezier(.22,1,.36,1); }
+@keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .log-tog b, .nav-item::before { transition: none; }
+  .btn-danger[data-hold]::before, .btn-danger[data-hold].holding::before { transition: none; width: 0; }
+  .theme-gallery, .modal { animation: none; }
 }
 
 /* GEN:themes-start (scripts/gen-themes.js) */

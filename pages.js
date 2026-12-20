@@ -1837,6 +1837,12 @@ function openMetricModal(metric) {
   // re-interpret them (a 1-10 mood becoming minutes), so the kind locks once
   // there is history. Delete it or make a second metric instead.
   const hasHistory = metric && (state.logs || []).some((l) => l.metricId === metric.id);
+  const kept = metric ? (state.logs || []).filter((l) => l.metricId === metric.id).length : 0;
+  // With no dialog to carry it, the warning has to live on the button.
+  $('#metricDelete').textContent = kept ? `Delete \u00b7 keeps ${kept} reading${kept > 1 ? 's' : ''}` : 'Delete';
+  $('#metricDelete').dataset.confirm = kept
+    ? `Delete "${metric.name}"? Its ${kept} reading${kept > 1 ? 's' : ''} stay stored but stop being charted.`
+    : (metric ? `Delete "${metric.name}"?` : 'Delete?');
   $('#metricKind').disabled = !!hasHistory;
   $('#metricDelete').classList.toggle('hidden', !metric);
   syncMetricFields();
@@ -1882,12 +1888,8 @@ function saveMetricModal() {
 
 function deleteMetricModal() {
   if (!editingMetric) return;
-  const n = (state.logs || []).filter((l) => l.metricId === editingMetric.id).length;
   // The readings are deliberately left behind: migrate() keeps orphans, so
-  // re-adding a metric with the same id would restore them. Say so plainly.
-  const msg = n ? `Delete "${editingMetric.name}"? Its ${n} reading${n > 1 ? 's' : ''} stay stored but stop being charted.`
-                : `Delete "${editingMetric.name}"?`;
-  if (!confirm(msg)) return;
+  // re-adding a metric with the same id would restore them.
   state.metrics = state.metrics.filter((m) => m.id !== editingMetric.id);
   save();
   $('#metricModal').classList.add('hidden');
@@ -1897,7 +1899,7 @@ function deleteMetricModal() {
 function wireMetricModal() {
   $('#metricKind').onchange = syncMetricFields;
   $('#metricSave').onclick = saveMetricModal;
-  $('#metricDelete').onclick = deleteMetricModal;
+  holdToConfirm($('#metricDelete'), deleteMetricModal);
   $('#metricCancel').onclick = () => $('#metricModal').classList.add('hidden');
   $('#metricName').onkeydown = (e) => { if (e.key === 'Enter') saveMetricModal(); };
 }
@@ -2196,7 +2198,7 @@ function deleteChartModal() {
 function wireChartModal() {
   $('#chartType').onchange = syncChartFields;
   $('#chartSave').onclick = saveChartModal;
-  $('#chartDelete').onclick = deleteChartModal;
+  holdToConfirm($('#chartDelete'), deleteChartModal);
   $('#chartCancel').onclick = () => $('#chartModal').classList.add('hidden');
 }
 
@@ -2621,4 +2623,54 @@ function renderObjectivePanel() {
   }
   wrap.appendChild(side);
   host.appendChild(wrap);
+}
+
+/* ===================== hold to confirm ===================== */
+// Replaces confirm() on the destructive buttons. Press and hold: the button
+// fills; let go early and it drains back and nothing happens. A mis-click
+// cannot delete anything, and there is no dialog to dismiss by reflex -- which
+// is how confirm() usually gets answered.
+const HOLD_MS = 900;
+
+function holdToConfirm(btn, onConfirm) {
+  if (!btn || btn.dataset.hold === '1') return;
+  btn.dataset.hold = '1';
+  const idle = () => btn.dataset.idleLabel || 'Delete';
+  let timer = null;
+
+  const stop = () => {
+    clearTimeout(timer); timer = null;
+    btn.classList.remove('holding');
+    btn.textContent = idle();
+  };
+  const begin = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    if (timer) return;
+    // Reduced motion has no fill to watch, so there is nothing telling you how
+    // long to keep pressing: fall back to a plain confirm.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (confirm(btn.dataset.confirm || 'Are you sure?')) onConfirm();
+      return;
+    }
+    btn.dataset.idleLabel = btn.textContent;
+    btn.classList.add('holding');
+    btn.textContent = 'Hold\u2026';
+    // The fill is a CSS transition and the commit is a timer, deliberately
+    // independent. Driving the countdown from requestAnimationFrame looked
+    // fine and then did nothing at all whenever the window was not actively
+    // painting, because rAF is throttled then -- the button filled nowhere and
+    // the delete never fired.
+    timer = setTimeout(() => { timer = null; stop(); onConfirm(); }, HOLD_MS);
+  };
+  btn.addEventListener('pointerdown', begin);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) =>
+    btn.addEventListener(ev, () => { if (timer) stop(); }));
+  // Keyboard users get the dialog: holding a key is not discoverable.
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (confirm(btn.dataset.confirm || 'Are you sure?')) onConfirm();
+    }
+  });
 }

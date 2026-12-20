@@ -209,6 +209,15 @@ const METRIC_COLORS = ['blue', 'teal', 'neon', 'amber', 'red', 'purple', 'pink',
 // is 365 rows a year, and the whole state is one JSON blob that syncs on every
 // save. Three years is far more history than any chart range offers.
 const LOG_HISTORY_DAYS = 1095;
+// ---- dashboard charts -------------------------------------------------------
+// A chart is a saved view over one or more metrics. Also read by migrate().
+const CHART_TYPES = ['line', 'bar', 'donut', 'number'];
+const CHART_RANGES = [['7d', 7], ['30d', 30], ['90d', 90], ['365d', 365]];
+const CHART_AGGS = ['avg', 'sum', 'min', 'max', 'last', 'count'];
+const CHART_SIZES = ['sm', 'lg'];
+const CHART_TITLE_MAX = 40;
+const CHART_MAX_SERIES = 4;   // past this a line chart is unreadable
+const chartRangeDays = (id) => (CHART_RANGES.find((r) => r[0] === id) || CHART_RANGES[1])[1];
 
 function weekKeyFromKey(key) {
   const [y, m, d] = key.split('-').map(Number);
@@ -315,7 +324,8 @@ function defaultState() {
       widgetMode: 'categories', widgetCategory: 'daily', widgetTop: 5,
       weekStart: 1, milestones: [],
       objectiveProject: null, objectiveCount: 4,
-      projectSort: 'manual', calendarFilter: 'all'
+      projectSort: 'manual', calendarFilter: 'all',
+      dashCharts: []      // saved dashboard charts; see CHART_TYPES
     },
     taskmasterView: 'categories',   // 'categories' (per-category boxes) | 'grouped' (one due-today box)
     lastDay: todayKey(),
@@ -397,6 +407,24 @@ function migrate(s) {
     Math.min(OBJECTIVE_MAX, Math.round(Number(s.settings.objectiveCount)) || 4));
   if (!PROJECT_SORTS.includes(s.settings.projectSort)) s.settings.projectSort = 'manual';
   if (!CALENDAR_FILTERS.includes(s.settings.calendarFilter)) s.settings.calendarFilter = 'all';
+  // Saved charts. A chart pointing at a deleted metric is repaired rather than
+  // dropped, and only discarded when nothing it referenced is left -- the same
+  // reasoning as keeping orphan logs.
+  if (!Array.isArray(s.settings.dashCharts)) s.settings.dashCharts = [];
+  const metricIds = new Set((s.metrics || []).map((m) => m.id));
+  s.settings.dashCharts = s.settings.dashCharts.filter(isRecord).map((c, i) => {
+    if (typeof c.id !== 'string' || !c.id) c.id = uid();
+    c.title = String(c.title == null ? '' : c.title).slice(0, CHART_TITLE_MAX);
+    if (!CHART_TYPES.includes(c.type)) c.type = 'line';
+    if (!CHART_RANGES.some(([r]) => r === c.range)) c.range = '30d';
+    if (!CHART_AGGS.includes(c.agg)) c.agg = 'avg';
+    if (!CHART_SIZES.includes(c.size)) c.size = 'sm';
+    c.metricIds = (Array.isArray(c.metricIds) ? c.metricIds : [])
+      .filter((id) => typeof id === 'string' && metricIds.has(id))
+      .slice(0, CHART_MAX_SERIES);
+    if (typeof c.order !== 'number') c.order = i;
+    return c;
+  }).filter((c) => c.metricIds.length);
 
   // ---- metrics and their logs ----
   // Same hardening as tasks and archive above: a damaged save or a foreign sync

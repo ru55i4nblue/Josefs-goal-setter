@@ -1509,6 +1509,7 @@ applyTheme();
 wire();
 wireLog();
 wireMetricModal();
+wireChartModal();
 applyPlatformUI();
 showAppVersion();
 render();

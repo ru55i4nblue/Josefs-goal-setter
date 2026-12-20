@@ -111,6 +111,7 @@
           <div id="dashNext"></div>
         </section>
       </div>
+      <div id="dashCharts" class="dash-charts"></div>
     </main>
 
     <!-- ===================== TASKMASTER ===================== -->
@@ -514,6 +515,58 @@
                 title="File this project and its sub-tasks away in Archives">✓ Clear</button>
         <button id="projectCancel" class="btn-ghost">Cancel</button>
         <button id="projectSave" class="btn-primary">Add project</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHART MODAL -->
+  <div id="chartModal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3 id="chartModalTitle">New chart</h3>
+      <p class="modal-hint">Charts read logged metrics. Pick what to plot, how, and over how long.</p>
+
+      <label class="field-label">Metrics <span id="chartCap" class="field-optional"></span></label>
+      <div id="chartMetrics" class="ch-picks"></div>
+
+      <label class="field-label">Title <span class="field-optional">optional</span></label>
+      <input id="chartTitle" class="text-input" type="text" maxlength="40" placeholder="defaults to the metric names" />
+
+      <label class="field-label">Type</label>
+      <select id="chartType" class="text-input">
+        <option value="line">Line &mdash; daily readings over time</option>
+        <option value="bar">Bar &mdash; daily readings as columns</option>
+        <option value="donut">Donut &mdash; share of a total</option>
+        <option value="number">Number &mdash; one big figure</option>
+      </select>
+
+      <label class="field-label">Range</label>
+      <select id="chartRange" class="text-input">
+        <option value="7d">Last 7 days</option>
+        <option value="30d">Last 30 days</option>
+        <option value="90d">Last 90 days</option>
+        <option value="365d">Last year</option>
+      </select>
+
+      <div id="chartAggWrap">
+        <label class="field-label">Aggregate</label>
+        <select id="chartAgg" class="text-input">
+          <option value="avg">Average</option><option value="sum">Total</option>
+          <option value="min">Lowest</option><option value="max">Highest</option>
+          <option value="last">Most recent</option><option value="count">Days logged</option>
+        </select>
+      </div>
+
+      <div id="chartSizeWrap">
+        <label class="field-label">Size</label>
+        <select id="chartSize" class="text-input">
+          <option value="sm">Standard</option><option value="lg">Wide</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button id="chartDelete" class="btn-danger hidden">Delete</button>
+        <button id="chartCancel" class="btn-ghost">Cancel</button>
+        <button id="chartSave" class="btn-primary">Add chart</button>
       </div>
     </div>
   </div>

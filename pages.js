@@ -216,6 +216,7 @@ function renderDashboard() {
     });
     nextHost.appendChild(day);
   });
+  renderDashCharts();
 }
 
 /* ============================================================
@@ -1923,4 +1924,302 @@ function wireMetricModal() {
   $('#metricDelete').onclick = deleteMetricModal;
   $('#metricCancel').onclick = () => $('#metricModal').classList.add('hidden');
   $('#metricName').onkeydown = (e) => { if (e.key === 'Enter') saveMetricModal(); };
+}
+
+/* ===================== charts ===================== */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs) => {
+  const n = document.createElementNS(SVGNS, tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => n.setAttribute(k, v));
+  return n;
+};
+const niceNum = (n) => {
+  if (n === null || n === undefined) return '\u2014';
+  const a = Math.abs(n);
+  if (a >= 1000) return Math.round(n).toLocaleString();
+  if (a >= 100) return String(Math.round(n));
+  return String(Math.round(n * 10) / 10);
+};
+
+// Shared scale so every series in one chart is comparable. Charts mixing
+// metrics of wildly different magnitude are the user's call; we do not
+// secretly normalise, which would make the lines lie about their values.
+function chartBounds(seriesList) {
+  const vals = seriesList.flatMap((s) => s.points.map((p) => p.value)).filter((v) => v !== null);
+  if (!vals.length) return null;
+  let lo = Math.min(0, ...vals), hi = Math.max(...vals);
+  if (hi === lo) hi = lo + 1;
+  return { lo, hi };
+}
+
+function chartSeries(chart) {
+  const days = chartRangeDays(chart.range);
+  return chart.metricIds.map((id) => {
+    const m = getMetric(id);
+    return m ? { metric: m, points: metricSeries(id, days) } : null;
+  }).filter(Boolean);
+}
+
+function drawLine(svg, series, bounds, W, H, pad) {
+  const n = series[0].points.length;
+  const x = (i) => pad.l + (n === 1 ? 0 : (i / (n - 1)) * (W - pad.l - pad.r));
+  const y = (v) => H - pad.b - ((v - bounds.lo) / (bounds.hi - bounds.lo)) * (H - pad.t - pad.b);
+  series.forEach((s) => {
+    // Break the path at gaps instead of joining across them: a line drawn
+    // straight through an unlogged day asserts a reading that was never taken.
+    let d = '', pen = false;
+    s.points.forEach((p, i) => {
+      if (p.value === null) { pen = false; return; }
+      d += (pen ? ' L ' : ' M ') + x(i).toFixed(1) + ' ' + y(p.value).toFixed(1);
+      pen = true;
+    });
+    if (d) svg.appendChild(svgEl('path', { d: d.trim(), class: 'ch-line tint-' + s.metric.color }));
+    // A lone reading surrounded by gaps has no segment to draw, so mark it.
+    s.points.forEach((p, i) => {
+      if (p.value === null) return;
+      const prev = i > 0 && s.points[i - 1].value !== null;
+      const next = i < n - 1 && s.points[i + 1].value !== null;
+      if (!prev && !next) svg.appendChild(svgEl('circle',
+        { cx: x(i).toFixed(1), cy: y(p.value).toFixed(1), r: 2.4, class: 'ch-dot tint-' + s.metric.color }));
+    });
+  });
+}
+
+function drawBars(svg, series, bounds, W, H, pad) {
+  const pts = series[0].points, n = pts.length, k = series.length;
+  const slot = (W - pad.l - pad.r) / n;
+  const bw = Math.max(1.5, (slot - 2) / k);
+  const y = (v) => H - pad.b - ((v - bounds.lo) / (bounds.hi - bounds.lo)) * (H - pad.t - pad.b);
+  series.forEach((s, si) => s.points.forEach((p, i) => {
+    const xx = pad.l + i * slot + 1 + si * bw;
+    if (p.value === null) {
+      svg.appendChild(svgEl('rect', { x: xx.toFixed(1), y: (H - pad.b - 5).toFixed(1),
+        width: bw.toFixed(1), height: 5, rx: 1, class: 'spark-gap' }));
+      return;
+    }
+    const yy = y(p.value);
+    svg.appendChild(svgEl('rect', { x: xx.toFixed(1), y: yy.toFixed(1), width: bw.toFixed(1),
+      height: Math.max(1.5, H - pad.b - yy).toFixed(1), rx: 1, class: 'ch-bar tint-' + s.metric.color }));
+  }));
+}
+
+function drawDonut(host, chart, series) {
+  // A donut compares one aggregate per metric, so it needs totals, not a series.
+  const days = chartRangeDays(chart.range);
+  const parts = series.map((s) => ({ metric: s.metric,
+    value: metricAgg(s.metric.id, days, chart.agg === 'avg' ? 'sum' : chart.agg) || 0 }));
+  const total = parts.reduce((a, b) => a + Math.abs(b.value), 0);
+  const svg = svgEl('svg', { viewBox: '0 0 120 120', class: 'ch-donut' });
+  if (!total) {
+    svg.appendChild(svgEl('circle', { cx: 60, cy: 60, r: 44, class: 'ch-ring-empty' }));
+  } else {
+    const C = 2 * Math.PI * 44;
+    let off = 0;
+    parts.forEach((p) => {
+      const frac = Math.abs(p.value) / total;
+      const c = svgEl('circle', { cx: 60, cy: 60, r: 44, class: 'ch-ring tint-' + p.metric.color,
+        'stroke-dasharray': `${(frac * C).toFixed(2)} ${(C - frac * C).toFixed(2)}`,
+        'stroke-dashoffset': (-off).toFixed(2), transform: 'rotate(-90 60 60)' });
+      c.appendChild(svgEl('title')).textContent = `${p.metric.name}: ${niceNum(p.value)}`;
+      svg.appendChild(c);
+      off += frac * C;
+    });
+  }
+  const wrap = el('div', 'ch-donut-wrap');
+  wrap.appendChild(svg);
+  const key = el('div', 'ch-key');
+  parts.forEach((p) => {
+    const row = el('div', 'ch-key-row');
+    const sw = el('span', 'ch-sw tint-' + p.metric.color);
+    row.appendChild(sw);
+    row.appendChild(document.createTextNode(p.metric.name));
+    const v = el('b'); v.textContent = niceNum(p.value);
+    row.appendChild(v);
+    key.appendChild(row);
+  });
+  wrap.appendChild(key);
+  host.appendChild(wrap);
+}
+
+function drawNumbers(host, chart, series) {
+  const days = chartRangeDays(chart.range);
+  const grid = el('div', 'ch-nums');
+  series.forEach((s) => {
+    const cell = el('div', 'ch-num');
+    const k = el('div', 'ch-num-k');
+    k.textContent = s.metric.name;
+    const v = el('div', 'ch-num-v tint-' + s.metric.color);
+    const val = metricAgg(s.metric.id, days, chart.agg);
+    v.textContent = niceNum(val);
+    if (val !== null && s.metric.unit) {
+      const u = el('span', 'ch-num-u'); u.textContent = s.metric.unit; v.appendChild(u);
+    }
+    const sub = el('div', 'ch-num-s');
+    sub.textContent = `${chart.agg} \u00b7 ${chart.range} \u00b7 ${loggedDayCount(s.metric.id, days)} logged`;
+    cell.appendChild(k); cell.appendChild(v); cell.appendChild(sub);
+    grid.appendChild(cell);
+  });
+  host.appendChild(grid);
+}
+
+function renderChartBody(host, chart) {
+  host.innerHTML = '';
+  const series = chartSeries(chart);
+  if (!series.length) { host.appendChild(el('p', 'ch-empty')).textContent = 'No metric.'; return; }
+  if (chart.type === 'donut') return drawDonut(host, chart, series);
+  if (chart.type === 'number') return drawNumbers(host, chart, series);
+
+  const bounds = chartBounds(series);
+  if (!bounds) { host.appendChild(el('p', 'ch-empty')).textContent = 'Nothing logged in this range yet.'; return; }
+  const W = 320, H = chart.size === 'lg' ? 150 : 110, pad = { l: 30, r: 6, t: 8, b: 16 };
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ch-svg', preserveAspectRatio: 'none' });
+  [0, 0.5, 1].forEach((f) => {
+    const yy = pad.t + f * (H - pad.t - pad.b);
+    svg.appendChild(svgEl('line', { x1: pad.l, y1: yy, x2: W - pad.r, y2: yy, class: 'ch-grid' }));
+    const lab = svgEl('text', { x: pad.l - 4, y: yy + 3, class: 'ch-axis', 'text-anchor': 'end' });
+    lab.textContent = niceNum(bounds.hi - f * (bounds.hi - bounds.lo));
+    svg.appendChild(lab);
+  });
+  if (chart.type === 'bar') drawBars(svg, series, bounds, W, H, pad);
+  else drawLine(svg, series, bounds, W, H, pad);
+  host.appendChild(svg);
+
+  const legend = el('div', 'ch-legend');
+  series.forEach((s) => {
+    const item = el('span', 'ch-leg');
+    item.appendChild(el('i', 'tint-' + s.metric.color));
+    item.appendChild(document.createTextNode(s.metric.name));
+    legend.appendChild(item);
+  });
+  host.appendChild(legend);
+
+  // Series share one axis so the values stay honest, but that flattens a small
+  // metric plotted against a large one into a dead line along the bottom. Say
+  // so rather than letting the chart look broken or, worse, look fine.
+  const peaks = series.map((s) => Math.max(0, ...s.points.map((p) => Math.abs(p.value || 0))))
+    .filter((v) => v > 0);
+  if (peaks.length > 1) {
+    const factor = Math.max(...peaks) / Math.min(...peaks);
+    if (factor >= 20) {
+      const warn = el('p', 'ch-warn');
+      warn.textContent = `Scales differ by about ${Math.round(factor)}× — the smaller series reads flat. `
+        + 'Separate charts show both.';
+      host.appendChild(warn);
+    }
+  }
+}
+
+/* ---- chart builder ---- */
+let editingChart = null;
+
+function renderDashCharts() {
+  const host = $('#dashCharts');
+  if (!host) return;
+  host.innerHTML = '';
+  const charts = (state.settings.dashCharts || []).slice().sort((a, b) => a.order - b.order);
+  charts.forEach((c) => host.appendChild(chartCard(c)));
+
+  const add = el('button', 'ch-add');
+  add.innerHTML = '<b>+</b><span>Add a chart</span><small>metric \u00b7 type \u00b7 range</small>';
+  add.onclick = () => openChartModal();
+  add.disabled = !activeMetrics().length;
+  if (add.disabled) add.title = 'Create a metric on the Log page first';
+  host.appendChild(add);
+}
+
+function chartCard(chart) {
+  const card = el('section', 'dash-panel ch-card' + (chart.size === 'lg' ? ' ch-lg' : ''));
+  const head = el('div', 'ch-head');
+  const h = el('h2', 'dash-h');
+  h.textContent = chart.title || chart.metricIds.map((id) => (getMetric(id) || {}).name).filter(Boolean).join(' / ');
+  head.appendChild(h);
+  const edit = el('button', 'ch-edit');
+  edit.textContent = '\u22ef';
+  edit.title = 'Edit chart';
+  edit.onclick = () => openChartModal(chart);
+  head.appendChild(edit);
+  card.appendChild(head);
+  const body = el('div', 'ch-body');
+  card.appendChild(body);
+  renderChartBody(body, chart);
+  return card;
+}
+
+function openChartModal(chart) {
+  editingChart = chart || null;
+  const metrics = activeMetrics();
+  if (!metrics.length) return;
+  $('#chartModalTitle').textContent = chart ? 'Edit chart' : 'New chart';
+  $('#chartSave').textContent = chart ? 'Save' : 'Add chart';
+  $('#chartTitle').value = chart ? chart.title : '';
+  $('#chartType').value = chart ? chart.type : 'line';
+  $('#chartRange').value = chart ? chart.range : '30d';
+  $('#chartAgg').value = chart ? chart.agg : 'avg';
+  $('#chartSize').value = chart ? chart.size : 'sm';
+  const box = $('#chartMetrics');
+  box.innerHTML = '';
+  metrics.forEach((m) => {
+    const lab = el('label', 'ch-pick');
+    const cb = el('input');
+    cb.type = 'checkbox';
+    cb.value = m.id;
+    cb.checked = !!chart && chart.metricIds.includes(m.id);
+    cb.onchange = enforceSeriesCap;
+    lab.appendChild(cb);
+    lab.appendChild(el('span', 'ch-sw tint-' + m.color));
+    lab.appendChild(document.createTextNode(m.name));
+    box.appendChild(lab);
+  });
+  $('#chartDelete').classList.toggle('hidden', !chart);
+  syncChartFields();
+  enforceSeriesCap();
+  $('#chartModal').classList.remove('hidden');
+}
+
+// More than four lines on one chart is unreadable, so the remaining boxes
+// disable rather than silently dropping the extras on save.
+function enforceSeriesCap() {
+  const boxes = [...$('#chartMetrics').querySelectorAll('input')];
+  const n = boxes.filter((b) => b.checked).length;
+  boxes.forEach((b) => { b.disabled = !b.checked && n >= CHART_MAX_SERIES; });
+  $('#chartCap').textContent = n >= CHART_MAX_SERIES ? `${CHART_MAX_SERIES} series max` : '';
+  $('#chartSave').disabled = n === 0;
+}
+
+function syncChartFields() {
+  const t = $('#chartType').value;
+  // Only the aggregating types care which aggregation is used; a line or bar
+  // plots the daily readings themselves.
+  $('#chartAggWrap').classList.toggle('hidden', t === 'line' || t === 'bar');
+  $('#chartSizeWrap').classList.toggle('hidden', t === 'number' || t === 'donut');
+}
+
+function saveChartModal() {
+  const ids = [...$('#chartMetrics').querySelectorAll('input')].filter((b) => b.checked).map((b) => b.value);
+  if (!ids.length) return;
+  const data = {
+    title: $('#chartTitle').value.trim().slice(0, CHART_TITLE_MAX),
+    type: $('#chartType').value, range: $('#chartRange').value,
+    agg: $('#chartAgg').value, size: $('#chartSize').value, metricIds: ids
+  };
+  if (editingChart) Object.assign(editingChart, data);
+  else state.settings.dashCharts.push({ id: uid(), order: (state.settings.dashCharts || []).length, ...data });
+  save();
+  $('#chartModal').classList.add('hidden');
+  renderDashboard();
+}
+
+function deleteChartModal() {
+  if (!editingChart) return;
+  state.settings.dashCharts = state.settings.dashCharts.filter((c) => c.id !== editingChart.id);
+  save();
+  $('#chartModal').classList.add('hidden');
+  renderDashboard();
+}
+
+function wireChartModal() {
+  $('#chartType').onchange = syncChartFields;
+  $('#chartSave').onclick = saveChartModal;
+  $('#chartDelete').onclick = deleteChartModal;
+  $('#chartCancel').onclick = () => $('#chartModal').classList.add('hidden');
 }

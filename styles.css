@@ -1646,6 +1646,67 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
   .log-pill { width: 21px; }
 }
 
+/* ---------- dashboard charts ---------- */
+.dash-charts {
+  display: grid; gap: 16px; margin-top: 16px; align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+}
+.ch-card { display: flex; flex-direction: column; min-width: 0; }
+.ch-lg { grid-column: span 2; }
+.ch-head { display: flex; align-items: center; gap: 8px; }
+.ch-head .dash-h { margin-bottom: 0; }
+.ch-edit {
+  margin-left: auto; background: none; border: 0; color: var(--text-faint);
+  font-size: 16px; line-height: 1; padding: 2px 6px; border-radius: 6px; cursor: pointer;
+}
+.ch-edit:hover { background: var(--hover); color: var(--text); }
+.ch-body { margin-top: 10px; }
+.ch-empty { font-size: 12px; color: var(--text-faint); padding: 14px 0; }
+.ch-svg { width: 100%; height: 118px; display: block; overflow: visible; }
+.ch-lg .ch-svg { height: 158px; }
+.ch-grid { stroke: var(--border); stroke-width: 1; }
+.ch-axis { fill: var(--text-faint); font-size: 8px; }
+/* vector-effect keeps the stroke 2px after preserveAspectRatio="none" stretches
+   the viewBox horizontally, which would otherwise squash it to a hairline. */
+.ch-line { fill: none; stroke: var(--c, var(--accent-solid)); stroke-width: 2;
+  stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ch-dot { fill: var(--c, var(--accent-solid)); }
+.ch-bar { fill: var(--c, var(--accent-solid)); }
+.ch-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.ch-leg { font-size: 10.5px; color: var(--text-soft); display: flex; align-items: center; gap: 5px; }
+.ch-leg i { width: 10px; height: 3px; border-radius: 2px; background: var(--c, var(--accent-solid)); }
+.ch-donut-wrap { display: flex; align-items: center; gap: 14px; }
+.ch-donut { width: 108px; height: 108px; flex: none; }
+.ch-ring { fill: none; stroke: var(--c, var(--accent-solid)); stroke-width: 17; }
+.ch-ring-empty { fill: none; stroke: var(--track); stroke-width: 17; }
+.ch-key { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: 11.5px; }
+.ch-key-row { display: flex; align-items: center; gap: 6px; color: var(--text-soft); }
+.ch-key-row b { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; }
+.ch-sw { width: 10px; height: 10px; border-radius: 3px; flex: none; background: var(--c, var(--accent-solid)); }
+.ch-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px; }
+.ch-num-k { font-size: 10px; letter-spacing: .04em; color: var(--text-faint); text-transform: uppercase; }
+.ch-num-v { font-size: 26px; font-weight: 700; letter-spacing: -.02em; color: var(--c, var(--text)); }
+.ch-num-u { font-size: 12px; margin-left: 2px; }
+.ch-num-s { font-size: 9.5px; color: var(--text-faint); }
+.ch-add {
+  border: 1.5px dashed var(--border-strong); background: transparent; border-radius: var(--radius);
+  color: var(--text-soft); cursor: pointer; min-height: 148px; padding: 14px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.ch-add:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.ch-add:disabled { opacity: .5; cursor: default; }
+.ch-add b { font-size: 20px; color: var(--accent-solid); }
+.ch-add span { font-size: 12.5px; font-weight: 600; }
+.ch-add small { font-size: 10.5px; color: var(--text-faint); }
+.ch-warn {
+  font-size: 10.5px; line-height: 1.5; color: var(--danger-text);
+  background: var(--danger-tint); border-radius: 7px; padding: 6px 8px; margin-top: 8px;
+}
+.ch-picks { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
+.ch-pick { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 3px 0; cursor: pointer; }
+.ch-pick input:disabled + .ch-sw { opacity: .4; }
+@media (max-width: 760px) { .ch-lg { grid-column: span 1; } }
+
 /* GEN:themes-start (scripts/gen-themes.js) */
 /* Palette themes: Ember, Tide, Moss, Clay, Dusk, Fern, Cherry, Saffron, Abyss, Bloom.
    Dark ones also wear body.dark (see DARK_FAMILY in model.js). */

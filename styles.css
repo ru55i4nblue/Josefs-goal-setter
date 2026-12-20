@@ -1496,7 +1496,7 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 }
 
 /* ===================== DASHBOARD ===================== */
-.page-dashboard { padding: 26px 36px; overflow-y: auto; }
+.page-dashboard { padding: 16px 20px; overflow-y: auto; }
 .dash-grid {
   display: grid; gap: 16px; align-items: start;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1506,12 +1506,30 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .dash-now { grid-area: now; }
 .dash-tracked { grid-area: tracked; }
 .dash-next { grid-area: next; }
+/* The panels were var(--bg) -- the same colour as the page behind them -- so
+   nothing but a hairline border said where one stopped. They now sit on their
+   own surface with a gradient down and a lit top edge, which reads as a raised
+   block in both light and dark themes without needing a different rule for
+   each. */
 .dash-panel {
-  border: 1px solid var(--border); border-radius: 10px;
-  background: var(--bg); padding: 14px 16px; min-width: 0;
+  border: 1px solid var(--border-strong); border-radius: 10px;
+  /* Lift toward --text rather than toward white: in a dark theme --text is
+     light so the surface rises, in a light theme it is dark so the surface
+     settles, and one rule separates the block from the page either way.
+     Measured in OKLab L, not relative luminance -- near black the luminance
+     gap between two clearly different greys rounds to about 0.003, which made
+     the first attempt look fine on paper and invisible on screen. */
+  background:
+    linear-gradient(158deg,
+      color-mix(in oklab, var(--text) 7%, var(--bg-elev)) 0%,
+      color-mix(in oklab, var(--text) 2%, var(--bg-elev)) 100%);
+  box-shadow:
+    0 1px 2px color-mix(in oklab, #000 22%, transparent),
+    inset 0 1px 0 color-mix(in oklab, #fff 7%, transparent);
+  padding: 10px 12px; min-width: 0;
 }
 .dash-h {
-  margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .04em;
+  margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em;
   text-transform: uppercase; color: var(--text-soft);
 }
 .dash-standing .clear-indicator { margin-bottom: 12px; align-self: flex-start; width: fit-content; }
@@ -1892,29 +1910,37 @@ body.side-collapsed .side-collapse { transform: rotate(180deg); margin: 0 auto; 
 body.side-collapsed .theme-gallery { left: 64px; }
 
 /* ---------- ratings, anchors, boxes ---------- */
-.rt-days, .hb-days {
+.rt-days {
   display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
   font-size: 10px; color: var(--text-faint); text-align: center; margin-top: 2px;
 }
-.hb-days { padding-left: 76px; padding-right: 32px; }
 
-.habits { display: flex; flex-direction: column; gap: 6px; }
-.hb-row { display: flex; align-items: center; gap: 8px; }
-.hb-name {
-  width: 68px; flex: none; font-size: 12px; color: var(--text-soft);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.stack { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; }
+.st-col {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: none; border: 0; padding: 2px 0; cursor: pointer; border-radius: 6px;
 }
-.hb-cells { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
-.hb-cell { height: 20px; border-radius: 4px; display: block; }
-.hb-cell.yes { background: var(--c, var(--accent-solid)); }
-/* Missed and never-logged must not look alike: one is a fact about the day,
-   the other is the absence of one. */
-.hb-cell.no { background: color-mix(in oklab, var(--c, var(--accent-solid)) 16%, transparent); }
-.hb-cell.none {
-  background: transparent;
-  border: 1px dashed color-mix(in oklab, var(--text-soft) 50%, transparent);
+.st-col:hover { background: var(--hover); }
+.st-bar {
+  width: 100%; height: 96px; display: flex; flex-direction: column-reverse;
+  justify-content: flex-start; border-radius: 4px; overflow: hidden;
+  background: color-mix(in oklab, var(--text) 6%, transparent);
 }
-.hb-n { width: 24px; flex: none; font-size: 11px; color: var(--text-faint); text-align: right; }
+.st-bar i { display: block; width: 100%; background: var(--c, var(--accent-solid)); }
+/* Segments are stacked flush, so a hairline keeps two adjacent colours apart. */
+.st-bar i + i { border-bottom: 1px solid color-mix(in oklab, var(--bg) 55%, transparent); }
+/* These have to outrank `.st-bar i`, which paints every segment in the metric
+   colour -- without the extra class in the selector an unlogged day rendered
+   as a full-height accent block, i.e. the best possible day. */
+.st-bar i.st-empty { height: 4px; background: var(--border-strong); }
+/* Nothing logged is not the same as a day with nothing done. */
+.st-bar i.st-none { height: 100%; background: transparent;
+  border: 1px dashed color-mix(in oklab, var(--text-soft) 45%, transparent); }
+.st-n { font-size: 11px; font-weight: 700; min-height: 13px; }
+.st-d { font-size: 10px; color: var(--text-faint); }
+.st-key { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.st-keyitem { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--text-soft); }
+.st-keyitem i { width: 8px; height: 8px; border-radius: 2px; background: var(--c, var(--accent-solid)); }
 
 .boxes { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
 .box {
@@ -1965,11 +1991,74 @@ body.side-collapsed .theme-gallery { left: 64px; }
 .dash-grid { grid-template-areas: "standing ratings" "now habits" "tasks tasks" "projects projects" "next next"; }
 .dash-ratings { grid-area: ratings; }
 .dash-habits { grid-area: habits; }
-.dash-tasks { grid-area: tasks; }
 .dash-projects { grid-area: projects; }
 @media (max-width: 1040px) {
   .dash-grid { grid-template-areas: "standing" "ratings" "now" "habits" "tasks" "projects" "next"; }
 }
+
+/* ---------- density: four across, three rows in a fullscreen window ---------- */
+/* At 1920 wide the content column is about 1700px, so four tracks land near
+   400px each -- wide enough for a chart, narrow enough that nothing stretches
+   to fill a half-empty row, which is what the two-column grid was doing. */
+.dash-grid {
+  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    "standing ratings  ratings  now"
+    "habits   habits   projects projects"
+    "next     next     projects projects";
+}
+.dash-kpis { margin-bottom: 10px; }
+.dash-top { margin-bottom: 10px; }
+.dash-charts { gap: 10px; margin-top: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ch-lg { grid-column: span 2; }
+
+/* Keep each row near a third of the viewport so three fit without scrolling. */
+.dash-grid > .dash-panel { max-height: 300px; overflow: auto; }
+.dash-projects { max-height: 610px; }
+.ch-svg { height: 96px; }
+.ch-lg .ch-svg { height: 128px; }
+.wk-bar { height: 56px; }
+.obj-ring { width: 56px; height: 56px; }
+.ch-donut { width: 88px; height: 88px; }
+
+@media (max-width: 1500px) {
+  .dash-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "standing ratings" "now habits" "projects projects" "next next";
+  }
+  .dash-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1040px) {
+  .dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "standing" "ratings" "now" "habits" "projects" "next";
+  }
+  .dash-charts { grid-template-columns: minmax(0, 1fr); }
+  .ch-lg { grid-column: span 1; }
+  .dash-grid > .dash-panel { max-height: none; }
+}
+
+/* ---------- surfaces: the smaller blocks get the same treatment ---------- */
+.dash-kpis { background: var(--border); }
+.kpi {
+  background: linear-gradient(158deg,
+    color-mix(in oklab, var(--text) 7%, var(--bg-elev)) 0%,
+    color-mix(in oklab, var(--text) 2%, var(--bg-elev)) 100%);
+}
+.pbox, .box {
+  background: linear-gradient(158deg,
+    color-mix(in oklab, var(--text) 12%, var(--bg-elev)) 0%,
+    color-mix(in oklab, var(--text) 6%, var(--bg-elev)) 100%);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, #fff 6%, transparent);
+}
+/* A part sits inside a project box, so it lifts the other way -- slightly
+   darker than its parent -- or the nesting reads inside out. */
+.part {
+  background: linear-gradient(158deg,
+    color-mix(in oklab, var(--text) 3%, var(--bg-elev)) 0%, var(--bg-elev) 100%);
+}
+.ch-add { background: color-mix(in oklab, var(--bg-elev) 45%, transparent); }
 
 /* GEN:themes-start (scripts/gen-themes.js) */
 /* Palette themes: Ember, Tide, Moss, Clay, Dusk, Fern, Cherry, Saffron, Abyss, Bloom.

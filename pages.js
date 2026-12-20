@@ -170,7 +170,6 @@ function renderDashboard() {
 
   renderRatings();
   renderHabits();
-  renderTaskBoxes();
   renderProjectBoxes();
   renderWeekStrip();
   renderDashCharts();
@@ -1916,15 +1915,32 @@ const niceNum = (n) => {
   return String(Math.round(n * 10) / 10);
 };
 
-// Shared scale so every series in one chart is comparable. Charts mixing
-// metrics of wildly different magnitude are the user's call; we do not
-// secretly normalise, which would make the lines lie about their values.
+// Round a ceiling up to something that will not move every time a reading
+// changes: 1, 2 or 5 times a power of ten.
+function niceCeil(v) {
+  if (v <= 0) return 1;
+  const mag = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v / mag;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * mag;
+}
+
+// Shared scale so every series in one chart is comparable. The axis comes from
+// what the metric CAN be, not from what it happened to be this week: a mood
+// that ranged 4 to 7 plotted on a 4-to-7 axis looks like a full-scale swing,
+// and the axis then moves under you as soon as one reading changes. A bounded
+// metric uses its own bounds; anything unbounded starts at zero and takes a
+// rounded ceiling, so it also stays still.
 function chartBounds(seriesList) {
   const vals = seriesList.flatMap((s) => s.points.map((p) => p.value)).filter((v) => v !== null);
   if (!vals.length) return null;
-  let lo = Math.min(0, ...vals), hi = Math.max(...vals);
-  if (hi === lo) hi = lo + 1;
-  return { lo, hi };
+  const metrics = seriesList.map((s) => s.metric);
+  const bounded = metrics.every((m) => typeof m.min === 'number' && typeof m.max === 'number');
+  if (bounded) {
+    return { lo: Math.min(...metrics.map((m) => m.min)), hi: Math.max(...metrics.map((m) => m.max)) };
+  }
+  if (metrics.every((m) => m.kind === 'bool')) return { lo: 0, hi: 1 };
+  const hi = niceCeil(Math.max(...metrics.map((m) => typeof m.max === 'number' ? m.max : 0), ...vals));
+  return { lo: Math.min(0, ...vals), hi };
 }
 
 function chartSeries(chart) {
@@ -2791,8 +2807,7 @@ function renderRatings() {
     return;
   }
   const series = rated.map((m) => ({ metric: m, points: metricSeries(m.id, 7) }));
-  const lo = Math.min(...rated.map((m) => m.min ?? 1));
-  const hi = Math.max(...rated.map((m) => m.max ?? 10));
+  const { lo, hi } = chartBounds(series) || { lo: 1, hi: 10 };
   const W = 320, H = 132, pad = { l: 20, r: 6, t: 8, b: 16 };
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ch-svg', preserveAspectRatio: 'none' });
   [hi, (hi + lo) / 2, lo].forEach((v, i) => {
@@ -2825,9 +2840,9 @@ function renderRatings() {
   host.appendChild(legend);
 }
 
-// Did it / didn't, one row per anchor, seven cells each. A cell is the
-// metric's own colour when done, faint when not, and outlined when the day was
-// never logged -- so "missed" and "no record" stay distinguishable.
+// One bar per day, built from the anchors done that day stacked on top of each
+// other. Height is how many you hit, each segment is that anchor's own colour,
+// so a good day is a tall bar and you can see what it was made of.
 function renderHabits() {
   const host = $('#dashHabits');
   if (!host) return;
@@ -2837,75 +2852,49 @@ function renderHabits() {
     host.appendChild(el('p', 'empty-hint')).textContent = 'No done/not-done metrics yet.';
     return;
   }
-  const grid = el('div', 'habits');
-  bools.forEach((m) => {
-    const row = el('div', 'hb-row tint-' + m.color);
-    const name = el('span', 'hb-name');
-    name.textContent = m.name;
-    row.appendChild(name);
-    const cells = el('span', 'hb-cells');
-    const pts = metricSeries(m.id, 7);
-    pts.forEach((pt) => {
-      const c = el('span', 'hb-cell');
-      if (pt.value === null) { c.classList.add('none'); c.title = `${shortDate(pt.date)}: not logged`; }
-      else if (pt.value) { c.classList.add('yes'); c.title = `${shortDate(pt.date)}: done`; }
-      else { c.classList.add('no'); c.title = `${shortDate(pt.date)}: not done`; }
-      cells.appendChild(c);
+  const days = metricSeries(bools[0].id, 7).map((p) => p.date);
+  const H = 96;
+  const strip = el('div', 'stack');
+  days.forEach((date) => {
+    const col = el('button', 'st-col');
+    col.type = 'button';
+    const done = bools.filter((m) => logValue(m.id, date) === 1);
+    const logged = bools.filter((m) => logValue(m.id, date) !== null).length;
+    col.title = `${prettyDate(date)} \u2014 ${done.length} of ${bools.length}`
+      + (logged ? '' : ' (nothing logged)');
+    col.onclick = () => { logDay = date; showPage('log'); };
+    const bar = el('span', 'st-bar');
+    // Stack from the bottom up, one segment per anchor done.
+    done.forEach((m) => {
+      const seg = el('i', 'tint-' + m.color);
+      seg.style.height = (H / bools.length) + 'px';
+      seg.title = m.name;
+      bar.appendChild(seg);
     });
-    row.appendChild(cells);
-    const n = el('span', 'hb-n');
-    n.textContent = pts.filter((p) => p.value === 1).length + '/7';
-    row.appendChild(n);
-    grid.appendChild(row);
+    if (!done.length) {
+      const empty = el('i', 'st-empty' + (logged ? '' : ' st-none'));
+      bar.appendChild(empty);
+    }
+    col.appendChild(bar);
+    const n = el('span', 'st-n');
+    n.textContent = done.length || '';
+    col.appendChild(n);
+    const lab = el('span', 'st-d');
+    lab.textContent = ['S', 'M', 'T', 'W', 'T', 'F', 'S'][weekdayOf(date)];
+    col.appendChild(lab);
+    strip.appendChild(col);
   });
-  host.appendChild(grid);
+  host.appendChild(strip);
 
-  const days = el('div', 'hb-days');
-  metricSeries(bools[0].id, 7).forEach((pt) => {
-    const d = el('span');
-    d.textContent = ['S', 'M', 'T', 'W', 'T', 'F', 'S'][weekdayOf(pt.date)];
-    days.appendChild(d);
+  const key = el('div', 'st-key');
+  bools.forEach((m) => {
+    const item = el('span', 'st-keyitem');
+    item.appendChild(el('i', 'tint-' + m.color));
+    const n = metricSeries(m.id, 7).filter((p) => p.value === 1).length;
+    item.appendChild(document.createTextNode(`${m.name} ${n}/7`));
+    key.appendChild(item);
   });
-  host.appendChild(days);
-}
-
-// Loose jobs, one box each.
-function renderTaskBoxes() {
-  const host = $('#dashTasks');
-  if (!host) return;
-  host.innerHTML = '';
-  const loose = (state.tasks || [])
-    .filter((t) => !t.done && !isSubtask(t) && !t.recurring)
-    .sort((a, b) => compareDue(a, b) || b.weight - a.weight);
-  if (!loose.length) {
-    host.appendChild(el('p', 'empty-hint')).textContent = 'Nothing outstanding.';
-    return;
-  }
-  const grid = el('div', 'boxes');
-  loose.forEach((t) => grid.appendChild(taskBox(t)));
-  host.appendChild(grid);
-}
-
-function taskBox(t) {
-  const due = dueDateOf(t);
-  const over = due && due < todayKey();
-  const box = el('div', 'box' + (over ? ' is-overdue' : ''));
-  const ring = statusRing(over ? 'overdue' : 'pending');
-  ring.onclick = (e) => { e.stopPropagation(); toggleTask(t.id); renderDashboard(); };
-  box.appendChild(ring);
-  const body = el('button', 'box-body');
-  body.type = 'button';
-  body.onclick = () => openEditModal(t.id);
-  const nm = el('span', 'box-name');
-  nm.textContent = t.title;
-  body.appendChild(nm);
-  if (due) {
-    const d = el('span', 'box-due');
-    d.textContent = over ? relativeDue(due) : shortDate(due);
-    body.appendChild(d);
-  }
-  box.appendChild(body);
-  return box;
+  host.appendChild(key);
 }
 
 // A project is a bounding box; each of its parts is a box inside it showing

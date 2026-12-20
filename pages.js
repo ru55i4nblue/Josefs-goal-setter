@@ -1094,6 +1094,19 @@ function isStaleSchema(remote) {
   const localHasProjects = Array.isArray(state.projects) && state.projects.length;
   const remoteHasProjects = Array.isArray(remote.projects) && remote.projects.length;
   if (!remoteHasProjects && localHasProjects) return true;
+  // And again for metrics and their readings, for exactly the same reason. Any
+  // client older than 2.16 pushes a payload with no metrics key at all; adopting
+  // it silently destroys every metric and every logged reading on this device,
+  // which is not recoverable from the cloud because the cloud never had them.
+  // Seen for real: the inbox built a dashboard, the boot pull then adopted a
+  // remote copy written by an older build, and the whole thing vanished with no
+  // error anywhere.
+  const localHasMetrics = Array.isArray(state.metrics) && state.metrics.length;
+  const remoteHasMetrics = Array.isArray(remote.metrics) && remote.metrics.length;
+  if (!remoteHasMetrics && localHasMetrics) return true;
+  const localHasLogs = Array.isArray(state.logs) && state.logs.length;
+  const remoteHasLogs = Array.isArray(remote.logs) && remote.logs.length;
+  if (!remoteHasLogs && localHasLogs) return true;
   if (remote.version >= 3) return false;
   // A v2 client has no concept of an undated task: its migrate() stamps today's
   // date onto anything without one, which would re-date the whole someday pile

@@ -359,6 +359,7 @@ function addTask(opts) {
     // a sub-task when it names a project it belongs to
     parentId: (opts.parentId && getProject(opts.parentId)) ? opts.parentId : null,
     steps: normaliseSteps(opts.steps),
+    upkeep: UPKEEP_STATES.indexOf(opts.upkeep) >= 0 ? opts.upkeep : 'idle',
     // optional, and never set for routine — a chore recurs, it isn't due
     deliverBy: cat.type === 'routine' ? null : (opts.deliverBy || null),
     done: false,
@@ -402,6 +403,15 @@ function updateTask(id, patch) {
   } else {
     t.cadence = null; t.days = [];
   }
+  afterChange();
+}
+
+// Upkeep is its own axis, so it is set on its own rather than through the edit
+// dialog: a part can be nowhere near done and still want nothing this week.
+function setUpkeep(id, v) {
+  const t = findTask(id);
+  if (!t || UPKEEP_STATES.indexOf(v) < 0) return;
+  t.upkeep = v;
   afterChange();
 }
 

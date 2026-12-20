@@ -43,6 +43,9 @@
   --ok-text: #0b7a44;
   --ok-tint: rgba(43, 255, 136, .14);
   --ok-line: rgba(16, 185, 129, .45);
+  --warn-text: #8a5300;
+  --warn-tint: rgba(217, 139, 0, .16);
+  --warn-line: rgba(180, 115, 0, .45);
 }
 
 body.dark {
@@ -74,6 +77,9 @@ body.dark {
   --ok-text: #4ade80;
   --ok-tint: rgba(43, 255, 136, .18);
   --ok-line: rgba(74, 222, 128, .40);
+  --warn-text: #f5bb42;
+  --warn-tint: rgba(245, 187, 66, .20);
+  --warn-line: rgba(245, 187, 66, .42);
 }
 
 /* ===================== POND THEME =====================
@@ -118,6 +124,9 @@ body.pond {
   --ok-text: #2d6b2a;
   --ok-tint: rgba(95, 158, 70, .16);
   --ok-line: rgba(95, 158, 70, .45);
+  --warn-text: #8a5a12;
+  --warn-tint: rgba(196, 136, 30, .16);
+  --warn-line: rgba(166, 112, 20, .45);
 }
 /* Lily pads drifting on the water, with two flowers. Inline SVG so nothing is
    fetched, fixed to the viewport so they sit behind the app rather than
@@ -203,6 +212,9 @@ body.space {
   --ok-text: #5eead4;
   --ok-tint: rgba(94, 234, 212, .15);
   --ok-line: rgba(94, 234, 212, .40);
+  --warn-text: #fbbf24;
+  --warn-tint: rgba(251, 191, 36, .20);
+  --warn-line: rgba(251, 191, 36, .42);
 }
 /* On true black a solid panel reads as a floating slab, so surfaces get the
    faintest lift and a hairline instead. */
@@ -1983,6 +1995,36 @@ body.side-collapsed .theme-gallery { left: 64px; }
 .part-steps { display: flex; gap: 2px; margin-top: 4px; padding-left: 24px; }
 .part-steps i { width: 12px; height: 3px; border-radius: 2px; background: var(--border-strong); display: block; }
 .part-steps i.on { background: var(--c, var(--accent-solid)); }
+
+/* ---------- upkeep ----------
+   How much attention a part wants, as a colour rather than a word: green is
+   there only to be remembered, amber wants work, red wants it today. The dot
+   carries the state and sets it; the box echoes it so the tile reads at a
+   glance without having to find three small dots. */
+.part.up-idle  { --up: var(--ok-text);     --up-tint: var(--ok-tint); }
+.part.up-due   { --up: var(--warn-text);   --up-tint: var(--warn-tint); }
+.part.up-today { --up: var(--danger-text); --up-tint: var(--danger-tint); }
+/* Mixed into the surface rather than laid over it as a low-alpha tint: the
+   theme tints are built for badges on a light panel and all but vanish here.
+   Even mixed, a wash dark enough to keep the title legible holds too little
+   chroma to tell apart on its own -- the three washes sat within 1.04:1 of each
+   other -- so the state is carried by a solid edge bar and the dot, and the
+   wash only backs them up. */
+.part[class*="up-"] {
+  border-color: color-mix(in oklab, var(--up) 55%, transparent);
+  border-left: 3px solid var(--up);
+  background: linear-gradient(158deg,
+    color-mix(in oklab, var(--up) 28%, var(--bg-elev)) 0%,
+    color-mix(in oklab, var(--up) 8%, var(--bg-elev)) 100%);
+}
+.part-up {
+  width: 11px; height: 11px; flex: none; padding: 0; border-radius: 50%; cursor: pointer;
+  background: var(--up); border: 1px solid color-mix(in oklab, var(--up) 70%, var(--bg));
+}
+.part-up:hover { box-shadow: 0 0 0 3px var(--up-tint); }
+/* A finished part wants nothing, whatever it was marked: the colour would be
+   shouting about work that no longer exists. */
+.part.is-done { --up: var(--text-faint); --up-tint: transparent; }
 
 .dash-grid { grid-template-areas: "standing ratings" "now habits" "tasks tasks" "projects projects" "next next"; }
 @media (max-width: 1040px) {

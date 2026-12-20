@@ -249,6 +249,15 @@ const PLAIN_TILE_SIZE = 'xs';
 // figure is not, and does not need the width.
 const GRAPH_CHART_TYPES = ['line', 'bar'];
 const CHART_MAX_SERIES = 4;   // past this a line chart is unreadable
+
+// How much upkeep a part wants, which is not the same as whether it is done.
+// 'idle' is a part that only needs remembering; 'due' wants work; 'today' wants
+// it today. Declared above migrate() so the migration can validate against it.
+const UPKEEP_STATES = ['idle', 'due', 'today'];
+const UPKEEP_LABEL = { idle: 'Just a reminder', due: 'Needs doing', today: 'Needs doing today' };
+const upkeepOf = (t) => (UPKEEP_STATES.indexOf(t && t.upkeep) >= 0 ? t.upkeep : 'idle');
+const nextUpkeep = (t) =>
+  UPKEEP_STATES[(UPKEEP_STATES.indexOf(upkeepOf(t)) + 1) % UPKEEP_STATES.length];
 const chartRangeDays = (id) => (CHART_RANGES.find((r) => r[0] === id) || CHART_RANGES[1])[1];
 
 // The seven days the weekly graphs cover. Rolling ends today; calendar snaps
@@ -691,6 +700,7 @@ function migrate(s) {
       .filter((x) => x && String(x.title || '').trim())
       .map((x) => ({ id: x.id || uid(), title: String(x.title).trim().slice(0, 120), done: !!x.done }))
       .slice(0, STEP_MAX);
+    if (UPKEEP_STATES.indexOf(t.upkeep) < 0) t.upkeep = 'idle';
     if (t.parentId && !s.projects.some((p) => p.id === t.parentId)) t.parentId = null;
     if (!t.parentId) t.parentId = null;
     // a sub-task always belongs to its project's category

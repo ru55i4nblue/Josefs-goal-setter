@@ -2468,11 +2468,18 @@ function declareProjects(list) {
     (Array.isArray(d.parts) ? d.parts : []).forEach((part) => {
       const title = String((part && part.title) || part || '').trim();
       if (!title) return;
-      if (subtasksOf(proj.id).some((x) => normName(x.title) === normName(title))) return;
+      const have = subtasksOf(proj.id).find((x) => normName(x.title) === normName(title));
+      // A part that already exists is not re-made, but its upkeep is still
+      // adopted: re-sending the file is how upkeep gets changed in bulk.
+      if (have) {
+        if (part && UPKEEP_STATES.indexOf(part.upkeep) >= 0) setUpkeep(have.id, part.upkeep);
+        return;
+      }
       addTask({
         title, categoryId: proj.categoryId, parentId: proj.id,
         weight: Number(part && part.weight) || 2,
         deliverBy: (part && part.due) || null,
+        upkeep: part && part.upkeep,
         steps: (part && Array.isArray(part.steps)) ? part.steps.map((x) => ({ title: String(x) })) : []
       });
     });
@@ -2987,11 +2994,18 @@ function partBox(part) {
   const nextStep = steps.find((st) => !st.done);
   const due = dueDateOf(part);
   const over = !part.done && due && due < todayKey();
-  const box = el('div', 'part' + (part.done ? ' is-done' : ''));
+  const box = el('div', 'part up-' + upkeepOf(part) + (part.done ? ' is-done' : ''));
   const top = el('div', 'part-top');
   const ring = statusRing(part.done ? 'done' : 'pending');
   ring.onclick = (e) => { e.stopPropagation(); toggleTask(part.id); renderDashboard(); };
   top.appendChild(ring);
+  // Upkeep rides on its own dot rather than a word, and cycles in place: the
+  // colour is the whole point, so reading it and setting it are the same control.
+  const up = el('button', 'part-up');
+  up.type = 'button';
+  up.title = UPKEEP_LABEL[upkeepOf(part)] + ' \u2014 click to change';
+  up.onclick = (e) => { e.stopPropagation(); setUpkeep(part.id, nextUpkeep(part)); renderDashboard(); };
+  top.appendChild(up);
   const nm = el('button', 'part-name');
   nm.type = 'button';
   nm.textContent = part.title;

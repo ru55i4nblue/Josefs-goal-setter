@@ -153,7 +153,7 @@ function renderDashboard() {
   if (!host || host.classList.contains('hidden')) return;
 
   renderDayAction();
-  renderWeekMode();
+  renderShapeSwitch();
   renderOverdue();
   renderRatings();
   renderHabits();
@@ -163,6 +163,7 @@ function renderDashboard() {
   $('#dashGrid').querySelectorAll('[data-mod]').forEach((n) => tileChrome(n, n.dataset.mod));
   applyDashLayout();
   wireTileDnd();
+  wireTileMenus();
 }
 
 /* ============================================================
@@ -1079,6 +1080,13 @@ async function reconcile() {
   const remote = await window.GoalCloud.pull();
   if (!remote || !Object.keys(remote).length) { cloudPush(state); return true; }
   if (isStaleSchema(remote)) { cloudPush(state); return true; }
+  // A pull that lands right after a local write is almost certainly the copy
+  // from before that write, and adopting it throws the write away. The
+  // realtime path already treats a recent local edit as authoritative; the
+  // pull path did not, which is how a metric added by the inbox at startup
+  // appeared, saved, and vanished on the very first sync. Push instead; the
+  // next reconcile picks up anything genuinely new from elsewhere.
+  if (Date.now() - lastLocalEditAt < 5000) { cloudPush(state); return true; }
   applyRemote(remote);
   return true;
 }
@@ -2236,17 +2244,21 @@ function renderDayAction() {
   host.appendChild(b);
 }
 
-function renderWeekMode() {
+// Shape of every tile: 2:3 height to width, square, or content-led.
+function renderShapeSwitch() {
   const host = $('#dashWeekMode');
   if (!host) return;
   host.innerHTML = '';
-  [['rolling', 'Last 7'], ['calendar', 'Sun\u2013Sat']].forEach(([mode, label]) => {
-    const b = el('button', 'wm-btn' + (state.settings.weekMode === mode ? ' on' : ''));
+  [['wide', 'Wide'], ['square', 'Square'], ['auto', 'Fit']].forEach(([r, label]) => {
+    const b = el('button', 'wm-btn' + (state.settings.tileRatio === r ? ' on' : ''));
     b.type = 'button';
     b.textContent = label;
-    b.onclick = () => { state.settings.weekMode = mode; save(); renderDashboard(); };
+    b.title = r === 'wide' ? 'Two parts tall to three wide'
+      : r === 'square' ? 'Square modules' : 'As tall as the content needs';
+    b.onclick = () => { state.settings.tileRatio = r; save(); renderDashboard(); };
     host.appendChild(b);
   });
+  document.body.dataset.tileRatio = state.settings.tileRatio;
 }
 
 function renderKpis(week, overdue) {
@@ -2811,7 +2823,7 @@ function renderRatings() {
     host.appendChild(el('p', 'empty-hint')).textContent = 'No rated metrics yet.';
     return;
   }
-  const end = weekWindowEnd();
+  const end = tileWeekEnd('ratings');
   const series = rated.map((m) => ({ metric: m, points: metricSeries(m.id, 7, end) }));
   const { lo, hi } = chartBounds(series) || { lo: 1, hi: 10 };
   const W = 320, H = 132, pad = { l: 20, r: 6, t: 8, b: 16 };
@@ -2827,7 +2839,7 @@ function renderRatings() {
   host.appendChild(svg);
 
   const days = el('div', 'rt-days');
-  weekWindowDays().forEach((key) => {
+  tileWeekDays('ratings').forEach((key) => {
     const d = el('span');
     d.textContent = dayNum(key);
     d.title = prettyDate(key);
@@ -2859,7 +2871,7 @@ function renderHabits() {
     host.appendChild(el('p', 'empty-hint')).textContent = 'No done/not-done metrics yet.';
     return;
   }
-  const days = weekWindowDays();
+  const days = tileWeekDays('habits');
   const H = 96;
   const strip = el('div', 'stack');
   days.forEach((date) => {
@@ -2921,11 +2933,6 @@ function renderProjectBoxes() {
     nm.onclick = () => openProjectModal(p.id);
     head.appendChild(nm);
     const parts = subtasksOf(p.id);
-    const open = parts.filter((x) => !x.done);
-    const badge = el('span', 'pbox-pct');
-    badge.textContent = parts.length
-      ? `${parts.length - open.length}/${parts.length}` : '\u2014';
-    head.appendChild(badge);
     tile.appendChild(head);
     const inner = el('div', 'pbox-parts');
     if (!parts.length) inner.appendChild(el('p', 'empty-hint')).textContent = 'No parts yet.';
@@ -2975,6 +2982,20 @@ function partBox(part) {
 // many columns each spans; nothing is positioned by hand, so a tile can be
 // dragged anywhere and resized without the rest needing to know.
 
+// A tile may pin its own week; otherwise it follows the dashboard setting.
+function tileWeekMode(id) {
+  const t = (state.settings.dashLayout || []).find((x) => x.id === id);
+  return (t && t.weekMode) || state.settings.weekMode || 'rolling';
+}
+function tileWeekEnd(id) {
+  if (tileWeekMode(id) !== 'calendar') return todayKey();
+  return addDays(todayKey(), 6 - weekdayOf(todayKey()));
+}
+function tileWeekDays(id) {
+  const end = tileWeekEnd(id);
+  return Array.from({ length: 7 }, (_, i) => addDays(end, i - 6));
+}
+
 function tileLayout() {
   const layout = state.settings.dashLayout || [];
   const chartIds = (state.settings.dashCharts || []).map((c) => 'chart:' + c.id);
@@ -2983,7 +3004,7 @@ function tileLayout() {
   // Anything created after the layout was saved still has to appear. Projects
   // default to medium: a part box per row needs more than a quarter.
   chartIds.forEach((id) => { if (!known.has(id)) layout.push({ id, size: 'sm' }); });
-  projIds.forEach((id) => { if (!known.has(id)) layout.push({ id, size: 'md' }); });
+  projIds.forEach((id) => { if (!known.has(id)) layout.push({ id, size: PROJECT_TILE_SIZE }); });
   // And anything deleted has to stop taking up a slot.
   state.settings.dashLayout = layout.filter((t) =>
     BUILTIN_TILES.includes(t.id) || chartIds.includes(t.id) || projIds.includes(t.id));
@@ -3025,33 +3046,109 @@ function moveTile(dragId, overId, after) {
   applyDashLayout();
 }
 
-// A size control on each tile. Three buttons rather than a cycling one, so the
-// current size is visible without clicking to find out.
+// Two controls in the corner: a handle that starts the drag, and a menu for
+// everything else. Dragging is handle-only now -- the whole tile being
+// draggable meant a stray click-drag on a chart moved the module.
+const WEEK_LABEL = { rolling: 'Last 7 days', calendar: 'Sun\u2013Sat week' };
+
 function tileChrome(node, id) {
-  if (node.querySelector('.tile-ctl')) return;
-  const ctl = el('div', 'tile-ctl');
-  [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']].forEach(([sz, label]) => {
-    const b = el('button', 'tile-sz tile-sz-' + sz);
+  if (node.querySelector('.tile-bar')) return;
+  const bar = el('div', 'tile-bar');
+
+  const handle = el('button', 'tile-grip');
+  handle.type = 'button';
+  handle.title = 'Drag to move';
+  handle.setAttribute('aria-label', 'Drag to move');
+  handle.textContent = '\u2237';
+  handle.draggable = true;
+  bar.appendChild(handle);
+
+  const more = el('button', 'tile-more');
+  more.type = 'button';
+  more.title = 'Module options';
+  more.setAttribute('aria-haspopup', 'menu');
+  more.textContent = '\u22ef';
+  bar.appendChild(more);
+
+  const menu = el('div', 'tile-menu hidden');
+  menu.setAttribute('role', 'menu');
+  const section = (label) => {
+    const h = el('div', 'tile-menu-h');
+    h.textContent = label;
+    menu.appendChild(h);
+  };
+  section('Size');
+  TILE_SIZES.forEach((sz) => {
+    const b = el('button', 'tile-menu-item');
     b.type = 'button';
-    b.title = label;
-    b.setAttribute('aria-label', label);
-    b.onclick = (e) => { e.stopPropagation(); setTileSize(id, sz); };
-    ctl.appendChild(b);
+    b.textContent = TILE_LABEL[sz];
+    b.onclick = (e) => { e.stopPropagation(); setTileSize(id, sz); closeTileMenus(); };
+    b.dataset.size = sz;
+    menu.appendChild(b);
   });
-  node.appendChild(ctl);
+  // Only the week graphs have a week to choose.
+  if (id === 'ratings' || id === 'habits' || id === 'next') {
+    section('Week');
+    WEEK_MODES.forEach((mode) => {
+      const b = el('button', 'tile-menu-item');
+      b.type = 'button';
+      b.textContent = WEEK_LABEL[mode];
+      b.onclick = (e) => { e.stopPropagation(); setTileWeek(id, mode); closeTileMenus(); };
+      b.dataset.week = mode;
+      menu.appendChild(b);
+    });
+  }
+  more.onclick = (e) => {
+    e.stopPropagation();
+    const wasOpen = !menu.classList.contains('hidden');
+    closeTileMenus();
+    if (!wasOpen) { markTileMenu(menu, id); menu.classList.remove('hidden'); }
+  };
+  bar.appendChild(menu);
+  node.appendChild(bar);
+}
+
+function markTileMenu(menu, id) {
+  const t = (state.settings.dashLayout || []).find((x) => x.id === id) || {};
+  menu.querySelectorAll('[data-size]').forEach((b) =>
+    b.classList.toggle('on', b.dataset.size === t.size));
+  menu.querySelectorAll('[data-week]').forEach((b) =>
+    b.classList.toggle('on', b.dataset.week === tileWeekMode(id)));
+}
+
+function closeTileMenus() {
+  document.querySelectorAll('.tile-menu').forEach((m) => m.classList.add('hidden'));
+}
+
+function setTileWeek(id, mode) {
+  const t = tileLayout().find((x) => x.id === id);
+  if (!t || !WEEK_MODES.includes(mode)) return;
+  t.weekMode = mode;
+  save();
+  renderDashboard();
 }
 
 let dragId = null;
+let menusWired = false;
+function wireTileMenus() {
+  if (menusWired) return;
+  menusWired = true;
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.tile-bar')) closeTileMenus();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTileMenus(); });
+}
+
 function wireTileDnd() {
   const grid = $('#dashGrid');
   if (!grid || grid.dataset.dnd === '1') return;
   grid.dataset.dnd = '1';
 
   grid.addEventListener('dragstart', (e) => {
+    // Only the grip starts a move, so a drag across a chart does nothing.
+    if (!e.target.closest('.tile-grip')) { e.preventDefault(); return; }
     const tile = e.target.closest('[data-mod]');
     if (!tile) return;
-    // Dragging from inside a control would fight the control itself.
-    if (e.target.closest('button, input, select, a')) { e.preventDefault(); return; }
     dragId = tile.dataset.mod;
     tile.classList.add('is-dragging');
     e.dataTransfer.effectAllowed = 'move';

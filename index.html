@@ -31,30 +31,6 @@
   <div class="app-body">
     <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
     <!-- SIDEBAR -->
-    <aside class="sidebar">
-      <div class="sidebar-head">
-        <div class="sidebar-title">Goal&nbsp;Setter</div>
-        <button id="sidebarCollapse" class="side-collapse" title="Collapse sidebar"
-                aria-label="Collapse sidebar" aria-expanded="true">«</button>
-      </div>
-
-      <button id="signInBtn" class="sidebar-btn hidden">🔑 Sign in to sync</button>
-      <div id="accountRow" class="account-row hidden">
-        <span id="accountEmail" class="account-email"></span>
-        <span id="syncStatus" class="sync-status"></span>
-        <div class="account-actions">
-          <button id="syncNowBtn" class="sidebar-btn account-signout" title="Check the cloud for changes now">↻ Sync now</button>
-          <button id="signOutBtn" class="sidebar-btn account-signout">Sign out</button>
-        </div>
-      </div>
-      <button id="widgetToggle" class="sidebar-btn">📌 All goals: off</button>
-      <button id="objectiveToggle" class="sidebar-btn">◎ Current objective: off</button>
-      <button id="themeToggle" class="sidebar-btn" aria-haspopup="true" aria-expanded="false">🌙 Dark mode</button>
-      <div id="themeGallery" class="theme-gallery hidden" role="menu" aria-label="Choose a theme"></div>
-      <div id="appVersion" class="app-version"></div>
-
-      <div class="sidebar-spacer"></div>
-    </aside>
 
     <!-- ===================== DASHBOARD (home) =====================
          Read-only overview; every panel is filled from model helpers by
@@ -374,7 +350,12 @@
       </section>
     </main>
   
-    <nav class="nav nav-bar">
+    <div class="dock">
+      <div class="dock-left">
+        <span class="dock-title">Goal&nbsp;Setter</span>
+        <span id="appVersion" class="app-version"></span>
+      </div>
+      <nav class="nav nav-bar">
         <button class="nav-item active" data-page="dashboard" title="Dashboard">
           <span class="nav-ico">▣</span> <span class="nav-label">Dashboard</span>
         </button>
@@ -390,7 +371,23 @@
         <button class="nav-item" data-page="settings" title="Settings">
           <span class="nav-ico">⚙</span> <span class="nav-label">Settings</span>
         </button>
-      </nav>
+        </nav>
+      <div class="dock-right">
+        <button id="signInBtn" class="sidebar-btn hidden">🔑 Sign in to sync</button>
+        <div id="accountRow" class="account-row hidden">
+        <span id="accountEmail" class="account-email"></span>
+        <span id="syncStatus" class="sync-status"></span>
+        <div class="account-actions">
+        <button id="syncNowBtn" class="sidebar-btn account-signout" title="Check the cloud for changes now">↻ Sync now</button>
+        <button id="signOutBtn" class="sidebar-btn account-signout">Sign out</button>
+        </div>
+        </div>
+        <button id="widgetToggle" class="sidebar-btn">📌 All goals: off</button>
+        <button id="objectiveToggle" class="sidebar-btn">◎ Current objective: off</button>
+        <button id="themeToggle" class="sidebar-btn" aria-haspopup="true" aria-expanded="false">🌙 Dark mode</button>
+        <div id="themeGallery" class="theme-gallery hidden" role="menu" aria-label="Choose a theme"></div>
+      </div>
+    </div>
   </div>
 
   <!-- ADD / EDIT TASK MODAL -->

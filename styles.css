@@ -1995,7 +1995,7 @@ body.side-collapsed .theme-gallery { left: 64px; }
    to fill a half-empty row, which is what the two-column grid was doing. */
 .dash-grid {
   gap: 10px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   /* No fixed areas any more. Tiles sit in the order the layout saves and span
      one, two or four columns, so dragging one anywhere needs no rule per
      panel and resizing one does not disturb the others. */
@@ -2022,7 +2022,6 @@ body.side-collapsed .theme-gallery { left: 64px; }
 
 @media (max-width: 1500px) {
   .dash-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   }
 @media (max-width: 1040px) {
@@ -2055,11 +2054,10 @@ body.side-collapsed .theme-gallery { left: 64px; }
 
 /* ---------- draggable, resizable tiles ---------- */
 .dash-grid > [data-mod] { position: relative; grid-column: span 1; }
-[data-mod].tile-sm { grid-column: span 1; }
-[data-mod].tile-md { grid-column: span 2; }
-[data-mod].tile-lg { grid-column: span 4; }
-.dash-grid > [data-mod] { cursor: grab; }
-.dash-grid > [data-mod]:active { cursor: grabbing; }
+[data-mod].tile-sm { grid-column: span 3; }
+[data-mod].tile-md { grid-column: span 4; }
+[data-mod].tile-lg { grid-column: span 6; }
+[data-mod].tile-xl { grid-column: span 12; }
 /* Controls inside a tile must stay clickable, so they opt out of the drag. */
 .dash-grid [data-mod] button,
 .dash-grid [data-mod] input,
@@ -2074,24 +2072,6 @@ body.side-collapsed .theme-gallery { left: 64px; }
 .drop-before::after { left: -7px; }
 .drop-after::after { right: -7px; }
 
-.tile-ctl {
-  position: absolute; top: 6px; right: 6px; display: none; gap: 3px;
-  background: color-mix(in oklab, var(--bg) 78%, transparent);
-  border: 1px solid var(--border); border-radius: 999px; padding: 3px 5px;
-}
-[data-mod]:hover .tile-ctl, .tile-ctl:focus-within { display: flex; }
-.tile-sz {
-  border: 1px solid var(--text-faint); background: transparent; padding: 0;
-  border-radius: 2px; cursor: pointer; display: block;
-}
-.tile-sz-sm { width: 7px; height: 7px; }
-.tile-sz-md { width: 11px; height: 7px; }
-.tile-sz-lg { width: 15px; height: 7px; }
-.tile-sz:hover { border-color: var(--text); }
-.tile-sm > .tile-ctl .tile-sz-sm,
-.tile-md > .tile-ctl .tile-sz-md,
-.tile-lg > .tile-ctl .tile-sz-lg { background: var(--accent-solid); border-color: var(--accent-solid); }
-
 /* ---------- week mode switch ---------- */
 .wm { display: flex; gap: 2px; background: var(--track); border-radius: 999px; padding: 2px; }
 .wm-btn {
@@ -2102,7 +2082,7 @@ body.side-collapsed .theme-gallery { left: 64px; }
 .rt-days span, .st-d { font-variant-numeric: tabular-nums; }
 
 @media (max-width: 1040px) {
-  [data-mod].tile-md, [data-mod].tile-lg { grid-column: span 1; }
+  [data-mod] { grid-column: span 12 !important; }
 }
 
 /* ---------- nav along the foot of the window ---------- */
@@ -2172,6 +2152,76 @@ body.side-collapsed .nav-bar .nav-label { display: inline; }
 html, body { height: 100%; }
 body { display: flex; flex-direction: column; min-height: 0; }
 body > .weekly-bar-wrap { flex: 0 0 auto; }
+
+/* ---------- tile chrome: grip + menu ---------- */
+.tile-bar { position: absolute; top: 5px; right: 5px; display: flex; gap: 2px; z-index: 5; }
+.tile-grip, .tile-more {
+  width: 20px; height: 20px; padding: 0; border-radius: 5px; cursor: pointer;
+  border: 1px solid transparent; background: transparent; color: var(--text-faint);
+  font-size: 12px; line-height: 1; opacity: 0; transition: opacity .12s ease;
+}
+.tile-grip { cursor: grab; }
+.tile-grip:active { cursor: grabbing; }
+[data-mod]:hover .tile-grip, [data-mod]:hover .tile-more,
+.tile-bar:focus-within .tile-grip, .tile-bar:focus-within .tile-more { opacity: 1; }
+.tile-grip:hover, .tile-more:hover {
+  background: var(--hover); color: var(--text); border-color: var(--border);
+}
+.tile-menu {
+  position: absolute; top: 24px; right: 0; z-index: 70; min-width: 148px; padding: 4px;
+  background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 8px;
+  box-shadow: 0 8px 20px color-mix(in oklab, #000 35%, transparent);
+  display: flex; flex-direction: column; gap: 1px; text-align: left;
+}
+.tile-menu-h {
+  font-size: 9px; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--text-faint); padding: 5px 8px 2px;
+}
+.tile-menu-item {
+  background: none; border: 0; text-align: left; cursor: pointer;
+  font: inherit; font-size: 12px; color: var(--text); padding: 5px 8px; border-radius: 5px;
+}
+.tile-menu-item:hover { background: var(--hover); }
+.tile-menu-item.on { background: var(--accent-solid); color: #fff; }
+
+/* ---------- tile shape ---------- */
+/* 2:3 height to width by default. The content scrolls inside rather than
+   stretching the module, which is what made them so long. */
+body[data-tile-ratio="wide"] .dash-grid > [data-mod] { aspect-ratio: 3 / 2; }
+body[data-tile-ratio="square"] .dash-grid > [data-mod] { aspect-ratio: 1 / 1; }
+body[data-tile-ratio] .dash-grid > [data-mod] { display: flex; flex-direction: column; }
+body[data-tile-ratio="wide"] .dash-grid > [data-mod] > :last-child,
+body[data-tile-ratio="square"] .dash-grid > [data-mod] > :last-child { flex: 1; min-height: 0; overflow: auto; }
+body[data-tile-ratio="auto"] .dash-grid > [data-mod] { aspect-ratio: auto; }
+
+/* ---------- centred module content ---------- */
+.dash-grid > [data-mod] > .dash-h,
+.dash-grid > [data-mod] > .pbox-head { text-align: center; justify-content: center; }
+.part, .part-top, .part-next, .part-steps { text-align: center; justify-content: center; }
+.part-next, .part-steps { padding-left: 0; }
+.ch-legend, .st-key, .rt-days, .ch-nums, .ch-donut-wrap { justify-content: center; }
+.ch-key-row { justify-content: center; }
+.ch-num { text-align: center; }
+.od-row { text-align: left; }
+
+/* ---------- the dock ---------- */
+.dock {
+  grid-row: 2; grid-column: 1 / -1;
+  display: flex; align-items: center; gap: 10px; padding: 4px 10px;
+  border-top: 1px solid var(--border); background: var(--bg-sidebar);
+}
+.dock-left, .dock-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dock-right { margin-left: auto; }
+.dock-title { font-weight: 700; font-size: 12px; white-space: nowrap; }
+.dock .app-version { font-size: 10px; color: var(--text-faint); }
+.dock .sidebar-btn {
+  width: auto; padding: 5px 9px; font-size: 11px; white-space: nowrap; margin: 0;
+}
+.dock .account-row { flex-direction: row; align-items: center; gap: 6px; margin: 0; }
+.dock .account-email { font-size: 10px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.dock .account-actions { display: flex; gap: 4px; }
+.dock .nav-bar { border: 0; background: transparent; padding: 0; width: auto; flex: 1; }
+.dock .theme-gallery { bottom: 44px; left: auto; right: 10px; }
 
 /* GEN:themes-start (scripts/gen-themes.js) */
 /* Palette themes: Ember, Tide, Moss, Clay, Dusk, Fern, Cherry, Saffron, Abyss, Bloom.

@@ -223,8 +223,16 @@ const CHART_TITLE_MAX = 40;
 // ---- dashboard tiles ----
 // Sizes borrowed from the phone: small is a quarter of the row, medium a half,
 // large the full width. Declared above migrate() like the rest.
-const TILE_SIZES = ['sm', 'md', 'lg'];
-const TILE_SPAN = { sm: 1, md: 2, lg: 4 };
+// A twelve-column grid, so a tile can be a quarter, a third, a half or the
+// full width -- a third is not expressible on four columns.
+const TILE_COLUMNS = 12;
+const TILE_SIZES = ['sm', 'md', 'lg', 'xl'];
+const TILE_SPAN = { sm: 3, md: 4, lg: 6, xl: 12 };
+const TILE_LABEL = { sm: 'Quarter', md: 'Third', lg: 'Half', xl: 'Full width' };
+// How tall a tile is relative to its width. 'wide' is the 2:3 height-to-width
+// the user asked for; 'auto' lets content decide, as it used to.
+const TILE_RATIOS = ['wide', 'square', 'auto'];
+const TILE_RATIO_CSS = { wide: '3 / 2', square: '1 / 1', auto: 'auto' };
 // The built-in panels. Charts join the same grid, keyed 'chart:<id>'.
 // How the weekly graphs pick their seven days.
 const WEEK_MODES = ['rolling', 'calendar'];
@@ -232,6 +240,7 @@ const WEEK_MODES = ['rolling', 'calendar'];
 // 'project:<id>', alongside 'chart:<id>'.
 const BUILTIN_TILES = ['ratings', 'habits', 'next'];
 const DEFAULT_TILE_SIZE = { ratings: 'sm', habits: 'sm', next: 'sm' };
+const PROJECT_TILE_SIZE = 'md';   // a third of the row
 const CHART_MAX_SERIES = 4;   // past this a line chart is unreadable
 const chartRangeDays = (id) => (CHART_RANGES.find((r) => r[0] === id) || CHART_RANGES[1])[1];
 
@@ -359,7 +368,8 @@ function defaultState() {
       dashCharts: [],     // saved dashboard charts; see CHART_TYPES
       sidebarCollapsed: false,
       dashLayout: [],     // [{id, size}] — tile order and size; see TILE_SIZES
-      weekMode: 'rolling' // 'rolling' = last 7 days, 'calendar' = Sun–Sat
+      weekMode: 'rolling', // 'rolling' = last 7 days, 'calendar' = Sun–Sat; per tile override in dashLayout
+      tileRatio: 'wide'   // see TILE_RATIOS
     },
     taskmasterView: 'categories',   // 'categories' (per-category boxes) | 'grouped' (one due-today box)
     lastDay: todayKey(),
@@ -514,6 +524,7 @@ function migrate(s) {
   // layout saved by an older or newer build still opens on a sane dashboard
   // rather than a blank one.
   if (!WEEK_MODES.includes(s.settings.weekMode)) s.settings.weekMode = 'rolling';
+  if (!TILE_RATIOS.includes(s.settings.tileRatio)) s.settings.tileRatio = 'wide';
   if (!Array.isArray(s.settings.dashLayout)) s.settings.dashLayout = [];
   const seenTile = new Set();
   s.settings.dashLayout = s.settings.dashLayout.filter(isRecord).filter((t) => {
@@ -523,7 +534,11 @@ function migrate(s) {
     seenTile.add(t.id);
     return true;
   }).map((t) => {
-    if (!TILE_SIZES.includes(t.size)) t.size = DEFAULT_TILE_SIZE[t.id] || 'sm';
+    if (!TILE_SIZES.includes(t.size)) {
+      t.size = DEFAULT_TILE_SIZE[t.id] || (t.id.startsWith('project:') ? PROJECT_TILE_SIZE : 'sm');
+    }
+    // null means "follow the dashboard setting"; only a real mode overrides it.
+    if (!WEEK_MODES.includes(t.weekMode)) t.weekMode = null;
     return t;
   });
   BUILTIN_TILES.forEach((id) => {

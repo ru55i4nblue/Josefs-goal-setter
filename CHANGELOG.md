@@ -7,6 +7,26 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [2.16.0] — 2026-12-20
+
+### Added
+
+- **A Log page.** Define metrics you record once a day — a number, a bounded
+  rating, done / not done, a duration, a count — and fill them in. Step back
+  through earlier days to backfill, with a 14-day sparkline per metric. Days
+  you never logged are drawn as hollow stubs, so a gap can't be mistaken for
+  a low reading.
+- **Charts on the dashboard.** Build your own: pick metrics, a type (line,
+  bar, donut or a single figure), a range and an aggregate. Lines break at
+  gaps rather than drawing through days with no reading, and a chart whose
+  series are wildly different in size says so instead of flattening one.
+- **A KPI strip** above the dashboard panels: week done, overdue, log streak
+  and coverage, then your own metrics.
+- **A metric inbox.** Drop a small JSON file in `.inbox/` and the app takes
+  the readings in on next focus, then syncs them everywhere like any other
+  change. No keys, works offline. See INBOX.md. Unknown metric names and
+  future dates are refused rather than guessed at.
+
 ## [2.15.1] — 2026-12-19
 
 ### Fixed
@@ -670,7 +690,8 @@ First public release. Windows installer and macOS disk images published from CI.
 - Recurring tasks showing as already completed when viewing a future day.
 - macOS CI builds failing while attempting to publish a release.
 
-[Unreleased]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.15.1...HEAD
+[Unreleased]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.16.0...HEAD
+[2.16.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.15.1...v2.16.0
 [2.15.1]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.15.0...v2.15.1
 [2.15.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.13.0...v2.15.0
 [2.13.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.12.0...v2.13.0

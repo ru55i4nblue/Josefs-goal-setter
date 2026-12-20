@@ -1,6 +1,6 @@
 {
   "name": "goal-setter",
-  "version": "2.15.1",
+  "version": "2.16.0",
   "description": "Weighted goal & checklist tracker with satisfying progress bars",
   "main": "main.js",
   "scripts": {

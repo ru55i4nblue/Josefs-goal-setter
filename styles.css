@@ -1725,6 +1725,82 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .kpi-s { font-size: 10.5px; color: var(--text-faint); }
 @media (max-width: 760px) { .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+/* ---------- visual dashboard: rings, chips, week strip, objective ---------- */
+.ring {
+  width: 17px; height: 17px; border-radius: 50%; flex: none; cursor: pointer;
+  display: grid; place-items: center; font-size: 10px; font-weight: 800; line-height: 1;
+  border: 2px solid var(--text-faint); background: transparent; color: transparent;
+}
+.ring-pending { border-color: var(--accent-solid); }
+.ring-pending:hover { background: color-mix(in oklab, var(--accent-solid) 18%, transparent); }
+.ring-done { border-color: var(--ok-text); background: var(--ok-text); color: var(--bg); }
+.ring-overdue { border-color: var(--danger-text); color: var(--danger-text); }
+
+.tally { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; font-size: 11.5px; }
+.tally-bit { display: flex; align-items: center; gap: 5px; color: var(--text-soft); }
+.tally-bit i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+.tally-bit.is-overdue i { background: var(--danger-text); }
+.tally-bit.is-pending i { background: var(--accent-solid); }
+.tally-bit.is-done i { background: var(--ok-text); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip {
+  display: flex; align-items: center; gap: 7px; padding: 5px 10px 5px 7px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--bg-elev); max-width: 100%;
+}
+.chip-overdue { border-color: color-mix(in oklab, var(--danger-text) 45%, transparent); }
+.chip-done { opacity: .55; }
+.chip-done .chip-name { text-decoration: line-through; }
+.chip-name {
+  background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 12.5px;
+  color: var(--text); max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.chip-name:hover { text-decoration: underline; }
+.chip-heavy { width: 5px; height: 5px; border-radius: 50%; background: var(--danger-text); flex: none; }
+.all-clear { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-soft); }
+
+.week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; }
+.wk-col {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: none; border: 0; padding: 4px 0; cursor: pointer; border-radius: 8px;
+}
+.wk-col:hover { background: var(--hover); }
+.wk-bar {
+  width: 100%; height: 72px; display: flex; align-items: flex-end;
+  background: var(--track); border-radius: 5px; overflow: hidden;
+}
+.wk-bar i {
+  width: 100%; border-radius: 4px 4px 2px 2px; background: var(--accent-solid); display: block;
+}
+.wk-bar i.empty { background: var(--border-strong); }
+/* A project deadline is a different kind of thing from task load, so it is
+   marked by pattern rather than by yet another colour. */
+.wk-bar i.has-project {
+  background: repeating-linear-gradient(135deg, var(--accent-solid) 0 5px,
+    color-mix(in oklab, var(--accent-solid) 55%, transparent) 5px 10px);
+}
+.wk-n { font-size: 11px; font-weight: 700; color: var(--text); min-height: 14px; }
+.wk-d { font-size: 10px; color: var(--text-faint); }
+
+.obj { display: flex; align-items: center; gap: 14px; }
+.obj-ring { width: 68px; height: 68px; flex: none; }
+.obj-track { fill: none; stroke: var(--track); stroke-width: 7; }
+.obj-fill { fill: none; stroke: var(--c, var(--accent-solid)); stroke-width: 7; stroke-linecap: round; }
+.obj-pct { fill: var(--text); font-size: 15px; font-weight: 700; }
+.obj-side { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.obj-name { font-size: 12.5px; font-weight: 700; color: var(--text-soft); }
+.obj-next { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+.obj-more { display: flex; align-items: center; gap: 5px; }
+.obj-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); display: block; }
+.obj-dot.is-overdue { background: var(--danger-text); }
+.obj-rest { font-size: 10px; color: var(--text-faint); }
+
+.dash-grid { grid-template-areas: "standing tracked" "now next" "now objective"; }
+.dash-objective { grid-area: objective; }
+@media (max-width: 1040px) {
+  .dash-grid { grid-template-areas: "standing" "now" "tracked" "next" "objective"; }
+}
+
 /* GEN:themes-start (scripts/gen-themes.js) */
 /* Palette themes: Ember, Tide, Moss, Clay, Dusk, Fern, Cherry, Saffron, Abyss, Bloom.
    Dark ones also wear body.dark (see DARK_FAMILY in model.js). */

@@ -1494,11 +1494,12 @@ function showPage(page) {
   if (page === 'log') renderLog();
 }
 
-// Opening a project from anywhere lands in the same place: the Big Picture tab
-// with that project expanded.
+// Big Picture has no tab any more, so sending someone there would strand them
+// on a page with no way back. Open the project's own editor instead, which
+// works over whatever page they are on.
 function openProject(id) {
   expandedProjectId = id;
-  showPage('bigpicture');
+  openProjectModal(id);
 }
 
 /* ============================================================

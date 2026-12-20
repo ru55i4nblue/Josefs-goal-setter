@@ -165,23 +165,7 @@ function renderDashboard() {
     ? `${w.done}/${w.total} weight${overdue.length ? ` · ${overdue.length} overdue` : ''}`
     : 'add dated tasks to begin';
 
-  // Now — overdue, then due today; sub-tasks included and labelled.
-  const now = dashboardNow();
-  const nowHost = $('#dashNow');
-  nowHost.innerHTML = '';
-  const section = (label, rows) => {
-    const wrap = el('div', 'tm-section urgent');
-    const head = el('div', 'tm-head');
-    head.innerHTML = `<span>${escapeHtml(label)}</span><span class="tm-count">${rows.length}</span>`;
-    wrap.appendChild(head);
-    rows.forEach((r) => wrap.appendChild(dashRow(r.t, r.due, r.project)));
-    nowHost.appendChild(wrap);
-  };
-  if (now.overdue.length) section('Overdue', now.overdue);
-  if (now.dueToday.length) section('Due today', now.dueToday);
-  if (!now.overdue.length && !now.dueToday.length) {
-    nowHost.innerHTML = '<div class="empty-hint">Nothing overdue or due today.</div>';
-  }
+  renderTodayGrid();
 
   // Projects and milestones — the very renderers the Taskmaster column uses.
   renderProjectBars($('#dashProjects'));
@@ -190,33 +174,8 @@ function renderDashboard() {
     $('#dashProjects').innerHTML = '<div class="empty-hint">No projects or milestones yet.</div>';
   }
 
-  // Next seven days.
-  const nextHost = $('#dashNext');
-  nextHost.innerHTML = '';
-  upcomingDays().forEach(({ key, tasks, projects }) => {
-    const day = el('div', 'dash-day' + (tasks.length || projects.length ? '' : ' empty'));
-    const head = el('button', 'dash-day-head');
-    head.type = 'button';
-    head.textContent = `${prettyDate(key)} · ${relativeDue(key)}`;
-    head.title = 'Open this day in the calendar';
-    head.onclick = () => { showPage('calendar'); openDayModal(key); };
-    day.appendChild(head);
-    projects.forEach((p) => {
-      const b = el('button', 'dash-item dash-item-proj');
-      b.type = 'button';
-      b.textContent = `◎ ${p.name} — deadline`;
-      b.onclick = () => openProject(p.id);
-      day.appendChild(b);
-    });
-    tasks.forEach((t) => {
-      const b = el('button', 'dash-item');
-      b.type = 'button';
-      b.textContent = t.title + (t.recurring ? ' ' + recurLabel(t) : '');
-      b.onclick = () => openEditModal(t.id);
-      day.appendChild(b);
-    });
-    nextHost.appendChild(day);
-  });
+  renderWeekStrip();
+  renderObjectivePanel();
   renderDashCharts();
 }
 
@@ -2485,4 +2444,181 @@ function wireInbox() {
   ingestInbox(false);
   window.addEventListener('focus', () => ingestInbox());
   setInterval(() => ingestInbox(), 60000);
+}
+
+/* ===================== visual dashboard panels ===================== */
+// These replace rows of sentences with marks you can read at a glance. The one
+// word kept everywhere is the thing's own name: a status can be a colour, but
+// "which task" cannot.
+
+// A ring: empty = pending, filled with a tick = done, red = overdue.
+function statusRing(stateName) {
+  const sp = el('span', 'ring ring-' + stateName);
+  if (stateName === 'done') sp.textContent = '\u2713';
+  else if (stateName === 'overdue') sp.textContent = '!';
+  return sp;
+}
+
+function chipFor(t, stateName, label) {
+  const chip = el('div', 'chip chip-' + stateName);
+  const ring = statusRing(stateName);
+  ring.title = stateName === 'done' ? 'Done \u2014 click to undo'
+    : 'Pending \u2014 click to tick off';
+  ring.onclick = (e) => { e.stopPropagation(); toggleTask(t.id); renderDashboard(); };
+  chip.appendChild(ring);
+  const name = el('button', 'chip-name');
+  name.type = 'button';
+  name.textContent = label || t.title;
+  name.title = t.title + (t.weight ? ` \u00b7 weight ${t.weight}` : '');
+  name.onclick = () => openEditModal(t.id);
+  chip.appendChild(name);
+  if (t.weight > 3) chip.appendChild(el('span', 'chip-heavy')).title = 'heavy';
+  return chip;
+}
+
+function renderTodayGrid() {
+  const host = $('#dashNow');
+  host.innerHTML = '';
+  const now = dashboardNow();
+  const doneToday = (state.tasks || []).filter((t) =>
+    t.done && t.completedOn === todayKey() && catHasWeight(t.categoryId));
+
+  const total = now.overdue.length + now.dueToday.length + doneToday.length;
+  if (!total) {
+    const ok = el('div', 'all-clear');
+    ok.appendChild(statusRing('done'));
+    ok.appendChild(el('span')).textContent = 'Nothing due';
+    host.appendChild(ok);
+    return;
+  }
+  // One count line, then marks. No per-row dates or categories: the colour of
+  // the ring already says overdue, pending or done.
+  const tally = el('div', 'tally');
+  const add = (n, cls, word) => {
+    if (!n) return;
+    const b = el('span', 'tally-bit ' + cls);
+    b.appendChild(el('i'));
+    b.appendChild(document.createTextNode(`${n} ${word}`));
+    tally.appendChild(b);
+  };
+  add(now.overdue.length, 'is-overdue', 'overdue');
+  add(now.dueToday.length, 'is-pending', 'due');
+  add(doneToday.length, 'is-done', 'done');
+  host.appendChild(tally);
+
+  const grid = el('div', 'chips');
+  now.overdue.forEach((r) => grid.appendChild(chipFor(r.t, 'overdue')));
+  now.dueToday.forEach((r) => grid.appendChild(chipFor(r.t, 'pending')));
+  doneToday.forEach((t) => grid.appendChild(chipFor(t, 'done')));
+  host.appendChild(grid);
+}
+
+// Seven bars instead of seven sentences. Height is the weight landing that day,
+// so a heavy day is visible without reading anything.
+function renderWeekStrip() {
+  const host = $('#dashNext');
+  host.innerHTML = '';
+  const days = upcomingDays();
+  const load = days.map(({ key, tasks, projects }) => ({
+    key,
+    weight: tasks.reduce((a, t) => a + (t.weight || 0), 0),
+    count: tasks.length + projects.length,
+    projects: projects.length
+  }));
+  const peak = Math.max(1, ...load.map((d) => d.weight));
+
+  const strip = el('div', 'week-strip');
+  load.forEach((d) => {
+    const col = el('button', 'wk-col');
+    col.type = 'button';
+    col.title = `${prettyDate(d.key)} \u2014 ${d.count ? `${d.count} item${d.count > 1 ? 's' : ''}, weight ${d.weight}` : 'clear'}`;
+    col.onclick = () => openDayModal(d.key);
+    const barWrap = el('span', 'wk-bar');
+    const fill = el('i');
+    // Leave headroom at the top. Scaling the busiest day to the full box makes
+    // a flat week of equal days read as seven maxed-out blocks.
+    fill.style.height = d.weight ? Math.max(10, (d.weight / peak) * 82) + '%' : '4px';
+    if (!d.weight) fill.classList.add('empty');
+    if (d.projects) fill.classList.add('has-project');
+    barWrap.appendChild(fill);
+    col.appendChild(barWrap);
+    const n = el('span', 'wk-n');
+    n.textContent = d.count || '';
+    col.appendChild(n);
+    const lab = el('span', 'wk-d');
+    lab.textContent = ['S', 'M', 'T', 'W', 'T', 'F', 'S'][weekdayOf(d.key)];
+    col.appendChild(lab);
+    strip.appendChild(col);
+  });
+  host.appendChild(strip);
+}
+
+// The objective, as a ring of progress plus the next thing to do.
+function renderObjectivePanel() {
+  const host = $('#dashObjective');
+  if (!host) return;
+  host.innerHTML = '';
+  const p = getProject(state.settings.objectiveProject) || (state.projects || [])[0];
+  if (!p) {
+    host.appendChild(el('p', 'empty-hint')).textContent = 'No project chosen.';
+    return;
+  }
+  const subs = subtasksOf(p.id);
+  const open = subs.filter((t) => !t.done).sort((a, b) => compareDue(a, b) || b.weight - a.weight);
+  const done = subs.length - open.length;
+  const pct = subs.length ? Math.round((done / subs.length) * 100) : 0;
+
+  const wrap = el('div', 'obj');
+  const C = 2 * Math.PI * 26;
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 64 64');
+  svg.setAttribute('class', 'obj-ring tint-' + ((getCat(p.categoryId) || {}).color || 'gray'));
+  svg.appendChild(svgEl('circle', { cx: 32, cy: 32, r: 26, class: 'obj-track' }));
+  svg.appendChild(svgEl('circle', { cx: 32, cy: 32, r: 26, class: 'obj-fill',
+    'stroke-dasharray': `${(pct / 100 * C).toFixed(1)} ${C.toFixed(1)}`,
+    transform: 'rotate(-90 32 32)' }));
+  const txt = svgEl('text', { x: 32, y: 37, 'text-anchor': 'middle', class: 'obj-pct' });
+  txt.textContent = pct + '%';
+  svg.appendChild(txt);
+  wrap.appendChild(svg);
+
+  const side = el('div', 'obj-side');
+  const nm = el('div', 'obj-name');
+  nm.textContent = p.name;
+  side.appendChild(nm);
+  if (open.length) {
+    const next = el('div', 'obj-next');
+    next.appendChild(statusRing(dueDateOf(open[0]) && dueDateOf(open[0]) < todayKey() ? 'overdue' : 'pending'));
+    const b = el('button', 'chip-name');
+    b.type = 'button';
+    b.textContent = open[0].title;
+    b.onclick = () => openEditModal(open[0].id);
+    next.appendChild(b);
+    side.appendChild(next);
+    if (open.length > 1) {
+      const more = el('div', 'obj-more');
+      open.slice(1, 6).forEach((t) => {
+        const d = el('span', 'obj-dot');
+        d.title = t.title;
+        if (dueDateOf(t) && dueDateOf(t) < todayKey()) d.classList.add('is-overdue');
+        more.appendChild(d);
+      });
+      if (open.length > 6) more.appendChild(el('span', 'obj-rest')).textContent = `+${open.length - 6}`;
+      side.appendChild(more);
+    }
+  } else if (subs.length) {
+    const ok = el('div', 'obj-next');
+    ok.appendChild(statusRing('done'));
+    ok.appendChild(el('span')).textContent = 'Complete';
+    side.appendChild(ok);
+  } else {
+    // No sub-tasks is not the same as all of them finished. Saying "Complete"
+    // at 0% is a contradiction the eye catches immediately and trusts less.
+    const none = el('div', 'obj-next');
+    none.appendChild(statusRing('pending'));
+    none.appendChild(el('span')).textContent = 'Nothing planned';
+    side.appendChild(none);
+  }
+  wrap.appendChild(side);
+  host.appendChild(wrap);
 }

@@ -32,6 +32,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Blank modules: add one in edit mode, size it, then fill it with a chart or project. Unfilled blanks are invisible gaps, and any module can leave one behind.
 - Project part names and next steps have S / M / L text sizes (edit toolbar), and each project can be set to 1 to 4 columns (tile menu).
 - Project parts can be rearranged in edit mode, by dragging or with Alt and the arrow keys.
+- The Create page is gone and Categories moved to Settings. The donut fills its module, and the Log today button and done/not blocks no longer show counts.
 
 ## [2.18.0] — 2026-12-21
 

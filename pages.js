@@ -310,7 +310,6 @@ function addCategory(name) {
     widget: false, expanded: false, sort: 'manual', limit: 3
   });
   save(); render(); renderCatManager();
-  fillCategorySelect($('#cCategory'), defaultCatId());
   toast(`Category “${n}” created`);
 }
 
@@ -910,7 +909,7 @@ function refreshFullUI() {
   render();
   if (currentPage === 'calendar') renderCalendar();
   if (currentPage === 'archives') renderArchive();
-  if (currentPage === 'create') renderCatManager();
+  if (currentPage === 'settings') renderCatManager();
 }
 // A v1 client stores tasks in dailyTasks/scheduled/weeklyTasks and knows nothing
 // about `tasks`. If such a client is still running on another device it will push
@@ -1240,50 +1239,7 @@ function wire() {
   $('#modalSave').onclick = saveModal;
   $('#taskTitle').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveModal(); });
 
-  /* ---- create page ---- */
-  document.querySelectorAll('#cWeight .w-btn').forEach((b) => {
-    b.onclick = () => document.querySelectorAll('#cWeight .w-btn').forEach((x) => x.classList.toggle('active', x === b));
-  });
-  const cDays = new Set();
-  document.querySelectorAll('#cDayPick button').forEach((b) => {
-    b.onclick = () => {
-      const d = Number(b.dataset.day);
-      if (cDays.has(d)) cDays.delete(d); else cDays.add(d);
-      b.classList.toggle('active', cDays.has(d));
-    };
-  });
-  const syncCreate = () => {
-    const rec = $('#cRecurring').checked;
-    const cat = getCat($('#cCategory').value) || getCat('daily');
-    $('#cRecurWrap').classList.toggle('hidden', !rec);
-    if (cat.type === 'weekly') $('#cCadence').value = 'weekly';
-    if (cat.type === 'daily' || cat.type === 'routine') $('#cCadence').value = 'daily';
-    $('#cCadence').disabled = cat.type !== 'custom';
-    $('#cDayPickWrap').classList.toggle('hidden', $('#cCadence').value !== 'daily');
-  };
-  $('#cRecurring').addEventListener('change', syncCreate);
-  $('#cCategory').addEventListener('change', syncCreate);
-  $('#cCadence').addEventListener('change', syncCreate);
-  $('#cDeliverBy').value = todayKey();
-  $('#cCreate').onclick = () => {
-    const rec = $('#cRecurring').checked;
-    const t = addTask({
-      title: $('#cTitle').value,
-      weight: Number(document.querySelector('#cWeight .w-btn.active').dataset.w),
-      note: $('#cNote').value.trim(),
-      categoryId: $('#cCategory').value,
-      recurring: rec,
-      cadence: rec ? $('#cCadence').value : null,
-      days: rec && $('#cCadence').value === 'daily' ? [...cDays].sort() : [],
-      deliverBy: $('#cDeliverBy').value || null    // blank means genuinely undated
-    });
-    if (!t) { toast('Give the task a name first'); return; }
-    $('#cTitle').value = ''; $('#cNote').value = '';
-    cDays.clear();
-    document.querySelectorAll('#cDayPick button').forEach((b) => b.classList.remove('active'));
-    $('#cRecurring').checked = false; syncCreate();
-    toast(`Created “${t.title}”`);
-  };
+  /* ---- categories (on Settings) ---- */
   $('#addCatBtn').onclick = () => { addCategory($('#newCatName').value); $('#newCatName').value = ''; };
   $('#newCatName').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#addCatBtn').click(); });
 
@@ -1478,10 +1434,8 @@ function logRow(m) {
   name.onclick = (e) => { e.stopPropagation(); sparkMetric = m.id; renderSpark(); };
 
   const stat = el('span', 'log-meta');
-  const avg = metricAgg(m.id, 30, bool ? 'count' : 'avg');
-  stat.textContent = avg === null ? '\u2014'
-    : bool ? `${avg} / 30d`
-    : `${round1(avg)} avg`;
+  const avg = bool ? null : metricAgg(m.id, 30, 'avg');
+  stat.textContent = avg === null ? '\u2014' : `${round1(avg)} avg`;
 
   if (bool) {
     block.type = 'button';
@@ -1489,7 +1443,7 @@ function logRow(m) {
     block.classList.toggle('on', current === 1);
     block.setAttribute('aria-pressed', current === 1 ? 'true' : 'false');
     block.onclick = () => { writeLog(m, current === 1 ? null : 1); };
-    block.append(swatch, name, stat);
+    block.append(swatch, name);
     return block;
   }
 
@@ -2174,7 +2128,7 @@ function renderDayAction() {
   const b = el('button', 'day-action' + (all ? ' is-done' : ''));
   b.appendChild(statusRing(all ? 'done' : 'pending'));
   const t = el('span');
-  t.textContent = all ? 'Today logged' : `Log today · ${logged}/${metrics.length}`;
+  t.textContent = all ? 'Today logged' : 'Log today';
   b.appendChild(t);
   b.onclick = () => showPage('log');
   host.appendChild(b);
@@ -2217,55 +2171,6 @@ function renderPartText() {
       b.onclick = () => { state.settings[key] = v; save(); renderDashboard(); };
       host.appendChild(b);
     });
-  });
-}
-
-function renderKpis(week, overdue) {
-  const host = $('#dashKpis');
-  if (!host) return;
-  host.innerHTML = '';
-  const tiles = [];
-
-  // Only tint what the colour is telling you something about. Four house
-  // colours across four unrelated figures is decoration, and it drains the red
-  // on "overdue" of the one job it has.
-  tiles.push({ label: 'Week done', value: Math.round(week.pct) + '%', tone: null,
-    sub: week.total ? `${week.done}/${week.total} weight` : 'no dated tasks' });
-
-  tiles.push({ label: 'Overdue', value: String(overdue.length), tone: overdue.length ? 'red' : null,
-    sub: overdue.length ? `${overdue.reduce((a, t) => a + (t.weight || 0), 0)} weight` : 'all clear' });
-
-  const metrics = activeMetrics();
-  if (metrics.length) {
-    const anyOn = (d) => metrics.some((m) => logValue(m.id, d) !== null);
-    let streak = 0, cur = todayKey();
-    if (!anyOn(cur)) cur = addDays(cur, -1);
-    while (anyOn(cur)) { streak++; cur = addDays(cur, -1); }
-    let covered = 0;
-    for (let i = 0; i < 28; i++) if (anyOn(addDays(todayKey(), -i))) covered++;
-    tiles.push({ label: 'Log streak', value: String(streak), tone: null,
-      sub: streak === 1 ? 'day' : 'days' });
-    tiles.push({ label: 'Logged', value: Math.round((covered / 28) * 100) + '%', tone: null,
-      sub: `${covered}/28 days` });
-
-    metrics.slice(0, 2).forEach((m) => {
-      const latest = metricAgg(m.id, 7, 'last');
-      const avg = metricAgg(m.id, 30, m.kind === 'bool' ? 'count' : 'avg');
-      tiles.push({ label: m.name, tone: m.color,
-        value: latest === null ? '\u2014' : niceNum(latest) + (m.unit ? '\u2009' + m.unit : ''),
-        sub: avg === null ? 'nothing logged' : (m.kind === 'bool' ? `${avg} of 30d` : `30d avg ${niceNum(avg)}`) });
-    });
-  } else {
-    tiles.push({ label: 'Metrics', value: '0', tone: null, sub: 'add one on the Log page' });
-  }
-
-  tiles.forEach((t) => {
-    const cell = el('div', 'kpi' + (t.tone ? ' tint-' + t.tone : ''));
-    const l = el('div', 'kpi-l'); l.textContent = t.label;
-    const v = el('div', 'kpi-v'); v.textContent = t.value;
-    const sb = el('div', 'kpi-s'); sb.textContent = t.sub;
-    cell.appendChild(l); cell.appendChild(v); cell.appendChild(sb);
-    host.appendChild(cell);
   });
 }
 

@@ -110,81 +110,6 @@
       </section>
     </main>
 
-    <!-- ===================== CREATE PAGE ===================== -->
-    <main id="page-create" class="page page-create hidden">
-      <h1 class="archive-title">Create</h1>
-
-      <div class="create-grid">
-        <section class="create-card">
-          <h2 class="create-h2">New task</h2>
-          <label class="field-label">Task</label>
-          <input id="cTitle" class="text-input" type="text" placeholder="What needs doing?" />
-
-          <label class="field-label">Category</label>
-          <select id="cCategory" class="text-input"></select>
-
-          <label class="field-label">Weight</label>
-          <div id="cWeight" class="weight-pick weight-pick-5">
-            <button type="button" data-w="1" class="w-btn active">1</button>
-            <button type="button" data-w="2" class="w-btn">2</button>
-            <button type="button" data-w="3" class="w-btn">3</button>
-            <button type="button" data-w="4" class="w-btn">4</button>
-            <button type="button" data-w="5" class="w-btn">5</button>
-          </div>
-
-          <label class="field-label">Why this matters / consequences if skipped</label>
-          <textarea id="cNote" class="text-area note-area"
-            placeholder="Context for the weighting — why it needs doing, and what happens if it isn't."></textarea>
-
-          <label class="field-label">Deliver by</label>
-          <input id="cDeliverBy" class="text-input" type="date" />
-
-          <label class="check-row">
-            <input id="cRecurring" type="checkbox" />
-            <span>Recurring task</span>
-          </label>
-
-          <div id="cRecurWrap" class="hidden">
-            <label class="field-label">Repeats</label>
-            <select id="cCadence" class="text-input">
-              <option value="daily">Daily (choose weekdays)</option>
-              <option value="weekly">Weekly</option>
-            </select>
-            <div id="cDayPickWrap">
-              <label class="field-label">Repeat on (none = every day)</label>
-              <div id="cDayPick" class="day-pick">
-                <button type="button" data-day="1">M</button>
-                <button type="button" data-day="2">T</button>
-                <button type="button" data-day="3">W</button>
-                <button type="button" data-day="4">T</button>
-                <button type="button" data-day="5">F</button>
-                <button type="button" data-day="6">S</button>
-                <button type="button" data-day="0">S</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="modal-actions">
-            <button id="cCreate" class="btn-primary">Create task</button>
-          </div>
-        </section>
-
-        <section class="create-card">
-          <h2 class="create-h2">Categories</h2>
-          <p class="modal-hint">Custom categories hold tasks that stay put until you complete or
-            delete them. Completed ones move to that category's own archive.</p>
-
-          <div id="catManager" class="cat-manager"></div>
-
-          <label class="field-label">New category</label>
-          <div class="cat-new-row">
-            <input id="newCatName" class="text-input" type="text" placeholder="e.g. Projects" />
-            <button id="addCatBtn" class="btn-primary">Add</button>
-          </div>
-        </section>
-      </div>
-    </main>
-
     <!-- ===================== CALENDAR PAGE ===================== -->
     <main id="page-calendar" class="page page-calendar hidden">
       <div class="cal-header">
@@ -281,6 +206,20 @@
         <p class="modal-hint" id="weekStartHint"></p>
       </section>
 
+      <section class="create-card settings-card">
+        <h2 class="create-h2">Categories</h2>
+        <p class="modal-hint">Custom categories hold tasks that stay put until you complete or
+          delete them. Completed ones move to that category's own archive.</p>
+
+        <div id="catManager" class="cat-manager"></div>
+
+        <label class="field-label">New category</label>
+        <div class="cat-new-row">
+          <input id="newCatName" class="text-input" type="text" placeholder="e.g. Projects" />
+          <button id="addCatBtn" class="btn-primary">Add</button>
+        </div>
+      </section>
+
       <section id="objectiveCard" class="create-card settings-card">
         <h2 class="create-h2">Current objective <span class="desktop-only-tag">desktop only</span></h2>
         <p class="modal-hint">A second sticky widget showing the next few
@@ -332,9 +271,6 @@
       <nav class="nav nav-bar">
         <button class="nav-item active" data-page="dashboard" title="Dashboard">
           <span class="nav-ico">▣</span> <span class="nav-label">Dashboard</span>
-        </button>
-        <button class="nav-item" data-page="create" title="Create">
-          <span class="nav-ico">＋</span> <span class="nav-label">Create</span>
         </button>
         <button class="nav-item" data-page="log" title="Log">
           <span class="nav-ico">◉</span> <span class="nav-label">Log</span>

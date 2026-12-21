@@ -2372,6 +2372,22 @@ body.is-editing .dash-grid > [data-mod] { outline: 1px dashed var(--border-stron
 .part.drop-above::after { top: 0; }
 .part.drop-below::after { bottom: 0; }
 
+/* ---------- donut fills its tile ---------- */
+/* Wide screens only: there a tile's height is its rows, so it can be measured
+   against. Narrow ones size tiles to content and keep the fixed ring. */
+@media (min-width: 1041px) {
+  .dash-grid > .ch-card:has(.ch-donut-wrap) { container-type: size; }
+  .dash-grid .ch-body:has(> .ch-donut-wrap) { display: flex; flex-direction: column; min-height: 0; }
+  .dash-grid .ch-donut-wrap { flex: 1 1 0; min-height: 0; flex-wrap: nowrap; align-items: stretch; }
+  .dash-grid .ch-donut-wrap > .ch-donut { flex: 0 1 auto; min-width: 0; min-height: 0; height: 100%; width: auto; aspect-ratio: 1; }
+  .dash-grid .ch-donut-wrap > .ch-key { flex: none; justify-content: center; }
+  /* narrow or upright tiles: the key goes under the ring */
+  @container (max-width: 240px) or (max-aspect-ratio: 1/1) {
+    .dash-grid .ch-donut-wrap { flex-direction: column; align-items: center; gap: 4px; }
+    .dash-grid .ch-donut-wrap > .ch-donut { flex: 1 1 0; width: 100%; height: auto; aspect-ratio: auto; }
+  }
+}
+
 /* ---------- blank slots ---------- */
 body .dash-grid > .dash-panel.tile-slot {
   background: none; box-shadow: none; border: 1px dashed var(--border-strong);

@@ -137,7 +137,7 @@ function afterChange() {
   save();
   render();
   if (currentPage === 'calendar') renderCalendar();
-  if (currentPage === 'create') renderCatManager();
+  if (currentPage === 'settings') renderCatManager();
   if (currentPage === 'archives') renderArchive();
   if (currentPage === 'bigpicture') renderBigPicture();
 }
@@ -1436,7 +1436,7 @@ function setStartupLabel(on) {
 }
 
 let currentPage = 'dashboard';
-const PAGES = ['dashboard', 'taskmaster', 'bigpicture', 'create', 'calendar', 'log', 'archives', 'settings'];
+const PAGES = ['dashboard', 'taskmaster', 'bigpicture', 'calendar', 'log', 'archives', 'settings'];
 function showPage(page) {
   currentPage = page;
   PAGES.forEach((p) => $('#page-' + p).classList.toggle('hidden', p !== page));
@@ -1446,8 +1446,7 @@ function showPage(page) {
   if (page === 'calendar') renderCalendar();
   if (page === 'dashboard') renderDashboard();
   if (page === 'taskmaster') renderTaskArea();
-  if (page === 'create') { renderCatManager(); fillCategorySelect($('#cCategory'), defaultCatId()); }
-  if (page === 'settings') renderSettings();
+  if (page === 'settings') { renderSettings(); renderCatManager(); }
   if (page === 'bigpicture') renderBigPicture();
   if (page === 'log') renderLog();
 }

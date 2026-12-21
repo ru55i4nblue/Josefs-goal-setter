@@ -910,6 +910,7 @@ function refreshFullUI() {
   if (currentPage === 'calendar') renderCalendar();
   if (currentPage === 'archives') renderArchive();
   if (currentPage === 'settings') renderCatManager();
+  if (currentPage === 'project') queueProject();
 }
 // A v1 client stores tasks in dailyTasks/scheduled/weeklyTasks and knows nothing
 // about `tasks`. If such a client is still running on another device it will push
@@ -2848,7 +2849,7 @@ function renderProjectBoxes() {
     const nm = el('button', 'pbox-name');
     nm.type = 'button';
     nm.textContent = p.name;
-    nm.onclick = () => openProjectModal(p.id);
+    nm.onclick = () => goProject(p.id);
     head.appendChild(nm);
     const parts = subtasksOf(p.id);
     tile.appendChild(head);
@@ -3241,7 +3242,7 @@ function openTileMenu(anchor, { id, chart, projectId }) {
     section('Columns');
     PART_COLS.forEach((n) => item(n === 'auto' ? 'Auto' : String(n), n === (t.cols || 'auto'), () => setTileCols(id, n)));
     section('');
-    item('Edit project\u2026', false, () => openProjectModal(projectId));
+    item('Edit project\u2026', false, () => goProject(projectId));
   }
   if (id && !isSlot(id)) {
     section('');
@@ -3304,6 +3305,7 @@ function movePart(partId, toIndex) {
   list.forEach((t, i) => { t.order = i; });
   save();
   renderDashboard();
+  renderProject();
 }
 
 /* ---- dragging tiles and parts (edit mode) ----
@@ -3324,19 +3326,22 @@ function wirePointerDrag() {
     if (!dashEditing || drag || e.button !== 0) return;
     const grip = e.target.closest('.tile-grip');
     const item = grip ? grip.closest('[data-mod]') : e.target.closest('.part');
-    if (!item) return;
-    e.preventDefault();                       // no text selection; clicks still land
-    const from = { x: e.clientX, y: e.clientY };
-    // only a drag once it has travelled, so a click on a part's name still works
-    const move = (m) => {
-      if (Math.hypot(m.clientX - from.x, m.clientY - from.y) < 4) return;
-      stop();
-      startDrag(item, grip ? '[data-mod]' : '.part', e.pointerId, from, m);
-    };
-    const stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', stop); };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', stop);
+    if (item) armDrag(e, item, grip ? '[data-mod]' : '.part');
   });
+}
+
+// Becomes a drag only once the pointer has travelled, so a click stays a click.
+function armDrag(e, item, sel) {
+  e.preventDefault();                       // no text selection; clicks still land
+  const from = { x: e.clientX, y: e.clientY };
+  const move = (m) => {
+    if (Math.hypot(m.clientX - from.x, m.clientY - from.y) < 4) return;
+    stop();
+    startDrag(item, sel, e.pointerId, from, m);
+  };
+  const stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', stop); };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', stop);
 }
 
 function startDrag(item, sel, pointerId, from, first) {
@@ -3377,7 +3382,7 @@ function dragMove(e) {
 function dragTick() {
   if (!drag) return;
   if (!drag.holder.isConnected) { endDrag(); return; }        // re-rendered under us
-  const page = $('#page-dashboard'), r = page.getBoundingClientRect();
+  const page = drag.holder.closest('.page'), r = page.getBoundingClientRect();
   const step = drag.y < r.top + 40 ? -10 : drag.y > r.bottom - 40 ? 10 : 0;
   if (step) {
     const was = page.scrollTop;
@@ -3511,6 +3516,18 @@ function endDrag() {
 
 // Read the new order off the screen and save it.
 function commitDrag(d) {
+  if (d.sel === '.pcard') {
+    const ids = [...d.item.parentNode.querySelectorAll(':scope > .pcard')].map((n) => n.dataset.part);
+    movePart(d.item.dataset.part, ids.indexOf(d.item.dataset.part));
+    return;
+  }
+  if (d.sel === '.pstep') {
+    const id = d.item.closest('.pcard').dataset.part;
+    const byId = new Map(stepsOf(findTask(id)).map((s) => [s.id, s]));
+    const next = [...d.item.parentNode.querySelectorAll(':scope > .pstep')].map((n) => byId.get(n.dataset.step)).filter(Boolean);
+    if (next.length === byId.size) patchPart(id, { steps: next });
+    return;
+  }
   if (d.sel === '.part') {
     const ids = [...d.item.parentNode.querySelectorAll(':scope > .part')].map((n) => n.dataset.part);
     movePart(d.item.dataset.part, ids.indexOf(d.item.dataset.part));
@@ -3541,6 +3558,263 @@ function wirePartKeys() {
   });
 }
 
+
+/* ---- the project screen ----
+   A full page for one project, opened from its name on the dashboard. Every
+   change goes through the same functions the edit dialogs use. */
+let currentProjectId = null;
+
+// Grow the tile into the screen and back, where the browser can.
+function morph(from, update) {
+  if (!document.startViewTransition || calm()) { update(); return; }
+  const name = 'proj-' + currentProjectId;
+  if (from) from.style.viewTransitionName = name;
+  let to = null;
+  const vt = document.startViewTransition(() => {
+    if (from) from.style.viewTransitionName = '';
+    to = update();
+    if (to) to.style.viewTransitionName = name;
+  });
+  vt.finished.finally(() => { if (to) to.style.viewTransitionName = ''; });
+}
+const projectTile = () => $('#dashGrid').querySelector(`[data-mod="project:${CSS.escape(currentProjectId)}"]`);
+
+function goProject(id) {
+  currentProjectId = id;
+  morph(projectTile(), () => { showPage('project'); $('#page-project').scrollTop = 0; return $('#projHead'); });
+}
+function leaveProject() {
+  morph($('#projHead'), () => { showPage('dashboard'); return projectTile(); });
+}
+
+// updateTask takes a whole task's worth of fields, so send the current ones
+// with the change on top.
+function patchPart(id, change) {
+  const t = findTask(id);
+  if (!t) return;
+  updateTask(id, {
+    title: t.title, weight: t.weight, note: t.note, categoryId: t.categoryId, deliverBy: t.deliverBy,
+    recurring: t.recurring, cadence: t.cadence, days: t.days, ...change
+  });
+}
+
+// Redrawing waits for the event that caused it to finish: an edit commits on
+// blur, and redrawing right then would remove the button being clicked, or the
+// field being tabbed to, before it got there.
+let projectQueued = false;
+let pointerHeld = false;
+function queueProject() {
+  if (projectQueued) return;
+  projectQueued = true;
+  const run = () => {
+    if (pointerHeld || drag) { setTimeout(run, 60); return; }
+    projectQueued = false;
+    renderProject();
+  };
+  setTimeout(run, 0);
+}
+
+// A text field that saves when left, or on Enter; Escape puts it back.
+function liveField(node, key, value, commit) {
+  node.value = value;
+  node.defaultValue = value;
+  node.dataset.key = key;
+  node.addEventListener('blur', () => {
+    if (node.isConnected && node.value !== node.defaultValue) commit(node.value);
+  });
+  node.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && node.tagName !== 'TEXTAREA') { e.preventDefault(); node.blur(); }
+    if (e.key === 'Escape') { e.stopPropagation(); node.value = node.defaultValue; node.blur(); }
+  });
+  return node;
+}
+
+function renderProject() {
+  const host = $('#page-project');
+  if (!host || currentPage !== 'project') return;
+  const p = getProject(currentProjectId);
+  if (!p) { showPage('dashboard'); return; }             // deleted or archived
+
+  // keep the reader's place, and anything typed but not yet saved
+  const had = host.contains(document.activeElement) ? document.activeElement : null;
+  const keep = had && had.dataset.key ? { key: had.dataset.key, value: had.value, dirty: had.value !== had.defaultValue } : null;
+  const scrolled = host.scrollTop;
+  host.innerHTML = '';
+
+  const cat = getCat(p.categoryId);
+  const btn = (cls, text, key, onClick) => {
+    const b = el('button', cls);
+    b.type = 'button';
+    b.textContent = text;
+    if (key) b.dataset.key = key;
+    if (onClick) b.onclick = onClick;
+    return b;
+  };
+
+  const head = el('div', 'proj-head tint-' + (cat ? cat.color : 'gray'));
+  head.id = 'projHead';
+  const top = el('div', 'proj-top');
+  top.appendChild(btn('btn-ghost', '\u2039 Dashboard', 'back', leaveProject));
+  const title = el('h1', 'proj-title');
+  title.textContent = p.name;
+  top.appendChild(title);
+  if (p.deliverBy) {
+    const due = el('span', 'proj-due');
+    due.textContent = dueLabel(p.deliverBy);
+    top.appendChild(due);
+  }
+  top.appendChild(btn('btn-ghost proj-edit', 'Edit project', 'edit', () => openProjectModal(p.id)));
+  top.appendChild(btn('btn-primary', '\uff0b Add part', 'add', () => {
+    const made = addTask({ title: 'New part', parentId: p.id, categoryId: p.categoryId, weight: 1 });
+    if (!made) return;
+    setTimeout(() => { const i = host.querySelector(`[data-key="${made.id}:title"]`); if (i) { i.focus(); i.select(); } }, 30);
+  }));
+  head.appendChild(top);
+  const progress = projectProgress(p);
+  const bar = el('div', 'proj-bar');
+  const fill = el('div', 'proj-bar-fill');
+  fill.style.width = progress.pct + '%';
+  bar.appendChild(fill);
+  bar.title = Math.round(progress.pct) + '% by weight';
+  head.appendChild(bar);
+  if (p.note) {
+    const note = el('p', 'proj-note');
+    note.textContent = p.note;
+    head.appendChild(note);
+  }
+  host.appendChild(head);
+
+  const grid = el('div', 'proj-grid');
+  const parts = subtasksOf(p.id);
+  if (!parts.length) grid.appendChild(el('p', 'empty-hint')).textContent = 'No parts yet.';
+  parts.forEach((part) => grid.appendChild(partCard(part, cat, btn)));
+  host.appendChild(grid);
+
+  host.scrollTop = scrolled;
+  if (keep) {
+    const again = host.querySelector(`[data-key="${CSS.escape(keep.key)}"]`);
+    if (again) { again.focus(); if (keep.dirty) again.value = keep.value; }
+  }
+}
+
+function partCard(part, cat, btn) {
+  const id = part.id;
+  const card = el('section', 'dash-panel pcard tint-' + (cat ? cat.color : 'gray') + (part.done ? ' is-done' : ''));
+  card.dataset.part = id;
+
+  const head = el('div', 'pcard-head');
+  const grip = btn('pgrip', '\u2237', id + ':grip');
+  grip.title = 'Drag to reorder';
+  grip.setAttribute('aria-label', 'Drag to reorder');
+  head.appendChild(grip);
+  const name = liveField(el('input', 'text-input pcard-title'), id + ':title', part.title,
+    (v) => { patchPart(id, { title: v }); queueProject(); });
+  name.setAttribute('aria-label', 'Part name');
+  head.appendChild(name);
+  card.appendChild(head);
+
+  const upkeep = el('div', 'wm pcard-upkeep');
+  UPKEEP_STATES.forEach((state_) => upkeep.appendChild(btn('wm-btn up-' + state_ + (upkeepOf(part) === state_ ? ' on' : ''),
+    state_.charAt(0).toUpperCase() + state_.slice(1), id + ':up:' + state_, () => setUpkeep(id, state_))));
+  card.appendChild(upkeep);
+
+  const row = el('div', 'pcard-row');
+  const date = el('input', 'text-input pcard-date');
+  date.type = 'date';
+  date.value = part.deliverBy || '';
+  date.dataset.key = id + ':date';
+  date.setAttribute('aria-label', 'Due date');
+  // a year being typed passes through 0002 and 0020 on the way
+  date.onchange = () => { if (!date.value || date.value >= '2000') patchPart(id, { deliverBy: date.value || null }); };
+  row.appendChild(date);
+  if (part.deliverBy) row.appendChild(btn('btn-ghost', 'Clear', id + ':clear', () => patchPart(id, { deliverBy: null })));
+  card.appendChild(row);
+
+  const weights = el('div', 'wm pcard-weight');
+  weights.setAttribute('aria-label', 'Weight');
+  for (let w = 1; w <= 5; w++) {
+    weights.appendChild(btn('wm-btn' + (part.weight === w ? ' on' : ''), String(w), id + ':w' + w,
+      () => patchPart(id, { weight: w })));
+  }
+  card.appendChild(weights);
+
+  const note = el('textarea', 'text-area pcard-note');
+  note.placeholder = 'Note';
+  note.rows = 2;
+  card.appendChild(liveField(note, id + ':note', part.note || '', (v) => { patchPart(id, { note: v.trim() }); queueProject(); }));
+
+  const list = el('div', 'psteps');
+  const steps = stepsOf(part);
+  const setSteps = (next) => patchPart(id, { steps: next });
+  steps.forEach((s) => {
+    const line = el('div', 'pstep' + (s.done ? ' is-done' : ''));
+    line.dataset.step = s.id;
+    const g = btn('pgrip', '\u2237', id + ':sg:' + s.id);
+    g.title = 'Drag to reorder';
+    g.setAttribute('aria-label', 'Drag to reorder step');
+    line.appendChild(g);
+    const tick = el('input');
+    tick.type = 'checkbox';
+    tick.checked = s.done;
+    tick.dataset.key = id + ':tick:' + s.id;
+    tick.setAttribute('aria-label', 'Done: ' + s.title);
+    tick.onchange = () => toggleStep(id, s.id);
+    line.appendChild(tick);
+    line.appendChild(liveField(el('input', 'text-input pstep-title'), id + ':step:' + s.id, s.title, (v) => {
+      // an emptied name removes the step, as it would fail to save anyway
+      setSteps(stepsOf(findTask(id)).map((x) => (x.id === s.id ? { ...x, title: v } : x)));
+      queueProject();
+    }));
+    const del = btn('pstep-del', '\u2715', id + ':sd:' + s.id,
+      () => setSteps(stepsOf(findTask(id)).filter((x) => x.id !== s.id)));
+    del.setAttribute('aria-label', 'Delete step');
+    line.appendChild(del);
+    list.appendChild(line);
+  });
+  card.appendChild(list);
+  if (steps.length < STEP_MAX) {
+    const add = el('input', 'text-input pstep-new');
+    add.placeholder = 'Add a step\u2026';
+    add.dataset.key = id + ':new';
+    add.onkeydown = (e) => {
+      if (e.key !== 'Enter' || !add.value.trim()) return;
+      const title = add.value;
+      add.value = '';
+      setSteps([...stepsOf(findTask(id)), { title, done: false }]);
+    };
+    card.appendChild(add);
+  }
+
+  const foot = el('div', 'pcard-foot');
+  foot.appendChild(btn('btn-ghost', part.done ? '\u21ba Reopen' : '\u2713 Mark done', id + ':done', () => toggleTask(id)));
+  const del = btn('btn-danger', 'Delete', id + ':del');
+  holdToConfirm(del, () => deleteTask(id));
+  del.dataset.confirm = `Delete "${part.title}"?`;
+  foot.appendChild(del);
+  card.appendChild(foot);
+  return card;
+}
+
+function wireProject() {
+  const host = $('#page-project');
+  host.addEventListener('pointerdown', (e) => {
+    pointerHeld = true;
+    const grip = e.target.closest('.pgrip');
+    if (!grip || drag || e.button !== 0) return;
+    const step = grip.closest('.pstep');
+    armDrag(e, step || grip.closest('.pcard'), step ? '.pstep' : '.pcard');
+  });
+  window.addEventListener('pointerup', () => { pointerHeld = false; }, true);
+  window.addEventListener('pointercancel', () => { pointerHeld = false; }, true);
+  // before the dialogs' own Escape, so an open one is closed and nothing else
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || currentPage !== 'project' || drag) return;
+    if (document.querySelector('.modal-overlay:not(.hidden)')) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+    e.preventDefault();
+    leaveProject();
+  }, true);
+}
 
 /* ---- overdue, behind a toggle ---- */
 // Overdue used to be marked on every affected row, which put red on the

@@ -2378,6 +2378,33 @@ body.is-editing .part { cursor: grab; }
 /* a clock field needs room for HH:MM and its picker button */
 .log-ctl input[type="time"] { width: 134px; max-width: 100%; font-size: 14px; }
 
+/* ---------- the project screen ---------- */
+.page-project { padding: 16px 20px; overflow-y: auto; }
+.proj-head { margin-bottom: 14px; }
+.proj-top { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.proj-title { margin: 0; font-size: 22px; color: var(--c, var(--text)); }
+.proj-due { font-size: 12px; font-weight: 600; color: var(--text-soft); }
+.proj-edit { margin-left: auto; }
+.proj-bar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; margin-top: 10px; }
+.proj-bar-fill { height: 100%; background: var(--c, var(--accent-solid)); transition: width .2s ease; }
+.proj-note { margin: 8px 0 0; font-size: 13px; color: var(--text-soft); white-space: pre-wrap; }
+.proj-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-items: start; }
+.proj-grid > .pcard { display: flex; flex-direction: column; gap: 8px; border-left: 2px solid var(--c, var(--accent-solid)); }
+.pcard-head, .pcard-row, .pcard-foot, .pstep { display: flex; align-items: center; gap: 6px; }
+.pcard-foot { justify-content: space-between; }
+.page-project .text-input, .page-project .text-area { margin: 0; min-width: 0; }
+.pcard-title { flex: 1; font-weight: 700; }
+.pcard.is-done .pcard-title, .pstep.is-done .pstep-title { text-decoration: line-through; color: var(--text-soft); }
+.pcard-upkeep, .pcard-weight { align-self: flex-start; }
+.pcard-date { flex: 1; }
+.pcard-note { resize: vertical; min-height: 44px; }
+.psteps { display: flex; flex-direction: column; gap: 4px; }
+.pstep-title { flex: 1; font-size: 13px; padding-top: 4px; padding-bottom: 4px; }
+.pgrip { cursor: grab; touch-action: none; }
+.pgrip, .pstep-del { border: 0; background: none; color: var(--text-faint); font: inherit; font-size: 12px; padding: 2px 4px; }
+.pstep-del { cursor: pointer; }
+.pstep-del:hover { color: var(--danger-text); }
+
 /* ---------- blank slots ---------- */
 body .dash-grid > .dash-panel.tile-slot {
   background: none; box-shadow: none; border: 1px dashed var(--border-strong);

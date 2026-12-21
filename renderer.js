@@ -138,6 +138,7 @@ function afterChange() {
   render();
   if (currentPage === 'calendar') renderCalendar();
   if (currentPage === 'settings') renderCatManager();
+  if (currentPage === 'project') queueProject();
   if (currentPage === 'archives') renderArchive();
   if (currentPage === 'bigpicture') renderBigPicture();
 }
@@ -1435,7 +1436,7 @@ function wireFullscreen() {
   b.onclick = () => window.goalAPI.toggleFullscreen();
   window.goalAPI.onFullscreenChanged(show);
   window.goalAPI.isFullscreen().then(show);
-  const taken = () => dashEditing
+  const taken = () => dashEditing || currentPage === 'project'
     || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)
     || document.querySelector('.modal-overlay:not(.hidden), .tile-menu, .od-pop:not(.hidden), #themeGallery:not(.hidden)');
   window.addEventListener('keydown', (e) => {
@@ -1454,7 +1455,7 @@ function setStartupLabel(on) {
 }
 
 let currentPage = 'dashboard';
-const PAGES = ['dashboard', 'taskmaster', 'bigpicture', 'calendar', 'log', 'archives', 'settings'];
+const PAGES = ['dashboard', 'taskmaster', 'bigpicture', 'calendar', 'log', 'archives', 'settings', 'project'];
 function showPage(page) {
   currentPage = page;
   PAGES.forEach((p) => $('#page-' + p).classList.toggle('hidden', p !== page));
@@ -1467,6 +1468,7 @@ function showPage(page) {
   if (page === 'settings') { renderSettings(); renderCatManager(); }
   if (page === 'bigpicture') renderBigPicture();
   if (page === 'log') renderLog();
+  if (page === 'project') renderProject();
 }
 
 // Big Picture has no tab any more, so sending someone there would strand them
@@ -1488,6 +1490,7 @@ wireMetricModal();
 wireChartModal();
 wireInbox();
 wireSidebar();
+wireProject();
 applyPlatformUI();
 wireFullscreen();
 showAppVersion();

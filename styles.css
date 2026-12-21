@@ -1360,6 +1360,9 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .day-pick button:hover { border-color: var(--purple); }
 .day-pick button.active { background: var(--purple); color: #fff; border-color: var(--purple); }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+/* The task dialog carries four buttons, which need a little more room. */
+#modal .modal { width: 440px; }
+#modal .modal-actions button { white-space: nowrap; padding-left: 12px; padding-right: 12px; }
 .btn-primary {
   background: var(--purple); color: #fff; border: none; cursor: pointer;
   padding: 9px 16px; border-radius: 7px; font-family: inherit; font-size: 14px; font-weight: 600;
@@ -1977,9 +1980,8 @@ body.side-collapsed .theme-gallery { left: 64px; }
 
 /* ---------- upkeep ----------
    How much attention a part wants, as a colour rather than a word: green is
-   there only to be remembered, amber wants work, red wants it today. The dot
-   carries the state and sets it; the box echoes it so the tile reads at a
-   glance without having to find three small dots. */
+   there only to be remembered, amber wants work, red wants it today. The box
+   carries the state so the tile reads at a glance; it is set by inbox file. */
 .part.up-idle  { --up: var(--ok-text);     --up-tint: var(--ok-tint); }
 .part.up-due   { --up: var(--warn-text);   --up-tint: var(--warn-tint); }
 .part.up-today { --up: var(--danger-text); --up-tint: var(--danger-tint); }
@@ -1987,8 +1989,8 @@ body.side-collapsed .theme-gallery { left: 64px; }
    theme tints are built for badges on a light panel and all but vanish here.
    Even mixed, a wash dark enough to keep the title legible holds too little
    chroma to tell apart on its own -- the three washes sat within 1.04:1 of each
-   other -- so the state is carried by a solid edge bar and the dot, and the
-   wash only backs them up. */
+   other -- so the state is carried by a solid edge bar, and the wash only
+   backs it up. */
 .part[class*="up-"] {
   border-color: color-mix(in oklab, var(--up) 55%, transparent);
   border-left: 3px solid var(--up);
@@ -1996,11 +1998,6 @@ body.side-collapsed .theme-gallery { left: 64px; }
     color-mix(in oklab, var(--up) 28%, var(--bg-elev)) 0%,
     color-mix(in oklab, var(--up) 8%, var(--bg-elev)) 100%);
 }
-.part-up {
-  width: 11px; height: 11px; flex: none; padding: 0; border-radius: 50%; cursor: pointer;
-  background: var(--up); border: 1px solid color-mix(in oklab, var(--up) 70%, var(--bg));
-}
-.part-up:hover { box-shadow: 0 0 0 3px var(--up-tint); }
 /* A finished part wants nothing, whatever it was marked: the colour would be
    shouting about work that no longer exists. */
 .part.is-done { --up: var(--text-faint); --up-tint: transparent; }

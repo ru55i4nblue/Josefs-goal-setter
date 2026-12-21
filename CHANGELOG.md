@@ -7,6 +7,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+
+- Project parts no longer carry a status ring or upkeep dot. Complete or reopen
+  a part from its edit dialog (Mark done / Reopen); upkeep is set by inbox file.
+
 ### Removed
 
 - Milestones, the daily log (auto-log and export), import / paste from Notion,

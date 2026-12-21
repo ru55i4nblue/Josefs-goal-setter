@@ -1211,6 +1211,10 @@ function wire() {
     if (e.target === $('#projectModal')) closeProjectModal();
   });
   $('#modalCancel').onclick = closeModal;
+  $('#modalDone').onclick = () => {
+    if (modalEditId) toggleTask(modalEditId);
+    closeModal(); renderDashboard(); render();
+  };
   $('#modalDelete').onclick = () => { if (modalEditId) deleteTask(modalEditId); closeModal(); };
   $('#modalSave').onclick = saveModal;
   $('#taskTitle').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveModal(); });
@@ -2843,16 +2847,6 @@ function partBox(part) {
   const over = !part.done && due && due < todayKey();
   const box = el('div', 'part up-' + upkeepOf(part) + (part.done ? ' is-done' : ''));
   const top = el('div', 'part-top');
-  const ring = statusRing(part.done ? 'done' : 'pending');
-  ring.onclick = (e) => { e.stopPropagation(); toggleTask(part.id); renderDashboard(); };
-  top.appendChild(ring);
-  // Upkeep rides on its own dot rather than a word, and cycles in place: the
-  // colour is the whole point, so reading it and setting it are the same control.
-  const up = el('button', 'part-up');
-  up.type = 'button';
-  up.title = UPKEEP_LABEL[upkeepOf(part)] + ' \u2014 click to change';
-  up.onclick = (e) => { e.stopPropagation(); setUpkeep(part.id, nextUpkeep(part)); renderDashboard(); };
-  top.appendChild(up);
   const nm = el('button', 'part-name');
   nm.type = 'button';
   nm.textContent = part.title;

@@ -1243,6 +1243,7 @@ function openModal(opts = {}) {
   $('#modalTitle').textContent = 'New task';
   $('#modalSave').textContent = 'Add task';
   $('#modalDelete').classList.add('hidden');
+  $('#modalDone').classList.add('hidden');
   $('#taskTitle').value = '';
   $('#taskNote').value = '';
   // blank unless the caller supplied one — a date is now opt-in
@@ -1271,6 +1272,10 @@ function openEditModal(id) {
   $('#modalTitle').textContent = 'Edit task';
   $('#modalSave').textContent = 'Save changes';
   $('#modalDelete').classList.remove('hidden');
+  const done = $('#modalDone');
+  done.classList.remove('hidden');
+  done.textContent = t.done ? '↺ Reopen' : '✓ Mark done';
+  done.title = (t.done ? 'Reopen this task' : 'Mark this task done') + ' — unsaved changes in this dialog are discarded';
   $('#taskTitle').value = t.title;
   $('#taskNote').value = t.note || '';
   $('#taskDate').value = t.deliverBy || '';

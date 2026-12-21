@@ -22,6 +22,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Milestones, the daily log (auto-log and export), import / paste from Notion,
   and inline weight notes. "Launch at startup" moved to the Widget card. Saved
   data for the removed features is left in place.
+- Project, part and log buttons use the app font again, and dashboard titles are centred.
 
 ## [2.18.0] — 2026-12-21
 

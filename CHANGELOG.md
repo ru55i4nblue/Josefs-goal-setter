@@ -7,6 +7,64 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [2.18.0] — 2026-12-21
+
+The dashboard stops being a list of tasks and becomes a board of modules you
+arrange yourself.
+
+### Added
+
+- **Modules you can move and resize.** Every panel and chart is a tile on one
+  sixty-column grid. Drag it by the grip in its corner; size it from its own
+  menu — a fifth, a quarter, a third, a half or the full width. Nothing is
+  positioned by hand, so a tile can go anywhere without the rest needing to
+  know. The layout is saved.
+- **A menu on every module** for its size, its shape and which week it covers,
+  so a tile can pin itself to Sun–Sat while the rest of the board rolls.
+- **Project parts carry an upkeep colour.** Green is a part that only needs
+  remembering, amber one that wants work, red one that wants it today — a
+  separate axis from done, since a part can be nowhere near finished and still
+  want nothing this week. The dot both shows the state and sets it, cycling on
+  click.
+- **A stats column** down the right of the board for the single figures, each
+  one its own card, dividing the column evenly however many there are.
+- **A fifth-width tile size**, so plain figures stop taking a quarter of the
+  screen each.
+
+### Changed
+
+- **The sidebar is gone; navigation sits in a dock along the bottom.** It used
+  to take a column of width down the left for five links.
+- **Projects are one tile each**, not a wall — CAPESoc, Protocols and the rest
+  stand apart instead of sharing a box. Names and next steps are centred.
+- **Daily anchors are a stacked bar per day**, one segment per anchor done,
+  four days over three with the lower row under the gaps above. They were
+  fill-in-the-blank rows before.
+- **Graphs have fixed bounds and fill their module.** The axes no longer snap
+  to the data, so a flat week reads flat instead of dramatic.
+- **Blocks lift off the page** with a gradient rather than sitting at the same
+  value as the background.
+- Overdue is a toggle that opens a popup, not a row of badges on the board.
+
+### Fixed
+
+- **A sync race that ate new metrics.** A pull landing just after a local write
+  adopted the older cloud copy; a write in the last five seconds now wins and
+  pushes instead. The staleness guard also knew nothing about metrics or logs,
+  so any payload saved before 2.16 wiped them.
+- Project parts no longer overflow their tile. They were told to fill a
+  container that was already the tile's flexible child, which counted the
+  space twice.
+
+### Removed
+
+- The to-do list, the ball planning list and the week-ahead strip. Dated tasks
+  and goal setting are retired; projects and their parts are maintained
+  directly now.
+- The x/x counters, the log streak and percentage, the current mood and stress
+  readouts, the week-done percentage and the "Where I stand" panel — numbers
+  about the app rather than about the week.
+
 ## [2.17.0] — 2026-12-20
 
 ### Changed

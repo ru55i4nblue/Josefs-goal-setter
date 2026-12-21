@@ -170,6 +170,7 @@ function renderDashboard() {
   renderHabits();
   renderProjectBoxes();
   renderDashCharts();
+  renderSlots();
   $('#dashGrid').querySelectorAll('[data-mod]').forEach((n) => tileChrome(n, n.dataset.mod));
   applyDashLayout();
   wireTileDnd();
@@ -2069,6 +2070,7 @@ function openChartModal(chart) {
   editingChart = chart || null;
   const metrics = activeMetrics();
   if (!metrics.length) return;
+  pendingSlot = null;
   $('#chartModalTitle').textContent = chart ? 'Edit chart' : 'New chart';
   $('#chartSave').textContent = chart ? 'Save' : 'Add chart';
   $('#chartTitle').value = chart ? chart.title : '';
@@ -2123,10 +2125,13 @@ function saveChartModal() {
     agg: $('#chartAgg').value, size: $('#chartSize').value, metricIds: ids
   };
   if (editingChart) Object.assign(editingChart, data);
-  else state.settings.dashCharts.push({ id: uid(), order: (state.settings.dashCharts || []).length, ...data });
+  const made = editingChart ? null : { id: uid(), order: (state.settings.dashCharts || []).length, ...data };
+  if (made) state.settings.dashCharts.push(made);
   save();
   $('#chartModal').classList.add('hidden');
-  renderDashboard();
+  if (made && pendingSlot) fillSlot(pendingSlot, 'chart:' + made.id);
+  else renderDashboard();
+  pendingSlot = null;
 }
 
 function deleteChartModal() {
@@ -2741,6 +2746,7 @@ function applySidebar() {
 }
 function wireSidebar() {
   wireDueToggle();
+  wireAddSlot();
   $('#editToggle').onclick = () => {
     if (currentPage !== 'dashboard') showPage('dashboard');
     setDashEditing(!dashEditing);
@@ -2942,6 +2948,11 @@ function partDue(part) {
 
 // Held, not switched: the dates show while the button is hovered or focused from
 // the keyboard. A touch screen has no hover, so there a tap toggles them.
+function wireAddSlot() {
+  // stopped here, or the click would reach the document and close the new menu
+  $('#addSlot').onclick = (e) => { e.stopPropagation(); addSlot(); };
+}
+
 function wireDueToggle() {
   const btn = $('#dueToggle');
   const show = (on) => document.body.classList.toggle('show-due', on);
@@ -2993,7 +3004,7 @@ function tileLayout() {
   projIds.forEach((id) => { if (!known.has(id)) layout.push({ id, size: PROJECT_TILE_SIZE, rows: defaultRows(id) }); });
   // And anything deleted has to stop taking up a slot.
   state.settings.dashLayout = layout.filter((t) =>
-    (BUILTIN_TILES.includes(t.id) || chartIds.includes(t.id) || projIds.includes(t.id))
+    (BUILTIN_TILES.includes(t.id) || chartIds.includes(t.id) || projIds.includes(t.id) || isSlot(t.id))
     && !railIds.includes(t.id));
   return state.settings.dashLayout;
 }
@@ -3006,12 +3017,95 @@ function applyDashLayout() {
     if (!node) return;
     TILE_SIZES.forEach((sz) => node.classList.toggle('tile-' + sz, sz === t.size));
     TILE_ROWS.forEach((n) => node.classList.toggle('tile-r' + n, n === (t.rows || defaultRows(t.id))));
+    if (isSlot(t.id)) {
+      node.querySelector('.slot-label').textContent =
+        'Blank \u00b7 ' + TILE_LABEL[t.size] + ' \u00d7 ' + (t.rows === 1 ? '1 row' : t.rows + ' rows');
+    }
     grid.appendChild(node);          // appending in order is the reorder
   });
   // The add-a-chart tile carries no id, so ordering the real tiles around it
   // leaves it wherever it was -- which is first. It belongs at the end.
   const add = grid.querySelector('.ch-add');
   if (add) grid.appendChild(add);
+}
+
+/* ---- blank slots ----
+   A slot is a layout entry with no module. It holds its space on the grid, is
+   drawn only while editing, and can be filled with any module. */
+const isSlot = (id) => id.startsWith('slot:');
+const newSlot = (size, rows) => ({ id: 'slot:' + uid(), size, rows, weekMode: null });
+// the slot a chart being created is meant for
+let pendingSlot = null;
+
+function renderSlots() {
+  const grid = $('#dashGrid');
+  if (!grid) return;
+  grid.querySelectorAll('.tile-slot').forEach((n) => n.remove());
+  tileLayout().filter((t) => isSlot(t.id)).forEach((t) => {
+    const node = el('section', 'dash-panel tile-slot');
+    node.dataset.mod = t.id;
+    node.appendChild(el('span', 'slot-label'));
+    grid.appendChild(node);
+  });
+}
+
+function addSlot() {
+  const slot = newSlot('sm', 1);
+  tileLayout().push(slot);
+  save();
+  renderDashboard();
+  const node = $('#dashGrid').querySelector(`[data-mod="${CSS.escape(slot.id)}"]`);
+  node.scrollIntoView({ block: 'nearest' });
+  // after the scroll has been reported, which would otherwise close the menu
+  setTimeout(() => node.querySelector('.tile-more').click(), 60);
+}
+
+function removeSlot(id) {
+  state.settings.dashLayout = tileLayout().filter((t) => t.id !== id);
+  save();
+  renderDashboard();
+}
+
+// The blank takes this module's place and size; the module moves to the end.
+function leaveBlank(id) {
+  const layout = tileLayout();
+  const i = layout.findIndex((t) => t.id === id);
+  if (i < 0) return;
+  const [moved] = layout.splice(i, 1, newSlot(layout[i].size, layout[i].rows));
+  layout.push(moved);
+  save();
+  renderDashboard();
+}
+
+// The module takes the blank's place, width and height. A module that sat
+// earlier on the grid leaves a blank behind, or everything after it would shift
+// and the place just filled would move.
+function fillSlot(slotId, modId) {
+  // a number chart lives in the rail, so it has to become a graph to sit here
+  const chart = (state.settings.dashCharts || []).find((c) => 'chart:' + c.id === modId);
+  if (chart && chart.type === 'number') chart.type = 'line';
+  const layout = tileLayout();
+  const slot = layout.find((t) => t.id === slotId);
+  if (!slot) return;
+  const from = layout.findIndex((t) => t.id === modId);
+  const entry = from < 0 ? { id: modId, weekMode: null } : layout[from];
+  if (from >= 0 && from < layout.indexOf(slot)) layout.splice(from, 1, newSlot(entry.size, entry.rows));
+  else if (from >= 0) layout.splice(from, 1);
+  layout.splice(layout.indexOf(slot), 1, { ...entry, size: slot.size, rows: slot.rows });
+  save();
+  renderDashboard();
+}
+
+// Every module by the name it shows on the dashboard.
+function moduleChoices() {
+  const out = [{ id: 'ratings', label: 'Ratings' }, { id: 'habits', label: 'Habits' }];
+  (state.settings.dashCharts || []).forEach((c) => {
+    const names = c.metricIds.map((m) => (getMetric(m) || {}).name).filter(Boolean).join(', ');
+    const kind = c.type === 'number' ? '(as line)' : '\u00b7 ' + CHART_TYPE_LABEL[c.type].toLowerCase();
+    out.push({ id: 'chart:' + c.id, label: (c.title || names || 'Chart') + ' ' + kind });
+  });
+  (state.projects || []).forEach((p) => out.push({ id: 'project:' + p.id, label: p.name }));
+  return out;
 }
 
 function setTileSize(id, size) {
@@ -3134,6 +3228,15 @@ function openTileMenu(anchor, { id, chart, projectId }) {
     section('Height');
     TILE_ROWS.forEach((n) => item(n === 1 ? '1 row' : n + ' rows', n === t.rows, () => setTileRows(id, n)));
   }
+  if (id && isSlot(id)) {
+    section('Fill with\u2026');
+    moduleChoices().forEach((m) => item(m.label, false, () => fillSlot(id, m.id)));
+    section('');
+    if (activeMetrics().length) {
+      item('New chart here\u2026', false, () => { openChartModal(); pendingSlot = id; });
+    }
+    item('Remove blank', false, () => removeSlot(id));
+  }
   // Only the week graphs have a week to choose.
   if (id === 'ratings' || id === 'habits' || id === 'next') {
     section('Week');
@@ -3152,6 +3255,10 @@ function openTileMenu(anchor, { id, chart, projectId }) {
   if (projectId) {
     section('');
     item('Edit project\u2026', false, () => openProjectModal(projectId));
+  }
+  if (id && !isSlot(id)) {
+    section('');
+    item('Leave a blank here', false, () => leaveBlank(id));
   }
   document.body.appendChild(menu);
   tileMenu = menu;

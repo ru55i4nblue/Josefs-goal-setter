@@ -556,7 +556,7 @@ function migrate(s) {
   s.settings.dashLayout = s.settings.dashLayout.filter(isRecord).filter((t) => {
     if (typeof t.id !== 'string' || !t.id || seenTile.has(t.id)) return false;
     if (!BUILTIN_TILES.includes(t.id)
-        && !t.id.startsWith('chart:') && !t.id.startsWith('project:')) return false;
+        && !['chart:', 'project:', 'slot:'].some((p) => t.id.startsWith(p))) return false;
     seenTile.add(t.id);
     return true;
   }).map((t) => {

@@ -2356,6 +2356,14 @@ body.is-editing .dash-grid > [data-mod] { outline: 1px dashed var(--border-stron
 /* Parts share the tile's height but never shrink below their text. */
 .dash-grid > [data-mod^="project:"] > .pbox-parts { flex: 1 0 auto; grid-auto-rows: minmax(min-content, 1fr); }
 
+/* ---------- blank slots ---------- */
+body .dash-grid > .dash-panel.tile-slot {
+  background: none; box-shadow: none; border: 1px dashed var(--border-strong);
+  align-items: center; justify-content: center;
+}
+.slot-label { font-size: 11px; color: var(--text-faint); text-align: center; }
+body:not(.is-editing) .dash-grid > .tile-slot { visibility: hidden; }
+
 /* GEN:themes-start (scripts/gen-themes.js) */
 /* Palette themes: Ember, Tide, Moss, Clay, Dusk, Fern, Cherry, Saffron, Abyss, Bloom.
    Dark ones also wear body.dark (see DARK_FAMILY in model.js). */

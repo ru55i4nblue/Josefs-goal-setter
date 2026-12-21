@@ -29,6 +29,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Text is easier to read in every theme: stronger text colours and a fainter upkeep wash on project parts.
 - The main window keeps your screen's proportions when you resize it.
 - Every dashboard module can be 1, 2 or 3 rows tall (tile menu, Height). This replaces the Wide / Square / Fit switch.
+- Blank modules: add one in edit mode, size it, then fill it with a chart or project. Unfilled blanks are invisible gaps, and any module can leave one behind.
 
 ## [2.18.0] — 2026-12-21
 

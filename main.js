@@ -42,12 +42,37 @@ function logsDir() {
   return dir;
 }
 
+// The main window keeps the shape of the screen it is on, so the dashboard's
+// rows and columns hold their proportions at any size. Maximise and fullscreen
+// already have that shape, or are meant to fill the screen regardless.
+const MIN_WIDTH = 820;
+function lockAspectRatio(win) {
+  let displayId = null;
+  const apply = () => {
+    const display = screen.getDisplayMatching(win.getBounds());
+    if (display.id === displayId) return;
+    displayId = display.id;
+    const area = display.workArea;
+    const ratio = area.width / area.height;
+    // resized before the lock goes on, so the height is what gives, not the width
+    win.setMinimumSize(MIN_WIDTH, Math.round(MIN_WIDTH / ratio));
+    if (!win.isMaximized() && !win.isFullScreen()) {
+      const b = win.getBounds();
+      let width = b.width, height = Math.round(width / ratio);
+      if (height > area.height) { height = area.height; width = Math.round(height * ratio); }
+      if (width !== b.width || height !== b.height) win.setBounds({ x: b.x, y: b.y, width, height });
+    }
+    win.setAspectRatio(ratio);
+  };
+  apply();
+  win.on('moved', apply);
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
-    minWidth: 820,
-    minHeight: 600,
+    minWidth: MIN_WIDTH,
     backgroundColor: '#ffffff',
     title: 'Goal Setter',
     webPreferences: {
@@ -58,6 +83,7 @@ function createWindow() {
   });
 
   mainWindow.setMenuBarVisibility(false);
+  lockAspectRatio(mainWindow);
   mainWindow.loadFile('index.html');
   // Closing the main window doesn't quit while a widget is still open, and the
   // variable would otherwise keep pointing at a destroyed window — every later

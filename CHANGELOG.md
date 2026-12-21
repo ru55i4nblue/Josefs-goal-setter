@@ -27,6 +27,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - The Log page is a grid of blocks; a done / not metric is toggled by pressing its block.
 - A Due dates button on the dashboard shows each project part's date while hovered or focused.
 - Text is easier to read in every theme: stronger text colours and a fainter upkeep wash on project parts.
+- The main window keeps your screen's proportions when you resize it.
 
 ## [2.18.0] — 2026-12-21
 

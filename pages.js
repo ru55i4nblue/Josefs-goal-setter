@@ -2756,6 +2756,7 @@ function applySidebar() {
   }
 }
 function wireSidebar() {
+  wireDueToggle();
   $('#editToggle').onclick = () => {
     if (currentPage !== 'dashboard') showPage('dashboard');
     setDashEditing(!dashEditing);
@@ -2936,7 +2937,40 @@ function partBox(part) {
     });
     box.appendChild(prog);
   }
+  box.appendChild(partDue(part));
   return box;
+}
+
+// Laid over the box while "Due dates" is held: the part's own date, else its
+// project's.
+function partDue(part) {
+  const own = dueDateOf(part);
+  const project = getProject(part.parentId);
+  const date = own || (project && project.deliverBy) || null;
+  const label = el('div', 'part-due');
+  label.textContent = part.done ? 'Done'
+    : own ? dueLabel(own)
+    : date ? 'Project: ' + dueLabel(date)
+    : 'No date';
+  if (!part.done && date && date < todayKey()) label.classList.add('overdue');
+  return label;
+}
+
+// Held, not switched: the dates show while the button is hovered or focused from
+// the keyboard. A touch screen has no hover, so there a tap toggles them.
+function wireDueToggle() {
+  const btn = $('#dueToggle');
+  const show = (on) => document.body.classList.toggle('show-due', on);
+  btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(true); });
+  btn.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(false); });
+  btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) show(true); });
+  btn.addEventListener('blur', () => show(false));
+  btn.addEventListener('click', (e) => {
+    if (e.pointerType === 'touch') show(!document.body.classList.contains('show-due'));
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' && !btn.contains(e.target)) show(false);
+  });
 }
 
 /* ===================== dashboard tiles: order and size ===================== */

@@ -2362,6 +2362,16 @@ body.is-editing .dash-grid > [data-mod] { outline: 1px dashed var(--border-stron
 .dash-grid .part-top { min-width: 0; }
 .dash-grid > .has-cols > .pbox-parts { grid-template-columns: repeat(var(--part-cols), minmax(0, 1fr)); }
 
+/* ---------- rearranging parts ---------- */
+.part[draggable="true"] { cursor: grab; }
+.part-grip { position: absolute; top: 3px; right: 6px; font-size: 11px; color: var(--text-faint); pointer-events: none; }
+.part.drop-above::after, .part.drop-below::after {
+  content: ""; position: absolute; left: 4px; right: 4px; height: 3px; border-radius: 2px;
+  background: var(--accent-solid); pointer-events: none;
+}
+.part.drop-above::after { top: 0; }
+.part.drop-below::after { bottom: 0; }
+
 /* ---------- blank slots ---------- */
 body .dash-grid > .dash-panel.tile-slot {
   background: none; box-shadow: none; border: 1px dashed var(--border-strong);

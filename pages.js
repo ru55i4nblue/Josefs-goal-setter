@@ -175,6 +175,7 @@ function renderDashboard() {
   $('#dashGrid').querySelectorAll('[data-mod]').forEach((n) => tileChrome(n, n.dataset.mod));
   applyDashLayout();
   wireTileDnd();
+  wirePartDnd();
   wireTileMenus();
   wireRows();
   sizeRows();
@@ -2948,6 +2949,17 @@ function partBox(part) {
     box.appendChild(prog);
   }
   box.appendChild(partDue(part));
+  box.dataset.part = part.id;
+  box.dataset.project = part.parentId;
+  if (dashEditing) {
+    box.draggable = true;
+    box.tabIndex = 0;
+    box.title = 'Drag, or Alt + arrow keys, to reorder';
+    const grip = el('span', 'part-grip');
+    grip.textContent = '\u2237';
+    grip.setAttribute('aria-hidden', 'true');
+    box.appendChild(grip);
+  }
   return box;
 }
 
@@ -3339,12 +3351,97 @@ function wireTileMenus() {
   window.addEventListener('resize', closeTileMenus);
 }
 
+/* ---- rearranging a project's parts (edit mode) ----
+   Only a project's own sub-tasks are renumbered. Nothing but subtasksOf() reads
+   their order: every other list leaves sub-tasks out (topLevelTasks). */
+function movePart(partId, toIndex) {
+  const part = state.tasks.find((t) => t.id === partId);
+  if (!part) return;
+  const list = subtasksOf(part.parentId);
+  const from = list.indexOf(part);
+  const to = Math.max(0, Math.min(list.length - 1, toIndex));
+  if (from === to) return;
+  list.splice(from, 1);
+  list.splice(to, 0, part);
+  list.forEach((t, i) => { t.order = i; });
+  save();
+  renderDashboard();
+}
+
+let dragPart = null;
+function wirePartDnd() {
+  const grid = $('#dashGrid');
+  if (!grid || grid.dataset.partDnd === '1') return;
+  grid.dataset.partDnd = '1';
+  const MARKS = ['drop-before', 'drop-after', 'drop-above', 'drop-below'];
+  const unmark = () => grid.querySelectorAll('.part').forEach((n) => n.classList.remove(...MARKS));
+  // the part under the cursor, if the dragged one may land there
+  const target = (e) => {
+    const over = dragPart && e.target.closest && e.target.closest('.part');
+    return over && over.dataset.project === dragPart.project && over.dataset.part !== dragPart.id ? over : null;
+  };
+  const side = (e, over) => {
+    const r = over.getBoundingClientRect();
+    const stacked = getComputedStyle(over.parentNode).gridTemplateColumns.split(' ').length < 2;
+    const after = stacked ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2;
+    return { after, mark: stacked ? (after ? 'drop-below' : 'drop-above') : (after ? 'drop-after' : 'drop-before') };
+  };
+
+  grid.addEventListener('dragstart', (e) => {
+    const part = e.target.classList && e.target.classList.contains('part') ? e.target : null;
+    if (!part) return;
+    if (!dashEditing) { e.preventDefault(); return; }
+    dragPart = { id: part.dataset.part, project: part.dataset.project };
+    part.classList.add('is-dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', dragPart.id);
+  });
+  grid.addEventListener('dragend', () => {
+    dragPart = null;
+    unmark();
+    grid.querySelectorAll('.part.is-dragging').forEach((n) => n.classList.remove('is-dragging'));
+  });
+  grid.addEventListener('dragover', (e) => {
+    if (!dragPart) return;
+    unmark();
+    const over = target(e);
+    if (!over) return;                   // not prevented, so it cannot be dropped here
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    over.classList.add(side(e, over).mark);
+  });
+  grid.addEventListener('drop', (e) => {
+    const over = target(e);
+    if (!over) return;
+    e.preventDefault();
+    const ids = subtasksOf(dragPart.project).map((t) => t.id);
+    const from = ids.indexOf(dragPart.id);
+    let to = ids.indexOf(over.dataset.part) + (side(e, over).after ? 1 : 0);
+    if (from < to) to -= 1;              // taking it out shifts the rest up
+    const id = dragPart.id;
+    dragPart = null;
+    movePart(id, to);
+  });
+  grid.addEventListener('keydown', (e) => {
+    if (!dashEditing || !e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    const part = e.target.closest('.part');
+    if (!part) return;
+    e.preventDefault();                  // Alt+Left is otherwise "back"
+    const id = part.dataset.part;
+    const ids = subtasksOf(part.dataset.project).map((t) => t.id);
+    movePart(id, ids.indexOf(id) + (e.key === 'ArrowLeft' ? -1 : 1));
+    const again = grid.querySelector(`.part[data-part="${CSS.escape(id)}"]`);
+    if (again) again.focus();
+  });
+}
+
 function wireTileDnd() {
   const grid = $('#dashGrid');
   if (!grid || grid.dataset.dnd === '1') return;
   grid.dataset.dnd = '1';
 
   grid.addEventListener('dragstart', (e) => {
+    if (e.target.classList && e.target.classList.contains('part')) return;   // see wirePartDnd
     // Only the grip starts a move, so a drag across a chart does nothing.
     if (!dashEditing || !e.target.closest('.tile-grip')) { e.preventDefault(); return; }
     const tile = e.target.closest('[data-mod]');

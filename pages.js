@@ -2868,10 +2868,16 @@ function partBox(part) {
   const over = !part.done && due && due < todayKey();
   const box = el('div', 'part up-' + upkeepOf(part) + (part.done ? ' is-done' : ''));
   const top = el('div', 'part-top');
-  const nm = el('button', 'part-name');
-  nm.type = 'button';
+  // outside edit mode, a click anywhere on the box ticks the step it shows
+  const canTick = !dashEditing && !part.done && !!nextStep;
+  const nm = el(canTick ? 'button' : 'div', 'part-name');
+  if (canTick) {
+    nm.type = 'button';
+    box.classList.add('can-tick');
+    box.title = 'Click to tick \u201c' + nextStep.title + '\u201d';
+    box.onclick = () => tickStep(part.id, nextStep.id);
+  }
   nm.textContent = part.title;
-  nm.onclick = () => openEditModal(part.id);
   top.appendChild(nm);
   box.appendChild(top);
   // The point of the box: what is actually next in this part.
@@ -2902,6 +2908,24 @@ function partBox(part) {
     box.appendChild(grip);
   }
   return box;
+}
+
+function tickStep(partId, stepId) {
+  const step = stepsOf(findTask(partId)).find((s) => s.id === stepId);
+  if (!step || step.done) return;
+  toggleStep(partId, stepId);
+  fadeNext(partId);
+  toast(`Ticked \u201c${step.title}\u201d`, 'Undo', () => {
+    const now = stepsOf(findTask(partId) || {}).find((s) => s.id === stepId);
+    if (now && now.done) { toggleStep(partId, stepId); fadeNext(partId); }
+  });
+}
+
+// the redrawn box fades its new subtitle in
+function fadeNext(partId) {
+  if (calm()) return;
+  const next = $('#dashGrid').querySelector(`.part[data-part="${CSS.escape(partId)}"] .part-next`);
+  if (next) next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease' });
 }
 
 // Laid over the box while "Due dates" is held: the part's own date, else its

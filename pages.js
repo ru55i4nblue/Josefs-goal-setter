@@ -174,8 +174,8 @@ function renderDashboard() {
   renderSlots();
   $('#dashGrid').querySelectorAll('[data-mod]').forEach((n) => tileChrome(n, n.dataset.mod));
   applyDashLayout();
-  wireTileDnd();
-  wirePartDnd();
+  wirePointerDrag();
+  wirePartKeys();
   wireTileMenus();
   wireRows();
   sizeRows();
@@ -2026,7 +2026,7 @@ function statCard(chart, metric) {
 
 function chartCard(chart, inRail) {
   const card = el('section', 'dash-panel ch-card' + (inRail ? ' ch-rail' : ''));
-  if (!inRail) { card.dataset.mod = 'chart:' + chart.id; card.draggable = true; }
+  if (!inRail) { card.dataset.mod = 'chart:' + chart.id; }
   const head = el('div', 'ch-head');
   const h = el('h2', 'dash-h');
   h.textContent = chart.title || chart.metricIds.map((id) => (getMetric(id) || {}).name).filter(Boolean).join(' / ');
@@ -2844,7 +2844,6 @@ function renderProjectBoxes() {
     const colour = (getCat(p.categoryId) || {}).color || 'gray';
     const tile = el('section', 'dash-panel pbox tint-' + colour);
     tile.dataset.mod = 'project:' + p.id;
-    tile.draggable = true;
     const head = el('div', 'pbox-head');
     const nm = el('button', 'pbox-name');
     nm.type = 'button';
@@ -2894,7 +2893,6 @@ function partBox(part) {
   box.dataset.part = part.id;
   box.dataset.project = part.parentId;
   if (dashEditing) {
-    box.draggable = true;
     box.tabIndex = 0;
     box.title = 'Drag, or Alt + arrow keys, to reorder';
     const grip = el('span', 'part-grip');
@@ -3159,7 +3157,6 @@ function tileChrome(node, id) {
   handle.title = 'Drag to move';
   handle.setAttribute('aria-label', 'Drag to move');
   handle.textContent = '\u2237';
-  handle.draggable = true;
   bar.appendChild(handle);
 
   bar.appendChild(tileMoreButton({
@@ -3277,7 +3274,6 @@ function setTileWeek(id, mode) {
   renderDashboard();
 }
 
-let dragId = null;
 let menusWired = false;
 function wireTileMenus() {
   if (menusWired) return;
@@ -3310,60 +3306,228 @@ function movePart(partId, toIndex) {
   renderDashboard();
 }
 
-let dragPart = null;
-function wirePartDnd() {
-  const grid = $('#dashGrid');
-  if (!grid || grid.dataset.partDnd === '1') return;
-  grid.dataset.partDnd = '1';
-  const MARKS = ['drop-before', 'drop-after', 'drop-above', 'drop-below'];
-  const unmark = () => grid.querySelectorAll('.part').forEach((n) => n.classList.remove(...MARKS));
-  // the part under the cursor, if the dragged one may land there
-  const target = (e) => {
-    const over = dragPart && e.target.closest && e.target.closest('.part');
-    return over && over.dataset.project === dragPart.project && over.dataset.part !== dragPart.id ? over : null;
-  };
-  const side = (e, over) => {
-    const r = over.getBoundingClientRect();
-    const stacked = getComputedStyle(over.parentNode).gridTemplateColumns.split(' ').length < 2;
-    const after = stacked ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2;
-    return { after, mark: stacked ? (after ? 'drop-below' : 'drop-above') : (after ? 'drop-after' : 'drop-before') };
-  };
+/* ---- dragging tiles and parts (edit mode) ----
+   Pointer events rather than HTML5 drag and drop, so the layout can be shown
+   changing while the pointer moves: the dragged box is lifted out of flow, a
+   placeholder holds its place, and everything it displaces slides (FLIP). */
+let drag = null;
+let dragWired = false;
+const SLIDE = '180ms cubic-bezier(.2,.8,.2,1)';
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  grid.addEventListener('dragstart', (e) => {
-    const part = e.target.classList && e.target.classList.contains('part') ? e.target : null;
-    if (!part) return;
-    if (!dashEditing) { e.preventDefault(); return; }
-    dragPart = { id: part.dataset.part, project: part.dataset.project };
-    part.classList.add('is-dragging');
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', dragPart.id);
+function wirePointerDrag() {
+  const grid = $('#dashGrid');
+  if (!grid || dragWired) return;
+  dragWired = true;
+
+  grid.addEventListener('pointerdown', (e) => {
+    if (!dashEditing || drag || e.button !== 0) return;
+    const grip = e.target.closest('.tile-grip');
+    const item = grip ? grip.closest('[data-mod]') : e.target.closest('.part');
+    if (!item) return;
+    e.preventDefault();                       // no text selection; clicks still land
+    const from = { x: e.clientX, y: e.clientY };
+    // only a drag once it has travelled, so a click on a part's name still works
+    const move = (m) => {
+      if (Math.hypot(m.clientX - from.x, m.clientY - from.y) < 4) return;
+      stop();
+      startDrag(item, grip ? '[data-mod]' : '.part', e.pointerId, from, m);
+    };
+    const stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', stop); };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
   });
-  grid.addEventListener('dragend', () => {
-    dragPart = null;
-    unmark();
-    grid.querySelectorAll('.part.is-dragging').forEach((n) => n.classList.remove('is-dragging'));
+}
+
+function startDrag(item, sel, pointerId, from, first) {
+  const box = item.getBoundingClientRect(), cs = getComputedStyle(item);
+  const holder = el('div', 'drag-placeholder');
+  holder.style.gridColumn = cs.gridColumn;
+  holder.style.gridRow = cs.gridRow;
+  holder.style.minHeight = box.height + 'px';
+  item.before(holder);
+  drag = { item, sel, holder, pointerId, from, box, home: item.nextSibling, x: first.clientX, y: first.clientY, over: null };
+  Object.assign(item.style, {
+    position: 'fixed', left: box.left + 'px', top: box.top + 'px', width: box.width + 'px', height: box.height + 'px',
+    margin: '0', zIndex: '80', pointerEvents: 'none'
   });
-  grid.addEventListener('dragover', (e) => {
-    if (!dragPart) return;
-    unmark();
-    const over = target(e);
-    if (!over) return;                   // not prevented, so it cannot be dropped here
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    over.classList.add(side(e, over).mark);
-  });
-  grid.addEventListener('drop', (e) => {
-    const over = target(e);
-    if (!over) return;
-    e.preventDefault();
-    const ids = subtasksOf(dragPart.project).map((t) => t.id);
-    const from = ids.indexOf(dragPart.id);
-    let to = ids.indexOf(over.dataset.part) + (side(e, over).after ? 1 : 0);
-    if (from < to) to -= 1;              // taking it out shifts the rest up
-    const id = dragPart.id;
-    dragPart = null;
-    movePart(id, to);
-  });
+  item.classList.add('is-lifted');
+  try { item.setPointerCapture(pointerId); } catch (e) { /* the pointer is already gone */ }
+  window.addEventListener('pointermove', dragMove);
+  window.addEventListener('pointerup', dragDrop);
+  window.addEventListener('pointercancel', dragCancel);
+  window.addEventListener('keydown', dragKey, true);
+  follow();
+  drag.frame = requestAnimationFrame(dragTick);
+}
+
+function follow() {
+  drag.item.style.transform = `translate(${drag.x - drag.from.x}px, ${drag.y - drag.from.y}px) scale(1.02)`;
+}
+
+function dragMove(e) {
+  if (!drag || e.pointerId !== drag.pointerId) return;
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  follow();
+  place();
+}
+
+// scroll the dashboard while the pointer rests near its top or bottom edge
+function dragTick() {
+  if (!drag) return;
+  if (!drag.holder.isConnected) { endDrag(); return; }        // re-rendered under us
+  const page = $('#page-dashboard'), r = page.getBoundingClientRect();
+  const step = drag.y < r.top + 40 ? -10 : drag.y > r.bottom - 40 ? 10 : 0;
+  if (step) {
+    const was = page.scrollTop;
+    page.scrollTop += step;
+    if (page.scrollTop !== was) place();
+  }
+  drag.frame = requestAnimationFrame(dragTick);
+}
+
+// where a box sits in the layout, leaving out any slide still under way
+function restingRect(n) {
+  const r = n.getBoundingClientRect();
+  const t = getComputedStyle(n).transform;
+  const m = t === 'none' ? null : new DOMMatrix(t);
+  return { left: r.left - (m ? m.e : 0), top: r.top - (m ? m.f : 0), width: r.width, height: r.height };
+}
+
+const dragSiblings = () => [...drag.holder.parentNode.children]
+  .filter((n) => n !== drag.item && n !== drag.holder && n.matches(drag.sel) && n.offsetHeight);
+
+// Move the placeholder to the side of the hovered sibling the pointer is on.
+function place() {
+  const { holder, x, y } = drag;
+  const siblings = dragSiblings();
+  if (!siblings.length) return;
+  const rects = siblings.map(restingRect);
+  const i = rects.findIndex((r) => x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height);
+  let ref;
+  if (i < 0) {
+    // past everything: to the end. Elsewhere in open space: leave it be.
+    const last = rects[rects.length - 1];
+    drag.over = null;
+    if (!(y > last.top + last.height || (y >= last.top && x > last.left + last.width))) return;
+    if (holder.parentNode !== siblings[0].parentNode) return;
+    if (drag.sel === '.part' && !overOwnProject(x, y)) return;
+    ref = siblings[siblings.length - 1].nextSibling;
+  } else {
+    const over = siblings[i], r = rects[i];
+    // a box as wide as the space it is in has nothing beside it: split it top/bottom
+    const stacked = r.width > holder.parentNode.clientWidth * 0.75;
+    const after = stacked ? y > r.top + r.height / 2 : x > r.left + r.width / 2;
+    const key = i + (after ? 'a' : 'b');
+    // one move per crossing, or a reflow under a still pointer would flicker
+    if (drag.over && drag.over.node === over && drag.over.key === key) return;
+    drag.over = { node: over, key };
+    ref = after ? over.nextSibling : over;
+  }
+  if (ref === drag.item) ref = ref.nextSibling;
+  if (ref === holder || (ref === holder.nextSibling)) return;
+  slide(siblings, () => holder.parentNode.insertBefore(holder, ref));
+}
+
+function overOwnProject(x, y) {
+  const r = drag.holder.parentNode.getBoundingClientRect();
+  return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+}
+
+// FLIP: note where everything is, move, start each back where it was, let it go.
+function slide(nodes, mutate) {
+  const before = nodes.map((n) => n.getBoundingClientRect());
+  mutate();
+  if (calm()) return;
+  nodes.forEach((n) => { n.style.transition = 'none'; n.style.transform = ''; });
+  const moved = nodes.map((n, i) => {
+    const r = n.getBoundingClientRect();
+    return [n, before[i].left - r.left, before[i].top - r.top];
+  }).filter(([, dx, dy]) => dx || dy);
+  moved.forEach(([n, dx, dy]) => { n.style.transform = `translate(${dx}px, ${dy}px)`; });
+  if (moved.length) void document.body.offsetWidth;
+  moved.forEach(([n]) => { n.style.transition = 'transform ' + SLIDE; n.style.transform = ''; });
+}
+
+function dragKey(e) {
+  if (e.key !== 'Escape') return;
+  e.preventDefault();
+  e.stopPropagation();
+  dragCancel();
+}
+
+function dragCancel() {
+  if (!drag) return;
+  if (drag.holder.isConnected) slide(dragSiblings(), () => drag.holder.parentNode.insertBefore(drag.holder, drag.home));
+  settle(false);
+}
+
+function dragDrop(e) {
+  if (!drag || e.pointerId !== drag.pointerId) return;
+  // the click that follows a drag is not a click
+  const swallow = (c) => { c.stopPropagation(); c.preventDefault(); };
+  window.addEventListener('click', swallow, { capture: true, once: true });
+  setTimeout(() => window.removeEventListener('click', swallow, true), 0);
+  settle(true);
+}
+
+// Fly the lifted box into the placeholder, then put it there for real.
+function settle(commit) {
+  const d = drag;
+  stopListening();
+  const done = () => {
+    if (!d.holder.isConnected) { endDrag(); return; }
+    d.holder.parentNode.insertBefore(d.item, d.holder);
+    endDrag();
+    if (commit) commitDrag(d);
+  };
+  if (calm() || !d.holder.isConnected) { done(); return; }
+  const to = d.holder.getBoundingClientRect();
+  d.item.style.transition = 'transform ' + SLIDE;
+  d.item.style.transform = `translate(${to.left - d.box.left}px, ${to.top - d.box.top}px)`;
+  setTimeout(done, 190);
+}
+
+function stopListening() {
+  cancelAnimationFrame(drag.frame);
+  window.removeEventListener('pointermove', dragMove);
+  window.removeEventListener('pointerup', dragDrop);
+  window.removeEventListener('pointercancel', dragCancel);
+  window.removeEventListener('keydown', dragKey, true);
+}
+
+function endDrag() {
+  if (!drag) return;
+  stopListening();
+  const { item, holder } = drag;
+  ['position', 'left', 'top', 'width', 'height', 'margin', 'zIndex', 'pointerEvents', 'transform', 'transition']
+    .forEach((p) => { item.style[p] = ''; });
+  item.classList.remove('is-lifted');
+  holder.parentNode && holder.parentNode.querySelectorAll(':scope > *').forEach((n) => { n.style.transition = ''; n.style.transform = ''; });
+  holder.remove();
+  drag = null;
+}
+
+// Read the new order off the screen and save it.
+function commitDrag(d) {
+  if (d.sel === '.part') {
+    const ids = [...d.item.parentNode.querySelectorAll(':scope > .part')].map((n) => n.dataset.part);
+    movePart(d.item.dataset.part, ids.indexOf(d.item.dataset.part));
+    return;
+  }
+  const ids = [...$('#dashGrid').querySelectorAll(':scope > [data-mod]')].map((n) => n.dataset.mod);
+  const i = ids.indexOf(d.item.dataset.mod);
+  const layout = tileLayout().map((t) => t.id).filter((id) => ids.includes(id));
+  if (ids.join() === layout.join()) return;
+  if (ids[i + 1]) moveTile(ids[i], ids[i + 1], false);
+  else if (ids[i - 1]) moveTile(ids[i], ids[i - 1], true);
+}
+
+function wirePartKeys() {
+  const grid = $('#dashGrid');
+  if (!grid || grid.dataset.partKeys === '1') return;
+  grid.dataset.partKeys = '1';
   grid.addEventListener('keydown', (e) => {
     if (!dashEditing || !e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     const part = e.target.closest('.part');
@@ -3377,52 +3541,6 @@ function wirePartDnd() {
   });
 }
 
-function wireTileDnd() {
-  const grid = $('#dashGrid');
-  if (!grid || grid.dataset.dnd === '1') return;
-  grid.dataset.dnd = '1';
-
-  grid.addEventListener('dragstart', (e) => {
-    if (e.target.classList && e.target.classList.contains('part')) return;   // see wirePartDnd
-    // Only the grip starts a move, so a drag across a chart does nothing.
-    if (!dashEditing || !e.target.closest('.tile-grip')) { e.preventDefault(); return; }
-    const tile = e.target.closest('[data-mod]');
-    if (!tile) return;
-    dragId = tile.dataset.mod;
-    tile.classList.add('is-dragging');
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', dragId);
-  });
-  grid.addEventListener('dragend', () => {
-    dragId = null;
-    grid.querySelectorAll('.is-dragging, .drop-before, .drop-after')
-      .forEach((n) => n.classList.remove('is-dragging', 'drop-before', 'drop-after'));
-  });
-  grid.addEventListener('dragover', (e) => {
-    if (!dragId) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    const over = e.target.closest('[data-mod]');
-    grid.querySelectorAll('.drop-before, .drop-after')
-      .forEach((n) => n.classList.remove('drop-before', 'drop-after'));
-    if (!over || over.dataset.mod === dragId) return;
-    // Which half of the tile the cursor is on decides which side it lands.
-    const r = over.getBoundingClientRect();
-    over.classList.add(e.clientX > r.left + r.width / 2 ? 'drop-after' : 'drop-before');
-  });
-  grid.addEventListener('drop', (e) => {
-    if (!dragId) return;
-    e.preventDefault();
-    const over = e.target.closest('[data-mod]');
-    if (over && over.dataset.mod !== dragId) {
-      const r = over.getBoundingClientRect();
-      moveTile(dragId, over.dataset.mod, e.clientX > r.left + r.width / 2);
-    }
-    dragId = null;
-    grid.querySelectorAll('.is-dragging, .drop-before, .drop-after')
-      .forEach((n) => n.classList.remove('is-dragging', 'drop-before', 'drop-after'));
-  });
-}
 
 /* ---- overdue, behind a toggle ---- */
 // Overdue used to be marked on every affected row, which put red on the

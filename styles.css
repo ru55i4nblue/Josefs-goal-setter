@@ -2079,16 +2079,10 @@ body.side-collapsed .theme-gallery { left: 64px; }
 .dash-grid [data-mod] button,
 .dash-grid [data-mod] input,
 .dash-grid [data-mod] select { cursor: pointer; }
-.is-dragging { opacity: .45; }
-/* The insertion point is shown on the tile you are over, on the side it
-   would land, rather than by shuffling the whole grid under the cursor. */
-.drop-before::after, .drop-after::after {
-  content: ""; position: absolute; top: 4px; bottom: 4px; width: 3px; border-radius: 2px;
-  background: var(--accent-solid); pointer-events: none;
-}
-/* inside the tile: it clips its overflow */
-.drop-before::after { left: 0; }
-.drop-after::after { right: 0; }
+/* A lifted box follows the pointer while a placeholder keeps its place. */
+.is-lifted { box-shadow: 0 10px 28px color-mix(in oklab, #000 40%, transparent) !important; cursor: grabbing; }
+.drag-placeholder { border: 2px dashed var(--accent-solid); border-radius: 10px; background: var(--accent-tint); }
+.tile-grip, body.is-editing .part { touch-action: none; }
 
 /* ---------- week mode switch ---------- */
 .wm { display: flex; gap: 2px; background: var(--track); border-radius: 999px; padding: 2px; }
@@ -2363,15 +2357,8 @@ body.is-editing .dash-grid > [data-mod] { outline: 1px dashed var(--border-stron
 .dash-grid > .has-cols > .pbox-parts { grid-template-columns: repeat(var(--part-cols), minmax(0, 1fr)); }
 
 /* ---------- rearranging parts ---------- */
-.part[draggable="true"] { cursor: grab; }
+body.is-editing .part { cursor: grab; }
 .part-grip { position: absolute; top: 3px; right: 6px; font-size: 11px; color: var(--text-faint); pointer-events: none; }
-.part.drop-above::after, .part.drop-below::after {
-  content: ""; position: absolute; left: 4px; right: 4px; height: 3px; border-radius: 2px;
-  background: var(--accent-solid); pointer-events: none;
-}
-.part.drop-above::after { top: 0; }
-.part.drop-below::after { bottom: 0; }
-
 /* ---------- donut fills its tile ---------- */
 /* Wide screens only: there a tile's height is its rows, so it can be measured
    against. Narrow ones size tiles to content and keep the fixed ring. */

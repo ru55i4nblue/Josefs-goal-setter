@@ -1458,34 +1458,42 @@ function renderLog() {
   renderSpark();
 }
 
+// One block per metric. A done / not metric is itself the button; the others
+// hold their control, with the name underneath.
 function logRow(m) {
-  const row = el('div', 'log-row');
-  const dot = el('span', 'log-dot');
-  dot.classList.add('tint-' + m.color);
-  row.appendChild(dot);
+  const current = logValue(m.id, logDay);
+  const bool = m.kind === 'bool';
+  const block = el(bool ? 'button' : 'div', 'log-block tint-' + m.color);
+  const swatch = el('span', 'log-dot');
 
   const name = el('span', 'log-name');
-  name.appendChild(document.createTextNode(m.name));
-  const sub = el('small');
-  sub.textContent = m.kind === 'scale' ? `scale ${m.min}\u2013${m.max}`
-    : m.kind === 'bool' ? 'done / not'
-    : m.kind === 'duration' ? 'duration'
-    : m.kind === 'count' ? ('count' + (m.unit ? ', ' + m.unit : ''))
-    : 'number';
-  name.appendChild(sub);
-  row.appendChild(name);
+  name.textContent = m.name;
+  name.title = 'Show in Recent';
+  // Clicking the name switches which metric the sparkline shows, without
+  // also toggling a done / not block around it.
+  name.onclick = (e) => { e.stopPropagation(); sparkMetric = m.id; renderSpark(); };
 
   const stat = el('span', 'log-meta');
-  const avg = metricAgg(m.id, 30, m.kind === 'bool' ? 'count' : 'avg');
+  const avg = metricAgg(m.id, 30, bool ? 'count' : 'avg');
   stat.textContent = avg === null ? '\u2014'
-    : m.kind === 'bool' ? `${avg} / 30d`
+    : bool ? `${avg} / 30d`
     : `${round1(avg)} avg`;
-  row.appendChild(stat);
 
-  row.appendChild(logControl(m));
-  // Clicking the name switches which metric the sparkline shows.
-  name.onclick = () => { sparkMetric = m.id; renderSpark(); };
-  return row;
+  if (bool) {
+    block.type = 'button';
+    block.classList.add('log-bool');
+    block.classList.toggle('on', current === 1);
+    block.setAttribute('aria-pressed', current === 1 ? 'true' : 'false');
+    block.onclick = () => { writeLog(m, current === 1 ? null : 1); };
+    block.append(swatch, name, stat);
+    return block;
+  }
+
+  const pills = m.kind === 'scale' && m.max - m.min <= 11 ? m.max - m.min + 1 : 0;
+  if (pills) block.classList.add(pills <= 10 ? 'log-wide' : 'log-full');
+  else if (m.kind === 'count' || (m.unit || '').length > 3) block.classList.add('log-two');
+  block.append(swatch, logControl(m), name, stat);
+  return block;
 }
 
 const round1 = (n) => Math.round(n * 10) / 10;
@@ -1493,17 +1501,6 @@ const round1 = (n) => Math.round(n * 10) / 10;
 function logControl(m) {
   const ctl = el('span', 'log-ctl');
   const current = logValue(m.id, logDay);
-
-  if (m.kind === 'bool') {
-    const tog = el('button', 'log-tog');
-    const knob = el('b');
-    tog.appendChild(knob);
-    tog.classList.toggle('on', current === 1);
-    tog.setAttribute('aria-pressed', current === 1 ? 'true' : 'false');
-    tog.onclick = () => { writeLog(m, current === 1 ? null : 1); };
-    ctl.appendChild(tog);
-    return ctl;
-  }
 
   if (m.kind === 'scale') {
     const span = (m.max - m.min);

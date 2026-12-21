@@ -24,6 +24,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   data for the removed features is left in place.
 - Project, part and log buttons use the app font again, and dashboard titles are centred.
 - Line and bar charts have dates along the bottom; lines show a dot per reading and a dashed bridge over unlogged days.
+- The Log page is a grid of blocks; a done / not metric is toggled by pressing its block.
 
 ## [2.18.0] — 2026-12-21
 

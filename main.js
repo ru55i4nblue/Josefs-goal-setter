@@ -84,14 +84,6 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
 
-// Write the compiled daily markdown log to disk and return its path.
-ipcMain.handle('write-log', (_e, { filename, content }) => {
-  const safe = filename.replace(/[^a-z0-9._-]/gi, '_');
-  const full = path.join(logsDir(), safe);
-  fs.writeFileSync(full, content, 'utf8');
-  return full;
-});
-
 ipcMain.handle('open-logs-folder', () => {
   shell.openPath(logsDir());
 });

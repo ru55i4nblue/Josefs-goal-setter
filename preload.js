@@ -1,7 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('goalAPI', {
-  writeLog: (filename, content) => ipcRenderer.invoke('write-log', { filename, content }),
   openLogsFolder: () => ipcRenderer.invoke('open-logs-folder'),
   writeIcs: (filename, content) => ipcRenderer.invoke('write-ics', { filename, content }),
   getVersion: () => ipcRenderer.invoke('app-version'),

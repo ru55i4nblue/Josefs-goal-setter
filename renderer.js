@@ -517,9 +517,6 @@ function categoryBox(cat) {
       () => { cat.expanded = !cat.expanded; save(); renderTaskArea(); },
       cat.expanded);
   }
-  if (cat.type === 'daily' && state.settings.showImport) {
-    mini('⇪', 'Import / paste a checklist', () => openImport(cat.id));
-  }
   mini('＋', `Add a ${cat.name} task`, () => openModal({ categoryId: cat.id }));
   head.appendChild(actions);
   box.appendChild(head);
@@ -642,11 +639,6 @@ function taskRow(t, container, dateKey, cat) {
   const name = el('div', 'task-name');
   name.textContent = t.title;
   main.appendChild(name);
-  if (t.note && state.settings.showWeightNotes) {
-    const note = el('div', 'task-note');
-    note.textContent = t.note;
-    main.appendChild(note);
-  }
   row.appendChild(main);
 
   if (t.recurring) {
@@ -944,11 +936,9 @@ function renderBars() {
 
   renderClearIndicator(overdue);
   renderProjectBars();
-  renderMilestones();
 }
 
-// Projects sit in the bars column alongside the milestones — same card shape, so
-// the column reads as one list of things being tracked rather than two.
+// Projects sit in the bars column as a list of things being tracked.
 function renderProjectBars(host = $('#projectBars')) {
   if (!host) return;
   host.innerHTML = '';
@@ -996,39 +986,6 @@ function renderClearIndicator(overdue = overdueTasks(), ids = ['#clearIndicator'
   box.title = behind
     ? overdue.map((t) => `${t.title} — ${relativeDue(dueDateOf(t))}`).join('\n')
     : 'Nothing is past its deliver-by date';
-}
-
-function renderMilestones(host = $('#milestoneBars')) {
-  if (!host) return;
-  host.innerHTML = '';
-  const list = (state.settings.milestones || []);
-  list.forEach((m) => {
-    const p = progressUpTo(m.date);
-    const days = daysUntil(m.date);
-    const row = el('div', 'milestone' + (days < 0 ? ' past' : ''));
-
-    const head = el('div', 'milestone-head');
-    const nm = el('span', 'milestone-name');
-    nm.textContent = m.name;
-    const pc = el('span', 'milestone-pct');
-    pc.textContent = Math.round(p.pct) + '%';
-    head.appendChild(nm); head.appendChild(pc);
-    row.appendChild(head);
-
-    const track = el('div', 'milestone-track');
-    const fill = el('div', 'milestone-fill');
-    fill.style.width = p.pct + '%';
-    track.appendChild(fill);
-    row.appendChild(track);
-
-    const sub = el('div', 'milestone-sub');
-    sub.textContent = `${shortDate(m.date)} · ${relativeDue(m.date)}`
-      + (p.total ? ` · ${p.done}/${p.total} weight` : ' · nothing due yet');
-    row.appendChild(sub);
-
-    row.title = `Everything with a deliver-by date on or before ${prettyDate(m.date)}`;
-    host.appendChild(row);
-  });
 }
 
 function spark(burst, leftPct, topPct, spread) {
@@ -1393,21 +1350,6 @@ function saveProjectModal() {
   if (currentPage === 'bigpicture') renderBigPicture();
 }
 
-/* ---------- shared line parser (quick add + import) ---------- */
-function parseTaskLine(line) {
-  let s = (line || '').trim();
-  if (!s) return null;
-  s = s.replace(/^[-*•]\s*/, '').replace(/^\[[ xX]\]\s*/, '').replace(/^\d+[.)]\s*/, '');
-  if (!s) return null;
-  let weight = 1;
-  const m = s.match(/(?:\((\d)\)|!\s*(\d))\s*$/);
-  if (m) {
-    weight = Math.min(5, Math.max(1, Number(m[1] || m[2])));
-    s = s.replace(/(?:\(\d\)|!\s*\d)\s*$/, '').trim();
-  }
-  return s ? { title: s, weight } : null;
-}
-
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -1472,9 +1414,9 @@ function applyPlatformUI() {
   if (!window.goalAPI) {
     // whole cards where every control is desktop-only, individual controls where
     // the card also holds things the phone can use
-    ['#startupToggle', '#exportNowBtn', '#exportGcalBtn', '#logTimeRow',
+    ['#startupToggle', '#exportGcalBtn',
       '#widgetToggle', '#objectiveToggle',
-      '#objectiveCard', '#widgetCard', '#dailyLogCard']
+      '#objectiveCard', '#widgetCard']
       .forEach((s) => { const e = $(s); if (e) e.classList.add('hidden'); });
   }
 }
@@ -1527,7 +1469,6 @@ applyPlatformUI();
 showAppVersion();
 render();
 setupSync();
-scheduleLogCheck();
 
 setInterval(() => { if (rolloverIfNeeded()) render(); }, 60 * 1000);
 

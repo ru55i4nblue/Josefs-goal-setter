@@ -86,11 +86,6 @@ function tmSection(label, rows, urgent) {
       mb.onclick = (e) => { e.stopPropagation(); clearRecurringBacklog(t.id); };
       meta.appendChild(mb);
     }
-    if (t.note && state.settings.showWeightNotes) {
-      const note = el('div', 'task-note');
-      note.textContent = t.note;
-      main.appendChild(note);
-    }
     row.appendChild(main);
 
     if (catHasWeight(t.categoryId)) {
@@ -302,9 +297,6 @@ function addCategory(name) {
    Settings page
    ============================================================ */
 function renderSettings() {
-  $('#setShowImport').checked = !!state.settings.showImport;
-  $('#setShowWeightNotes').checked = !!state.settings.showWeightNotes;
-
   const th = $('#setTheme');
   th.innerHTML = '';
   THEMES.forEach(([id, label]) => {
@@ -342,59 +334,8 @@ function renderSettings() {
   ws.value = String(weekStartDay());
   updateWeekStartHint();
 
-  renderMilestoneSettings();
   updateDatePreview();
   renderWidgetSettings();
-}
-
-function renderMilestoneSettings() {
-  const host = $('#milestoneList');
-  host.innerHTML = '';
-  const list = state.settings.milestones || [];
-  if (!list.length) {
-    const hint = el('div', 'empty-hint');
-    hint.textContent = 'No milestones yet.';
-    host.appendChild(hint);
-  }
-  list.forEach((m) => {
-    const row = el('div', 'cat-row milestone-row');
-
-    const name = el('input', 'rec-title');
-    name.value = m.name;
-    name.title = 'Rename';
-    name.onchange = () => {
-      const v = name.value.trim();
-      if (v) { m.name = v.slice(0, 40); save(); render(); } else name.value = m.name;
-    };
-    row.appendChild(name);
-
-    const date = el('input', 'text-input milestone-date');
-    date.type = 'date'; date.value = m.date;
-    date.onchange = () => {
-      if (!date.value) { date.value = m.date; return; }
-      m.date = date.value; save(); render(); renderMilestoneSettings();
-    };
-    row.appendChild(date);
-
-    const del = el('button', 'rec-del');
-    del.textContent = '✕';
-    del.title = 'Remove milestone';
-    del.onclick = () => {
-      const at = state.settings.milestones.indexOf(m);
-      state.settings.milestones.splice(at, 1);
-      save(); render(); renderMilestoneSettings();
-      toast(`Removed “${m.name}”`, 'Undo', () => {
-        state.settings.milestones.splice(at, 0, m);
-        save(); render(); renderMilestoneSettings();
-      });
-    };
-    row.appendChild(del);
-    host.appendChild(row);
-  });
-
-  const full = list.length >= MILESTONE_MAX;
-  $('#milestoneAdd').disabled = full;
-  $('#milestoneAdd').title = full ? `Up to ${MILESTONE_MAX} milestones` : 'Add milestone';
 }
 
 // Spell the current week out, since "starts on Wednesday" is hard to picture.
@@ -902,58 +843,6 @@ function dayTaskRow(t, editable, key, container) {
 }
 
 /* ============================================================
-   Import modal
-   ============================================================ */
-let importCatId = 'daily';
-function openImport(catId) {
-  importCatId = catId || 'daily';
-  $('#importText').value = '';
-  $('#importRecurring').checked = false;
-  $('#importModal').classList.remove('hidden');
-  setTimeout(() => $('#importText').focus(), 30);
-}
-
-/* ============================================================
-   Daily markdown log (desktop only)
-   ============================================================ */
-function buildLogMarkdown() {
-  const date = todayKey();
-  const lines = [`# Goal Setter log — ${prettyDate(date)}`, ''];
-  state.categories.forEach((cat) => {
-    const tasks = catTasksFor(cat.id, date);
-    lines.push(`## ${cat.name}`);
-    if (!tasks.length) { lines.push('_No tasks set._', ''); return; }
-    const total = sumWeight(tasks), done = sumDone(tasks);
-    lines.push(`Completion: **${done}/${total} weight** (${total ? Math.round(done / total * 100) : 0}%)`, '');
-    lines.push('| Task | Weight | Done | Completed at | Why it matters |', '| --- | --- | --- | --- | --- |');
-    tasks.forEach((t) => {
-      lines.push(`| ${t.title} | ${t.weight} | ${t.done ? '✅' : '⬜'} | ${t.completedAt || '—'} | ${(t.note || '').replace(/\|/g, '\\|') || '—'} |`);
-    });
-    lines.push('');
-  });
-  return lines.join('\n');
-}
-async function exportLog(auto = false) {
-  const date = todayKey();
-  const filename = `goal-log-${date}.md`;
-  try {
-    await window.goalAPI.writeLog(filename, buildLogMarkdown());
-    if (!state.loggedDays.includes(date)) { state.loggedDays.push(date); save(); }
-    toast(auto ? `Auto-saved log → ${filename}` : `Saved ${filename}`);
-  } catch (e) { toast('Could not write log: ' + e.message); }
-}
-function scheduleLogCheck() {
-  const check = () => {
-    if (!window.goalAPI) return;
-    const d = new Date(), date = todayKey(d);
-    const [h, m] = (state.logTime || '22:00').split(':').map(Number);
-    if (d.getHours() * 60 + d.getMinutes() >= h * 60 + m && !state.loggedDays.includes(date)) exportLog(true);
-  };
-  check();
-  setInterval(check, 60 * 1000);
-}
-
-/* ============================================================
    Google Calendar (.ics) export — weight >= 2
    ============================================================ */
 const ICS_BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
@@ -1398,21 +1287,6 @@ function wire() {
     };
   });
 
-  /* ---- import ---- */
-  $('#importCancel').onclick = () => $('#importModal').classList.add('hidden');
-  $('#importSave').onclick = () => {
-    const recurring = $('#importRecurring').checked;
-    let n = 0;
-    $('#importText').value.split('\n').forEach((line) => {
-      const p = parseTaskLine(line);
-      if (!p) return;
-      addTask({ title: p.title, weight: p.weight, categoryId: importCatId, recurring, cadence: recurring ? 'daily' : null, deliverBy: todayKey() });
-      n++;
-    });
-    $('#importModal').classList.add('hidden');
-    if (n) toast(`Imported ${n} task${n > 1 ? 's' : ''}`);
-  };
-
   /* ---- day modal ---- */
   $('#dayModalClose').onclick = () => $('#dayModal').classList.add('hidden');
   $('#dayModalAdd').onclick = () => {
@@ -1421,8 +1295,6 @@ function wire() {
   };
 
   /* ---- settings ---- */
-  $('#setShowImport').onchange = (e) => { state.settings.showImport = e.target.checked; save(); render(); };
-  $('#setShowWeightNotes').onchange = (e) => { state.settings.showWeightNotes = e.target.checked; save(); render(); };
   const applyDateSetting = () => {
     save();
     updateDatePreview();
@@ -1431,18 +1303,6 @@ function wire() {
   };
   $('#setDateFormat').onchange = (e) => { state.settings.dateFormat = e.target.value; applyDateSetting(); };
   $('#setDueDisplay').onchange = (e) => { state.settings.dueDisplay = e.target.value; applyDateSetting(); };
-  $('#milestoneAdd').onclick = () => {
-    const name = $('#milestoneName').value.trim();
-    const date = $('#milestoneDate').value;
-    if (!date) { toast('Pick a date for the milestone'); return; }
-    if ((state.settings.milestones || []).length >= MILESTONE_MAX) return;
-    state.settings.milestones.push({ id: uid(), name: (name || 'Milestone').slice(0, 40), date });
-    state.settings.milestones.sort((a, b) => a.date.localeCompare(b.date));
-    $('#milestoneName').value = ''; $('#milestoneDate').value = '';
-    save(); render(); renderMilestoneSettings();
-    toast(`Milestone “${name || 'Milestone'}” added`);
-  };
-
   $('#setWeekStart').onchange = (e) => {
     state.settings.weekStart = Number(e.target.value);
     // Moving the boundary changes what weekKey() returns, which would otherwise
@@ -1484,19 +1344,6 @@ function wire() {
   $('#setObjectiveCount').onblur = () => {
     $('#setObjectiveCount').value = state.settings.objectiveCount;
   };
-  $('#logTimeInput').value = state.logTime || '22:00';
-  $('#logTimeInput').onchange = (e) => {
-    const v = e.target.value;
-    if (!v) return;
-    state.logTime = v;
-    const [h, m] = v.split(':').map(Number);
-    const now = new Date();
-    if (now.getHours() * 60 + now.getMinutes() < h * 60 + m) {
-      state.loggedDays = state.loggedDays.filter((d) => d !== todayKey());
-    }
-    save(); toast('Daily log time set to ' + v);
-  };
-  $('#exportNowBtn').onclick = () => exportLog(false);
   $('#exportGcalBtn').onclick = exportToGoogleCalendar;
 
   /* ---- widget ---- */

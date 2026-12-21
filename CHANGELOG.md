@@ -7,6 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Removed
+
+- Milestones, the daily log (auto-log and export), import / paste from Notion,
+  and inline weight notes. "Launch at startup" moved to the Widget card. Saved
+  data for the removed features is left in place.
+
 ## [2.18.0] — 2026-12-21
 
 The dashboard stops being a list of tasks and becomes a board of modules you

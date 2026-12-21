@@ -35,8 +35,8 @@ arrange yourself.
 
 - **The sidebar is gone; navigation sits in a dock along the bottom.** It used
   to take a column of width down the left for five links.
-- **Projects are one tile each**, not a wall — CAPESoc, Protocols and the rest
-  stand apart instead of sharing a box. Names and next steps are centred.
+- **Projects are one tile each**, not a wall — each stands apart instead of sharing
+  a box with the others. Names and next steps are centred.
 - **Daily anchors are a stacked bar per day**, one segment per anchor done,
   four days over three with the lower row under the gaps above. They were
   fill-in-the-blank rows before.

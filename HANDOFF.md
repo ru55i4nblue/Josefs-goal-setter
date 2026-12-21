@@ -12,7 +12,7 @@ macOS) that is also a PWA for phones, with optional live sync via Supabase.
 - **Project folder:** `C:\Users\ru55i\Documents\Claude Files\Goal Setter`
 - **GitHub:** https://github.com/ru55i4nblue/Josefs-goal-setter (public)
   - ⚠️ The repo was **renamed** from `goal-setter`; old URLs still redirect.
-- **Current version:** 2.15.1 (tag `v2.15.1`) · **save format v4**
+- **Current version:** 2.18.0 (tag `v2.18.0`) · **save format v4**
 - **Stack:** vanilla HTML/CSS/JS — no framework, no build step — wrapped in Electron.
 
 ## The idea
@@ -20,6 +20,13 @@ macOS) that is also a PWA for phones, with optional live sync via Supabase.
 Work is weighted **1–5** rather than counted, so one big task moves the bar more than
 five trivial ones. **Routine** is deliberately weightless — chores shouldn't inflate
 progress.
+
+**Since 2.18.0 the app is a dashboard first.** Dated tasks and goal setting are
+retired as a way of working — the owner no longer creates tasks in categories. What
+is live is **logged metrics**, **charts** and **projects with parts**, arranged as
+movable tiles. The task machinery below all still exists, still runs, and still holds
+their projects' parts; it is simply no longer the thing on screen. Don't delete it,
+and don't build new surfaces on it without asking.
 
 **Progress is driven by dates, not by category.** This is the single most important
 thing to understand: `progressForRange()` / `progressUpTo()` / `overdueTasks()` all
@@ -88,9 +95,29 @@ state = {
               objectiveProject, objectiveCount },
   taskmasterView: 'categories' | 'grouped',
   lastDay, lastWeek, loggedDays, logTime,
-  widgetOpen, objectiveOpen, theme
+  widgetOpen, objectiveOpen, theme,
+
+  // --- 2.16: logged metrics -------------------------------------------
+  metrics: [ {id, name, kind, unit, min, max, color, order} ],
+  logs:    { 'YYYY-MM-DD': { metricId: value } },
+  charts:  [ {id, title, type, metricIds:[], range, agg, size, order} ],
+
+  // --- 2.17/2.18: the dashboard board ---------------------------------
+  dashLayout: [ {mod, size, ratio, week} ],   // one entry per tile, in order
+  weekMode: 'rolling' | 'calendar'
 }
 ```
+
+**Metrics** (`METRIC_KINDS`): `number` · `scale` (1–10, no unit) · `bool` ·
+`duration` (**always stored in minutes**, unit forced to `min` — it once displayed
+"380h" because the unit was free text) · `count`. `metricSeries(id, days, endKey)`
+returns a **dense** array with `null` in the gaps, so a chart can break its line rather
+than join across a day you didn't log.
+
+**A part carries `upkeep`** — `idle` | `due` | `today`, from `UPKEEP_STATES`. It is a
+separate axis from `done`: green is a part that only needs remembering, amber one that
+wants work, red one that wants it today. A part can be nowhere near finished and still
+want nothing this week, which is why it is not derived from dates or progress.
 
 **Category types:** `weekly` · `daily` · `routine` (weightless, **never carries a date**) ·
 `custom` (persists until completed, then archives). Every category is renameable and
@@ -101,6 +128,30 @@ heading, never overdue, excluded from every date-scoped bar.
 
 **Ordering is per-day** (`dayOrders`), not global — reordering used to renumber a shared
 `order` field and scramble Routine after rollover.
+
+## The dashboard board
+
+Every panel and chart is a **tile** on one grid. Nothing is positioned by hand.
+
+- **`TILE_COLUMNS = 60`** — the smallest number divisible by 3, 4 and 5, so a third,
+  a quarter and a fifth are all exact. `TILE_SPAN` maps `xs|sm|md|lg|xl` to
+  `12|15|20|30|60` columns. A tile with **no** span falls to 1 column of 60 and renders
+  as a sliver; `.ch-add` did exactly that.
+- **`applyDashLayout()` appends in saved order**; `tileLayout()` reconciles the saved
+  list against what actually exists. Drag is **grip-only** (the `∴` handle) — making
+  the whole tile draggable made every button inside it unclickable.
+- **Each tile has its own menu** (`⋯`) for size, shape and week. `tileWeekMode()` falls
+  back to the board's setting, so a tile can pin itself to Sun–Sat while the rest rolls.
+- **The stats rail** (`#dashRail`) takes the `number` charts, one figure per card, and
+  divides evenly however many there are. `.dash-body` is `grid-template-columns: 4fr 1fr`
+  with `align-items: stretch` — with `start` the rail hugs its content and the thirds
+  stop being thirds.
+- **Charts use the metric's own bounds, not the data range** (`chartBounds()`), so a flat
+  week reads flat. Truncated axes were making noise look like signal.
+- **Projects opt out of `aspect-ratio`.** Part count varies, so a fixed ratio either
+  clipped them or left a void. Related: `height: 100%` on `.pbox-parts` double-counted
+  against the flex child and overflowed the tile by 194% — it is already the tile's
+  flexible child.
 
 ## Behaviour worth knowing before you change it
 
@@ -134,11 +185,25 @@ heading, never overdue, excluded from every date-scoped bar.
 
 ## Themes
 
-Four: **light**, **dark**, **pond** (lily pads), **space** (jet black, sparkles).
-`applyTheme()` sets `body.dataset.theme` plus mutually exclusive classes. Space is in the
-**dark family** — it also wears `dark`, so all existing `body.dark` rules apply and
-`body.space` only overrides what differs. Its block must stay *after* `body.dark`: equal
+**Fourteen**, listed in `THEMES` (model.js). Four are hand-authored in styles.css —
+**light**, **dark**, **pond** (lily pads), **space** (jet black, sparkles) — and ten
+come from the generated `body[data-theme="…"]` block that `scripts/gen-themes.js`
+rewrites: ember, tide, moss, clay, dusk, fern, cherry, saffron, **abyss** (the owner's)
+and bloom.
+
+`applyTheme()` sets `body.dataset.theme` plus mutually exclusive classes. A theme in
+`DARK_FAMILY` also wears `dark`, so all existing `body.dark` rules apply and the theme
+only overrides what differs. `body.space`'s block must stay *after* `body.dark`: equal
 specificity, so source order decides.
+
+**The generated themes set the base palette but NOT the semantic tokens.** `--bg`,
+`--text` and the accents come from the `data-theme` block; `--ok-text`,
+`--warn-text`, `--danger-text` and their tints come from the **family** — `:root` for
+light, `body.dark` for dark. A new semantic token therefore needs adding to all four
+hand-authored blocks and nowhere else. **This also makes theme testing easy to get
+wrong:** setting `body.className` alone leaves `data-theme` on the real theme and
+measures a combination that never ships. Replay `applyTheme()`'s own class logic over
+`THEMES` instead.
 
 **House UI conventions**, applied across the app:
 - **Nested radii**: an inner element that hugs its parent takes `outer radius − padding`.
@@ -198,12 +263,33 @@ has been "a fill colour used as text" — the raw palette is for fills; text rea
 per-theme values. Category colours use `--c` via `tint-*`, with darkened variants in the
 light-family themes.
 
+## The inbox
+
+A JSON file dropped in `Documents\Goal Setter\inbox` (or the project-local `.inbox/`)
+is read over IPC — `inbox:read` / `inbox:archive` / `inbox:open-folder` / `inbox:path`
+— and applied. It can declare `metrics`, `charts`, `projects` (with `parts`) and
+`tasks`, and record `entries` (readings). This is how the owner wants their projects and
+roadmaps maintained: **through a file written for them, not by typing into the app.**
+
+- **Applying the same file twice must change nothing the second time.** Everything is
+  matched by normalised name, so re-sending is the supported way to edit.
+- **A part that already exists is not re-created, but its `upkeep` IS adopted** — that
+  is the bulk way to re-prioritise a project.
+- `coerceInboxValue()` rejects `yes`/`no` for anything that isn't a `bool` metric rather
+  than quietly storing 1.
+
 ## Sync
 
 Supabase, one JSON row per user in `user_state`, protected by row-level security.
 
 - URL `https://jbrlyvpfornjbkbksbwd.supabase.co`, anon key in `supabase-config.js`
   (safe to publish — RLS is what protects data). Schema in `supabase/schema.sql`.
+- **A local write in the last five seconds wins.** `reconcile()` used to adopt a pull
+  that landed just after a local save, which ate metrics the moment they were created:
+  `if (Date.now() - lastLocalEditAt < 5000) { cloudPush(state); return true; }`.
+- **`isStaleSchema()` has to know about every collection.** It knew nothing about
+  `metrics` or `logs`, so any payload written before 2.16 wiped them on arrival. Same
+  class of bug as the projects one below. **Add each new collection to both guards.**
 - **`isStaleSchema()` refuses v1, v2 and v3 payloads** when local holds tasks, and
   republishes ours. Each older version would mangle something the newer one added
   (v2 re-dates undated tasks; v3 turns sub-tasks into loose tasks).
@@ -244,6 +330,18 @@ Three guards now exist. **Don't remove them:**
    `lastWeek`, v3, current v4, garbage settings, orphaned `parentId`, steps carrying
    weights, an empty object. Re-run that whenever you touch it.
 
+**Two more `migrate()` traps, both found since:**
+
+- **Order inside `migrate()` matters.** Chart validation maps over `s.metrics` to
+  resolve ids, so it has to run **after** the metrics and logs are cleaned. Run first,
+  a `null` entry threw — and because `load()` blocks `save()` on a migration failure,
+  that locked the whole app read-only.
+- **`Number(null)` is `0`, and a bare `Number.isFinite` reads "no bound" as "a bound of
+  zero".** It survived the first migration and floored every reading to 0 on the second.
+  Bounds go through a `bound()` helper that treats `null`/`undefined`/`''`/`NaN` alike.
+  **Run `migrate()` twice in every test** — idempotency is what caught this; a single
+  pass looked perfect.
+
 Recovery, if it happens again: the pre-wipe value survives in an uncompacted leveldb
 sstable. Copy `%APPDATA%\Goal Setter\Local Storage`, delete the newest `.log` from the
 copy, and open it with a throwaway Electron script pointed at that userData.
@@ -253,6 +351,10 @@ copy, and open it with a throwaway Electron script pointed at that userData.
 ```powershell
 npm start                 # dev
 update.bat                # rebuild + reinstall the local Windows app (run after code changes)
+                          #   ends in an interactive `choice` prompt -- with no stdin it
+                          #   prints "The file is either empty or does not contain the
+                          #   valid choices" AFTER installing. That is success; only
+                          #   the optional "launch now" step was skipped.
 deploy-mobile.bat         # build www/ and deploy the PWA to Netlify
 npm run build:web         # just assemble www/
 node scripts/release-notes.js v2.7.0   # preview a release's notes
@@ -296,9 +398,19 @@ bundle. This has now built cleanly for 2.3.0 through 2.15.1; treat it as solved.
 1. **Older releases** (v1.0.0, v2.0.0, v2.1.0) still have generic notes. Backfill with
    `node scripts/release-notes.js v2.1.0` and paste into each release's Edit box.
 2. **`gh` is not installed**, so releases can't be watched or PRs opened from the CLI.
-   The GitHub REST API over `Invoke-RestMethod` works fine unauthenticated for reads.
+   The GitHub REST API over `curl` / `Invoke-RestMethod` works fine unauthenticated for
+   reads.
 3. A **"Blocked" view** (weight-sized tetris blocks) was built, reviewed and **scrapped**.
    Don't reintroduce unless asked.
+4. **The PWA is stranded on 2.15.1** — `release.yml` does not touch it. That build
+   predates the metrics sync guard, so **the owner's phone can still wipe metrics**.
+   Fixing it is `npm run build:web` then `deploy-mobile.bat`; it has not been run since
+   the dashboard work began, so expect to verify the whole board at phone width.
+5. **The dashboard grid leaves a gap under short tiles** — the row is sized to the
+   tallest. Packing them was offered and not yet taken up.
+6. **Upkeep is set by the dot or by an inbox file, not in the edit dialog.** If the edit
+   dialog ever grows a picker, note that `updateTask()` is `Object.assign` over a fixed
+   field list, so `upkeep` survives untouched today.
 
 **Desktop-only settings** are hidden by one list in `applyPlatformUI()`
 ([renderer.js](renderer.js)), keyed off `window.goalAPI` being absent — which is exactly
@@ -416,6 +528,42 @@ well. Run it with `--user-data-dir` pointed somewhere disposable so it can't tou
 save. Keep it at the root — `loadFile()` resolves against the app path, so a harness under
 `scripts/` breaks it.
 
+## Verifying against the real app
+
+The owner's standing rule: **show them the real app after every build**, so they
+aren't the one discovering it is broken. The static preview has its own empty
+localStorage, so it proves nothing about their dashboard — showing a throwaway profile
+and calling it done has burned this project once already.
+
+Drive the real thing over CDP with [scripts/cdp.js](scripts/cdp.js):
+
+```powershell
+./node_modules/electron/dist/electron.exe . --remote-debugging-port=9222 `
+  --user-data-dir="$env:APPDATA\Goal Setter" `
+  --disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows
+node scripts/cdp.js eval probe.js
+node scripts/cdp.js shot shot.png
+```
+
+- **Back up the profile first.** `Local Storage\leveldb` →
+  `Documents\Goal Setter\backups\localstorage-<stamp>`. Booting newer code against
+  their save runs `migrate()` over it for real.
+- **`electron.cmd` fails** on the space in "Claude Files". Use `electron/dist/electron.exe`.
+- **The profile differs by how you launch.** The installed app uses
+  `%APPDATA%\Goal Setter`; `npm start` from source uses `%APPDATA%\goal-setter`. Only
+  the first holds their data.
+- **The installed `.exe` takes the same debugging flags**, which is how you confirm what
+  actually shipped rather than what is in the working tree.
+
+**Never screenshot the screen.** `Graphics.CopyFromScreen` captures whatever is in front
+— in this project it captured the owner's browser, not the app. `PrintWindow` returns
+blank, because Chromium composites on the GPU. **`Page.captureScreenshot` over CDP is the
+only correct method**: it renders the page itself, nothing else on the desktop, and works
+with the window behind others.
+
+To maximise without stealing focus, `ShowWindow(hwnd, 3)` via `user32` — do not call
+`SetForegroundWindow` while they're using the machine.
+
 ## Environment gotchas (learned the hard way)
 
 - **PowerShell mangles git here-strings** → write the message to a file, `git commit -F`.
@@ -431,15 +579,56 @@ save. Keep it at the root — `loadFile()` resolves against the app path, so a h
 - Browser-pane **screenshots need the pane visible**. When it isn't, the page also stops
   compositing, which **freezes CSS transitions at their start value** — so `body`'s
   background/colour read as the *previous* theme. Inject
-  `*{transition:none!important}` before measuring anything themed.
+  `*{transition:none!important}` before measuring anything themed. (Mostly superseded:
+  verify against the real app over CDP instead, above.)
+- **`gh` is not on PATH here**, in bash or PowerShell. Read the GitHub REST API with
+  `curl` — runs, releases and assets are all readable unauthenticated on a public repo.
+- **`requestAnimationFrame` is throttled when the window isn't painting**, which left
+  hold-to-confirm filling nowhere and never firing. It is a CSS transition plus a
+  `setTimeout` now. Don't drive UI timing from rAF.
 - When measuring an element's own fill (a dot, a checkbox), composite from its **parent** —
   including its own background gives a ratio of exactly 1.0.
 
-## Working style that fit this project
+## Working with the owner
 
-Make the change; verify it in the static preview with **real assertions, not assumptions**
-— seed state via `javascript_tool`, then read back computed styles, geometry and DOM;
-run the contrast sweep across all four themes; boot Electron headlessly for console
-errors; run `update.bat`; then commit. Keep `CHANGELOG.md` current — release notes are
-generated from it. Flag trade-offs plainly rather than silently choosing, and say what was
-verified versus assumed.
+**Privacy comes first. The repo is public and the site deploys publicly.** All of their
+material is sensitive — health, money, family. Nothing personal goes in the repo: no
+metric names, no project or person names, no protocol text, no planning notes. Their
+data lives in localStorage and Supabase only. `DASHBOARD-PLAN.md`, `.inbox/` and
+`HANDOFF-LOCAL.md` are gitignored for exactly this reason, and `DASHBOARD-PLAN.md` was
+once committed by a careless `git add -A` — **check `git status` before every add.**
+Notes and drafts only: send, book, buy and apply for nothing on their behalf.
+
+**How they want you to work:**
+
+- **Keep replies short.** As few lines as possible. They will say so otherwise.
+- **Show them the real app after every build** — their standing instruction, so they
+  aren't re-updating the app to find out what you did. See the CDP section above.
+- **Never report done on a throwaway profile.** It happened once; their projects and
+  metrics simply weren't there.
+- **Don't change what they didn't ask about.** Their theme was left on Light after a
+  sweep once.
+- They design by **reference and iteration** — expect screenshots, Instagram links and
+  "give me a few other options". Build the real thing rather than a mockup; there is no
+  design tool in this loop that can restyle a local Electron app.
+
+**The loop:** make the change → assert it against the real app over CDP (computed
+styles, geometry, DOM — not assumptions) → sweep contrast across **all fourteen**
+themes → run `migrate()` twice over a battery of save shapes → `npm run check:files`
+→ `update.bat` → screenshot → commit. Keep `CHANGELOG.md` current; release notes are
+generated from it. Flag trade-offs plainly rather than silently choosing, and say what
+was verified versus assumed.
+
+## Cutting a release
+
+1. Bump `version` in `package.json` — the only place the number lives.
+2. Add the section to `CHANGELOG.md` (Added / Changed / Fixed / Removed). The GitHub
+   release body is generated from it by `scripts/release-notes.js`.
+3. `update.bat` to rebuild and reinstall locally, then verify the installed
+   `resources/app.asar` really carries the change:
+   `npx @electron/asar extract-file "<install>/resources/app.asar" model.js`.
+4. `git commit -m "Release X.Y.Z"`, `git tag vX.Y.Z`, push **both** the branch and the
+   tag. `release.yml` builds Windows + macOS and publishes the release.
+5. Confirm all three assets landed (`.exe`, `-arm64.dmg`, `-mac.zip`). v2.15.1's first
+   run published nothing because the mac job was cancelled; re-pushing the tag fixed it.
+6. The PWA is **not** part of this — see open item 4.

@@ -1821,24 +1821,46 @@ function drawLine(svg, series, bounds, W, H, pad) {
   const x = (i) => pad.l + (n === 1 ? 0 : (i / (n - 1)) * (W - pad.l - pad.r));
   const y = (v) => H - pad.b - ((v - bounds.lo) / (bounds.hi - bounds.lo)) * (H - pad.t - pad.b);
   series.forEach((s) => {
-    // Break the path at gaps instead of joining across them: a line drawn
-    // straight through an unlogged day asserts a reading that was never taken.
-    let d = '', pen = false;
-    s.points.forEach((p, i) => {
-      if (p.value === null) { pen = false; return; }
-      d += (pen ? ' L ' : ' M ') + x(i).toFixed(1) + ' ' + y(p.value).toFixed(1);
-      pen = true;
-    });
-    if (d) svg.appendChild(svgEl('path', { d: d.trim(), class: 'ch-line tint-' + s.metric.color }));
-    // A lone reading surrounded by gaps has no segment to draw, so mark it.
+    // Consecutive logged days join with a solid line. Across unlogged days a
+    // faint dashed bridge links the readings either side, so the trend reads
+    // without claiming anything was recorded in between.
+    let solid = '', bridge = '', last = -1;
+    const at = (i) => x(i).toFixed(1) + ' ' + y(s.points[i].value).toFixed(1);
     s.points.forEach((p, i) => {
       if (p.value === null) return;
-      const prev = i > 0 && s.points[i - 1].value !== null;
-      const next = i < n - 1 && s.points[i + 1].value !== null;
-      if (!prev && !next) svg.appendChild(svgEl('circle',
-        { cx: x(i).toFixed(1), cy: y(p.value).toFixed(1), r: 2.4, class: 'ch-dot tint-' + s.metric.color }));
+      const joined = last >= 0 && i - last === 1;
+      if (!joined && last >= 0) bridge += ` M ${at(last)} L ${at(i)}`;
+      solid += (joined ? ' L ' : ' M ') + at(i);
+      last = i;
     });
+    const path = (d, cls) => {
+      if (d) svg.appendChild(svgEl('path', { d: d.trim(), class: cls + ' tint-' + s.metric.color }));
+    };
+    path(solid, 'ch-line');
+    path(bridge, 'ch-bridge');
+    // A dot on every reading. A zero-length stroke stays round where a circle
+    // would be stretched into an ellipse with the rest of the viewBox.
+    s.points.forEach((p, i) => { if (p.value !== null) path(`M ${at(i)} l 0 0`, 'ch-dot'); });
   });
+}
+
+// Dates under a chart, in HTML because SVG text would stretch with the viewBox.
+// `xOf` gives a point's x in viewBox units.
+function chartXAxis(points, W, xOf) {
+  const row = el('div', 'ch-xaxis');
+  const n = points.length;
+  const every = n <= 7;
+  const picks = every ? points.map((p, i) => i)
+    : [0, 1, 2, 3, 4].map((k) => Math.round((k * (n - 1)) / 4));
+  picks.forEach((i) => {
+    const s = el('span');
+    s.textContent = every ? dayNum(points[i].date) : shortDate(points[i].date);
+    // held half a label in from each edge so the end ones don't overflow
+    const half = (s.textContent.length * 0.28).toFixed(2) + 'em';
+    s.style.left = `clamp(${half}, ${((xOf(i) / W) * 100).toFixed(2)}%, calc(100% - ${half}))`;
+    row.appendChild(s);
+  });
+  return row;
 }
 
 function drawBars(svg, series, bounds, W, H, pad) {
@@ -1939,6 +1961,10 @@ function renderChartBody(host, chart) {
   if (chart.type === 'bar') drawBars(svg, series, bounds, W, H, pad);
   else drawLine(svg, series, bounds, W, H, pad);
   host.appendChild(svg);
+  const points = series[0].points, n = points.length, inner = W - pad.l - pad.r;
+  host.appendChild(chartXAxis(points, W, chart.type === 'bar'
+    ? (i) => pad.l + ((i + 0.5) * inner) / n                  // the middle of its slot
+    : (i) => pad.l + (n === 1 ? 0 : (i / (n - 1)) * inner)));
 
   const legend = el('div', 'ch-legend');
   series.forEach((s) => {

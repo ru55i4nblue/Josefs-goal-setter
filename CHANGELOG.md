@@ -28,6 +28,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - A Due dates button on the dashboard shows each project part's date while hovered or focused.
 - Text is easier to read in every theme: stronger text colours and a fainter upkeep wash on project parts.
 - The main window keeps your screen's proportions when you resize it.
+- Every dashboard module can be 1, 2 or 3 rows tall (tile menu, Height). This replaces the Wide / Square / Fit switch.
 
 ## [2.18.0] — 2026-12-21
 

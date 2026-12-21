@@ -2009,21 +2009,19 @@ body.side-collapsed .theme-gallery { left: 64px; }
   /* No fixed areas any more. Tiles sit in the order the layout saves and span
      one, two or four columns, so dragging one anywhere needs no rule per
      panel and resizing one does not disturb the others. */
-  grid-auto-flow: row dense;
-  grid-auto-rows: minmax(0, auto);
+  /* Not dense: a gap the layout leaves is meant to stay a gap. */
+  grid-auto-flow: row;
+  /* a third of the visible dashboard each; sizeRows() measures it */
+  grid-auto-rows: var(--row-h, 200px);
+  align-items: stretch;
 }
 .dash-kpis { margin-bottom: 10px; }
 .dash-top { margin-bottom: 10px; }
 /* A "wide" chart is one quarter like the rest; the setting now only affects
    its height, since width was never what made these readable. */
 
-/* Keep each row near a third of the viewport so three fit without scrolling. */
-.dash-grid > .dash-panel { max-height: 300px; overflow: auto; }
-/* The project wall is the point of the page now, so it is not clipped: with
-   three projects the third was cut off mid-box behind a scrollbar. */
-/* Has to match `.dash-grid > .dash-panel`'s specificity or the 300px cap on
-   that rule still wins and the third project stays cut off. */
-.dash-grid > .pbox { max-height: none; overflow: visible; }
+/* A tile is exactly its rows tall; what does not fit scrolls inside it. */
+.dash-grid > [data-mod] { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
 .ch-svg { height: 96px; }
 .ch-lg .ch-svg { height: 128px; }
 .wk-bar { height: 56px; }
@@ -2038,7 +2036,8 @@ body.side-collapsed .theme-gallery { left: 64px; }
   .dash-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-      .dash-grid > .dash-panel { max-height: none; }
+  .dash-grid { grid-auto-rows: auto; }
+  .dash-grid > [data-mod] { grid-row: auto; }
 }
 
 /* ---------- surfaces: the smaller blocks get the same treatment ---------- */
@@ -2071,6 +2070,11 @@ body.side-collapsed .theme-gallery { left: 64px; }
 [data-mod].tile-md { grid-column: span 20; }  /* a third  */
 [data-mod].tile-lg { grid-column: span 30; }  /* a half   */
 [data-mod].tile-xl { grid-column: span 60; }  /* full     */
+@media (min-width: 1041px) {
+  [data-mod].tile-r1 { grid-row: span 1; }
+  [data-mod].tile-r2 { grid-row: span 2; }
+  [data-mod].tile-r3 { grid-row: span 3; }
+}
 /* Controls inside a tile must stay clickable, so they opt out of the drag. */
 .dash-grid [data-mod] button,
 .dash-grid [data-mod] input,
@@ -2082,8 +2086,9 @@ body.side-collapsed .theme-gallery { left: 64px; }
   content: ""; position: absolute; top: 4px; bottom: 4px; width: 3px; border-radius: 2px;
   background: var(--accent-solid); pointer-events: none;
 }
-.drop-before::after { left: -7px; }
-.drop-after::after { right: -7px; }
+/* inside the tile: it clips its overflow */
+.drop-before::after { left: 0; }
+.drop-after::after { right: 0; }
 
 /* ---------- week mode switch ---------- */
 .wm { display: flex; gap: 2px; background: var(--track); border-radius: 999px; padding: 2px; }
@@ -2219,14 +2224,6 @@ body > .weekly-bar-wrap { flex: 0 0 auto; }
 .tile-menu-item:hover { background: var(--hover); }
 .tile-menu-item.on { background: var(--accent-solid); color: #fff; }
 
-/* ---------- tile shape ---------- */
-/* 2:3 height to width by default. The content scrolls inside rather than
-   stretching the module, which is what made them so long. */
-body[data-tile-ratio="wide"] .dash-grid > [data-mod] { aspect-ratio: 3 / 2; }
-body[data-tile-ratio="square"] .dash-grid > [data-mod] { aspect-ratio: 1 / 1; }
-body[data-tile-ratio] .dash-grid > [data-mod] { display: flex; flex-direction: column; }
-body[data-tile-ratio="auto"] .dash-grid > [data-mod] { aspect-ratio: auto; }
-
 /* ---------- centred module content ---------- */
 .dash-grid > [data-mod] > .dash-h,
 .dash-grid > [data-mod] > .pbox-head { text-align: center; justify-content: center; }
@@ -2351,13 +2348,13 @@ body[data-tile-ratio="auto"] .dash-grid > [data-mod] { aspect-ratio: auto; }
 body.is-editing .dash-grid > [data-mod] { outline: 1px dashed var(--border-strong); outline-offset: 2px; }
 .dock .sidebar-btn.on { background: var(--accent-solid); color: var(--accent-solid-text); }
 
-/* A project holds a variable number of parts, so a fixed 2:3 box either
-   wastes space or hides parts behind a scrollbar -- at four parts they
-   overflowed it by double. Projects size to their content; the graphs and
-   stats, whose content is fixed, keep the ratio. */
-body[data-tile-ratio="wide"] .dash-grid > [data-mod^="project:"],
-body[data-tile-ratio="square"] .dash-grid > [data-mod^="project:"] { aspect-ratio: auto; }
-.dash-grid > [data-mod^="project:"] > .pbox-parts { overflow: visible; }
+/* A line or bar graph shrinks to the room its tile has, down to 40px. */
+@media (min-width: 1041px) {
+  .dash-grid [data-mod] :has(> .ch-svg) { display: flex; flex-direction: column; min-height: 0; }
+  .dash-grid [data-mod] :has(> .ch-svg) > .ch-svg { flex: 1 1 0; min-height: 40px; }
+}
+/* Parts share the tile's height but never shrink below their text. */
+.dash-grid > [data-mod^="project:"] > .pbox-parts { flex: 1 0 auto; grid-auto-rows: minmax(min-content, 1fr); }
 
 /* GEN:themes-start (scripts/gen-themes.js) */
 /* Palette themes: Ember, Tide, Moss, Clay, Dusk, Fern, Cherry, Saffron, Abyss, Bloom.

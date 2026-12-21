@@ -164,7 +164,6 @@ function renderDashboard() {
   if (!host || host.classList.contains('hidden')) return;
 
   renderDayAction();
-  renderShapeSwitch();
   renderRailControls();
   renderOverdue();
   renderRatings();
@@ -175,6 +174,8 @@ function renderDashboard() {
   applyDashLayout();
   wireTileDnd();
   wireTileMenus();
+  wireRows();
+  sizeRows();
 }
 
 /* ============================================================
@@ -2193,23 +2194,6 @@ function renderRailControls() {
   fill($('#dashRailSize'), 'railSize', [['sm', 'S'], ['md', 'M'], ['lg', 'L']]);
 }
 
-// Shape of every tile: 2:3 height to width, square, or content-led.
-function renderShapeSwitch() {
-  const host = $('#dashWeekMode');
-  if (!host) return;
-  host.innerHTML = '';
-  [['wide', 'Wide'], ['square', 'Square'], ['auto', 'Fit']].forEach(([r, label]) => {
-    const b = el('button', 'wm-btn' + (state.settings.tileRatio === r ? ' on' : ''));
-    b.type = 'button';
-    b.textContent = label;
-    b.title = r === 'wide' ? 'Two parts tall to three wide'
-      : r === 'square' ? 'Square modules' : 'As tall as the content needs';
-    b.onclick = () => { state.settings.tileRatio = r; save(); renderDashboard(); };
-    host.appendChild(b);
-  });
-  document.body.dataset.tileRatio = state.settings.tileRatio;
-}
-
 function renderKpis(week, overdue) {
   const host = $('#dashKpis');
   if (!host) return;
@@ -3004,9 +2988,9 @@ function tileLayout() {
   chartIds.forEach((id) => {
     if (known.has(id) || railIds.includes(id)) return;
     const c = (state.settings.dashCharts || []).find((x) => 'chart:' + x.id === id);
-    layout.push({ id, size: c && GRAPH_CHART_TYPES.includes(c.type) ? 'sm' : PLAIN_TILE_SIZE });
+    layout.push({ id, size: c && GRAPH_CHART_TYPES.includes(c.type) ? 'sm' : PLAIN_TILE_SIZE, rows: defaultRows(id) });
   });
-  projIds.forEach((id) => { if (!known.has(id)) layout.push({ id, size: PROJECT_TILE_SIZE }); });
+  projIds.forEach((id) => { if (!known.has(id)) layout.push({ id, size: PROJECT_TILE_SIZE, rows: defaultRows(id) }); });
   // And anything deleted has to stop taking up a slot.
   state.settings.dashLayout = layout.filter((t) =>
     (BUILTIN_TILES.includes(t.id) || chartIds.includes(t.id) || projIds.includes(t.id))
@@ -3021,6 +3005,7 @@ function applyDashLayout() {
     const node = grid.querySelector(`[data-mod="${CSS.escape(t.id)}"]`);
     if (!node) return;
     TILE_SIZES.forEach((sz) => node.classList.toggle('tile-' + sz, sz === t.size));
+    TILE_ROWS.forEach((n) => node.classList.toggle('tile-r' + n, n === (t.rows || defaultRows(t.id))));
     grid.appendChild(node);          // appending in order is the reorder
   });
   // The add-a-chart tile carries no id, so ordering the real tiles around it
@@ -3035,6 +3020,34 @@ function setTileSize(id, size) {
   t.size = size;
   save();
   applyDashLayout();
+}
+
+function setTileRows(id, rows) {
+  const t = tileLayout().find((x) => x.id === id);
+  if (!t || !TILE_ROWS.includes(rows)) return;
+  t.rows = rows;
+  save();
+  applyDashLayout();
+}
+
+// Three rows fill what is visible of the dashboard under its heading, less a
+// rail docked below. Narrow windows ignore this and size tiles to content.
+function sizeRows() {
+  const page = $('#page-dashboard'), grid = $('#dashGrid');
+  if (!page || !grid || !page.clientHeight) return;
+  const gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
+  const above = grid.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  const rail = $('#dashRail');
+  const below = state.settings.railPos === 'bottom' && rail && rail.offsetHeight ? rail.offsetHeight + gap : 0;
+  const free = page.clientHeight - above - below - (parseFloat(getComputedStyle(page).paddingBottom) || 0);
+  grid.style.setProperty('--row-h', Math.max(120, (free - 2 * gap) / 3) + 'px');
+}
+
+let rowsWired = false;
+function wireRows() {
+  if (rowsWired) return;
+  rowsWired = true;
+  new ResizeObserver(() => sizeRows()).observe($('#page-dashboard'));
 }
 
 function moveTile(dragId, overId, after) {
@@ -3118,6 +3131,8 @@ function openTileMenu(anchor, { id, chart, projectId }) {
     const t = tileLayout().find((x) => x.id === id) || {};
     section('Size');
     TILE_SIZES.forEach((sz) => item(TILE_LABEL[sz], sz === t.size, () => setTileSize(id, sz)));
+    section('Height');
+    TILE_ROWS.forEach((n) => item(n === 1 ? '1 row' : n + ' rows', n === t.rows, () => setTileRows(id, n)));
   }
   // Only the week graphs have a week to choose.
   if (id === 'ratings' || id === 'habits' || id === 'next') {

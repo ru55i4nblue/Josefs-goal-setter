@@ -233,11 +233,14 @@ const TILE_SPAN = { xs: 12, sm: 15, md: 20, lg: 30, xl: 60 };
 const TILE_LABEL = { xs: 'Fifth', sm: 'Quarter', md: 'Third', lg: 'Half', xl: 'Full width' };
 // How tall a tile is relative to its width. 'wide' is the 2:3 height-to-width
 // the user asked for; 'auto' lets content decide, as it used to.
+// Nothing reads tileRatio any more; it is still kept for older devices.
 const TILE_RATIOS = ['wide', 'square', 'auto'];
+// How many of the dashboard's rows a tile is tall; three fill the window.
+const TILE_ROWS = [1, 2, 3];
+const defaultRows = (id) => (id.startsWith('project:') ? 2 : 1);
 // Where the stats rail sits beside the dashboard grid, and how big it is.
 const RAIL_POSITIONS = ['right', 'left', 'top', 'bottom'];
 const RAIL_SIZES = ['sm', 'md', 'lg'];
-const TILE_RATIO_CSS = { wide: '3 / 2', square: '1 / 1', auto: 'auto' };
 // The built-in panels. Charts join the same grid, keyed 'chart:<id>'.
 // How the weekly graphs pick their seven days.
 const WEEK_MODES = ['rolling', 'calendar'];
@@ -386,7 +389,7 @@ function defaultState() {
       projectSort: 'manual', calendarFilter: 'all',
       dashCharts: [],     // saved dashboard charts; see CHART_TYPES
       sidebarCollapsed: false,
-      dashLayout: [],     // [{id, size}] — tile order and size; see TILE_SIZES
+      dashLayout: [],     // [{id, size, rows}] — tile order, width and height
       weekMode: 'rolling', // 'rolling' = last 7 days, 'calendar' = Sun–Sat; per tile override in dashLayout
       tileRatio: 'wide',  // see TILE_RATIOS
       railPos: 'right',   // see RAIL_POSITIONS
@@ -560,12 +563,13 @@ function migrate(s) {
     if (!TILE_SIZES.includes(t.size)) {
       t.size = DEFAULT_TILE_SIZE[t.id] || (t.id.startsWith('project:') ? PROJECT_TILE_SIZE : 'sm');
     }
+    if (!TILE_ROWS.includes(t.rows)) t.rows = defaultRows(t.id);
     // null means "follow the dashboard setting"; only a real mode overrides it.
     if (!WEEK_MODES.includes(t.weekMode)) t.weekMode = null;
     return t;
   });
   BUILTIN_TILES.forEach((id) => {
-    if (!seenTile.has(id)) s.settings.dashLayout.push({ id, size: DEFAULT_TILE_SIZE[id] || 'sm' });
+    if (!seenTile.has(id)) s.settings.dashLayout.push({ id, size: DEFAULT_TILE_SIZE[id] || 'sm', rows: 1, weekMode: null });
   });
   if (!Array.isArray(s.settings.dashCharts)) s.settings.dashCharts = [];
   const metricIds = new Set((s.metrics || []).map((m) => m.id));

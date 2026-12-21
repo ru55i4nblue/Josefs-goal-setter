@@ -485,7 +485,8 @@
         <option value="number">Number &mdash; a free value</option>
         <option value="scale">Scale &mdash; a bounded rating</option>
         <option value="bool">Done / not done</option>
-        <option value="duration">Duration &mdash; in minutes</option>
+        <option value="duration">Duration &mdash; a length of time</option>
+        <option value="time">Time of day</option>
         <option value="count">Count &mdash; whole numbers</option>
       </select>
 
@@ -494,6 +495,14 @@
           <span class="field-optional">optional &mdash; shown beside the field</span></label>
         <input id="metricUnit" class="text-input" type="text" maxlength="12"
                placeholder="e.g. kg, pages, h" />
+      </div>
+
+      <div id="metricDurWrap" class="hidden">
+        <label class="field-label">Shown in</label>
+        <select id="metricDurUnit" class="text-input">
+          <option value="min">Minutes</option>
+          <option value="h">Hours</option>
+        </select>
       </div>
 
       <div id="metricRangeWrap" class="hidden">

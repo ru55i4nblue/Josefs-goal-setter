@@ -34,6 +34,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Project parts can be rearranged in edit mode, by dragging or with Alt and the arrow keys.
 - The Create page is gone and Categories moved to Settings. The donut fills its module, and the Log today button and done/not blocks no longer show counts.
 - Borderless fullscreen: a Fullscreen button, F11, and Esc to leave. Each computer remembers it.
+- Durations can be shown and typed in hours, and there is a new Time of day metric kind shown as a clock time.
 
 ## [2.18.0] — 2026-12-21
 

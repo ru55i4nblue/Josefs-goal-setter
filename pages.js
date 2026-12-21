@@ -1435,7 +1435,7 @@ function logRow(m) {
 
   const stat = el('span', 'log-meta');
   const avg = bool ? null : metricAgg(m.id, 30, 'avg');
-  stat.textContent = avg === null ? '\u2014' : `${round1(avg)} avg`;
+  stat.textContent = avg === null ? '\u2014' : `${metricShort(m, avg)} avg`;
 
   if (bool) {
     block.type = 'button';
@@ -1488,27 +1488,33 @@ function logControl(m) {
 
   ctl.appendChild(logField(m, current, 'log-inp'));
   const u = el('span', 'log-unit');
-  u.textContent = m.unit;
+  u.textContent = metricUnit(m);
   ctl.appendChild(u);
   return ctl;
 }
 
 function logField(m, current, cls) {
   const inp = el('input', cls);
-  inp.type = 'number';
+  inp.type = m.kind === 'time' ? 'time' : 'number';
   inp.inputMode = 'decimal';
-  inp.value = current === null ? '' : current;
+  if (inHours(m)) inp.step = '0.25';
+  inp.value = metricFieldValue(m, current);
   inp.placeholder = '\u2013';
-  if (typeof m.min === 'number') inp.min = m.min;
-  if (typeof m.max === 'number') inp.max = m.max;
+  if (m.kind !== 'time') {
+    if (typeof m.min === 'number') inp.min = metricFieldValue(m, m.min);
+    if (typeof m.max === 'number') inp.max = metricFieldValue(m, m.max);
+  }
   // Commit on blur and on Enter, not on every keystroke: typing "10" would
   // otherwise write 1 first, and a clamped metric would snap the field under
   // the cursor mid-entry.
-  const commit = () => writeLog(m, inp.value === '' ? null : inp.value, true);
+  // Only if it was changed: showing minutes as rounded hours and writing that
+  // straight back on blur would nudge the stored value.
+  const shown = String(inp.value);
+  const commit = () => { if (inp.value !== shown) writeLog(m, parseMetricInput(m, inp.value), true); };
   inp.onblur = commit;
   inp.onkeydown = (e) => {
     if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
-    if (e.key === 'Escape') { inp.value = current === null ? '' : current; inp.blur(); }
+    if (e.key === 'Escape') { inp.value = shown; inp.blur(); }
   };
   return inp;
 }
@@ -1596,7 +1602,9 @@ function renderSpark() {
   const series = metricSeries(sparkMetric, 14);
   const vals = series.map((p) => p.value).filter((v) => v !== null);
   const top = vals.length ? Math.max(...vals) : 1;
-  const base = m.kind === 'bool' ? 0 : Math.min(0, ...(vals.length ? vals : [0]));
+  // clock times sit close together, so their bars start just under the earliest
+  const base = m.kind === 'bool' ? 0 : m.kind === 'time' && vals.length ? Math.min(...vals) - 0.5
+    : Math.min(0, ...(vals.length ? vals : [0]));
   const span = (top - base) || 1;
 
   const W = 360, H = 96, pad = 6, bw = (W - pad * 2) / 14;
@@ -1618,7 +1626,7 @@ function renderSpark() {
       ? (p.date === logDay ? 'spark-bar on' : 'spark-bar')
       : 'spark-gap');
     const t = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-    t.textContent = `${shortDate(p.date)}: ${logged ? p.value : 'not logged'}`;
+    t.textContent = `${shortDate(p.date)}: ${logged ? metricShort(m, p.value) : 'not logged'}`;
     r.appendChild(t);
     r.addEventListener('click', () => { logDay = p.date; renderLog(); });
     svg.appendChild(r);
@@ -1647,6 +1655,7 @@ function openMetricModal(metric) {
   $('#metricName').value = metric ? metric.name : '';
   $('#metricKind').value = metric ? metric.kind : 'number';
   $('#metricUnit').value = metric ? (metric.unit || '') : '';
+  $('#metricDurUnit').value = (metric && metric.durUnit) || 'min';
   $('#metricMin').value = metric && typeof metric.min === 'number' ? metric.min : 1;
   $('#metricMax').value = metric && typeof metric.max === 'number' ? metric.max : 10;
   // Editing the kind of a metric that already holds readings would silently
@@ -1670,7 +1679,8 @@ function syncMetricFields() {
   const kind = $('#metricKind').value;
   $('#metricRangeWrap').classList.toggle('hidden', kind !== 'scale');
   $('#metricUnitWrap').classList.toggle('hidden',
-    kind === 'bool' || kind === 'scale' || kind === 'duration');
+    kind === 'bool' || kind === 'scale' || kind === 'duration' || kind === 'time');
+  $('#metricDurWrap').classList.toggle('hidden', kind !== 'duration');
 }
 
 function saveMetricModal() {
@@ -1678,8 +1688,9 @@ function saveMetricModal() {
   if (!name) { $('#metricName').focus(); return; }
   const kind = $('#metricKind').value;
   const unit = (kind === 'duration') ? 'min'
-    : (kind === 'bool' || kind === 'scale') ? ''
+    : (kind === 'bool' || kind === 'scale' || kind === 'time') ? ''
     : $('#metricUnit').value.trim().slice(0, 12);
+  const durUnit = $('#metricDurUnit').value;
   let min = null, max = null;
   if (kind === 'scale') {
     min = Number($('#metricMin').value);
@@ -1689,12 +1700,15 @@ function saveMetricModal() {
   if (editingMetric) {
     Object.assign(editingMetric, { name, unit, min, max });
     if (!$('#metricKind').disabled) editingMetric.kind = kind;
+    if (editingMetric.kind === 'duration') editingMetric.durUnit = durUnit;
+    else delete editingMetric.durUnit;
   } else {
     const used = (state.metrics || []).map((m) => m.color);
     const color = METRIC_COLORS.find((c) => !used.includes(c)) || METRIC_COLORS[used.length % METRIC_COLORS.length];
     state.metrics.push({
       id: uid(), name, kind, unit, min, max, target: null, color,
-      order: (state.metrics || []).length, archived: false
+      order: (state.metrics || []).length, archived: false,
+      ...(kind === 'duration' ? { durUnit } : {})
     });
   }
   save();
@@ -1727,14 +1741,6 @@ const svgEl = (tag, attrs) => {
   Object.entries(attrs || {}).forEach(([k, v]) => n.setAttribute(k, v));
   return n;
 };
-const niceNum = (n) => {
-  if (n === null || n === undefined) return '\u2014';
-  const a = Math.abs(n);
-  if (a >= 1000) return Math.round(n).toLocaleString();
-  if (a >= 100) return String(Math.round(n));
-  return String(Math.round(n * 10) / 10);
-};
-
 // Round a ceiling up to something that will not move every time a reading
 // changes: 1, 2 or 5 times a power of ten.
 function niceCeil(v) {
@@ -1754,6 +1760,10 @@ function chartBounds(seriesList) {
   const vals = seriesList.flatMap((s) => s.points.map((p) => p.value)).filter((v) => v !== null);
   if (!vals.length) return null;
   const metrics = seriesList.map((s) => s.metric);
+  // Clock times hug the data: from 0:00 a week of mornings would be a flat line.
+  if (metrics.every((m) => m.kind === 'time')) {
+    return { lo: Math.max(0, Math.floor(Math.min(...vals) - 0.5)), hi: Math.min(24, Math.ceil(Math.max(...vals) + 0.5)) };
+  }
   const bounded = metrics.every((m) => typeof m.min === 'number' && typeof m.max === 'number');
   if (bounded) {
     return { lo: Math.min(...metrics.map((m) => m.min)), hi: Math.max(...metrics.map((m) => m.max)) };
@@ -1840,7 +1850,7 @@ function drawDonut(host, chart, series) {
   // A donut compares one aggregate per metric, so it needs totals, not a series.
   const days = chartRangeDays(chart.range);
   const parts = series.map((s) => ({ metric: s.metric,
-    value: metricAgg(s.metric.id, days, chart.agg === 'avg' ? 'sum' : chart.agg) || 0 }));
+    value: metricAgg(s.metric.id, days, aggFor(s.metric, chart.agg === 'avg' ? 'sum' : chart.agg)) || 0 }));
   const total = parts.reduce((a, b) => a + Math.abs(b.value), 0);
   const svg = svgEl('svg', { viewBox: '0 0 120 120', class: 'ch-donut' });
   if (!total) {
@@ -1853,7 +1863,7 @@ function drawDonut(host, chart, series) {
       const c = svgEl('circle', { cx: 60, cy: 60, r: 44, class: 'ch-ring tint-' + p.metric.color,
         'stroke-dasharray': `${(frac * C).toFixed(2)} ${(C - frac * C).toFixed(2)}`,
         'stroke-dashoffset': (-off).toFixed(2), transform: 'rotate(-90 60 60)' });
-      c.appendChild(svgEl('title')).textContent = `${p.metric.name}: ${niceNum(p.value)}`;
+      c.appendChild(svgEl('title')).textContent = `${p.metric.name}: ${metricShort(p.metric, p.value, chart.agg)}`;
       svg.appendChild(c);
       off += frac * C;
     });
@@ -1866,7 +1876,7 @@ function drawDonut(host, chart, series) {
     const sw = el('span', 'ch-sw tint-' + p.metric.color);
     row.appendChild(sw);
     row.appendChild(document.createTextNode(p.metric.name));
-    const v = el('b'); v.textContent = niceNum(p.value);
+    const v = el('b'); v.textContent = metricShort(p.metric, p.value, chart.agg);
     row.appendChild(v);
     key.appendChild(row);
   });
@@ -1882,13 +1892,14 @@ function drawNumbers(host, chart, series) {
     const k = el('div', 'ch-num-k');
     k.textContent = s.metric.name;
     const v = el('div', 'ch-num-v tint-' + s.metric.color);
-    const val = metricAgg(s.metric.id, days, chart.agg);
-    v.textContent = niceNum(val);
-    if (val !== null && s.metric.unit) {
-      const u = el('span', 'ch-num-u'); u.textContent = s.metric.unit; v.appendChild(u);
+    const agg = aggFor(s.metric, chart.agg);
+    const val = metricAgg(s.metric.id, days, agg);
+    v.textContent = metricNumber(s.metric, val, agg);
+    if (val !== null && metricUnit(s.metric, agg)) {
+      const u = el('span', 'ch-num-u'); u.textContent = metricUnit(s.metric, agg); v.appendChild(u);
     }
     const sub = el('div', 'ch-num-s');
-    sub.textContent = `${chart.agg} \u00b7 ${chart.range} \u00b7 ${loggedDayCount(s.metric.id, days)} logged`;
+    sub.textContent = `${agg} \u00b7 ${chart.range} \u00b7 ${loggedDayCount(s.metric.id, days)} logged`;
     cell.appendChild(k); cell.appendChild(v); cell.appendChild(sub);
     grid.appendChild(cell);
   });
@@ -1906,11 +1917,15 @@ function renderChartBody(host, chart) {
   if (!bounds) { host.appendChild(el('p', 'ch-empty')).textContent = 'Nothing logged in this range yet.'; return; }
   const W = 320, H = chart.size === 'lg' ? 150 : 110, pad = { l: 30, r: 6, t: 8, b: 16 };
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ch-svg', preserveAspectRatio: 'none' });
+  // one format for the axis when every series shares it, plain numbers if not
+  const first = series[0].metric;
+  const alike = series.every((s) => s.metric.kind === first.kind && s.metric.durUnit === first.durUnit);
   [0, 0.5, 1].forEach((f) => {
     const yy = pad.t + f * (H - pad.t - pad.b);
     svg.appendChild(svgEl('line', { x1: pad.l, y1: yy, x2: W - pad.r, y2: yy, class: 'ch-grid' }));
     const lab = svgEl('text', { x: pad.l - 4, y: yy + 3, class: 'ch-axis', 'text-anchor': 'end' });
-    lab.textContent = niceNum(bounds.hi - f * (bounds.hi - bounds.lo));
+    const tick = bounds.hi - f * (bounds.hi - bounds.lo);
+    lab.textContent = alike ? metricNumber(first, tick) : niceNum(tick);
     svg.appendChild(lab);
   });
   if (chart.type === 'bar') drawBars(svg, series, bounds, W, H, pad);
@@ -1986,12 +2001,13 @@ function statCard(chart, metric) {
   card.appendChild(h);
   const body = el('div', 'ch-body');
   const days = chartRangeDays(chart.range);
-  const val = metricAgg(metric.id, days, chart.agg);
+  const agg = aggFor(metric, chart.agg);
+  const val = metricAgg(metric.id, days, agg);
   const v = el('div', 'ch-num-v tint-' + metric.color);
-  v.textContent = val === null ? '\u2014' : niceNum(val);
-  if (val !== null && metric.unit) {
+  v.textContent = metricNumber(metric, val, agg);
+  if (val !== null && metricUnit(metric, agg)) {
     const u = el('span', 'ch-num-u');
-    u.textContent = metric.unit;
+    u.textContent = metricUnit(metric, agg);
     v.appendChild(u);
   }
   body.appendChild(v);
@@ -2070,6 +2086,13 @@ function syncChartFields() {
   // plots the daily readings themselves.
   $('#chartAggWrap').classList.toggle('hidden', t === 'line' || t === 'bar');
   $('#chartSizeWrap').classList.toggle('hidden', t === 'number' || t === 'donut');
+  // there is no total of clock times
+  const picked = [...$('#chartMetrics').querySelectorAll('input')].filter((b) => b.checked)
+    .map((b) => getMetric(b.value)).filter(Boolean);
+  const times = picked.length > 0 && picked.every((m) => m.kind === 'time');
+  const sum = $('#chartAgg').querySelector('option[value="sum"]');
+  sum.hidden = sum.disabled = times;
+  if (times && $('#chartAgg').value === 'sum') $('#chartAgg').value = 'avg';
 }
 
 function saveChartModal() {
@@ -2100,6 +2123,7 @@ function deleteChartModal() {
 
 function wireChartModal() {
   $('#chartType').onchange = syncChartFields;
+  $('#chartMetrics').addEventListener('change', syncChartFields);
   $('#chartSave').onclick = saveChartModal;
   holdToConfirm($('#chartDelete'), deleteChartModal);
   $('#chartCancel').onclick = () => $('#chartModal').classList.add('hidden');
@@ -2196,6 +2220,12 @@ function coerceInboxValue(metric, raw) {
   // duration stored 1, so a day of deep work that was merely marked complete
   // became "1 min" on the dashboard -- a figure that looks like data and is not.
   if (isYesNo(raw)) return metric.kind === 'bool' ? (raw === true || YES.includes(String(raw).trim().toLowerCase()) ? 1 : 0) : null;
+  if (metric.kind === 'time') {
+    const v = typeof raw === 'number' ? raw
+      : /^\s*\d{1,2}:\d{2}\s*$/.test(String(raw)) ? parseMetricInput(metric, String(raw).trim())
+      : /^\s*\d+(\.\d+)?\s*$/.test(String(raw)) ? Number(raw) : null;
+    return v !== null && v >= 0 && v < 24 ? v : null;
+  }
   if (typeof raw === 'number') return raw;
   const t = String(raw == null ? '' : raw).trim().toLowerCase();
   if (!t) return null;
@@ -2225,7 +2255,13 @@ function declareMetrics(list) {
   list.filter((d) => d && typeof d === 'object').forEach((d) => {
     const name = String(d.name == null ? '' : d.name).trim().slice(0, METRIC_NAME_MAX);
     if (!name) return;
-    if (byName.has(normName(name))) { kept.push(name); return; }
+    if (byName.has(normName(name))) {
+      // like a part's upkeep, the display unit is adopted on re-sending
+      const have = byName.get(normName(name));
+      if (have.kind === 'duration' && DUR_UNITS.includes(d.durUnit)) have.durUnit = d.durUnit;
+      kept.push(name);
+      return;
+    }
     const kind = METRIC_KINDS.includes(d.kind) ? d.kind : 'number';
     const used = (state.metrics || []).map((m) => m.color);
     const color = METRIC_COLORS.find((c) => !used.includes(c))
@@ -2233,8 +2269,9 @@ function declareMetrics(list) {
     const m = {
       id: uid(), name, kind,
       unit: kind === 'duration' ? 'min'
-        : (kind === 'bool' || kind === 'scale') ? ''
+        : (kind === 'bool' || kind === 'scale' || kind === 'time') ? ''
         : String(d.unit == null ? '' : d.unit).trim().slice(0, METRIC_UNIT_MAX),
+      ...(kind === 'duration' ? { durUnit: DUR_UNITS.includes(d.durUnit) ? d.durUnit : 'min' } : {}),
       min: kind === 'scale' ? (Number.isFinite(Number(d.min)) ? Number(d.min) : SCALE_FLOOR) : null,
       max: kind === 'scale' ? (Number.isFinite(Number(d.max)) ? Number(d.max) : SCALE_CEIL) : null,
       target: Number.isFinite(Number(d.target)) ? Number(d.target) : null,

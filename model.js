@@ -196,7 +196,9 @@ const RECUR_OVERDUE_CAP = 90;
 //   count    non-negative whole number (reps, sessions)
 // Declared up here with the other constants because migrate() reads them — a
 // const sitting below its reader is what caused the v4 data-loss incident.
-const METRIC_KINDS = ['number', 'scale', 'bool', 'duration', 'count'];
+const METRIC_KINDS = ['number', 'scale', 'bool', 'duration', 'count', 'time'];
+// What a duration is shown and typed in. It is always stored in minutes.
+const DUR_UNITS = ['min', 'h'];
 const METRIC_NAME_MAX = 48;
 const METRIC_UNIT_MAX = 12;
 const SCALE_FLOOR = 1;
@@ -502,8 +504,10 @@ function migrate(s) {
     // letting one read "h" while the value is minutes makes the figure lie
     // (380 minutes displayed as "380h"). Scales and booleans have no unit either.
     m.unit = (m.kind === 'duration') ? 'min'
-      : (m.kind === 'bool' || m.kind === 'scale') ? ''
+      : (m.kind === 'bool' || m.kind === 'scale' || m.kind === 'time') ? ''
       : String(m.unit == null ? '' : m.unit).slice(0, METRIC_UNIT_MAX);
+    if (m.kind !== 'duration') delete m.durUnit;
+    else if (!DUR_UNITS.includes(m.durUnit)) m.durUnit = 'min';
     if (!METRIC_COLORS.includes(m.color)) m.color = METRIC_COLORS[i % METRIC_COLORS.length];
     // A scale needs a sane window; everything else is free unless bounds were set.
     // Read a bound as a number only when one is really there: Number(null) is 0
@@ -765,9 +769,56 @@ function clampMetric(metric, raw) {
   if (metric.kind === 'bool') return v ? 1 : 0;
   if (metric.kind === 'count') v = Math.max(0, Math.round(v));
   if (metric.kind === 'duration') v = Math.max(0, v);
+  // a time of day, in decimal hours: 10.5 is half past ten
+  if (metric.kind === 'time') v = Math.min(24 - 1 / 60, Math.max(0, v));
   if (typeof metric.min === 'number') v = Math.max(metric.min, v);
   if (typeof metric.max === 'number') v = Math.min(metric.max, v);
   return v;
+}
+/* ---------- showing and reading metric values ----------
+   Every value on screen goes through these, so a duration kept in minutes can
+   be read in hours, and a time of day as a clock time. */
+const niceNum = (n) => {
+  if (n === null || n === undefined) return '\u2014';
+  const a = Math.abs(n);
+  if (a >= 1000) return Math.round(n).toLocaleString();
+  if (a >= 100) return String(Math.round(n));
+  return String(Math.round(n * 10) / 10);
+};
+const inHours = (m) => m.kind === 'duration' && m.durUnit === 'h';
+function clockText(v) {
+  const mins = Math.round(v * 60);
+  return String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
+}
+// A time of day cannot be totalled.
+const aggFor = (m, agg) => (m.kind === 'time' && agg === 'sum' ? 'avg' : agg);
+// the figure alone, for places that set the unit apart
+function metricNumber(m, v, agg) {
+  if (v === null || v === undefined || agg === 'count') return niceNum(v);
+  if (m.kind === 'time') return clockText(v);
+  return niceNum(inHours(m) ? v / 60 : v);
+}
+function metricUnit(m, agg) {
+  if (agg === 'count' || m.kind === 'time') return '';
+  return inHours(m) ? 'h' : (m.unit || '');
+}
+// for running text: hours say so, other units are left to the label beside them
+function metricShort(m, v, agg) {
+  return metricNumber(m, v, agg) + (v !== null && agg !== 'count' && inHours(m) ? ' h' : '');
+}
+// what an input field holds for a stored value, and the reverse
+function metricFieldValue(m, v) {
+  if (v === null || v === undefined) return '';
+  if (m.kind === 'time') return clockText(v);
+  return inHours(m) ? Math.round((v / 60) * 100) / 100 : v;
+}
+function parseMetricInput(m, raw) {
+  if (raw === '' || raw === null || raw === undefined) return null;
+  if (m.kind === 'time') {
+    const t = String(raw).match(/^(\d{1,2}):(\d{2})/);
+    return t ? Number(t[1]) + Number(t[2]) / 60 : null;
+  }
+  return inHours(m) ? Math.round(Number(raw) * 60) : raw;
 }
 function logOf(metricId, date) {
   return (state.logs || []).find((l) => l.metricId === metricId && l.date === date);

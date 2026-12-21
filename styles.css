@@ -2388,6 +2388,9 @@ body.is-editing .dash-grid > [data-mod] { outline: 1px dashed var(--border-stron
   }
 }
 
+/* a clock field needs room for HH:MM and its picker button */
+.log-ctl input[type="time"] { width: 134px; max-width: 100%; font-size: 14px; }
+
 /* ---------- blank slots ---------- */
 body .dash-grid > .dash-panel.tile-slot {
   background: none; box-shadow: none; border: 1px dashed var(--border-strong);

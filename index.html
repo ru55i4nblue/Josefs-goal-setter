@@ -41,7 +41,11 @@
         <button id="overdueToggle" class="od-toggle hidden" type="button"
                 aria-haspopup="dialog" aria-expanded="false"></button>
         <div id="overduePop" class="od-pop hidden" role="dialog" aria-label="Overdue"></div>
-        <div id="dashWeekMode" class="wm"></div>
+        <div id="dashEditBar" class="dash-editbar hidden">
+          <span class="dash-editlabel">Shape</span><div id="dashWeekMode" class="wm"></div>
+          <span class="dash-editlabel">Stats rail</span><div id="dashRailPos" class="wm"></div>
+          <span class="dash-editlabel">Rail size</span><div id="dashRailSize" class="wm"></div>
+        </div>
         <div id="dashAction"></div>
       </div>
       <div class="dash-body">
@@ -349,6 +353,7 @@
         <button id="signOutBtn" class="sidebar-btn account-signout">Sign out</button>
         </div>
         </div>
+        <button id="editToggle" class="sidebar-btn">✎ Edit</button>
         <button id="widgetToggle" class="sidebar-btn">📌 All goals: off</button>
         <button id="objectiveToggle" class="sidebar-btn">◎ Current objective: off</button>
         <button id="themeToggle" class="sidebar-btn" aria-haspopup="true" aria-expanded="false">🌙 Dark mode</button>

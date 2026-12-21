@@ -234,6 +234,9 @@ const TILE_LABEL = { xs: 'Fifth', sm: 'Quarter', md: 'Third', lg: 'Half', xl: 'F
 // How tall a tile is relative to its width. 'wide' is the 2:3 height-to-width
 // the user asked for; 'auto' lets content decide, as it used to.
 const TILE_RATIOS = ['wide', 'square', 'auto'];
+// Where the stats rail sits beside the dashboard grid, and how big it is.
+const RAIL_POSITIONS = ['right', 'left', 'top', 'bottom'];
+const RAIL_SIZES = ['sm', 'md', 'lg'];
 const TILE_RATIO_CSS = { wide: '3 / 2', square: '1 / 1', auto: 'auto' };
 // The built-in panels. Charts join the same grid, keyed 'chart:<id>'.
 // How the weekly graphs pick their seven days.
@@ -385,7 +388,9 @@ function defaultState() {
       sidebarCollapsed: false,
       dashLayout: [],     // [{id, size}] — tile order and size; see TILE_SIZES
       weekMode: 'rolling', // 'rolling' = last 7 days, 'calendar' = Sun–Sat; per tile override in dashLayout
-      tileRatio: 'wide'   // see TILE_RATIOS
+      tileRatio: 'wide',  // see TILE_RATIOS
+      railPos: 'right',   // see RAIL_POSITIONS
+      railSize: 'md'      // see RAIL_SIZES
     },
     taskmasterView: 'categories',   // 'categories' (per-category boxes) | 'grouped' (one due-today box)
     lastDay: todayKey(),
@@ -541,6 +546,8 @@ function migrate(s) {
   // rather than a blank one.
   if (!WEEK_MODES.includes(s.settings.weekMode)) s.settings.weekMode = 'rolling';
   if (!TILE_RATIOS.includes(s.settings.tileRatio)) s.settings.tileRatio = 'wide';
+  if (!RAIL_POSITIONS.includes(s.settings.railPos)) s.settings.railPos = 'right';
+  if (!RAIL_SIZES.includes(s.settings.railSize)) s.settings.railSize = 'md';
   if (!Array.isArray(s.settings.dashLayout)) s.settings.dashLayout = [];
   const seenTile = new Set();
   s.settings.dashLayout = s.settings.dashLayout.filter(isRecord).filter((t) => {

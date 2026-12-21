@@ -1665,11 +1665,6 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .ch-card { display: flex; flex-direction: column; min-width: 0; }
 .ch-head { display: flex; align-items: center; gap: 8px; }
 .ch-head .dash-h { margin-bottom: 0; }
-.ch-edit {
-  margin-left: auto; background: none; border: 0; color: var(--text-faint);
-  font-size: 15px; line-height: 1; padding: 2px 6px; border-radius: 6px; cursor: pointer;
-}
-.ch-edit:hover { background: var(--hover); color: var(--text); }
 .ch-body { margin-top: 8px; }
 .ch-empty { font-size: 12px; color: var(--text-faint); padding: 12px 0; }
 .ch-svg { width: 100%; height: 118px; display: block; overflow: visible; }
@@ -2184,17 +2179,16 @@ body > .weekly-bar-wrap { flex: 0 0 auto; }
 .tile-grip, .tile-more {
   width: 20px; height: 20px; padding: 0; border-radius: 5px; cursor: pointer;
   border: 1px solid transparent; background: transparent; color: var(--text-faint);
-  font-size: 12px; line-height: 1; opacity: 0; transition: opacity .12s ease;
+  font-size: 12px; line-height: 1;
 }
 .tile-grip { cursor: grab; }
 .tile-grip:active { cursor: grabbing; }
-[data-mod]:hover .tile-grip, [data-mod]:hover .tile-more,
-.tile-bar:focus-within .tile-grip, .tile-bar:focus-within .tile-more { opacity: 1; }
 .tile-grip:hover, .tile-more:hover {
   background: var(--hover); color: var(--text); border-color: var(--border);
 }
 .tile-menu {
-  position: absolute; top: 24px; right: 0; z-index: 70; min-width: 148px; padding: 4px;
+  position: fixed; z-index: 70; min-width: 148px; padding: 4px;
+  max-height: calc(100vh - 16px); overflow-y: auto;
   background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 8px;
   box-shadow: 0 8px 20px color-mix(in oklab, #000 35%, transparent);
   display: flex; flex-direction: column; gap: 1px; text-align: left;
@@ -2216,8 +2210,6 @@ body > .weekly-bar-wrap { flex: 0 0 auto; }
 body[data-tile-ratio="wide"] .dash-grid > [data-mod] { aspect-ratio: 3 / 2; }
 body[data-tile-ratio="square"] .dash-grid > [data-mod] { aspect-ratio: 1 / 1; }
 body[data-tile-ratio] .dash-grid > [data-mod] { display: flex; flex-direction: column; }
-body[data-tile-ratio="wide"] .dash-grid > [data-mod] > :last-child,
-body[data-tile-ratio="square"] .dash-grid > [data-mod] > :last-child { flex: 1; min-height: 0; overflow: auto; }
 body[data-tile-ratio="auto"] .dash-grid > [data-mod] { aspect-ratio: auto; }
 
 /* ---------- centred module content ---------- */
@@ -2275,7 +2267,6 @@ body[data-tile-ratio="auto"] .dash-grid > [data-mod] { aspect-ratio: auto; }
 }
 
 /* ---------- graphs fill their module ---------- */
-.dash-grid > [data-mod] > :last-child { display: flex; flex-direction: column; }
 #dashRatings, #dashHabits, #dashNext, .ch-body { flex: 1; min-height: 0; }
 #dashRatings .ch-svg, .ch-body .ch-svg { flex: 1; height: auto; min-height: 60px; }
 .ch-lg .ch-svg { height: auto; }
@@ -2302,11 +2293,10 @@ body[data-tile-ratio="auto"] .dash-grid > [data-mod] { aspect-ratio: auto; }
 .ch-rail .ch-num-v { font-size: 34px; line-height: 1.05; }
 .ch-rail .ch-num-k { font-size: 10px; }
 .ch-rail .ch-num-s { font-size: 9px; }
-.ch-rail .tile-bar { display: none; }
+.ch-rail { position: relative; }
 
 /* Graphs should leave almost nothing spare inside their module. */
 .ch-svg { min-height: 0; }
-.dash-grid > [data-mod] > :last-child { gap: 2px; }
 .ch-legend { margin-top: 2px; }
 .rt-days { margin-top: 0; }
 #dashRatings .ch-svg, .ch-body .ch-svg { min-height: 40px; }
@@ -2316,6 +2306,35 @@ body[data-tile-ratio="auto"] .dash-grid > [data-mod] { aspect-ratio: auto; }
   .dash-rail { flex-direction: row; flex-wrap: wrap; }
   .ch-rail { flex: 1 1 140px; }
 }
+
+/* ---------- stats rail position and size ---------- */
+/* Wide screens only, so the single-column override above still wins. */
+@media (min-width: 1041px) {
+  .dash-body[data-rail-size="sm"] { grid-template-columns: minmax(0, 6fr) minmax(0, 1fr); }
+  .dash-body[data-rail-size="lg"] { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+  .dash-body[data-rail-pos="left"] { grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); }
+  .dash-body[data-rail-pos="left"][data-rail-size="sm"] { grid-template-columns: minmax(0, 1fr) minmax(0, 6fr); }
+  .dash-body[data-rail-pos="left"][data-rail-size="lg"] { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
+  .dash-body[data-rail-pos="left"] .dash-rail,
+  .dash-body[data-rail-pos="top"] .dash-rail { order: -1; }
+  .dash-body[data-rail-pos="top"],
+  .dash-body[data-rail-pos="bottom"] { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .dash-body[data-rail-pos="top"] .dash-rail,
+  .dash-body[data-rail-pos="bottom"] .dash-rail { flex-direction: row; }
+  .dash-body[data-rail-pos="top"] .ch-rail,
+  .dash-body[data-rail-pos="bottom"] .ch-rail { flex: 1 1 0; min-width: 0; height: 128px; min-height: 0; overflow: hidden; }
+  .dash-body[data-rail-pos="top"][data-rail-size="sm"] .ch-rail,
+  .dash-body[data-rail-pos="bottom"][data-rail-size="sm"] .ch-rail { height: 96px; }
+  .dash-body[data-rail-pos="top"][data-rail-size="lg"] .ch-rail,
+  .dash-body[data-rail-pos="bottom"][data-rail-size="lg"] .ch-rail { height: 168px; }
+}
+
+/* ---------- edit mode ---------- */
+.dash-top { flex-wrap: wrap; }
+.dash-editbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.dash-editlabel { font-size: 10px; color: var(--text-soft); margin-left: 6px; }
+body.is-editing .dash-grid > [data-mod] { outline: 1px dashed var(--border-strong); outline-offset: 2px; }
+.dock .sidebar-btn.on { background: var(--accent-solid); color: var(--accent-solid-text); }
 
 /* A project holds a variable number of parts, so a fixed 2:3 box either
    wastes space or hides parts behind a scrollbar -- at four parts they

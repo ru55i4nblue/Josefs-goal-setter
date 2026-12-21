@@ -1440,6 +1440,7 @@ const PAGES = ['dashboard', 'taskmaster', 'bigpicture', 'create', 'calendar', 'l
 function showPage(page) {
   currentPage = page;
   PAGES.forEach((p) => $('#page-' + p).classList.toggle('hidden', p !== page));
+  if (page !== 'dashboard' && dashEditing) setDashEditing(false);
   document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
   if (page === 'archives') renderArchive();
   if (page === 'calendar') renderCalendar();

@@ -143,12 +143,29 @@ function dashRow(t, due, project) {
   return row;
 }
 
+// Moving, resizing and chart options only exist while this is on. It is a mode
+// of this window, so it is neither saved nor synced.
+let dashEditing = false;
+
+function setDashEditing(on) {
+  dashEditing = !!on;
+  document.body.classList.toggle('is-editing', dashEditing);
+  const b = $('#editToggle');
+  b.textContent = dashEditing ? '✓ Done' : '✎ Edit';
+  b.classList.toggle('on', dashEditing);
+  closeTileMenus();
+  // Removed here as well as on render: leaving the page skips the render.
+  if (!dashEditing) document.querySelectorAll('.tile-bar, .ch-add').forEach((n) => n.remove());
+  renderDashboard();
+}
+
 function renderDashboard() {
   const host = $('#page-dashboard');
   if (!host || host.classList.contains('hidden')) return;
 
   renderDayAction();
   renderShapeSwitch();
+  renderRailControls();
   renderOverdue();
   renderRatings();
   renderHabits();
@@ -1971,6 +1988,7 @@ function renderDashCharts() {
     } else host.appendChild(chartCard(c));
   });
 
+  if (!dashEditing) return;
   const add = el('button', 'ch-add');
   add.innerHTML = '<b>+</b><span>Add a chart</span><small>metric \u00b7 type \u00b7 range</small>';
   add.onclick = () => openChartModal();
@@ -2000,6 +2018,12 @@ function statCard(chart, metric) {
   sub.textContent = `${chart.agg} \u00b7 ${chart.range} \u00b7 ${loggedDayCount(metric.id, days)} logged`;
   body.appendChild(sub);
   card.appendChild(body);
+  // Rail cards are not tiles, so they get the menu without the grip.
+  if (dashEditing) {
+    const bar = el('div', 'tile-bar');
+    bar.appendChild(tileMoreButton({ chart }));
+    card.appendChild(bar);
+  }
   return card;
 }
 
@@ -2010,11 +2034,6 @@ function chartCard(chart, inRail) {
   const h = el('h2', 'dash-h');
   h.textContent = chart.title || chart.metricIds.map((id) => (getMetric(id) || {}).name).filter(Boolean).join(' / ');
   head.appendChild(h);
-  const edit = el('button', 'ch-edit');
-  edit.textContent = '\u22ef';
-  edit.title = 'Edit chart';
-  edit.onclick = () => openChartModal(chart);
-  head.appendChild(edit);
   card.appendChild(head);
   const body = el('div', 'ch-body');
   card.appendChild(body);
@@ -2128,6 +2147,27 @@ function renderDayAction() {
   b.appendChild(t);
   b.onclick = () => showPage('log');
   host.appendChild(b);
+}
+
+// Where the stats rail sits and how big it is; shown in the edit toolbar.
+function renderRailControls() {
+  $('#dashEditBar').classList.toggle('hidden', !dashEditing);
+  const body = $('#page-dashboard .dash-body');
+  body.dataset.railPos = state.settings.railPos;
+  body.dataset.railSize = state.settings.railSize;
+  const fill = (host, key, options) => {
+    host.innerHTML = '';
+    options.forEach(([value, label]) => {
+      const b = el('button', 'wm-btn' + (state.settings[key] === value ? ' on' : ''));
+      b.type = 'button';
+      b.textContent = label;
+      b.dataset.value = value;
+      b.onclick = () => { state.settings[key] = value; save(); renderDashboard(); };
+      host.appendChild(b);
+    });
+  };
+  fill($('#dashRailPos'), 'railPos', [['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']]);
+  fill($('#dashRailSize'), 'railSize', [['sm', 'S'], ['md', 'M'], ['lg', 'L']]);
 }
 
 // Shape of every tile: 2:3 height to width, square, or content-led.
@@ -2693,6 +2733,10 @@ function applySidebar() {
   }
 }
 function wireSidebar() {
+  $('#editToggle').onclick = () => {
+    if (currentPage !== 'dashboard') showPage('dashboard');
+    setDashEditing(!dashEditing);
+  };
   const b = $('#sidebarCollapse');
   if (!b) return;
   b.onclick = () => {
@@ -2954,7 +2998,9 @@ function moveTile(dragId, overId, after) {
 const WEEK_LABEL = { rolling: 'Last 7 days', calendar: 'Sun\u2013Sat week' };
 
 function tileChrome(node, id) {
-  if (node.querySelector('.tile-bar')) return;
+  const old = node.querySelector('.tile-bar');
+  if (!dashEditing) { if (old) old.remove(); return; }
+  if (old) return;
   const bar = el('div', 'tile-bar');
 
   const handle = el('button', 'tile-grip');
@@ -2965,61 +3011,93 @@ function tileChrome(node, id) {
   handle.draggable = true;
   bar.appendChild(handle);
 
+  bar.appendChild(tileMoreButton({
+    id,
+    chart: id.startsWith('chart:')
+      ? (state.settings.dashCharts || []).find((c) => 'chart:' + c.id === id) : null,
+    projectId: id.startsWith('project:') ? id.slice('project:'.length) : null
+  }));
+  node.appendChild(bar);
+}
+
+function tileMoreButton(target) {
   const more = el('button', 'tile-more');
   more.type = 'button';
   more.title = 'Module options';
   more.setAttribute('aria-haspopup', 'menu');
   more.textContent = '\u22ef';
-  bar.appendChild(more);
+  more.onclick = (e) => {
+    e.stopPropagation();
+    const wasOpen = tileMenu && tileMenuAnchor === more;
+    closeTileMenus();
+    if (!wasOpen) openTileMenu(more, target);
+  };
+  return more;
+}
 
-  const menu = el('div', 'tile-menu hidden');
+// One menu at a time, hung off <body> with fixed position: inside a tile it was
+// clipped by the tile's own scrolling.
+let tileMenu = null;
+let tileMenuAnchor = null;
+const CHART_TYPE_LABEL = { line: 'Line', bar: 'Bar', donut: 'Donut', number: 'Number' };
+const CHART_RANGE_LABEL = { '7d': '7d', '30d': '30d', '90d': '90d', '365d': '1y' };
+
+function openTileMenu(anchor, { id, chart, projectId }) {
+  const menu = el('div', 'tile-menu');
   menu.setAttribute('role', 'menu');
   const section = (label) => {
     const h = el('div', 'tile-menu-h');
     h.textContent = label;
     menu.appendChild(h);
   };
-  section('Size');
-  TILE_SIZES.forEach((sz) => {
-    const b = el('button', 'tile-menu-item');
+  const item = (label, on, action) => {
+    const b = el('button', 'tile-menu-item' + (on ? ' on' : ''));
     b.type = 'button';
-    b.textContent = TILE_LABEL[sz];
-    b.onclick = (e) => { e.stopPropagation(); setTileSize(id, sz); closeTileMenus(); };
-    b.dataset.size = sz;
+    b.textContent = label;
+    b.onclick = () => { closeTileMenus(); action(); };
     menu.appendChild(b);
-  });
+  };
+  if (id) {
+    const t = tileLayout().find((x) => x.id === id) || {};
+    section('Size');
+    TILE_SIZES.forEach((sz) => item(TILE_LABEL[sz], sz === t.size, () => setTileSize(id, sz)));
+  }
   // Only the week graphs have a week to choose.
   if (id === 'ratings' || id === 'habits' || id === 'next') {
     section('Week');
-    WEEK_MODES.forEach((mode) => {
-      const b = el('button', 'tile-menu-item');
-      b.type = 'button';
-      b.textContent = WEEK_LABEL[mode];
-      b.onclick = (e) => { e.stopPropagation(); setTileWeek(id, mode); closeTileMenus(); };
-      b.dataset.week = mode;
-      menu.appendChild(b);
-    });
+    WEEK_MODES.forEach((mode) =>
+      item(WEEK_LABEL[mode], mode === tileWeekMode(id), () => setTileWeek(id, mode)));
   }
-  more.onclick = (e) => {
-    e.stopPropagation();
-    const wasOpen = !menu.classList.contains('hidden');
-    closeTileMenus();
-    if (!wasOpen) { markTileMenu(menu, id); menu.classList.remove('hidden'); }
-  };
-  bar.appendChild(menu);
-  node.appendChild(bar);
-}
+  if (chart) {
+    const set = (key, value) => { chart[key] = value; save(); renderDashboard(); };
+    section('Type');
+    CHART_TYPES.forEach((v) => item(CHART_TYPE_LABEL[v], v === chart.type, () => set('type', v)));
+    section('Range');
+    CHART_RANGES.forEach(([v]) => item(CHART_RANGE_LABEL[v], v === chart.range, () => set('range', v)));
+    section('');
+    item('Edit chart\u2026', false, () => openChartModal(chart));
+  }
+  if (projectId) {
+    section('');
+    item('Edit project\u2026', false, () => openProjectModal(projectId));
+  }
+  document.body.appendChild(menu);
+  tileMenu = menu;
+  tileMenuAnchor = anchor;
 
-function markTileMenu(menu, id) {
-  const t = (state.settings.dashLayout || []).find((x) => x.id === id) || {};
-  menu.querySelectorAll('[data-size]').forEach((b) =>
-    b.classList.toggle('on', b.dataset.size === t.size));
-  menu.querySelectorAll('[data-week]').forEach((b) =>
-    b.classList.toggle('on', b.dataset.week === tileWeekMode(id)));
+  // Below the button and right-aligned to it, flipped or clamped to stay in view.
+  const a = anchor.getBoundingClientRect();
+  const w = menu.offsetWidth, h = menu.offsetHeight, pad = 8;
+  let top = a.bottom + 4;
+  if (top + h > window.innerHeight - pad) top = a.top - h - 4;
+  menu.style.top = Math.max(pad, Math.min(top, window.innerHeight - h - pad)) + 'px';
+  menu.style.left = Math.max(pad, Math.min(a.right - w, window.innerWidth - w - pad)) + 'px';
 }
 
 function closeTileMenus() {
-  document.querySelectorAll('.tile-menu').forEach((m) => m.classList.add('hidden'));
+  if (tileMenu) tileMenu.remove();
+  tileMenu = null;
+  tileMenuAnchor = null;
 }
 
 function setTileWeek(id, mode) {
@@ -3036,9 +3114,14 @@ function wireTileMenus() {
   if (menusWired) return;
   menusWired = true;
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.tile-bar')) closeTileMenus();
+    if (tileMenu && !tileMenu.contains(e.target)) closeTileMenus();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTileMenus(); });
+  // Fixed position does not follow the page, so anything that moves it closes it.
+  document.addEventListener('scroll', (e) => {
+    if (tileMenu && e.target !== tileMenu) closeTileMenus();
+  }, true);
+  window.addEventListener('resize', closeTileMenus);
 }
 
 function wireTileDnd() {
@@ -3048,7 +3131,7 @@ function wireTileDnd() {
 
   grid.addEventListener('dragstart', (e) => {
     // Only the grip starts a move, so a drag across a chart does nothing.
-    if (!e.target.closest('.tile-grip')) { e.preventDefault(); return; }
+    if (!dashEditing || !e.target.closest('.tile-grip')) { e.preventDefault(); return; }
     const tile = e.target.closest('[data-mod]');
     if (!tile) return;
     dragId = tile.dataset.mod;

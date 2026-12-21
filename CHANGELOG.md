@@ -12,6 +12,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Project parts no longer carry a status ring or upkeep dot. Complete or reopen
   a part from its edit dialog (Mark done / Reopen); upkeep is set by inbox file.
 - The task dialog scrolls when it is taller than the window.
+- Dashboard edit mode: tiles move, resize and change only after pressing Edit.
+  Its menu now opens unclipped, changes chart type and range, and reaches the
+  stats rail cards.
+- The stats rail can sit top, bottom, left or right, in three sizes.
 
 ### Removed
 

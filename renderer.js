@@ -1419,11 +1419,29 @@ function applyPlatformUI() {
   if (!window.goalAPI) {
     // whole cards where every control is desktop-only, individual controls where
     // the card also holds things the phone can use
-    ['#startupToggle', '#exportGcalBtn',
+    ['#startupToggle', '#exportGcalBtn', '#fullscreenToggle',
       '#widgetToggle', '#objectiveToggle',
       '#objectiveCard', '#widgetCard']
       .forEach((s) => { const e = $(s); if (e) e.classList.add('hidden'); });
   }
+}
+// Borderless fullscreen (desktop). Esc leaves it only when nothing else has a
+// use for Esc, so this listens first, before anything has closed itself.
+function wireFullscreen() {
+  if (!window.goalAPI || !window.goalAPI.toggleFullscreen) return;
+  let full = false;
+  const b = $('#fullscreenToggle');
+  const show = (on) => { full = !!on; b.textContent = full ? '⛶ Exit fullscreen' : '⛶ Fullscreen'; };
+  b.onclick = () => window.goalAPI.toggleFullscreen();
+  window.goalAPI.onFullscreenChanged(show);
+  window.goalAPI.isFullscreen().then(show);
+  const taken = () => dashEditing
+    || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)
+    || document.querySelector('.modal-overlay:not(.hidden), .tile-menu, .od-pop:not(.hidden), #themeGallery:not(.hidden)');
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'F11') { e.preventDefault(); if (!e.repeat) window.goalAPI.toggleFullscreen(); }
+    else if (e.key === 'Escape' && full && !e.defaultPrevented && !taken()) window.goalAPI.toggleFullscreen();
+  }, true);
 }
 function updateWidgetToggle() {
   const b = $('#widgetToggle');
@@ -1471,6 +1489,7 @@ wireChartModal();
 wireInbox();
 wireSidebar();
 applyPlatformUI();
+wireFullscreen();
 showAppVersion();
 render();
 setupSync();

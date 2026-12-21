@@ -1,6 +1,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('goalAPI', {
+  toggleFullscreen: () => ipcRenderer.invoke('window:toggle-fullscreen'),
+  isFullscreen: () => ipcRenderer.invoke('window:is-fullscreen'),
+  onFullscreenChanged: (cb) => ipcRenderer.on('window:fullscreen-changed', (_e, on) => cb(on)),
   openLogsFolder: () => ipcRenderer.invoke('open-logs-folder'),
   writeIcs: (filename, content) => ipcRenderer.invoke('write-ics', { filename, content }),
   getVersion: () => ipcRenderer.invoke('app-version'),

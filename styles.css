@@ -2356,6 +2356,12 @@ body.is-editing .dash-grid > [data-mod] { outline: 1px dashed var(--border-stron
 /* Parts share the tile's height but never shrink below their text. */
 .dash-grid > [data-mod^="project:"] > .pbox-parts { flex: 1 0 auto; grid-auto-rows: minmax(min-content, 1fr); }
 
+/* ---------- project text size and columns ---------- */
+.dash-grid .part-name, .dash-grid .part-due { font-size: var(--part-title, 14px); }
+.dash-grid .part-next { font-size: var(--part-sub, 12.5px); }
+.dash-grid .part-top { min-width: 0; }
+.dash-grid > .has-cols > .pbox-parts { grid-template-columns: repeat(var(--part-cols), minmax(0, 1fr)); }
+
 /* ---------- blank slots ---------- */
 body .dash-grid > .dash-panel.tile-slot {
   background: none; box-shadow: none; border: 1px dashed var(--border-strong);

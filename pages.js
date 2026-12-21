@@ -165,6 +165,7 @@ function renderDashboard() {
 
   renderDayAction();
   renderRailControls();
+  renderPartText();
   renderOverdue();
   renderRatings();
   renderHabits();
@@ -2199,6 +2200,25 @@ function renderRailControls() {
   fill($('#dashRailSize'), 'railSize', [['sm', 'S'], ['md', 'M'], ['lg', 'L']]);
 }
 
+// Part names and the next step under them, sized from the edit toolbar.
+function renderPartText() {
+  const grid = $('#dashGrid');
+  if (!grid) return;
+  grid.style.setProperty('--part-title', PART_TITLE_PX[state.settings.partTitleSize] + 'px');
+  grid.style.setProperty('--part-sub', PART_SUB_PX[state.settings.partSubSize] + 'px');
+  [['#dashPartTitle', 'partTitleSize'], ['#dashPartSub', 'partSubSize']].forEach(([sel, key]) => {
+    const host = $(sel);
+    host.innerHTML = '';
+    PART_SIZES.forEach((v) => {
+      const b = el('button', 'wm-btn' + (state.settings[key] === v ? ' on' : ''));
+      b.type = 'button';
+      b.textContent = v.toUpperCase();
+      b.onclick = () => { state.settings[key] = v; save(); renderDashboard(); };
+      host.appendChild(b);
+    });
+  });
+}
+
 function renderKpis(week, overdue) {
   const host = $('#dashKpis');
   if (!host) return;
@@ -3021,6 +3041,11 @@ function applyDashLayout() {
       node.querySelector('.slot-label').textContent =
         'Blank \u00b7 ' + TILE_LABEL[t.size] + ' \u00d7 ' + (t.rows === 1 ? '1 row' : t.rows + ' rows');
     }
+    if (t.id.startsWith('project:')) {
+      const fixed = typeof t.cols === 'number';
+      node.classList.toggle('has-cols', fixed);
+      if (fixed) node.style.setProperty('--part-cols', t.cols);
+    }
     grid.appendChild(node);          // appending in order is the reorder
   });
   // The add-a-chart tile carries no id, so ordering the real tiles around it
@@ -3112,6 +3137,14 @@ function setTileSize(id, size) {
   const t = tileLayout().find((x) => x.id === id);
   if (!t || !TILE_SIZES.includes(size)) return;
   t.size = size;
+  save();
+  applyDashLayout();
+}
+
+function setTileCols(id, cols) {
+  const t = tileLayout().find((x) => x.id === id);
+  if (!t || !PART_COLS.includes(cols)) return;
+  t.cols = cols;
   save();
   applyDashLayout();
 }
@@ -3253,6 +3286,9 @@ function openTileMenu(anchor, { id, chart, projectId }) {
     item('Edit chart\u2026', false, () => openChartModal(chart));
   }
   if (projectId) {
+    const t = tileLayout().find((x) => x.id === id) || {};
+    section('Columns');
+    PART_COLS.forEach((n) => item(n === 'auto' ? 'Auto' : String(n), n === (t.cols || 'auto'), () => setTileCols(id, n)));
     section('');
     item('Edit project\u2026', false, () => openProjectModal(projectId));
   }

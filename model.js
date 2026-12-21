@@ -237,6 +237,12 @@ const TILE_LABEL = { xs: 'Fifth', sm: 'Quarter', md: 'Third', lg: 'Half', xl: 'F
 const TILE_RATIOS = ['wide', 'square', 'auto'];
 // How many of the dashboard's rows a tile is tall; three fill the window.
 const TILE_ROWS = [1, 2, 3];
+// Text size of a project part's name and of the next step under it, and how
+// many columns a project's parts are laid in ('auto' follows the tile's width).
+const PART_SIZES = ['s', 'm', 'l'];
+const PART_TITLE_PX = { s: 12, m: 14, l: 17 };
+const PART_SUB_PX = { s: 11, m: 12.5, l: 14 };
+const PART_COLS = ['auto', 1, 2, 3, 4];
 const defaultRows = (id) => (id.startsWith('project:') ? 2 : 1);
 // Where the stats rail sits beside the dashboard grid, and how big it is.
 const RAIL_POSITIONS = ['right', 'left', 'top', 'bottom'];
@@ -390,6 +396,8 @@ function defaultState() {
       dashCharts: [],     // saved dashboard charts; see CHART_TYPES
       sidebarCollapsed: false,
       dashLayout: [],     // [{id, size, rows}] — tile order, width and height
+      partTitleSize: 'm', // see PART_SIZES
+      partSubSize: 'm',
       weekMode: 'rolling', // 'rolling' = last 7 days, 'calendar' = Sun–Sat; per tile override in dashLayout
       tileRatio: 'wide',  // see TILE_RATIOS
       railPos: 'right',   // see RAIL_POSITIONS
@@ -548,6 +556,8 @@ function migrate(s) {
   // layout saved by an older or newer build still opens on a sane dashboard
   // rather than a blank one.
   if (!WEEK_MODES.includes(s.settings.weekMode)) s.settings.weekMode = 'rolling';
+  if (!PART_SIZES.includes(s.settings.partTitleSize)) s.settings.partTitleSize = 'm';
+  if (!PART_SIZES.includes(s.settings.partSubSize)) s.settings.partSubSize = 'm';
   if (!TILE_RATIOS.includes(s.settings.tileRatio)) s.settings.tileRatio = 'wide';
   if (!RAIL_POSITIONS.includes(s.settings.railPos)) s.settings.railPos = 'right';
   if (!RAIL_SIZES.includes(s.settings.railSize)) s.settings.railSize = 'md';
@@ -564,6 +574,7 @@ function migrate(s) {
       t.size = DEFAULT_TILE_SIZE[t.id] || (t.id.startsWith('project:') ? PROJECT_TILE_SIZE : 'sm');
     }
     if (!TILE_ROWS.includes(t.rows)) t.rows = defaultRows(t.id);
+    if (t.id.startsWith('project:') && !PART_COLS.includes(t.cols)) t.cols = 'auto';
     // null means "follow the dashboard setting"; only a real mode overrides it.
     if (!WEEK_MODES.includes(t.weekMode)) t.weekMode = null;
     return t;

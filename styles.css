@@ -3,9 +3,9 @@
   --bg: #ffffff;
   --bg-elev: #f7f7f5;
   --bg-sidebar: #fbfbfa;
-  --text: #37352f;
-  --text-soft: #787774;
-  --text-faint: #9b9a97;
+  --text: #272521;
+  --text-soft: #4a4845;
+  --text-faint: #666461;
   /* Alpha, not a fixed hex: the same edge then reads correctly on --bg and on
      --bg-elev instead of being tuned to one of them. Values match what the old
      hexes rendered as over this theme's background. */
@@ -52,9 +52,9 @@ body.dark {
   --bg: #191919;
   --bg-elev: #202020;
   --bg-sidebar: #202020;
-  --text: #e9e9e7;
-  --text-soft: #9b9a97;
-  --text-faint: #6f6f6c;
+  --text: #f2f2f1;
+  --text-soft: #babab9;
+  --text-faint: #959594;
   --border: rgb(255 255 255 / 0.075);
   --border-strong: rgb(255 255 255 / 0.12);
   --hover: #2a2a2a;
@@ -92,9 +92,9 @@ body.pond {
   --bg: #eef5f5;
   --bg-elev: #f8fbfa;
   --bg-sidebar: #e2eeed;
-  --text: #17352f;
-  --text-soft: #3f6159;
-  --text-faint: #6b8a82;
+  --text: #132b27;
+  --text-soft: #3a4f4c;
+  --text-faint: #596c69;
   /* pond is a tinted theme, so its edges carry the ink hue rather than neutral grey */
   --border: rgb(23 53 47 / 0.10);
   --border-strong: rgb(23 53 47 / 0.19);
@@ -182,7 +182,7 @@ body.space {
   --bg-sidebar: #050507;
   --text: #eef0f6;
   --text-soft: #a8adbd;
-  --text-faint: #6e7488;
+  --text-faint: #838487;
   --border: rgb(238 240 246 / 0.11);
   --border-strong: rgb(238 240 246 / 0.18);
   --hover: #14151c;
@@ -1987,8 +1987,8 @@ body.side-collapsed .theme-gallery { left: 64px; }
   border-color: color-mix(in oklab, var(--up) 55%, transparent);
   border-left: 3px solid var(--up);
   background: linear-gradient(158deg,
-    color-mix(in oklab, var(--up) 28%, var(--bg-elev)) 0%,
-    color-mix(in oklab, var(--up) 8%, var(--bg-elev)) 100%);
+    color-mix(in oklab, var(--up) 9%, var(--bg-elev)) 0%,
+    color-mix(in oklab, var(--up) 3%, var(--bg-elev)) 100%);
 }
 /* A finished part wants nothing, whatever it was marked: the colour would be
    shouting about work that no longer exists. */
@@ -2367,8 +2367,8 @@ body[data-theme="ember"] {
   --bg-elev: #221813;
   --bg-sidebar: #221813;
   --text: #fbf1e8;
-  --text-soft: #aca49d;
-  --text-faint: #7a726c;
+  --text-soft: #bab1aa;
+  --text-faint: #988f89;
   --border: rgb(251 241 232 / 0.09);
   --border-strong: rgb(251 241 232 / 0.16);
   --hover: #26201c;
@@ -2397,8 +2397,8 @@ body[data-theme="tide"] {
   --bg-elev: #ffffff;
   --bg-sidebar: #e6eef1;
   --text: #0e1b2b;
-  --text-soft: #515c68;
-  --text-faint: #7e8891;
+  --text-soft: #444f5c;
+  --text-faint: #5e6974;
   --border: rgb(14 27 43 / 0.1);
   --border-strong: rgb(14 27 43 / 0.18);
   --hover: #e0e8eb;
@@ -2426,9 +2426,9 @@ body[data-theme="moss"] {
   --bg: #0f1511;
   --bg-elev: #1a241c;
   --bg-sidebar: #1a241c;
-  --text: #eef4ea;
-  --text-soft: #a2a8a0;
-  --text-faint: #717770;
+  --text: #f0f6ed;
+  --text-soft: #b8beb6;
+  --text-faint: #949a93;
   --border: rgb(238 244 234 / 0.09);
   --border-strong: rgb(238 244 234 / 0.16);
   --hover: #212722;
@@ -2457,8 +2457,8 @@ body[data-theme="clay"] {
   --bg-elev: #fffcf7;
   --bg-sidebar: #f1ebe1;
   --text: #1e1b16;
-  --text-soft: #5f5b55;
-  --text-faint: #8b867f;
+  --text-soft: #504c46;
+  --text-faint: #6c6861;
   --border: rgb(30 27 22 / 0.1);
   --border-strong: rgb(30 27 22 / 0.18);
   --hover: #ebe4da;
@@ -2486,9 +2486,9 @@ body[data-theme="dusk"] {
   --bg: #15112a;
   --bg-elev: #221a3f;
   --bg-sidebar: #221a3f;
-  --text: #f3effe;
-  --text-soft: #a8a4b6;
-  --text-faint: #777387;
+  --text: #f3f0fe;
+  --text-soft: #bebacb;
+  --text-faint: #9895a7;
   --border: rgb(243 239 254 / 0.09);
   --border-strong: rgb(243 239 254 / 0.16);
   --hover: #27233b;
@@ -2517,8 +2517,8 @@ body[data-theme="fern"] {
   --bg-elev: #fcfefb;
   --bg-sidebar: #e6f1e9;
   --text: #0e1f17;
-  --text-soft: #516058;
-  --text-faint: #7e8b83;
+  --text-soft: #3f4f47;
+  --text-faint: #5c6b63;
   --border: rgb(14 31 23 / 0.1);
   --border-strong: rgb(14 31 23 / 0.18);
   --hover: #e0eae2;
@@ -2547,8 +2547,8 @@ body[data-theme="cherry"] {
   --bg-elev: #27141a;
   --bg-sidebar: #27141a;
   --text: #fff0f3;
-  --text-soft: #b0a2a5;
-  --text-faint: #7d7073;
+  --text-soft: #beb0b3;
+  --text-faint: #998b8f;
   --border: rgb(255 240 243 / 0.09);
   --border-strong: rgb(255 240 243 / 0.16);
   --hover: #2a1d21;
@@ -2577,8 +2577,8 @@ body[data-theme="saffron"] {
   --bg-elev: #fefdf8;
   --bg-sidebar: #f8f1df;
   --text: #231b0e;
-  --text-soft: #655d4f;
-  --text-faint: #918a7a;
+  --text-soft: #534c3d;
+  --text-faint: #706859;
   --border: rgb(35 27 14 / 0.1);
   --border-strong: rgb(35 27 14 / 0.18);
   --hover: #f2ebd8;
@@ -2607,8 +2607,8 @@ body[data-theme="abyss"] {
   --bg-elev: #0d1d2c;
   --bg-sidebar: #0d1d2c;
   --text: #e8f7fc;
-  --text-soft: #9ca9b0;
-  --text-faint: #6a767e;
+  --text-soft: #a9b7bd;
+  --text-faint: #87949b;
   --border: rgb(232 247 252 / 0.09);
   --border-strong: rgb(232 247 252 / 0.16);
   --hover: #19232d;
@@ -2637,8 +2637,8 @@ body[data-theme="bloom"] {
   --bg-elev: #ffffff;
   --bg-sidebar: #f9eaf0;
   --text: #2b0f1e;
-  --text-soft: #6b535f;
-  --text-faint: #95808a;
+  --text-soft: #5e4552;
+  --text-faint: #79636e;
   --border: rgb(43 15 30 / 0.1);
   --border-strong: rgb(43 15 30 / 0.18);
   --hover: #f2e3e9;

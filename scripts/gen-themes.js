@@ -23,16 +23,52 @@ const a = (h, o) => { const [r, g, b] = rgb(h); return `rgba(${r}, ${g}, ${b}, $
 const reach = (c, to, bg, min) => { let t = 0, o = c; while (cr(o, bg) < min && t < 1) { t += .05; o = mix(c, to, t); } return o; };
 const best = (bg, ...opts) => opts.sort((x, y) => cr(y, bg) - cr(x, bg))[0];
 
+/* Text is held to 12:1, soft text to 7:1 and faint text to 4.5:1 on every
+   surface it sits on: the page, the tile gradient and an upkeep-washed part
+   box. Those surfaces are color-mix()es in oklab, so they are rebuilt here. */
+const linear = (v) => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+const gamma = (v) => 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055);
+const toLab = (h) => {
+  const [r, g, b] = rgb(h).map(linear);
+  const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b);
+  const m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b);
+  const s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+  return [.2104542553 * l + .793617785 * m - .0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + .4505937099 * s,
+    .0259040371 * l + .7827717662 * m - .808675766 * s];
+};
+const fromLab = ([L, A, B]) => {
+  const l = (L + .3963377774 * A + .2158037573 * B) ** 3;
+  const m = (L - .1055613458 * A - .0638541728 * B) ** 3;
+  const s = (L - .0894841775 * A - 1.291485548 * B) ** 3;
+  return hex([4.0767416621 * l - 3.3077115913 * m + .2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s,
+    -.0041960863 * l - .7034186147 * m + 1.707614701 * s].map((v) => gamma(Math.max(0, Math.min(1, v)))));
+};
+const okmix = (a, b, p) => { const x = toLab(a), y = toLab(b); return fromLab(x.map((v, i) => v * p + y[i] * (1 - p))); };
+// --ok-text, --warn-text and --danger-text come from the family blocks in styles.css
+const UP = { light: ['#0b7a44', '#8a5300', '#b02a1e'], dark: ['#4ade80', '#f5bb42', '#ff9c92'] };
+const worst = (c, list) => Math.min(...list.map((s) => cr(c, s)));
+function textTokens(dark, bg, sf, tx) {
+  const tile = (t) => [bg, okmix(t, sf, .07), okmix(t, sf, .02)];
+  let text = tx;
+  for (let k = .02; k <= 1 && worst(text, tile(text)) < 12.4; k += .02) text = mix(tx, dark ? '#ffffff' : '#000000', k);
+  const all = [...tile(text), ...UP[dark ? 'dark' : 'light'].flatMap((u) => [okmix(u, sf, .09), okmix(u, sf, .03)])];
+  // the most muted step from the text colour that still clears the floor
+  const muted = (min) => { let out = text; for (let k = .01; k <= 1; k += .01) { const c = mix(text, bg, k); if (worst(c, all) < min) break; out = c; } return out; };
+  return { text, soft: muted(7.1), faint: muted(4.6) };
+}
+
 function tokens(p) {
   const [id, , dark, bg, sf, pr, ac, tx] = p;
   const lo = (s) => s.toLowerCase();
   const T = { bg: lo(bg), sf: lo(sf), pr: lo(pr), ac: lo(ac), tx: lo(tx) };
-  const soft = mix(T.tx, T.bg, dark ? .34 : .30), faint = mix(T.tx, T.bg, dark ? .56 : .50);
+  const { text, soft, faint } = textTokens(dark, T.bg, T.sf, T.tx);
   const accText = reach(T.pr, T.tx, T.bg, 4.5);
   const solid = dark ? T.pr : reach(T.pr, T.tx, T.sf, 3.2);
   const chipBg = mix(T.bg, T.tx, dark ? .14 : .08);
   return {
-    id, dark, T, soft, faint, accText, solid,
+    id, dark, T, text, soft, faint, accText, solid,
     solidText: best(solid, T.bg, T.tx, '#ffffff', '#000000'),
     chipBg, chipText: reach(mix(T.tx, T.bg, .2), T.tx, chipBg, 4.5),
     hover: mix(T.bg, T.tx, dark ? .08 : .06),
@@ -47,7 +83,7 @@ function mainBlock(k) {
   --bg: ${T.bg};
   --bg-elev: ${T.sf};
   --bg-sidebar: ${k.dark ? T.sf : mix(T.bg, T.tx, .03)};
-  --text: ${T.tx};
+  --text: ${k.text};
   --text-soft: ${k.soft};
   --text-faint: ${k.faint};
   --border: rgb(${r} ${g} ${b} / ${k.dark ? .09 : .10});
@@ -79,7 +115,7 @@ function widgetBlock(k) {
   const [r, g, b] = rgb(T.tx);
   return `body[data-theme="${k.id}"] {
   --bg: ${T.sf};
-  --text: ${T.tx};
+  --text: ${k.text};
   --text-soft: ${k.soft};
   --text-faint: ${k.faint};
   --border: rgb(${r} ${g} ${b} / ${k.dark ? .12 : .10});

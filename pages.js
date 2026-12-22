@@ -993,7 +993,7 @@ function isStaleSchema(remote) {
 function applyRemote(remote) {
   window.__goalApplyingRemote = true;
   try {
-    state = migrate(Object.assign(defaultState(), remote));
+    adoptRemote(remote);
     quiet();
     refreshFullUI();
     scheduleProjectsWrite();
@@ -1069,7 +1069,7 @@ async function firstPull() {
   }
   if (remote && Object.keys(remote).length) {
     window.__goalApplyingRemote = true;
-    try { state = migrate(Object.assign(defaultState(), remote)); refreshFullUI(); }
+    try { adoptRemote(remote); refreshFullUI(); }
     finally { window.__goalApplyingRemote = false; }
   } else {
     refreshFullUI();

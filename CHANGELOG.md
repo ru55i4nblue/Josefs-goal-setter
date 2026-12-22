@@ -20,6 +20,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - New Bitmap theme: pure blue, black and white, with dot fills for status, drawn project headers, a wall of letters for ratings and squares for anchors. Display has Ground (white or blue) and Status colours (ink or colour) while it is on.
 - New Desk theme: wooden drawers for projects, index cards, beads for steps, a tear-off calendar, pencils for ratings and stamped rings for anchors. Display has Ground (day or night) while it is on.
 - The theme picker and the Settings list are sorted into Light, Dark and Special, and the active theme is marked in the picker from startup.
+- The app now keeps a dated history of what happens to projects and their parts (ids and dates only, nothing you wrote). Nothing on screen changes yet.
 
 ## [2.19.0] — 2026-12-22
 

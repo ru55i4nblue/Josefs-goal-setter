@@ -418,6 +418,8 @@ function defaultState() {
     },
     taskmasterView: 'categories',   // 'categories' (per-category boxes) | 'grouped' (one due-today box)
     lastDay: todayKey(),
+    history: [],                // what happened to projects and parts; see historyPicture()
+    historySince: todayKey(),   // the day the log was first switched on
     lastWeek: weekKey(),
     loggedDays: [],
     logTime: '22:00',
@@ -425,6 +427,177 @@ function defaultState() {
     objectiveOpen: false,      // the Current objective widget toggles independently
     theme: 'light'
   };
+}
+
+/* ---------- the history log ----------
+   A dated list of what happened to projects and their parts, added to by save()
+   comparing the state with how it last saw it. Ids only: never a name or any
+   text the owner wrote. A record is
+     { id, d: local date, t: clock time, k: kind, p: project id, c: part id,
+       s: step id, from, to }
+   with the last five only where they mean something. It is only added to; the
+   part itself is always the truth about what is done. */
+const HISTORY_MAX = 4000;
+const HISTORY_KEEP_DAYS = 730;
+// kind -> what it undoes against, and for the on/off kinds which way it goes
+const HISTORY_FAMILY = {
+  tick: ['tick', 1], untick: ['tick', 0], 'step-add': ['step', 1], 'step-remove': ['step', 0],
+  complete: ['done', 1], reopen: ['done', 0], add: ['part', 1], remove: ['part', 0],
+  start: ['started'], unstart: ['started'], startBy: ['startBy'], deliverBy: ['deliverBy'], length: ['length'],
+  edit: ['edit'],
+  'p-startBy': ['startBy'], 'p-deliverBy': ['deliverBy'], 'p-add': ['project', 1], 'p-remove': ['project', 0],
+  'p-archive': ['filed', 1], 'p-restore': ['filed', 0]
+};
+
+// what the log compares: every project and part, as last seen
+function historyPicture(s) {
+  const projects = new Map((s.projects || []).map((p) => [p.id, { startBy: p.startBy || null, deliverBy: p.deliverBy || null }]));
+  const parts = new Map();
+  (s.tasks || []).forEach((t) => {
+    if (!t.parentId || !projects.has(t.parentId)) return;
+    const steps = Array.isArray(t.steps) ? t.steps : [];
+    const byId = steps.slice().sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    parts.set(t.id, {
+      project: t.parentId, startBy: t.startBy || null, deliverBy: t.deliverBy || null,
+      startedOn: t.startedOn || null, done: !!t.done, length: t.estDays || 7,
+      steps: new Map(steps.map((x) => [x.id, !!x.done])),
+      text: JSON.stringify([t.title, t.note || '', t.weight, t.upkeep || 'idle', byId.map((x) => [x.id, x.title])])
+    });
+  });
+  return { projects, parts, archived: new Set((s.projectArchive || []).map((e) => e.id)) };
+}
+
+function historyDiff(before, after) {
+  const out = [];
+  // a project coming or going takes its parts with it: that is one event
+  after.projects.forEach((now, id) => {
+    const was = before.projects.get(id);
+    if (!was) { out.push({ k: before.archived.has(id) ? 'p-restore' : 'p-add', p: id }); return; }
+    ['startBy', 'deliverBy'].forEach((key) => {
+      if (was[key] !== now[key]) out.push({ k: 'p-' + key, p: id, from: was[key], to: now[key] });
+    });
+  });
+  before.projects.forEach((was, id) => {
+    if (!after.projects.has(id)) out.push({ k: after.archived.has(id) ? 'p-archive' : 'p-remove', p: id });
+  });
+  const stayed = (id) => before.projects.has(id) && after.projects.has(id);
+  after.parts.forEach((now, id) => {
+    if (!stayed(now.project)) return;
+    const was = before.parts.get(id);
+    const at = { p: now.project, c: id };
+    if (!was) { out.push({ k: 'add', ...at }); return; }
+    now.steps.forEach((done, step) => {
+      if (!was.steps.has(step)) out.push({ k: 'step-add', ...at, s: step });
+      else if (was.steps.get(step) !== done) out.push({ k: done ? 'tick' : 'untick', ...at, s: step });
+    });
+    was.steps.forEach((done, step) => { if (!now.steps.has(step)) out.push({ k: 'step-remove', ...at, s: step }); });
+    if (was.startedOn !== now.startedOn) out.push({ k: now.startedOn ? 'start' : 'unstart', ...at, from: was.startedOn, to: now.startedOn });
+    if (was.done !== now.done) out.push({ k: now.done ? 'complete' : 'reopen', ...at });
+    ['startBy', 'deliverBy', 'length'].forEach((key) => {
+      if (was[key] !== now[key]) out.push({ k: key, ...at, from: was[key], to: now[key] });
+    });
+    // wording that changed only because a step came or went is not also an edit
+    const sameSteps = was.steps.size === now.steps.size && [...now.steps.keys()].every((x) => was.steps.has(x));
+    const plain = (text) => JSON.stringify(JSON.parse(text).slice(0, sameSteps ? 5 : 4));
+    if (was.text !== now.text && plain(was.text) !== plain(now.text)) out.push({ k: 'edit', ...at });
+  });
+  before.parts.forEach((was, id) => {
+    if (!after.parts.has(id) && stayed(was.project)) out.push({ k: 'remove', p: was.project, c: id });
+  });
+  return out;
+}
+
+// add events to the state, stamped; an edit counts once per part per day
+function recordHistory(s, events, day = todayKey(), time = nowTime()) {
+  events.forEach((e) => {
+    if (e.k === 'edit' && s.history.some((x) => x.k === 'edit' && x.c === e.c && x.d === day)) return;
+    s.history.push({ id: uid(), d: day, t: time, ...e });
+  });
+}
+
+const sortHistory = (list) => list.sort((a, b) => (a.d + (a.t || '')).localeCompare(b.d + (b.t || '')));
+
+// a copy adopted from another device keeps what this one had recorded
+function adoptHistory(next, local) {
+  const seen = new Set(next.history.map((e) => e.id));
+  next.history = sortHistory(next.history.concat((local.history || []).filter((e) => !seen.has(e.id)))).slice(-HISTORY_MAX);
+  if (local.historySince && local.historySince < next.historySince) next.historySince = local.historySince;
+}
+
+/* ---- reading it ----
+   Worked out once for each change to the list, not once for each card. */
+let historyRead = { list: null, length: 0 };
+function historyIndex() {
+  const list = state.history || [];
+  if (historyRead.list === list && historyRead.length === list.length) return historyRead;
+  const groups = new Map();           // part, day and what is being changed
+  const ticks = new Map(), completes = new Map();
+  list.forEach((e) => {
+    if (!e.c || !HISTORY_FAMILY[e.k]) return;
+    const key = e.c + '|' + e.d + '|' + HISTORY_FAMILY[e.k][0] + '|' + (e.s || '');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(e);
+    const into = e.k === 'tick' ? [ticks, e.c + '|' + e.s] : e.k === 'complete' ? [completes, e.c] : null;
+    if (into) {
+      if (!into[0].has(into[1])) into[0].set(into[1], []);
+      into[0].get(into[1]).push(e.d);
+    }
+  });
+  const touched = new Map();          // part -> the days something stuck
+  groups.forEach((events) => {
+    const first = events[0], last = events[events.length - 1];
+    const way = HISTORY_FAMILY[first.k][1];
+    // back where it began by the end of the day: ticked then unticked, moved and moved back
+    const nothing = first.k === 'edit' ? false
+      : way !== undefined ? HISTORY_FAMILY[first.k][1] !== HISTORY_FAMILY[last.k][1]
+        : first.from === last.to;
+    if (nothing) return;
+    if (!touched.has(first.c)) touched.set(first.c, []);
+    touched.get(first.c).push(first.d);
+  });
+  [touched, ticks, completes].forEach((map) => map.forEach((days) => days.sort()));
+  historyRead = { list, length: list.length, touched, ticks, completes };
+  return historyRead;
+}
+const latestBy = (days, today) => {
+  for (let i = (days || []).length - 1; i >= 0; i--) if (days[i] <= today) return days[i];
+  return null;
+};
+
+// null means "not known", never "never touched"
+function lastTouched(partId, today = todayKey()) {
+  const logged = latestBy(historyIndex().touched.get(partId), today);
+  if (logged) return logged;
+  const part = (state.tasks || []).find((t) => t.id === partId);
+  if (!part) return null;
+  return [part.completedOn, part.startedOn].filter((d) => d && d <= today).sort().pop() || null;
+}
+
+// when the step was last ticked, if it is ticked now
+function stepDoneOn(partId, stepId, today = todayKey()) {
+  const all = (state.tasks || []).concat(...(state.projectArchive || []).map((e) => e.tasks || []));
+  const part = all.find((t) => t.id === partId);
+  const step = part && stepsOf(part).find((x) => x.id === stepId);
+  return step && step.done ? latestBy(historyIndex().ticks.get(partId + '|' + stepId), today) : null;
+}
+
+// the steps and parts finished between two days and still finished, archived projects too
+function finishedBetween(from, to) {
+  const { ticks, completes } = historyIndex();
+  const out = [];
+  const add = (days, what) => {
+    const d = latestBy(days, to);
+    // ticked again after the range: it was finished then, not in it
+    if (d && d >= from && days[days.length - 1] === d) out.push({ ...what, date: d });
+  };
+  const live = (state.projects || []).map((p) => [p.id, (state.tasks || []).filter((t) => t.parentId === p.id)]);
+  live.concat((state.projectArchive || []).map((e) => [e.id, e.tasks || []])).forEach(([project, parts]) => {
+    parts.forEach((t) => {
+      stepsOf(t).forEach((x) => { if (x.done) add(ticks.get(t.id + '|' + x.id), { project, part: t.id, step: x.id }); });
+      if (t.done) add(completes.get(t.id), { project, part: t.id, step: null });
+    });
+  });
+  return out;
 }
 
 /* ---------- migration from the v1 shape ---------- */
@@ -766,6 +939,17 @@ function migrate(s) {
     if (typeof t.order !== 'number') t.order = i;
   });
   s.archive.forEach((t) => { t.weight = Math.max(1, Math.min(5, Number(t.weight) || 1)); });
+  // ---- the history log ----
+  const oldest = addDays(todayKey(), -HISTORY_KEEP_DAYS);
+  const seenEvent = new Set();
+  s.history = sortHistory((Array.isArray(s.history) ? s.history : []).filter((e) => {
+    if (!isRecord(e) || typeof e.id !== 'string' || !e.id || seenEvent.has(e.id)) return false;
+    if (!cleanDay(e.d) || e.d < oldest || !Object.prototype.hasOwnProperty.call(HISTORY_FAMILY, e.k)) return false;
+    seenEvent.add(e.id);
+    return true;
+  })).slice(-HISTORY_MAX);
+  if (!cleanDay(s.historySince)) s.historySince = todayKey();
+
   s.version = 4;
   return s;
 }

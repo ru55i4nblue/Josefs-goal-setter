@@ -13,6 +13,8 @@ function weightCap() {
 /* ---------- state ---------- */
 let state = load();
 let lastLocalEditAt = 0;
+// the projects and parts as the history log last saw them: starting logs nothing
+let historySeen = historyPicture(state);
 
 // Set when load() couldn't understand the saved data. While it's true we refuse
 // to persist anything, because the in-memory state is a blank default and saving
@@ -49,8 +51,30 @@ function save() {
     return;
   }
   if (!window.__goalApplyingRemote) lastLocalEditAt = Date.now();
+  logHistory();
   GoalStore.write(state);
   scheduleProjectsWrite();
+}
+
+// Every edit goes through save(), so the log is made by comparing, not by each
+// action reporting itself. It must never stop a save.
+function logHistory() {
+  try {
+    const now = historyPicture(state);
+    recordHistory(state, historyDiff(historySeen, now));
+    historySeen = now;
+  } catch (e) {
+    console.error('Goal Setter: history not recorded', e);
+    try { historySeen = historyPicture(state); } catch (again) { console.error(again); }
+  }
+}
+
+// A copy from another device is not this one's doing: keep both logs, log nothing.
+function adoptRemote(remote) {
+  const local = state;
+  state = migrate(Object.assign(defaultState(), remote));
+  try { adoptHistory(state, local); historySeen = historyPicture(state); }
+  catch (e) { console.error('Goal Setter: history not merged', e); }
 }
 
 /* ============================================================

@@ -1358,6 +1358,7 @@ let projectEditId = null;
 
 function openProjectModal(id) {
   projectEditId = id || null;
+  pendingSlot = null;      // a dialog that was escaped leaves no blank waiting
   const p = id ? getProject(id) : null;
   $('#projectModalTitle').textContent = p ? 'Edit project' : 'New project';
   $('#projectSave').textContent = p ? 'Save changes' : 'Add project';
@@ -1372,7 +1373,7 @@ function openProjectModal(id) {
   $('#projectModal').classList.remove('hidden');
   setTimeout(() => $('#projectName').focus(), 30);
 }
-function closeProjectModal() { $('#projectModal').classList.add('hidden'); }
+function closeProjectModal() { $('#projectModal').classList.add('hidden'); pendingSlot = null; }
 function syncProjectModal() {
   $('#projectClearDate').classList.toggle('hidden', !$('#projectDate').value);
   $('#projectClearStart').classList.toggle('hidden', !$('#projectStart').value);
@@ -1391,12 +1392,14 @@ function saveProjectModal() {
     : partDatesProblem(null, payload.startBy, payload.deliverBy);
   if (problem) { $('#projectDateError').textContent = problem; return; }
   if (projectEditId) updateProject(projectEditId, payload);
-  else {
-    const p = addProject(payload);
-    if (p) expandedProjectId = p.id;
-  }
+  const slot = pendingSlot;
+  const made = projectEditId ? null : addProject(payload);
+  if (made) expandedProjectId = made.id;
   closeProjectModal();
-  if (currentPage === 'bigpicture') renderBigPicture();
+  if (currentPage === 'bigpicture') { renderBigPicture(); return; }
+  if (!made) return;
+  if (slot) fillSlot(slot, 'project:' + made.id);
+  goProject(made.id);                       // so parts can be added straight away
 }
 
 function escapeHtml(s) {

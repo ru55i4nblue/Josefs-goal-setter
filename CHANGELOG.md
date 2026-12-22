@@ -46,6 +46,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Project cards can be shown as Details, Days left or Blank; switch them in edit mode.
 - New Workflow tab: every current project's parts on a To do / In progress / Done board; drag or Alt+arrows to move them.
 - Project cards can be shown most urgent first (Card order: Manual / Colour), and the Workflow board has a Sort switch: Colour, Date or Project.
+- New project button on the dashboard and Workflow, and in a blank module's menu; a new project opens straight on its screen.
 
 ## [2.18.0] — 2026-12-21
 

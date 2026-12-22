@@ -1227,6 +1227,7 @@ function wire() {
 
   /* ---- big picture ---- */
   $('#bpNewBtn').onclick = () => openProjectModal(null);
+  $('#dashNewProject').onclick = () => openProjectModal(null);
   $('#projectCancel').onclick = closeProjectModal;
   $('#projectSave').onclick = saveProjectModal;
   $('#projectDate').addEventListener('input', syncProjectModal);
@@ -3502,7 +3503,7 @@ function applyDashLayout() {
    drawn only while editing, and can be filled with any module. */
 const isSlot = (id) => id.startsWith('slot:');
 const newSlot = (size, rows) => ({ id: 'slot:' + uid(), size, rows, weekMode: null });
-// the slot a chart being created is meant for
+// the slot a chart or project being created is meant for
 let pendingSlot = null;
 
 function renderSlots() {
@@ -3710,6 +3711,7 @@ function openTileMenu(anchor, { id, chart, projectId }) {
     if (activeMetrics().length) {
       item('New chart here\u2026', false, () => { openChartModal(); pendingSlot = id; });
     }
+    item('New project\u2026', false, () => { openProjectModal(null); pendingSlot = id; });
     item('Remove blank', false, () => removeSlot(id));
   }
   // Only the week graphs have a week to choose.
@@ -4457,6 +4459,11 @@ function renderWorkflow() {
   filter.value = chosen;
   filter.onchange = () => { state.settings.workflowProject = filter.value; save(); renderWorkflow(); };
   bar.appendChild(filter);
+  const add = bar.appendChild(el('button', 'due-toggle'));
+  add.type = 'button';
+  add.dataset.key = 'newproject';
+  add.textContent = '\uff0b New project';
+  add.onclick = () => openProjectModal(null);
   bar.appendChild(el('span', 'dash-editlabel')).textContent = 'Sort';
   bar.appendChild(sortSwitch(BOARD_SORTS, 'workflowSort', renderWorkflow));
   host.appendChild(bar);

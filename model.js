@@ -403,6 +403,7 @@ function defaultState() {
       weekMode: 'rolling', // 'rolling' = last 7 days, 'calendar' = Sun–Sat; per tile override in dashLayout
       tileRatio: 'wide',  // see TILE_RATIOS
       railPos: 'right',   // see RAIL_POSITIONS
+      cardView: 'details', // see CARD_VIEWS
       railSize: 'md'      // see RAIL_SIZES
     },
     taskmasterView: 'categories',   // 'categories' (per-category boxes) | 'grouped' (one due-today box)
@@ -566,6 +567,7 @@ function migrate(s) {
   if (!PART_SIZES.includes(s.settings.partSubSize)) s.settings.partSubSize = 'm';
   if (!TILE_RATIOS.includes(s.settings.tileRatio)) s.settings.tileRatio = 'wide';
   if (!RAIL_POSITIONS.includes(s.settings.railPos)) s.settings.railPos = 'right';
+  if (!CARD_VIEWS.some(([v]) => v === s.settings.cardView)) s.settings.cardView = 'details';
   if (!RAIL_SIZES.includes(s.settings.railSize)) s.settings.railSize = 'md';
   if (!Array.isArray(s.settings.dashLayout)) s.settings.dashLayout = [];
   const seenTile = new Set();
@@ -927,6 +929,9 @@ function projectDatesProblem(projectId, startBy, deliverBy) {
     && partDatesProblem({ startBy, deliverBy }, t.startBy, t.deliverBy));
   return clash ? `${DATE_ORDER} for the part "${clash.title}"` : null;
 }
+
+// how a part's box looks on the dashboard
+const CARD_VIEWS = [['details', 'Details'], ['days', 'Days left'], ['blank', 'Blank']];
 
 /* ---- what colour a part is ----
    Green, yellow and red are the run-up to the start date; blue, orange and black

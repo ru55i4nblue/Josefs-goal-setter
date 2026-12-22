@@ -2227,7 +2227,90 @@ function renderPartText() {
       host.appendChild(b);
     });
   });
+  const views = $('#dashCardView');
+  views.innerHTML = '';
+  CARD_VIEWS.forEach(([v, label]) => {
+    const b = el('button', 'wm-btn' + (state.settings.cardView === v ? ' on' : ''));
+    b.type = 'button';
+    b.textContent = label;
+    b.onclick = () => { state.settings.cardView = v; save(); renderDashboard(); };
+    views.appendChild(b);
+  });
 }
+
+/* ---- the Days left and Blank views ----
+   The details stay in place underneath, invisible, so a box is the same size in
+   every view and showing them moves nothing. */
+let revealedPart = null;                       // tapped open on a touch screen
+const BLANK_MARK = { yellow: '?', red: '!', orange: '!', black: '!!!' };
+
+function daysToEnd(part) {
+  const end = endOf(part);
+  if (part.done) return { big: '\u2713', small: 'done' };
+  if (!end) return { big: '\u2013', small: 'no end date' };
+  const n = daysBetween(todayKey(), end);
+  if (n === 0) return { big: '0', small: 'due today' };
+  const days = Math.abs(n) === 1 ? 'day' : 'days';
+  return { big: String(Math.abs(n)), small: n > 0 ? days + ' left' : days + ' late' };
+}
+
+function faceFor(part, view) {
+  const face = el('div', 'part-face');
+  face.setAttribute('aria-hidden', 'true');
+  if (view === 'days') {
+    const d = daysToEnd(part);
+    face.appendChild(el('b', 'face-big')).textContent = d.big;
+    face.appendChild(el('span', 'face-small')).textContent = d.small;
+    face.appendChild(el('span', 'face-name')).textContent = part.title;
+    return face;
+  }
+  const state_ = cardState(part);
+  // without dates the manual colour stands in: due asks, today insists
+  const mark = state_ === null ? { due: '?', today: '!' }[upkeepOf(part)] : BLANK_MARK[state_];
+  if (mark) face.appendChild(el('b', 'face-mark')).textContent = mark;
+  return face;
+}
+
+function faceLabel(part) {
+  const state_ = cardState(part), d = daysToEnd(part);
+  const what = state_ || UPKEEP_LABEL[upkeepOf(part)];
+  const when = part.done || !endOf(part) ? d.small : d.small === 'due today' ? d.small : d.big + ' ' + d.small;
+  return [part.title, what, when].filter((x, i, a) => a.indexOf(x) === i).join(', ');
+}
+
+// Puts the view on a finished box. `act` is what a click would otherwise do.
+function showAs(box, part, view) {
+  box.classList.add('view-' + view);
+  box.appendChild(faceFor(part, view));
+  box.tabIndex = 0;
+  box.setAttribute('role', 'button');
+  box.setAttribute('aria-label', faceLabel(part));
+  if (revealedPart === part.id) box.classList.add('revealed');
+  const act = box.onclick;
+  box.onclick = (e) => {
+    // no hover on a touch screen: the first tap shows, the second acts
+    if (e.pointerType === 'touch' && revealedPart !== part.id) {
+      document.querySelectorAll('.part.revealed').forEach((n) => n.classList.remove('revealed'));
+      revealedPart = part.id;
+      box.classList.add('revealed');
+      return;
+    }
+    if (act) act(e);
+  };
+  box.onkeydown = (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (!act) return;
+    act(e);
+    const again = $('#dashGrid').querySelector(`.part[data-part="${CSS.escape(part.id)}"]`);
+    if (again) again.focus();
+  };
+}
+document.addEventListener('pointerdown', (e) => {
+  if (!revealedPart || (e.target.closest && e.target.closest(`.part[data-part="${CSS.escape(revealedPart)}"]`))) return;
+  revealedPart = null;
+  document.querySelectorAll('.part.revealed').forEach((n) => n.classList.remove('revealed'));
+}, true);
 
 /* ===================== metric inbox ===================== */
 // Readings handed over by another tool (in practice Claude) as JSON dropped in
@@ -3184,10 +3267,13 @@ function partBox(part, { screen = false } = {}) {
       if (canStart) startCard(part.id); else tickStep(part.id, nextStep.id);
     };
   }
+  const view = screen || dashEditing ? 'details' : state.settings.cardView;
   if (screen) top.appendChild(partName(part));
   else {
-    const nm = el(canTick ? 'button' : 'div', 'part-name');
-    if (canTick) nm.type = 'button';
+    // in the other views the whole box is the button
+    const button = canTick && view === 'details';
+    const nm = el(button ? 'button' : 'div', 'part-name');
+    if (button) nm.type = 'button';
     nm.textContent = part.title;
     top.appendChild(nm);
   }
@@ -3209,6 +3295,7 @@ function partBox(part, { screen = false } = {}) {
     box.appendChild(prog);
   }
   if (screen) return box;
+  if (view !== 'details') showAs(box, part, view);
   box.appendChild(partDue(part));
   box.dataset.part = part.id;
   box.dataset.project = part.parentId;

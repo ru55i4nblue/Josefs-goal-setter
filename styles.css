@@ -2394,6 +2394,25 @@ body.is-editing .dash-grid > [data-mod] { outline: 1px dashed var(--border-stron
 .dash-grid .part-top { min-width: 0; }
 .dash-grid > .has-cols > .pbox-parts { grid-template-columns: repeat(var(--part-cols), minmax(0, 1fr)); }
 
+/* ---------- other card views ---------- */
+.part.view-days > :not(.part-face, .part-due), .part.view-blank > :not(.part-face, .part-due) { opacity: 0; }
+.part-face {
+  position: absolute; inset: 0; container-type: size; pointer-events: none; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
+}
+.face-big { font-size: min(44cqh, 34cqw, 64px); font-variant-numeric: tabular-nums; color: var(--text); }
+.face-small { font-size: min(18cqh, 11px); color: var(--text-soft); white-space: nowrap; }
+.face-name { font-size: min(24cqh, var(--part-title, 14px)); font-weight: 600; color: var(--text);
+  max-width: 100%; padding: 0 4px; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.face-mark { font-size: min(70cqh, 40cqw, 80px); font-weight: 800; color: var(--up, var(--text)); }
+.part.st-orange .face-mark, .part.st-black .face-mark { color: var(--text); }
+/* hovered, focused from the keyboard, or tapped open: the details, in place */
+.part[class*="view-"]:is(:hover, :focus-visible, .revealed) > .part-face { visibility: hidden; }
+.dash-grid .part[class*="view-"]:is(:hover, :focus-visible, .revealed) > :not(.part-face, .part-due) { opacity: 1; }
+body.show-due .dash-grid .part > :not(.part-due) { opacity: .35 !important; }
+body.show-due .part-face { visibility: visible !important; }
+body.show-due .dash-grid .part[class*="view-"] > :not(.part-face, .part-due) { opacity: 0 !important; }
+
 /* ---------- rearranging parts ---------- */
 .part.can-tick, .part.can-tick .part-name { cursor: pointer; }
 .part:not(.can-tick) .part-name { cursor: default; }

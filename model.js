@@ -262,9 +262,9 @@ const RAIL_SIZES = ['sm', 'md', 'lg'];
 const WEEK_MODES = ['rolling', 'calendar'];
 // 'standing' and 'now' are gone; each project is its own tile, keyed
 // 'project:<id>', alongside 'chart:<id>'.
-const BUILTIN_TILES = ['ratings', 'habits', 'calendar', 'needs'];
+const BUILTIN_TILES = ['ratings', 'habits', 'calendar', 'needs', 'caution'];
 // Graphs get a quarter, projects a third, everything else a fifth.
-const DEFAULT_TILE_SIZE = { ratings: 'sm', habits: 'sm', calendar: 'sm', needs: 'tq' };
+const DEFAULT_TILE_SIZE = { ratings: 'sm', habits: 'sm', calendar: 'sm', needs: 'tq', caution: 'sm' };
 const PROJECT_TILE_SIZE = 'md';
 const PLAIN_TILE_SIZE = 'xs';
 // A chart is only graph-shaped if it plots a series; a donut or a single
@@ -416,11 +416,13 @@ function defaultState() {
       workflowSort: 'colour', // the Workflow board: see BOARD_SORTS
       workflowProject: 'all', // the Workflow board's filter
       railSize: 'md',     // see RAIL_SIZES
-      showNeeds: true      // the "Needs you now" tile
+      showNeeds: true,     // the "Needs you now" tile
+      showCaution: true    // the "Master caution" tile
     },
     taskmasterView: 'categories',   // 'categories' (per-category boxes) | 'grouped' (one due-today box)
     lastDay: todayKey(),
     notToday: [],               // [{id, d}] parts put off until tomorrow
+    cautionSeen: [],            // problems already acknowledged; see cautionKeys()
     history: [],                // what happened to projects and parts; see historyPicture()
     historySince: todayKey(),   // the day the log was first switched on
     lastWeek: weekKey(),
@@ -667,9 +669,46 @@ function nextUp(today = todayKey()) {
     .sort((a, b) => startOf(a).localeCompare(startOf(b)) || String(a.id).localeCompare(String(b.id)))[0] || null;
 }
 
+/* ---------- master caution ----------
+   "Has anything gone wrong since I last looked?" Six lamps, always in this
+   order. Each problem has a key, the lamp and what it is about; a key not yet
+   in state.cautionSeen is new. */
+const LAMPS = [['behind', 'Behind'], ['now', 'Start now'], ['tight', 'No time to spare'],
+  ['stale', 'Gone stale'], ['log', 'Not logged'], ['sync', 'Not synced']];
+const LOG_LAMP_HOUR = 20;        // local time from which today counts as missed
+const CAUTION_SEEN_MAX = 300;
+
+// the day with no reading that the lamp is about, or null
+function missingLogDay(now = new Date()) {
+  const ids = new Set(activeMetrics().map((m) => m.id));
+  if (!ids.size) return null;
+  const today = todayKey(now);
+  const day = now.getHours() >= LOG_LAMP_HOUR ? today : addDays(today, -1);
+  return (state.logs || []).some((l) => l.date === day && ids.has(l.metricId)) ? null : day;
+}
+
+// lamp -> what it is about: part ids, or a day
+function cautionLit(now = new Date(), syncDown = false) {
+  const today = todayKey(now);
+  const parts = openParts();
+  const by = (key) => parts.filter((t) => statusOf(t, today).key === key).map((t) => t.id);
+  const day = missingLogDay(now);
+  return { behind: by('black'), now: by('red'), tight: by('orange'),
+    stale: parts.filter((t) => staleLevel(t, today) >= 2).map((t) => t.id),
+    log: day ? [day] : [], sync: syncDown ? [today] : [] };
+}
+const cautionKeys = (lit) => LAMPS.flatMap(([lamp]) => lit[lamp].map((x) => lamp + ':' + x));
+
+// At the day's rollover only: forget what has stopped being a problem. Before
+// then, ticking a step and undoing it must not set the panel off again.
+function pruneCaution(now = new Date()) {
+  const live = new Set(cautionKeys(cautionLit(now)));
+  state.cautionSeen = (state.cautionSeen || []).filter((k) => live.has(k));
+}
+
 // A phone on an older version drops tiles it has never heard of and sends the
 // layout back without them. Put them back where this device had them.
-const NEW_TILES = ['needs'];
+const NEW_TILES = ['needs', 'caution'];
 function keepNewTiles(remote, local) {
   const mine = (local.settings && local.settings.dashLayout) || [];
   const theirs = remote && remote.settings && remote.settings.dashLayout;
@@ -858,6 +897,8 @@ function migrate(s) {
     // what needs doing goes first, the calendar at the right-hand end of the
     // first row, the rest last
     let at = id === 'needs' ? 0 : s.settings.dashLayout.length;
+    // and Master caution straight after it, filling the first row
+    if (id === 'caution') at = s.settings.dashLayout.findIndex((t) => t.id === 'needs') + 1;
     if (id === 'calendar') {
       let used = 0;
       at = s.settings.dashLayout.findIndex((t) => (used += TILE_SPAN[t.size]) > TILE_COLUMNS - TILE_SPAN[tile.size]);
@@ -1024,6 +1065,9 @@ function migrate(s) {
   s.notToday = (Array.isArray(s.notToday) ? s.notToday : [])
     .filter((x) => isRecord(x) && x.d === todayKey() && s.tasks.some((t) => t.id === x.id));
   if (typeof s.settings.showNeeds !== 'boolean') s.settings.showNeeds = true;
+  if (typeof s.settings.showCaution !== 'boolean') s.settings.showCaution = true;
+  s.cautionSeen = [...new Set((Array.isArray(s.cautionSeen) ? s.cautionSeen : [])
+    .filter((k) => typeof k === 'string' && k))].slice(-CAUTION_SEEN_MAX);
 
   // ---- the history log ----
   const oldest = addDays(todayKey(), -HISTORY_KEEP_DAYS);

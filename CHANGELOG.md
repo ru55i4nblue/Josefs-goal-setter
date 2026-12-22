@@ -22,6 +22,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - The theme picker and the Settings list are sorted into Light, Dark and Special, and the active theme is marked in the picker from startup.
 - The app now keeps a dated history of what happens to projects and their parts (ids and dates only, nothing you wrote). Nothing on screen changes yet.
 - Needs you now: a tile at the top of the dashboard with the three things that most need doing, why, and a button for each. Turn it off in Display.
+- Added Master caution, a dashboard tile with six lamps: Behind, Start now, No time to spare, Gone stale, Not logged and Not synced. A new problem flashes until you press it; press a lamp to see what is behind it.
+- Fixed: in the Desk theme, a long project name on a narrow drawer broke after every few letters.
 
 ## [2.19.0] — 2026-12-22
 

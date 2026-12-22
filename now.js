@@ -179,17 +179,187 @@ function nwRefocus() {
   nwFocus = null;
 }
 
-// Rows are all one height. This one grows when the tile's words need more, so
-// nothing in it is ever cut off or scrolls.
+// Rows are all one height. One holding these two tiles grows when their words
+// need more, so nothing in them is ever cut off or scrolls.
 function nwFit() {
-  const grid = $('#dashGrid'), tile = grid && grid.querySelector(':scope > [data-mod="needs"]');
+  const grid = $('#dashGrid');
   if (!grid) return;
   grid.style.gridTemplateRows = '';
-  if (!tile || !tile.offsetParent || matchMedia('(max-width: 1040px)').matches) return;
-  const need = tile.scrollHeight + tile.offsetHeight - tile.clientHeight;
-  if (need <= tile.offsetHeight + 1) return;
+  if (matchMedia('(max-width: 1040px)').matches) return;
   const row = parseFloat(getComputedStyle(grid).getPropertyValue('--row-h')) || 200;
   const gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
-  const above = Math.round((tile.offsetTop - grid.offsetTop) / (row + gap));
-  grid.style.gridTemplateRows = (above > 0 ? 'repeat(' + above + ', var(--row-h, 200px)) ' : '') + need + 'px';
+  const need = [];
+  grid.querySelectorAll(':scope > [data-mod="needs"], :scope > [data-mod="caution"]').forEach((tile) => {
+    const h = tile.scrollHeight + tile.offsetHeight - tile.clientHeight;
+    if (!tile.offsetParent || h <= tile.offsetHeight + 1) return;
+    const at = Math.max(0, Math.round((tile.offsetTop - grid.offsetTop) / (row + gap)));
+    need[at] = Math.max(need[at] || 0, h);
+  });
+  grid.style.gridTemplateRows = Array.from(need, (h) => (h ? h + 'px' : 'var(--row-h, 200px)')).join(' ');
 }
+
+/* ---------- master caution ----------
+   A panel that is dark when all is well, flashes when something new goes wrong
+   and stays lit until it is fixed. */
+const SYNC_GRACE = 2 * 60 * 1000;   // a short reconnect lights nothing
+let mcOfflineSince = null;
+let mcTimer = null;
+let mcTest = null;
+let mcDrawn = '';                   // what the panel last showed
+let mcListening = false;
+
+const mcOn = () => state.settings.showCaution !== false;
+
+const mcStatus = () => (window.GoalCloud && window.GoalCloud.status ? window.GoalCloud.status() : null);
+function mcSyncDown(now = Date.now()) {
+  const s = mcStatus();
+  if (!s || !s.signedIn || s.channel === 'live') mcOfflineSince = null;
+  else if (!mcOfflineSince) mcOfflineSince = now;
+  if (!s || !s.signedIn) return false;
+  return !!s.lastError || (!!mcOfflineSince && now - mcOfflineSince >= SYNC_GRACE);
+}
+
+const mcShowing = () => !document.hidden && currentPage === 'dashboard' && mcOn();
+
+let mcFlash = null;
+function nwStopFlash() {
+  clearInterval(mcFlash);
+  mcFlash = null;
+  document.querySelector('.nw-mc')?.classList.remove('nw-dark');
+}
+function nwStopWatch() { clearTimeout(mcTimer); mcTimer = null; nwStopFlash(); }
+
+// A little under once a second, only while something is new and on screen. Never with
+// motion reduced, and not in Bitmap, where a new lamp is inverted instead.
+function mcFlashing() {
+  const tile = document.querySelector('.nw-mc');
+  if (!tile || !tile.querySelector('.nw-new') || state.theme === 'bitmap' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  mcFlash = setInterval(() => tile.classList.toggle('nw-dark'), 650);
+}
+
+// One timer, only while the panel is on screen, set for the next moment a lamp
+// can change by itself: 8pm, midnight, or a connection gone for two minutes.
+function mcWatch() {
+  nwStopWatch();
+  if (!mcShowing()) return;
+  mcFlashing();
+  const now = new Date();
+  const at = (days, hour) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, hour, 0, 1).getTime();
+  const moments = [at(0, LOG_LAMP_HOUR), at(1, 0), mcOfflineSince ? mcOfflineSince + SYNC_GRACE + 100 : 0]
+    .filter((t) => t > now.getTime());
+  mcTimer = setTimeout(() => { if (mcShowing()) renderDashboard(); }, Math.min(...moments) - now.getTime());
+}
+
+// dims the project cards a lamp isn't about
+function mcPoint(ids) {
+  document.querySelectorAll('#dashGrid .part[data-part], #dashGrid .nw-card').forEach((card) => {
+    card.classList.toggle('nw-dim', !!ids && ids.length > 0 && !ids.includes(card.dataset.part || card.dataset.nw));
+  });
+}
+
+function mcMenu(anchor, lamp, name, about, today) {
+  const nothing = () => {};
+  let items;
+  if (!about.length) items = [{ label: name + ': all fine', act: nothing }];
+  else if (lamp === 'log') {
+    items = [{ label: `Log ${prettyDate(about[0])}`, act: () => { logDay = about[0]; showPage('log'); } }];
+  } else if (lamp === 'sync') {
+    items = [{ label: syncStatusLine(mcStatus()), act: nothing }, { label: 'Sync now', act: () => $('#syncNowBtn').click() }];
+  } else {
+    items = about.map(findTask).filter(Boolean).map((p) => {
+      const extra = lamp === 'stale' ? `${quietDays(p, today)} days untouched` : timeLeft(p, today);
+      return { label: p.title + (extra ? ` \u00b7 ${extra}` : ''), dot: statusOf(p, today).key, act: () => openPart(p.id) };
+    });
+  }
+  openMenu(anchor, items);
+}
+
+const mcMany = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+
+function renderCaution() {
+  const grid = $('#dashGrid');
+  let tile = grid.querySelector(':scope > [data-mod="caution"]');
+  if (!mcListening && window.GoalCloud && window.GoalCloud.onStatus) {
+    mcListening = true;
+    // only a change to what the panel shows is worth a redraw
+    window.GoalCloud.onStatus(() => {
+      const down = mcSyncDown();
+      if (!mcShowing()) return;
+      if (mcSignature(down) !== mcDrawn) renderDashboard();
+      else mcWatch();
+    });
+  }
+  if (!mcOn()) { nwStopWatch(); if (tile) tile.remove(); return; }
+  if (!tile) {
+    tile = nwEl('section', 'dash-panel nw-mc');
+    tile.dataset.mod = 'caution';
+    grid.appendChild(tile);
+    new ResizeObserver(() => requestAnimationFrame(nwFit)).observe(tile);
+  }
+  const had = tile.contains(document.activeElement) ? document.activeElement.dataset.nwk : null;
+  const now = new Date(), today = todayKey(now);
+  const down = mcSyncDown();
+  const lit = cautionLit(now, down);
+  const seen = new Set(state.cautionSeen);
+  const keys = cautionKeys(lit);
+  const fresh = keys.filter((k) => !seen.has(k));
+  const lamps = LAMPS.filter(([lamp]) => lit[lamp].length).length;
+  const bar = tile.querySelector(':scope > .tile-bar');
+  tile.textContent = '';
+
+  const title = fresh.length || keys.length ? 'Master caution' : 'All clear';
+  const under = fresh.length ? `${mcMany(fresh.length, 'new problem')}. Press to silence`
+    : keys.length ? `${mcMany(lamps, 'lamp')} lit, all seen` : 'Nothing wrong';
+  const big = tile.appendChild(nwEl('button', 'nw-mb ' + (fresh.length ? 'nw-new' : keys.length ? 'nw-seen' : 'nw-off')));
+  big.type = 'button';
+  big.dataset.nwk = 'master';
+  big.setAttribute('aria-label', (title === 'All clear' ? 'Master caution: all clear' : `Master caution: ${under}`));
+  big.appendChild(nwEl('b', null, title));
+  big.appendChild(nwEl('span', null, under));
+  big.onclick = () => {
+    if (dashEditing || !fresh.length) return;
+    state.cautionSeen = [...new Set(state.cautionSeen.concat(keys))].slice(-CAUTION_SEEN_MAX);
+    save();
+    renderDashboard();
+  };
+
+  const board = tile.appendChild(nwEl('div', 'nw-lamps'));
+  LAMPS.forEach(([lamp, name]) => {
+    const about = lit[lamp];
+    const isNew = about.some((x) => !seen.has(lamp + ':' + x));
+    const b = board.appendChild(nwEl('button', `nw-lp nw-l-${lamp}` + (about.length ? ' nw-lit' : '') + (isNew ? ' nw-new' : '')));
+    b.type = 'button';
+    b.dataset.nwk = lamp;
+    b.appendChild(nwEl('span', null, name));
+    const counted = lamp !== 'log' && lamp !== 'sync';
+    if (about.length && counted) b.appendChild(nwEl('em', null, String(about.length)));
+    b.setAttribute('aria-label', name + ': ' + (!about.length ? 'off'
+      : (counted ? mcMany(about.length, 'task') : 'lit') + (isNew ? ', new' : ', seen')));
+    b.setAttribute('aria-haspopup', 'menu');
+    b.onclick = (e) => { e.stopPropagation(); if (!dashEditing) mcMenu(b, lamp, name, about, today); };
+    const on = () => mcPoint(counted ? about : null), off = () => mcPoint(null);
+    b.onpointerenter = on; b.onfocus = on; b.onpointerleave = off; b.onblur = off;
+  });
+
+  const test = tile.appendChild(nwEl('button', 'nw-test', 'Lamp test'));
+  test.type = 'button';
+  test.dataset.nwk = 'test';
+  test.onclick = () => {
+    if (dashEditing) return;
+    clearTimeout(mcTest);
+    tile.classList.add('nw-testing');
+    mcTest = setTimeout(() => tile.classList.remove('nw-testing'), 1100);
+  };
+  if (bar) tile.appendChild(bar);
+  if (had) tile.querySelector(`[data-nwk="${had}"]`)?.focus({ preventScroll: true });
+  mcDrawn = mcSignature(down);
+  mcWatch();
+}
+
+const mcSignature = (down) => JSON.stringify([cautionKeys(cautionLit(new Date(), down)), state.cautionSeen]);
+
+// nothing flashes or counts while the window is out of sight
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) nwStopWatch();
+  else if (currentPage === 'dashboard') renderDashboard();
+});

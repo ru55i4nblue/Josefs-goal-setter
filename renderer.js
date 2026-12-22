@@ -113,6 +113,7 @@ function rolloverIfNeeded() {
 
   if (state.lastDay !== tk) {
     changed = true;
+    pruneCaution();
     const ended = dailyTasksToday(state.lastDay);
     if (ended.length) {
       state.dailyArchive.unshift({ date: state.lastDay, tasks: snapshot(ended) });
@@ -1532,6 +1533,7 @@ let currentPage = 'dashboard';
 const PAGES = ['dashboard', 'taskmaster', 'bigpicture', 'calendar', 'log', 'archives', 'settings', 'project', 'workflow'];
 function showPage(page) {
   currentPage = page;
+  if (page !== 'dashboard') nwStopWatch();
   closeTileMenus();
   // the panel follows only to its own project's screen
   if (panelPart && !(page === 'project' && (findTask(panelPart) || {}).parentId === currentProjectId)) closePart({ refocus: false });

@@ -178,6 +178,7 @@ function drawDashboard() {
   renderDashCharts();
   renderSlots();
   renderNeeds();
+  renderCaution();
   $('#dashGrid').querySelectorAll('[data-mod]').forEach((n) => tileChrome(n, n.dataset.mod));
   applyDashLayout();
   nwRefocus();
@@ -2311,7 +2312,9 @@ const DISPLAY_DASH = () => [['Card order', 'partSort', PART_SORTS], ['Card view'
   ['Stats rail position', 'railPos', [['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']]],
   ['Rail size', 'railSize', [['sm', 'S'], ['md', 'M'], ['lg', 'L']]],
   ['Needs you now', 'showNeeds', [['on', 'On'], ['off', 'Off']],
-    { get: () => (nwOn() ? 'on' : 'off'), set: (v) => { state.settings.showNeeds = v === 'on'; save(); } }]];
+    { get: () => (nwOn() ? 'on' : 'off'), set: (v) => { state.settings.showNeeds = v === 'on'; save(); } }],
+  ['Master caution', 'showCaution', [['on', 'On'], ['off', 'Off']],
+    { get: () => (mcOn() ? 'on' : 'off'), set: (v) => { state.settings.showCaution = v === 'on'; save(); } }]];
 const DISPLAY_PROJECT = () => [['Card order', 'partSort', PART_SORTS], ...TEXT_GROUPS()];
 const DISPLAY_BOARD = () => [['Sort', 'workflowSort', BOARD_SORTS], ...TEXT_GROUPS()];
 

@@ -165,8 +165,8 @@ function renderDashboard() {
   if (!host || host.classList.contains('hidden')) return;
 
   renderDayAction();
-  renderRailControls();
-  renderPartText();
+  applyRail();
+  applyPartText();
   renderOverdue();
   renderRatings();
   renderHabits();
@@ -2190,70 +2190,83 @@ function renderDayAction() {
   host.appendChild(b);
 }
 
-// Where the stats rail sits and how big it is; shown in the edit toolbar.
-function renderRailControls() {
+// Where the stats rail sits and how big it is, and the edit toolbar with it.
+function applyRail() {
   $('#dashEditBar').classList.toggle('hidden', !dashEditing);
   const body = $('#page-dashboard .dash-body');
   body.dataset.railPos = state.settings.railPos;
   body.dataset.railSize = state.settings.railSize;
-  const fill = (host, key, options) => {
-    host.innerHTML = '';
-    options.forEach(([value, label]) => {
-      const b = el('button', 'wm-btn' + (state.settings[key] === value ? ' on' : ''));
-      b.type = 'button';
-      b.textContent = label;
-      b.dataset.value = value;
-      b.onclick = () => { state.settings[key] = value; save(); renderDashboard(); };
-      host.appendChild(b);
-    });
+  $('#dashDisplay').onclick = (e) => {
+    e.stopPropagation();
+    openDisplayMenu(e.currentTarget, DISPLAY_DASH, renderDashboard);
   };
-  fill($('#dashRailPos'), 'railPos', [['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']]);
-  fill($('#dashRailSize'), 'railSize', [['sm', 'S'], ['md', 'M'], ['lg', 'L']]);
 }
 
-// Part names and the next step under them, sized from the edit toolbar.
-function renderPartText() {
-  sortSwitch(PART_SORTS, 'partSort', renderDashboard, $('#dashPartSort'));
-  const grid = $('#dashGrid');
-  if (!grid) return;
-  [grid, $('#page-project')].forEach((n) => {
+// The chosen text sizes, on every page that shows parts.
+function applyPartText() {
+  ['#dashGrid', '#page-project', '#page-workflow'].forEach((sel) => {
+    const n = $(sel);
+    if (!n) return;
     n.style.setProperty('--part-title', PART_TITLE_PX[state.settings.partTitleSize] + 'px');
     n.style.setProperty('--part-sub', PART_SUB_PX[state.settings.partSubSize] + 'px');
   });
-  [['#dashPartTitle', 'partTitleSize'], ['#dashPartSub', 'partSubSize']].forEach(([sel, key]) => {
-    const host = $(sel);
-    host.innerHTML = '';
-    PART_SIZES.forEach((v) => {
-      const b = el('button', 'wm-btn' + (state.settings[key] === v ? ' on' : ''));
-      b.type = 'button';
-      b.textContent = v.toUpperCase();
-      b.onclick = () => { state.settings[key] = v; save(); renderDashboard(); };
-      host.appendChild(b);
-    });
-  });
-  const views = $('#dashCardView');
-  views.innerHTML = '';
-  CARD_VIEWS.forEach(([v, label]) => {
-    const b = el('button', 'wm-btn' + (state.settings.cardView === v ? ' on' : ''));
-    b.type = 'button';
-    b.textContent = label;
-    b.onclick = () => { state.settings.cardView = v; save(); renderDashboard(); };
-    views.appendChild(b);
-  });
 }
 
-// a row of choices for one setting
-function sortSwitch(choices, key, redraw, host = el('div', 'wm')) {
-  host.innerHTML = '';
-  choices.forEach(([v, label]) => {
-    const b = el('button', 'wm-btn' + (state.settings[key] === v ? ' on' : ''));
-    b.type = 'button';
-    b.textContent = label;
-    b.dataset.key = key + ':' + v;
-    b.onclick = () => { state.settings[key] = v; save(); redraw(); };
-    host.appendChild(b);
+/* ---- the Display menu ----
+   How a page is shown, as opposed to what is on it. Each screen offers only the
+   settings that change it; a choice applies at once and the menu stays open. */
+const SIZE_CHOICES = () => PART_SIZES.map((v) => [v, v.toUpperCase()]);
+const TEXT_GROUPS = () => [['Title size', 'partTitleSize', SIZE_CHOICES()], ['Subtitle size', 'partSubSize', SIZE_CHOICES()]];
+const DISPLAY_DASH = () => [['Card order', 'partSort', PART_SORTS], ['Card view', 'cardView', CARD_VIEWS], ...TEXT_GROUPS(),
+  ['Stats rail position', 'railPos', [['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']]],
+  ['Rail size', 'railSize', [['sm', 'S'], ['md', 'M'], ['lg', 'L']]]];
+const DISPLAY_PROJECT = () => [['Card order', 'partSort', PART_SORTS], ...TEXT_GROUPS()];
+const DISPLAY_BOARD = () => [['Sort', 'workflowSort', BOARD_SORTS], ...TEXT_GROUPS()];
+
+function openDisplayMenu(anchor, groups, redraw) {
+  if (tileMenu && tileMenuAnchor === anchor) { closeTileMenus(true); return; }
+  closeTileMenus();
+  wireTileMenus();
+  const menu = el('div', 'tile-menu display-menu');
+  menu.setAttribute('role', 'menu');
+  groups().forEach(([name, key, choices]) => {
+    menu.appendChild(el('div', 'tile-menu-h')).textContent = name;
+    const row = menu.appendChild(el('div', 'wm'));
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', name);
+    choices.forEach(([value, label]) => {
+      const b = row.appendChild(el('button', 'wm-btn'));
+      b.type = 'button';
+      b.textContent = label;
+      b.dataset.set = key + ':' + value;
+      b.setAttribute('role', 'menuitemradio');
+      const mark = () => [...row.children].forEach((n) => {
+        const on = n.dataset.set === key + ':' + state.settings[key];
+        n.classList.toggle('on', on);
+        n.setAttribute('aria-checked', String(on));
+      });
+      b.onclick = () => { state.settings[key] = value; save(); redraw(); mark(); };
+      if (choices[choices.length - 1][0] === value) mark();
+    });
   });
-  return host;
+  document.body.appendChild(menu);
+  tileMenu = menu;
+  tileMenuAnchor = anchor;
+  menuReturn = returnPoint(anchor);
+  const a = anchor.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight, pad = 8;
+  menu.style.top = Math.max(pad, Math.min(a.bottom + 4, window.innerHeight - h - pad)) + 'px';
+  menu.style.left = Math.max(pad, Math.min(a.left, window.innerWidth - w - pad)) + 'px';
+  menu.querySelector('button.on, button').focus({ preventScroll: true });
+}
+
+function displayButton(groups, redraw) {
+  const b = el('button', 'due-toggle display-btn');
+  b.type = 'button';
+  b.dataset.key = 'display';
+  b.textContent = 'Display';
+  b.setAttribute('aria-haspopup', 'menu');
+  b.onclick = (e) => { e.stopPropagation(); openDisplayMenu(b, groups, redraw); };
+  return b;
 }
 
 /* ---- the Days left and Blank views ----
@@ -4149,10 +4162,7 @@ function renderProject() {
       .filter(Boolean).join(' \u00b7 ');
     top.appendChild(due);
   }
-  const order = el('div', 'proj-sort');
-  order.appendChild(el('span', 'dash-editlabel')).textContent = 'Card order';
-  order.appendChild(sortSwitch(PART_SORTS, 'partSort', renderProject));
-  top.appendChild(order);
+  top.appendChild(displayButton(DISPLAY_PROJECT, () => { applyPartText(); renderProject(); }));
   top.appendChild(btn('btn-ghost proj-edit', 'Edit project', 'edit', () => openProjectModal(p.id)));
   top.appendChild(btn('btn-primary', '\uff0b Add part', 'add', () => {
     const made = addTask({ title: 'New part', parentId: p.id, categoryId: p.categoryId, weight: 1 });
@@ -4726,8 +4736,7 @@ function renderWorkflow() {
   const host = $('#page-workflow');
   if (!host || currentPage !== 'workflow') return;
   if (drag) { setTimeout(renderWorkflow, 100); return; }          // not under a drag
-  host.style.setProperty('--part-title', PART_TITLE_PX[state.settings.partTitleSize] + 'px');
-  host.style.setProperty('--part-sub', PART_SUB_PX[state.settings.partSubSize] + 'px');
+  applyPartText();
   const focused = host.contains(document.activeElement) ? document.activeElement.closest('[data-key]') : null;
   const key = focused && focused.dataset.key;
   const scrolls = new Map([...host.querySelectorAll('.wf-column')].map((n) => [n.dataset.col, n.querySelector('.wf-list').scrollTop]));
@@ -4756,8 +4765,7 @@ function renderWorkflow() {
   add.dataset.key = 'newproject';
   add.textContent = '\uff0b New project';
   add.onclick = () => openProjectModal(null);
-  bar.appendChild(el('span', 'dash-editlabel')).textContent = 'Sort';
-  bar.appendChild(sortSwitch(BOARD_SORTS, 'workflowSort', renderWorkflow));
+  bar.appendChild(displayButton(DISPLAY_BOARD, renderWorkflow));
   host.appendChild(bar);
 
   const parts = projects.filter((p) => chosen === 'all' || p.id === chosen).flatMap((p) => subtasksOf(p.id));

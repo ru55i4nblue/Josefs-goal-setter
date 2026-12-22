@@ -2354,7 +2354,6 @@ body > .weekly-bar-wrap { flex: 0 0 auto; }
 /* ---------- edit mode ---------- */
 .dash-top { flex-wrap: wrap; }
 .dash-editbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.dash-editlabel { font-size: 10px; color: var(--text-soft); margin-left: 6px; }
 body.is-editing .dash-grid > [data-mod] { outline: 1px dashed var(--border-strong); outline-offset: 2px; }
 .dock .sidebar-btn.on { background: var(--accent-solid); color: var(--accent-solid-text); }
 
@@ -2560,7 +2559,9 @@ body.dark :is(.stat-black, .k-black, .stat-green, .stat-yellow, .stat-red, .stat
 .wf-project:hover { text-decoration: underline; }
 .wf-empty { text-align: center; }
 .wf-group { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-soft); }
-.proj-sort { display: flex; align-items: center; gap: 6px; }
+.display-menu { min-width: 220px; }
+.display-menu .wm { flex-wrap: wrap; }
+.dash-grid .part-name, .dash-grid .part-due, .page-workflow .part-name { font-size: var(--part-title, 14px); }
 @media (max-width: 1040px) {
   .wf-board { grid-template-columns: repeat(3, minmax(260px, 80%)); overflow-x: auto; scroll-snap-type: x mandatory; }
   .wf-column { scroll-snap-align: start; }

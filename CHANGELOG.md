@@ -38,6 +38,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - In edit mode, tiles and project parts now slide out of the way as you drag them; Escape cancels.
 - Clicking a project's name now opens its own screen, where every part can be edited in place.
 - Clicking a part on the dashboard now ticks its current step, with Undo.
+- Chart y-axis numbers no longer stretch in wide or fullscreen tiles.
 
 ## [2.18.0] — 2026-12-21
 

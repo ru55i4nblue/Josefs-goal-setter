@@ -1664,10 +1664,15 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .ch-head .dash-h { margin-bottom: 0; }
 .ch-body { margin-top: 8px; }
 .ch-empty { font-size: 12px; color: var(--text-faint); padding: 12px 0; }
-.ch-svg { width: 100%; height: 118px; display: block; overflow: visible; }
-.ch-lg .ch-svg { height: 158px; }
+.ch-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+.ch-plot > .ch-svg { grid-area: 1 / 2; width: 100%; height: 100%; min-width: 0; min-height: 0; display: block; overflow: visible; }
+.ch-plot > .ch-xaxis, .ch-plot > .rt-days { grid-area: 2 / 2; min-width: 0; }
+.ch-yaxis { grid-area: 1 / 1; position: relative; min-width: 22px; padding-right: 4px; }
+.ch-yaxis::before { content: attr(data-widest); display: block; height: 0; overflow: hidden; visibility: hidden;
+  font-size: 10px; font-variant-numeric: tabular-nums; }
+.ch-yaxis span { position: absolute; right: 4px; transform: translateY(-50%); white-space: nowrap;
+  font-size: 10px; line-height: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .ch-grid { stroke: var(--border); stroke-width: 1; }
-.ch-axis { fill: var(--text-faint); font-size: 10px; }
 /* vector-effect keeps the stroke 2px after preserveAspectRatio="none" stretches
    the viewBox horizontally, which would otherwise squash it to a hairline. */
 .ch-line { fill: none; stroke: var(--c, var(--accent-solid)); stroke-width: 2;
@@ -2022,8 +2027,8 @@ body.side-collapsed .theme-gallery { left: 64px; }
 
 /* A tile is exactly its rows tall; what does not fit scrolls inside it. */
 .dash-grid > [data-mod] { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
-.ch-svg { height: 96px; }
-.ch-lg .ch-svg { height: 128px; }
+.ch-plot { height: 111px; }
+.ch-lg .ch-plot { height: 143px; }
 .wk-bar { height: 56px; }
 .obj-ring { width: 56px; height: 56px; }
 .ch-donut { width: 88px; height: 88px; }
@@ -2274,8 +2279,7 @@ body > .weekly-bar-wrap { flex: 0 0 auto; }
 
 /* ---------- graphs fill their module ---------- */
 #dashRatings, #dashHabits, #dashNext, .ch-body { flex: 1; min-height: 0; }
-#dashRatings .ch-svg, .ch-body .ch-svg { flex: 1; height: auto; min-height: 60px; }
-.ch-lg .ch-svg { height: auto; }
+#dashRatings > .ch-plot, .ch-body > .ch-plot { flex: 1; height: auto; min-height: 55px; }
 .week-strip { flex: 1; align-items: stretch; }
 .wk-col { height: 100%; justify-content: flex-end; }
 .wk-bar { height: auto; flex: 1; min-height: 14px; }
@@ -2302,10 +2306,8 @@ body > .weekly-bar-wrap { flex: 0 0 auto; }
 .ch-rail { position: relative; }
 
 /* Graphs should leave almost nothing spare inside their module. */
-.ch-svg { min-height: 0; }
 .ch-legend { margin-top: 2px; }
 .rt-days { margin-top: 0; }
-#dashRatings .ch-svg, .ch-body .ch-svg { min-height: 40px; }
 
 @media (max-width: 1040px) {
   .dash-body { grid-template-columns: minmax(0, 1fr); }
@@ -2344,8 +2346,8 @@ body.is-editing .dash-grid > [data-mod] { outline: 1px dashed var(--border-stron
 
 /* A line or bar graph shrinks to the room its tile has, down to 40px. */
 @media (min-width: 1041px) {
-  .dash-grid [data-mod] :has(> .ch-svg) { display: flex; flex-direction: column; min-height: 0; }
-  .dash-grid [data-mod] :has(> .ch-svg) > .ch-svg { flex: 1 1 0; min-height: 40px; }
+  .dash-grid [data-mod] :has(> .ch-plot) { display: flex; flex-direction: column; min-height: 0; }
+  .dash-grid [data-mod] :has(> .ch-plot) > .ch-plot { flex: 1 1 0; min-height: 55px; }
 }
 /* Parts share the tile's height but never shrink below their text. */
 .dash-grid > [data-mod^="project:"] > .pbox-parts { flex: 1 0 auto; grid-auto-rows: minmax(min-content, 1fr); }

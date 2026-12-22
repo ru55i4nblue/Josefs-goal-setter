@@ -1829,6 +1829,23 @@ function chartXAxis(points, W, xOf) {
   return row;
 }
 
+// The y labels and the x row sit around the SVG in HTML, so neither stretches
+// with its viewBox. `ticks` are [fraction down the plot, text].
+function chartFrame(svg, ticks, xAxis) {
+  const plot = el('div', 'ch-plot');
+  const axis = el('div', 'ch-yaxis');
+  ticks.forEach(([at, text]) => {
+    const s = el('span');
+    s.textContent = text;
+    s.style.top = (at * 100).toFixed(2) + '%';
+    axis.appendChild(s);
+  });
+  // the labels are out of flow, so the column takes its width from a hidden copy
+  axis.dataset.widest = ticks.map((t) => String(t[1])).sort((a, b) => b.length - a.length)[0] || '';
+  plot.append(axis, svg, xAxis);
+  return plot;
+}
+
 function drawBars(svg, series, bounds, W, H, pad) {
   const pts = series[0].points, n = pts.length, k = series.length;
   const slot = (W - pad.l - pad.r) / n;
@@ -1916,26 +1933,23 @@ function renderChartBody(host, chart) {
 
   const bounds = chartBounds(series);
   if (!bounds) { host.appendChild(el('p', 'ch-empty')).textContent = 'Nothing logged in this range yet.'; return; }
-  const W = 320, H = chart.size === 'lg' ? 150 : 110, pad = { l: 30, r: 6, t: 8, b: 16 };
+  const W = 320, H = chart.size === 'lg' ? 150 : 110, pad = { l: 2, r: 6, t: 8, b: 16 };
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ch-svg', preserveAspectRatio: 'none' });
   // one format for the axis when every series shares it, plain numbers if not
   const first = series[0].metric;
   const alike = series.every((s) => s.metric.kind === first.kind && s.metric.durUnit === first.durUnit);
-  [0, 0.5, 1].forEach((f) => {
+  const ticks = [0, 0.5, 1].map((f) => {
     const yy = pad.t + f * (H - pad.t - pad.b);
     svg.appendChild(svgEl('line', { x1: pad.l, y1: yy, x2: W - pad.r, y2: yy, class: 'ch-grid' }));
-    const lab = svgEl('text', { x: pad.l - 4, y: yy + 3, class: 'ch-axis', 'text-anchor': 'end' });
     const tick = bounds.hi - f * (bounds.hi - bounds.lo);
-    lab.textContent = alike ? metricNumber(first, tick) : niceNum(tick);
-    svg.appendChild(lab);
+    return [yy / H, alike ? metricNumber(first, tick) : niceNum(tick)];
   });
   if (chart.type === 'bar') drawBars(svg, series, bounds, W, H, pad);
   else drawLine(svg, series, bounds, W, H, pad);
-  host.appendChild(svg);
   const points = series[0].points, n = points.length, inner = W - pad.l - pad.r;
-  host.appendChild(chartXAxis(points, W, chart.type === 'bar'
+  host.appendChild(chartFrame(svg, ticks, chartXAxis(points, W, chart.type === 'bar'
     ? (i) => pad.l + ((i + 0.5) * inner) / n                  // the middle of its slot
-    : (i) => pad.l + (n === 1 ? 0 : (i / (n - 1)) * inner)));
+    : (i) => pad.l + (n === 1 ? 0 : (i / (n - 1)) * inner))));
 
   const legend = el('div', 'ch-legend');
   series.forEach((s) => {
@@ -2741,17 +2755,14 @@ function renderRatings() {
   const end = tileWeekEnd('ratings');
   const series = rated.map((m) => ({ metric: m, points: metricSeries(m.id, 7, end) }));
   const { lo, hi } = chartBounds(series) || { lo: 1, hi: 10 };
-  const W = 320, H = 132, pad = { l: 20, r: 6, t: 8, b: 16 };
+  const W = 320, H = 132, pad = { l: 2, r: 6, t: 8, b: 16 };
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ch-svg', preserveAspectRatio: 'none' });
-  [hi, (hi + lo) / 2, lo].forEach((v, i) => {
+  const ticks = [hi, (hi + lo) / 2, lo].map((v, i) => {
     const y = pad.t + (i / 2) * (H - pad.t - pad.b);
     svg.appendChild(svgEl('line', { x1: pad.l, y1: y, x2: W - pad.r, y2: y, class: 'ch-grid' }));
-    const t = svgEl('text', { x: pad.l - 4, y: y + 3, class: 'ch-axis', 'text-anchor': 'end' });
-    t.textContent = niceNum(v);
-    svg.appendChild(t);
+    return [y / H, niceNum(v)];
   });
   drawLine(svg, series, { lo, hi }, W, H, pad);
-  host.appendChild(svg);
 
   const days = el('div', 'rt-days');
   tileWeekDays('ratings').forEach((key) => {
@@ -2760,7 +2771,7 @@ function renderRatings() {
     d.title = prettyDate(key);
     days.appendChild(d);
   });
-  host.appendChild(days);
+  host.appendChild(chartFrame(svg, ticks, days));
 
   const legend = el('div', 'ch-legend');
   series.forEach((sr) => {

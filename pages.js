@@ -178,6 +178,7 @@ function renderDashboard() {
   wirePointerDrag();
   wirePartKeys();
   wireTileMenus();
+  wireContextMenus();
   wireRows();
   sizeRows();
 }
@@ -3669,7 +3670,7 @@ function openTileMenu(anchor, { id, chart, projectId }) {
     const b = el('button', 'tile-menu-item' + (on ? ' on' : ''));
     b.type = 'button';
     b.textContent = label;
-    b.onclick = () => { closeTileMenus(); action(); };
+    b.onclick = () => chooseItem(action);
     menu.appendChild(b);
   };
   if (id) {
@@ -3726,12 +3727,18 @@ function openTileMenu(anchor, { id, chart, projectId }) {
   if (top + h > window.innerHeight - pad) top = a.top - h - 4;
   menu.style.top = Math.max(pad, Math.min(top, window.innerHeight - h - pad)) + 'px';
   menu.style.left = Math.max(pad, Math.min(a.right - w, window.innerWidth - w - pad)) + 'px';
+  menuReturn = returnPoint(anchor);
+  const first = menu.querySelector('button');
+  if (first) first.focus({ preventScroll: true });
 }
 
-function closeTileMenus() {
+// `refocus` is true when focus should return to what opened the menu
+function closeTileMenus(refocus) {
+  const back = tileMenu && menuReturn;
   if (tileMenu) tileMenu.remove();
   tileMenu = null;
   tileMenuAnchor = null;
+  if (refocus === true && back) back();
 }
 
 function setTileWeek(id, mode) {
@@ -4264,32 +4271,139 @@ function partMenuItems(part, { open = true } = {}) {
   const id = part.id, items = [];
   if (open) items.push({ label: 'Open', act: () => openPart(id) });
   if (part.startedOn && !part.done) items.push({ label: 'Mark as not started', act: () => changePart(id, (x) => setStarted(x, null), `\u201c${part.title}\u201d is not started`) });
+  else if (!part.done) items.push({ label: 'Start', act: () => thenResort(id, () => startCard(id)) });
   items.push({ label: part.done ? 'Reopen' : 'Mark complete', act: () => completePart(id) });
+  const there = currentPage === 'project' && currentProjectId === part.parentId;
+  if (!there && getProject(part.parentId)) items.push({ label: 'Go to project', act: () => goProject(part.parentId) });
   items.push({ label: 'Delete', hold: `Delete "${part.title}"?`, act: () => deleteTask(id) });
   return items;
 }
+function projectMenuItems(project) {
+  const id = project.id;
+  return [
+    { label: 'Open', act: () => goProject(id) },
+    { label: 'Edit details', act: () => openProjectModal(id) },
+    { label: 'Add part', act: () => {
+      const made = addTask({ title: 'New part', parentId: id, categoryId: project.categoryId, weight: 1 });
+      if (!made) return;
+      setTimeout(() => openPart(made.id, { selectName: true }), 0);
+      toast(`Added a part to \u201c${project.name}\u201d`, 'Undo', () => {
+        state.tasks = state.tasks.filter((t) => t.id !== made.id);
+        afterChange();
+      });
+    } },
+    { label: 'Archive', act: () => archiveProject(id) },
+    { label: 'Delete', hold: `Delete "${project.name}" and its parts?`, act: () => deleteProject(id) }
+  ];
+}
+
+/* Right-click, the Menu key and Shift+F10 on a part or a project's name. A text
+   field is left alone, and in edit mode a tile offers its own menu. */
+function menuFor(target) {
+  if (!target.closest || target.closest('textarea, input:not([type="checkbox"])')) return null;
+  const name = target.closest('.pbox-name');
+  const card = target.closest('#dashGrid .part[data-part], .wf-card, .prow');
+  if (dashEditing) {
+    const tile = target.closest('#dashGrid > [data-mod]');
+    const more = tile && tile.querySelector('.tile-more');
+    return more ? { tile: more } : null;
+  }
+  if (name) {
+    const p = getProject(name.closest('[data-mod]').dataset.mod.slice('project:'.length));
+    return p ? { node: name, items: projectMenuItems(p) } : null;
+  }
+  const part = card && findTask(card.dataset.part);
+  return part ? { node: card, items: partMenuItems(part) } : null;
+}
+let contextWired = false;
+function wireContextMenus() {
+  if (contextWired) return;
+  contextWired = true;
+  const show = (found, at) => {
+    if (found.tile) { if (tileMenuAnchor !== found.tile) found.tile.click(); return; }
+    closeTileMenus();
+    openMenu(at, found.items);
+  };
+  document.addEventListener('contextmenu', (e) => {
+    if (tileMenu && tileMenu.contains(e.target)) { e.preventDefault(); return; }
+    const found = !drag && menuFor(e.target);
+    if (!found) { closeTileMenus(); return; }
+    e.preventDefault();
+    show(found, { x: e.clientX, y: e.clientY, back: found.node });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (tileMenu) {
+      const items = [...tileMenu.querySelectorAll('button')];
+      const i = items.indexOf(document.activeElement);
+      const step = { ArrowDown: i + 1, ArrowUp: i < 0 ? -1 : i - 1, Home: 0, End: -1 }[e.key];
+      if (step !== undefined) {
+        e.preventDefault();
+        items[(step + items.length) % items.length].focus();
+      } else if (e.key === 'Escape' || e.key === 'Tab') {
+        e.preventDefault();
+        e.stopPropagation();           // Escape closes one thing at a time
+        closeTileMenus(true);
+      }
+      return;
+    }
+    if (e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10')) return;
+    const found = menuFor(document.activeElement);
+    if (!found) return;
+    e.preventDefault();
+    const r = document.activeElement.getBoundingClientRect();
+    show(found, { x: r.left + 12, y: r.top + Math.min(r.height, 28), back: document.activeElement });
+  }, true);
+}
+
+/* Where focus goes back to when a menu closes by Escape or by choosing an item.
+   The page may have been drawn again meanwhile, so the node is also found by
+   what it stands for. */
+let menuReturn = null;
+function returnPoint(node) {
+  if (!node || !node.closest) return null;
+  const mod = node.closest('[data-mod]'), page = node.closest('#partPanel, .page');
+  const q = (k, v) => `[${k}="${CSS.escape(v)}"]`;
+  const find = node.dataset.key ? q('data-key', node.dataset.key)
+    : node.dataset.part ? q('data-part', node.dataset.part)
+    : mod && node.classList[0] ? q('data-mod', mod.dataset.mod) + ' .' + node.classList[0] : null;
+  return () => {
+    const again = node.isConnected ? node : find && document.querySelector((page ? '#' + page.id + ' ' : '') + find);
+    if (again) again.focus({ preventScroll: true });
+  };
+}
+// choosing an item: hand focus back, unless the item moved it somewhere itself
+function chooseItem(act) {
+  const back = menuReturn;
+  closeTileMenus(true);
+  act();
+  if (back && document.activeElement === document.body) back();
+}
+// `anchor` is the button that opens it, or a point {x, y} for a right-click.
 function openMenu(anchor, items) {
   if (tileMenu && tileMenuAnchor === anchor) { closeTileMenus(); return; }
   closeTileMenus();
   wireTileMenus();
+  const point = !anchor.getBoundingClientRect;
+  menuReturn = returnPoint(point ? anchor.back : anchor);
   const menu = el('div', 'tile-menu');
   menu.setAttribute('role', 'menu');
   items.forEach((i) => {
     const b = menu.appendChild(uiButton('tile-menu-item' + (i.hold ? ' is-danger' : ''), i.label, null));
     b.setAttribute('role', 'menuitem');
-    const run = () => { closeTileMenus(); i.act(); };
+    const run = () => chooseItem(i.act);
     if (i.hold) { holdToConfirm(b, run); b.dataset.confirm = i.hold; b.onclick = (e) => e.stopPropagation(); }
     else b.onclick = (e) => { e.stopPropagation(); run(); };
   });
   document.body.appendChild(menu);
   tileMenu = menu;
   tileMenuAnchor = anchor;
-  const a = anchor.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight, pad = 8;
+  const a = point ? { left: anchor.x, right: anchor.x, top: anchor.y, bottom: anchor.y - 4 } : anchor.getBoundingClientRect();
+  const w = menu.offsetWidth, h = menu.offsetHeight, pad = 8;
   let top = a.bottom + 4;
   if (top + h > window.innerHeight - pad) top = a.top - h - 4;
   menu.style.top = Math.max(pad, Math.min(top, window.innerHeight - h - pad)) + 'px';
-  menu.style.left = Math.max(pad, Math.min(a.right - w, window.innerWidth - w - pad)) + 'px';
-  menu.querySelector('button').focus();
+  menu.style.left = Math.max(pad, Math.min(point ? a.left : a.right - w, window.innerWidth - w - pad)) + 'px';
+  menu.querySelector('button').focus({ preventScroll: true });
 }
 
 /* ---- the list on a project's screen ---- */

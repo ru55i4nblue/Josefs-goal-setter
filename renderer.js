@@ -1505,6 +1505,7 @@ let currentPage = 'dashboard';
 const PAGES = ['dashboard', 'taskmaster', 'bigpicture', 'calendar', 'log', 'archives', 'settings', 'project', 'workflow'];
 function showPage(page) {
   currentPage = page;
+  closeTileMenus();
   // the panel follows only to its own project's screen
   if (panelPart && !(page === 'project' && (findTask(panelPart) || {}).parentId === currentProjectId)) closePart({ refocus: false });
   PAGES.forEach((p) => $('#page-' + p).classList.toggle('hidden', p !== page));

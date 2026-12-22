@@ -610,7 +610,7 @@ body.dark .checkbox.weekly.checked::after { color: #08130c; }
   border: 1px solid var(--border-strong); border-radius: 6px;
   padding: 6px 9px; outline: none;
 }
-.step-title:focus { border-color: var(--purple); }
+.step-title:focus { border-color: var(--accent-solid); }
 .step-move, .step-del {
   background: none; border: none; cursor: pointer; flex-shrink: 0;
   color: var(--chip-text); font-size: 13px; padding: 4px 6px; border-radius: 5px;
@@ -954,7 +954,7 @@ body.dark .cal-pill[class*="tint-"] {
   padding: 3px 2px; outline: none;
 }
 .rec-title:hover { border-bottom-color: var(--border-strong); }
-.rec-title:focus { border-bottom-color: var(--purple); }
+.rec-title:focus { border-bottom-color: var(--accent-solid); }
 
 .rec-weight { display: flex; gap: 3px; }
 .rw-btn {
@@ -1343,7 +1343,7 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
   background: var(--bg-elev); color: var(--text);
   border: 1px solid var(--border-strong); border-radius: 7px; outline: none;
 }
-.text-input:focus, .text-area:focus { border-color: var(--purple); }
+.text-input:focus, .text-area:focus { border-color: var(--accent-solid); }
 .text-area { min-height: 130px; resize: vertical; line-height: 1.5; }
 .modal-hint { font-size: 12.5px; color: var(--chip-text); line-height: 1.5; margin: 0 0 12px; }
 .modal-hint code { background: var(--track); padding: 1px 5px; border-radius: 4px; font-size: 11.5px; }
@@ -1745,7 +1745,10 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 @media (max-width: 760px) { .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- visual dashboard: rings, chips, week strip, objective ---------- */
+/* the heading only takes focus to hold the place after a dialog: no box on it */
+.archive-title[tabindex]:focus { outline: none; }
 .ring {
+  padding: 0; font-family: inherit;
   width: 17px; height: 17px; border-radius: 50%; flex: none; cursor: pointer;
   display: grid; place-items: center; font-size: 10px; font-weight: 800; line-height: 1;
   border: 2px solid var(--text-faint); background: transparent; color: transparent;

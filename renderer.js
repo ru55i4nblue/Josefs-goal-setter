@@ -1182,6 +1182,7 @@ function renderModalSteps() {
 
     const name = el('input', 'step-title');
     name.type = 'text'; name.value = s.title; name.maxLength = 120;
+    name.setAttribute('aria-label', 'Step ' + (i + 1));
     name.onchange = () => {
       const v = name.value.trim();
       if (v) s.title = v; else name.value = s.title;

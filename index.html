@@ -198,17 +198,17 @@
 
       <section class="create-card settings-card">
         <h2 class="create-h2">Interface</h2>
-        <label class="field-label">Theme</label>
+        <label class="field-label" for="setTheme">Theme</label>
         <select id="setTheme" class="text-input"></select>
 
-        <label class="field-label">Date format</label>
+        <label class="field-label" for="setDateFormat">Date format</label>
         <select id="setDateFormat" class="text-input"></select>
         <div id="dateFormatPreview" class="date-preview"></div>
 
-        <label class="field-label">Deliver-by dates show</label>
+        <label class="field-label" for="setDueDisplay">Deliver-by dates show</label>
         <select id="setDueDisplay" class="text-input"></select>
 
-        <label class="field-label">Week starts on</label>
+        <label class="field-label" for="setWeekStart">Week starts on</label>
         <select id="setWeekStart" class="text-input"></select>
         <p class="modal-hint" id="weekStartHint"></p>
       </section>
@@ -220,7 +220,7 @@
 
         <div id="catManager" class="cat-manager"></div>
 
-        <label class="field-label">New category</label>
+        <label class="field-label" for="newCatName">New category</label>
         <div class="cat-new-row">
           <input id="newCatName" class="text-input" type="text" placeholder="e.g. Projects" />
           <button id="addCatBtn" class="btn-primary">Add</button>
@@ -232,10 +232,10 @@
         <p class="modal-hint">A second sticky widget showing the next few
           sub-tasks from one project. Toggle it from the sidebar.</p>
 
-        <label class="field-label">Project</label>
+        <label class="field-label" for="setObjectiveProject">Project</label>
         <select id="setObjectiveProject" class="text-input"></select>
 
-        <label class="field-label">Sub-tasks shown</label>
+        <label class="field-label" for="setObjectiveCount">Sub-tasks shown</label>
         <input id="setObjectiveCount" class="text-input widget-top-input"
                type="number" min="1" max="10" step="1" />
       </section>
@@ -247,16 +247,16 @@
           <button id="startupToggle" class="btn-ghost">⏻ Launch at startup: off</button>
         </div>
 
-        <label class="field-label">The sticky widget shows</label>
+        <label class="field-label" for="setWidgetMode">The sticky widget shows</label>
         <select id="setWidgetMode" class="text-input"></select>
 
         <div id="widgetSingleRow" class="hidden">
-          <label class="field-label">Category</label>
+          <label class="field-label" for="setWidgetCategory">Category</label>
           <select id="setWidgetCategory" class="text-input"></select>
         </div>
 
         <div id="widgetTopRow" class="hidden">
-          <label class="field-label">How many tasks</label>
+          <label class="field-label" for="setWidgetTop">How many tasks</label>
           <input id="setWidgetTop" class="text-input widget-top-input"
                  type="number" min="1" max="12" step="1" />
           <p class="modal-hint">Ranked unfinished first, then overdue, then due today,
@@ -314,19 +314,19 @@
 
   <!-- ADD / EDIT TASK MODAL -->
   <div id="modal" class="modal-overlay hidden">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <h3 id="modalTitle">New task</h3>
       <div id="modalDateNote" class="modal-date-note hidden"></div>
-      <label class="field-label">Task</label>
+      <label class="field-label" for="taskTitle">Task</label>
       <input id="taskTitle" class="text-input" type="text" placeholder="What needs doing?" />
 
       <div id="categoryRow">
-        <label class="field-label">Category</label>
+        <label class="field-label" for="taskCategory">Category</label>
         <select id="taskCategory" class="text-input"></select>
       </div>
 
       <label id="weightLabel" class="field-label">Weight</label>
-      <div id="weightPick" class="weight-pick weight-pick-5">
+      <div id="weightPick" class="weight-pick weight-pick-5" role="group" aria-labelledby="weightLabel">
         <button type="button" data-w="1" class="w-btn active">1</button>
         <button type="button" data-w="2" class="w-btn">2</button>
         <button type="button" data-w="3" class="w-btn">3</button>
@@ -334,24 +334,24 @@
         <button type="button" data-w="5" class="w-btn">5</button>
       </div>
 
-      <label id="noteLabel" class="field-label">Why this matters / consequences if skipped</label>
+      <label id="noteLabel" class="field-label" for="taskNote">Why this matters / consequences if skipped</label>
       <textarea id="taskNote" class="text-area note-area"
         placeholder="Context for the weighting — why it needs doing, and what happens if it isn't."></textarea>
 
       <div id="partRow" class="part-row hidden">
-        <label class="field-label">Start date <span class="field-optional">optional — otherwise the project's</span></label>
+        <label class="field-label" for="taskStart">Start date <span class="field-optional">optional — otherwise the project's</span></label>
         <div class="date-field">
           <input id="taskStart" class="text-input" type="date" />
           <button id="taskClearStart" type="button" class="btn-ghost btn-small hidden">Clear</button>
         </div>
-        <label class="field-label">Expected length</label>
+        <label class="field-label" for="taskLength">Expected length</label>
         <select id="taskLength" class="text-input">
           <option value="1">1 day</option><option value="7" selected>1 week</option><option value="14">2 weeks</option>
         </select>
       </div>
 
       <div id="dateRow" class="date-row">
-        <label id="dateLabel" class="field-label">Deliver by <span class="field-optional">optional</span></label>
+        <label id="dateLabel" class="field-label" for="taskDate">Deliver by <span class="field-optional">optional</span></label>
         <div class="date-field">
           <input id="taskDate" class="text-input" type="date" />
           <button id="clearDateBtn" type="button" class="btn-ghost btn-small hidden"
@@ -361,11 +361,11 @@
 
       <div id="taskDateError" class="date-error" role="alert"></div>
 
-      <label class="field-label">Steps
+      <label id="stepsLabel" class="field-label">Steps
         <span class="field-optional">a checklist inside this task — no weight, no date</span></label>
-      <div id="stepList" class="step-list"></div>
+      <div id="stepList" class="step-list" role="group" aria-labelledby="stepsLabel"></div>
       <div class="step-add">
-        <input id="stepInput" class="text-input" type="text" maxlength="120"
+        <input id="stepInput" aria-label="New step" class="text-input" type="text" maxlength="120"
                placeholder="Add a step — Enter to save" />
         <button id="stepAddBtn" type="button" class="btn-ghost btn-small">＋ Add</button>
       </div>
@@ -376,7 +376,7 @@
       </label>
 
       <div id="cadenceWrap" class="hidden">
-        <label class="field-label">Repeats</label>
+        <label class="field-label" for="taskCadence">Repeats</label>
         <select id="taskCadence" class="text-input">
           <option value="daily">Daily (choose weekdays)</option>
           <option value="weekly">Weekly</option>
@@ -384,8 +384,8 @@
       </div>
 
       <div id="dayPickWrap" class="day-pick-wrap hidden">
-        <label class="field-label">Repeat on (none = every day)</label>
-        <div id="dayPick" class="day-pick">
+        <label id="dayPickLabel" class="field-label">Repeat on (none = every day)</label>
+        <div id="dayPick" class="day-pick" role="group" aria-labelledby="dayPickLabel">
           <button type="button" data-day="1">M</button>
           <button type="button" data-day="2">T</button>
           <button type="button" data-day="3">W</button>
@@ -407,29 +407,29 @@
 
   <!-- PROJECT MODAL -->
   <div id="projectModal" class="modal-overlay hidden">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
       <h3 id="projectModalTitle">New project</h3>
       <p class="modal-hint">A project groups sub-tasks that each carry their own
         weight and deliver-by date. It sits pinned at the top of its category.</p>
 
-      <label class="field-label">Project name</label>
+      <label class="field-label" for="projectName">Project name</label>
       <input id="projectName" class="text-input" type="text" maxlength="60"
              placeholder="e.g. ENCH394 design report" />
 
-      <label class="field-label">Category</label>
+      <label class="field-label" for="projectCategory">Category</label>
       <select id="projectCategory" class="text-input"></select>
 
-      <label class="field-label">What this is / why it matters</label>
+      <label class="field-label" for="projectNote">What this is / why it matters</label>
       <textarea id="projectNote" class="text-area note-area"
         placeholder="Context for the project as a whole."></textarea>
 
-      <label class="field-label">Start date <span class="field-optional">optional</span></label>
+      <label class="field-label" for="projectStart">Start date <span class="field-optional">optional</span></label>
       <div class="date-field">
         <input id="projectStart" class="text-input" type="date" />
         <button id="projectClearStart" type="button" class="btn-ghost btn-small hidden">Clear</button>
       </div>
 
-      <label class="field-label">End date
+      <label class="field-label" for="projectDate">End date
         <span class="field-optional">optional — defaults to the last sub-task</span></label>
       <div class="date-field">
         <input id="projectDate" class="text-input" type="date" />
@@ -450,17 +450,17 @@
 
   <!-- CHART MODAL -->
   <div id="chartModal" class="modal-overlay hidden">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="chartModalTitle">
       <h3 id="chartModalTitle">New chart</h3>
       <p class="modal-hint">Charts read logged metrics. Pick what to plot, how, and over how long.</p>
 
-      <label class="field-label">Metrics <span id="chartCap" class="field-optional"></span></label>
-      <div id="chartMetrics" class="ch-picks"></div>
+      <label id="chartMetricsLabel" class="field-label">Metrics <span id="chartCap" class="field-optional"></span></label>
+      <div id="chartMetrics" class="ch-picks" role="group" aria-labelledby="chartMetricsLabel"></div>
 
-      <label class="field-label">Title <span class="field-optional">optional</span></label>
+      <label class="field-label" for="chartTitle">Title <span class="field-optional">optional</span></label>
       <input id="chartTitle" class="text-input" type="text" maxlength="40" placeholder="defaults to the metric names" />
 
-      <label class="field-label">Type</label>
+      <label class="field-label" for="chartType">Type</label>
       <select id="chartType" class="text-input">
         <option value="line">Line &mdash; daily readings over time</option>
         <option value="bar">Bar &mdash; daily readings as columns</option>
@@ -468,7 +468,7 @@
         <option value="number">Number &mdash; one big figure</option>
       </select>
 
-      <label class="field-label">Range</label>
+      <label class="field-label" for="chartRange">Range</label>
       <select id="chartRange" class="text-input">
         <option value="7d">Last 7 days</option>
         <option value="30d">Last 30 days</option>
@@ -477,7 +477,7 @@
       </select>
 
       <div id="chartAggWrap">
-        <label class="field-label">Aggregate</label>
+        <label class="field-label" for="chartAgg">Aggregate</label>
         <select id="chartAgg" class="text-input">
           <option value="avg">Average</option><option value="sum">Total</option>
           <option value="min">Lowest</option><option value="max">Highest</option>
@@ -486,7 +486,7 @@
       </div>
 
       <div id="chartSizeWrap">
-        <label class="field-label">Size</label>
+        <label class="field-label" for="chartSize">Size</label>
         <select id="chartSize" class="text-input">
           <option value="sm">Standard</option><option value="lg">Wide</option>
         </select>
@@ -502,16 +502,16 @@
 
   <!-- METRIC MODAL -->
   <div id="metricModal" class="modal-overlay hidden">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="metricModalTitle">
       <h3 id="metricModalTitle">New metric</h3>
       <p class="modal-hint">Something you record once a day. The kind decides the
         control you get on the Log page and how charts may add it up.</p>
 
-      <label class="field-label">Name</label>
+      <label class="field-label" for="metricName">Name</label>
       <input id="metricName" class="text-input" type="text" maxlength="48"
              placeholder="e.g. Sleep" />
 
-      <label class="field-label">Kind</label>
+      <label class="field-label" for="metricKind">Kind</label>
       <select id="metricKind" class="text-input">
         <option value="number">Number &mdash; a free value</option>
         <option value="scale">Scale &mdash; a bounded rating</option>
@@ -522,14 +522,14 @@
       </select>
 
       <div id="metricUnitWrap">
-        <label class="field-label">Unit
+        <label class="field-label" for="metricUnit">Unit
           <span class="field-optional">optional &mdash; shown beside the field</span></label>
         <input id="metricUnit" class="text-input" type="text" maxlength="12"
                placeholder="e.g. kg, pages, h" />
       </div>
 
       <div id="metricDurWrap" class="hidden">
-        <label class="field-label">Shown in</label>
+        <label class="field-label" for="metricDurUnit">Shown in</label>
         <select id="metricDurUnit" class="text-input">
           <option value="min">Minutes</option>
           <option value="h">Hours</option>
@@ -537,10 +537,10 @@
       </div>
 
       <div id="metricRangeWrap" class="hidden">
-        <label class="field-label">Range</label>
+        <label class="field-label" for="metricMin">Range</label>
         <div class="date-field">
-          <input id="metricMin" class="text-input" type="number" value="1" />
-          <input id="metricMax" class="text-input" type="number" value="10" />
+          <input id="metricMin" aria-label="Lowest" class="text-input" type="number" value="1" />
+          <input id="metricMax" aria-label="Highest" class="text-input" type="number" value="10" />
         </div>
       </div>
 
@@ -554,7 +554,7 @@
 
   <!-- DAY VIEW MODAL: every task on a date, all editable -->
   <div id="dayModal" class="modal-overlay hidden">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle">
       <h3 id="dayModalTitle">Day</h3>
       <div id="dayModalBody" class="day-modal-body"></div>
       <div class="modal-actions">
@@ -566,14 +566,14 @@
 
   <!-- AUTH OVERLAY (only shown in cloud-sync mode when signed out) -->
   <div id="authModal" class="modal-overlay hidden">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
       <h3 id="authTitle">Sign in to sync</h3>
       <p class="modal-hint">Sign in with the same account on every device to keep your tasks in sync.</p>
-      <label class="field-label">Email</label>
+      <label class="field-label" for="authEmail">Email</label>
       <input id="authEmail" class="text-input" type="email" placeholder="you@example.com" />
-      <label class="field-label">Password</label>
+      <label class="field-label" for="authPassword">Password</label>
       <input id="authPassword" class="text-input" type="password" placeholder="••••••••" />
-      <div id="authError" class="auth-error hidden"></div>
+      <div id="authError" class="auth-error hidden" role="alert"></div>
       <div class="modal-actions">
         <button id="authToggleMode" class="btn-ghost">Create account</button>
         <button id="authSubmit" class="btn-primary">Sign in</button>
@@ -581,7 +581,7 @@
     </div>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status"></div>
 
   <script src="vendor/supabase.js"></script>
   <script src="supabase-config.js"></script>

@@ -233,6 +233,7 @@ function renderCatManager() {
     row.appendChild(swatches);
 
     const name = el('input', 'rec-title');
+    name.setAttribute('aria-label', 'Category name');
     name.value = cat.name;
     name.title = 'Rename';                        // every category is renameable now
     name.onchange = () => {
@@ -1411,6 +1412,66 @@ function wire() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') document.querySelectorAll('.modal-overlay').forEach((m) => m.classList.add('hidden'));
   });
+  wireDialogs();
+}
+
+/* While a dialog is open the rest of the page is inert and Tab stays inside it;
+   closing hands focus back. Dialogs open and close by their .hidden class from
+   many places, so that class is what is watched. */
+function wireDialogs() {
+  const all = [...document.querySelectorAll('.modal-overlay')];
+  let top = null, back = null, held = [], outside = null;
+  // some dialogs focus their first field at once, before the watcher below runs
+  document.addEventListener('focusin', (e) => { if (!e.target.closest('.modal-overlay')) outside = e.target; });
+  const reachable = (m) => [...m.querySelectorAll('input, select, textarea, button, [tabindex="0"]')]
+    .filter((n) => !n.disabled && n.getClientRects().length);
+  const sync = () => {
+    const now = all.filter((m) => !m.classList.contains('hidden')).pop() || null;
+    if (now === top) return;
+    // one dialog handing over to another keeps the first one's way back
+    const at = document.activeElement;
+    if (!top) back = at === document.body ? null : returnPoint(at.closest('.modal-overlay') ? outside : at);
+    // focus lingers in a dialog for a moment after it is hidden
+    if (top && top.contains(at)) at.blur();
+    top = now;
+    held.forEach((n) => { n.inert = false; });
+    held = [];
+    if (!top) {
+      // one dialog closes on the press itself, whose own focus change comes after
+      setTimeout(() => {
+        if (top) return;
+        if (back) back();
+        if (document.activeElement === document.body) {
+          const head = document.querySelector('.page:not(.hidden) .archive-title');
+          if (head) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
+        }
+      }, 0);
+      return;
+    }
+    // the toast keeps working: its Undo belongs to what was just done
+    held = [...document.body.children].filter((n) => n !== top && n.id !== 'toast' && !n.inert);
+    held.forEach((n) => { n.inert = true; });
+    // after the dialog's own choice of field, where it has one
+    const opened = top;
+    setTimeout(() => {
+      if (top !== opened || opened.contains(document.activeElement)) return;
+      const first = reachable(opened)[0];
+      if (first) first.focus();
+    }, 40);
+  };
+  const watch = new MutationObserver(sync);
+  all.forEach((m) => watch.observe(m, { attributes: true, attributeFilter: ['class'] }));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !top) return;
+    const stops = reachable(top);
+    if (!stops.length) return;
+    const first = stops[0], last = stops[stops.length - 1], at = document.activeElement;
+    if (e.shiftKey ? at === first || !top.contains(at) : at === last || !top.contains(at)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  });
+  sync();
 }
 
 /* ===================== Log page ===================== */
@@ -1502,6 +1563,7 @@ function logControl(m) {
     const minus = el('button', 'log-stp'); minus.textContent = '\u2212';
     const plus = el('button', 'log-stp'); plus.textContent = '+';
     const inp = logField(m, current, 'log-inp log-inp-mid');
+    inp.setAttribute('aria-label', m.name);
     minus.onclick = () => writeLog(m, Math.max(0, (current || 0) - 1));
     plus.onclick = () => writeLog(m, (current || 0) + 1);
     ctl.appendChild(minus); ctl.appendChild(inp); ctl.appendChild(plus);
@@ -1509,7 +1571,7 @@ function logControl(m) {
     return ctl;
   }
 
-  ctl.appendChild(logField(m, current, 'log-inp'));
+  ctl.appendChild(logField(m, current, 'log-inp')).setAttribute('aria-label', m.name);
   const u = el('span', 'log-unit');
   u.textContent = metricUnit(m);
   ctl.appendChild(u);
@@ -2895,8 +2957,15 @@ function wireInbox() {
 // "which task" cannot.
 
 // A ring: empty = pending, filled with a tick = done, red = overdue.
-function statusRing(stateName) {
-  const sp = el('span', 'ring ring-' + stateName);
+function statusRing(stateName, tick) {
+  // with something to click it is a button, so the keyboard can reach it
+  const sp = el(tick ? 'button' : 'span', 'ring ring-' + stateName);
+  if (tick) {
+    sp.type = 'button';
+    sp.setAttribute('aria-label', 'Done: ' + tick.title);
+    sp.setAttribute('aria-pressed', String(stateName === 'done'));
+    sp.onclick = tick.onclick;
+  } else sp.setAttribute('aria-hidden', 'true');
   if (stateName === 'done') sp.textContent = '\u2713';
   else if (stateName === 'overdue') sp.textContent = '!';
   return sp;
@@ -2904,10 +2973,10 @@ function statusRing(stateName) {
 
 function chipFor(t, stateName, label) {
   const chip = el('div', 'chip chip-' + stateName);
-  const ring = statusRing(stateName);
+  const ring = statusRing(stateName, { title: t.title,
+    onclick: (e) => { e.stopPropagation(); toggleTask(t.id); renderDashboard(); } });
   ring.title = stateName === 'done' ? 'Done \u2014 click to undo'
     : 'Pending \u2014 click to tick off';
-  ring.onclick = (e) => { e.stopPropagation(); toggleTask(t.id); renderDashboard(); };
   chip.appendChild(ring);
   const name = el('button', 'chip-name');
   name.type = 'button';
@@ -4695,11 +4764,13 @@ function returnPoint(node) {
   if (!node || !node.closest) return null;
   const mod = node.closest('[data-mod]'), page = node.closest('#partPanel, .page');
   const q = (k, v) => `[${k}="${CSS.escape(v)}"]`;
-  const find = node.dataset.key ? q('data-key', node.dataset.key)
+  const find = node.id ? '#' + CSS.escape(node.id)
+    : node.dataset.key ? q('data-key', node.dataset.key)
     : node.dataset.part ? q('data-part', node.dataset.part)
     : mod && node.classList[0] ? q('data-mod', mod.dataset.mod) + ' .' + node.classList[0] : null;
   return () => {
-    const again = node.isConnected ? node : find && document.querySelector((page ? '#' + page.id + ' ' : '') + find);
+    const again = node.isConnected ? node
+      : find && document.querySelector((page && !node.id ? '#' + page.id + ' ' : '') + find);
     if (again) again.focus({ preventScroll: true });
   };
 }
@@ -4978,7 +5049,7 @@ function renderPanel() {
       // an emptied name removes the step, as it would fail to save anyway
       setSteps(stepsOf(findTask(id)).map((x) => (x.id === s.id ? { ...x, title: v } : x)));
       queuePanel();
-    }));
+    })).setAttribute('aria-label', 'Step name');
     const del = line.appendChild(uiButton('pstep-del', '\u2715', id + ':sd:' + s.id, () => setSteps(stepsOf(findTask(id)).filter((x) => x.id !== s.id))));
     del.setAttribute('aria-label', 'Delete step');
     list.appendChild(line);
@@ -4986,6 +5057,7 @@ function renderPanel() {
   if (steps.length < STEP_MAX) {
     const add = host.appendChild(el('input', 'text-input pstep-new'));
     add.placeholder = 'Add a step\u2026';
+    add.setAttribute('aria-label', 'New step');
     add.dataset.key = id + ':new';
     add.onkeydown = (e) => {
       if (e.key !== 'Enter' || !add.value.trim()) return;
@@ -4998,6 +5070,7 @@ function renderPanel() {
   host.appendChild(el('h2', 'panel-head')).textContent = 'Notes';
   const note = el('textarea', 'text-area panel-note');
   note.placeholder = 'Note';
+  note.setAttribute('aria-label', 'Note');
   note.rows = 3;
   host.appendChild(liveField(note, id + ':note', part.note || '', (v) => { patchPart(id, { note: v.trim() }); queuePanel(); }));
 
@@ -5244,9 +5317,9 @@ function renderOverdue() {
   pop.innerHTML = '';
   items.forEach((r) => {
     const row = el('div', 'od-row');
-    const ring = statusRing('pending');
+    const ring = statusRing('pending', { title: r.t.title,
+      onclick: () => { toggleTask(r.t.id); renderDashboard(); } });
     ring.title = 'Tick off';
-    ring.onclick = () => { toggleTask(r.t.id); renderDashboard(); };
     row.appendChild(ring);
     const nm = el('button', 'od-name');
     nm.type = 'button';
@@ -5266,13 +5339,17 @@ function renderOverdue() {
       btn.setAttribute('aria-expanded', open ? 'false' : 'true');
     };
     document.addEventListener('click', (e) => {
-      if (!pop.classList.contains('hidden') && !pop.contains(e.target) && e.target !== btn) {
+      // a dialog opened from the list sits over it, so its clicks are not "outside"
+      if (!pop.classList.contains('hidden') && !pop.contains(e.target) && e.target !== btn
+          && !e.target.closest('.modal-overlay')) {
         pop.classList.add('hidden');
         btn.setAttribute('aria-expanded', 'false');
       }
     });
+    // ahead of the dialogs' own Escape: with one open over the list, only it closes
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { pop.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); }
-    });
+      if (e.key !== 'Escape' || document.querySelector('.modal-overlay:not(.hidden)')) return;
+      pop.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false');
+    }, true);
   }
 }

@@ -16,6 +16,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - A new theme, Hardware: a late-90s console casing under a CRT screen, with its own page backgrounds, a status strip in place of the dock, a radar for the week's ratings and lettered squares for daily anchors. Pick it under Theme; the switch at the bottom right sets Full, Light or Clean screen.
 - Hardware theme: an Information box under the dashboard says in plain sentences what is most urgent, and a territory map (one on the dashboard, a larger one on each project's screen) fills a region for each part as its steps are finished.
 - Hardware theme: a start screen with your real counts when the app is opened (any click or key skips it; the GS badge replays it), and a red DONE stamp when you finish a part.
+- The keyboard now works in every dialog (Tab stays inside, and closing returns you to where you were), field labels focus their fields, the round tick marks in the overdue list can be reached and pressed, and the focus edge is easier to see.
 
 ## [2.19.0] — 2026-12-22
 

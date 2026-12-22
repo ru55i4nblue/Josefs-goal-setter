@@ -2211,6 +2211,7 @@ function renderRailControls() {
 
 // Part names and the next step under them, sized from the edit toolbar.
 function renderPartText() {
+  sortSwitch(PART_SORTS, 'partSort', renderDashboard, $('#dashPartSort'));
   const grid = $('#dashGrid');
   if (!grid) return;
   [grid, $('#page-project')].forEach((n) => {
@@ -2237,6 +2238,20 @@ function renderPartText() {
     b.onclick = () => { state.settings.cardView = v; save(); renderDashboard(); };
     views.appendChild(b);
   });
+}
+
+// a row of choices for one setting
+function sortSwitch(choices, key, redraw, host = el('div', 'wm')) {
+  host.innerHTML = '';
+  choices.forEach(([v, label]) => {
+    const b = el('button', 'wm-btn' + (state.settings[key] === v ? ' on' : ''));
+    b.type = 'button';
+    b.textContent = label;
+    b.dataset.key = key + ':' + v;
+    b.onclick = () => { state.settings[key] = v; save(); redraw(); };
+    host.appendChild(b);
+  });
+  return host;
 }
 
 /* ---- the Days left and Blank views ----
@@ -3233,7 +3248,7 @@ function renderProjectBoxes() {
     nm.textContent = p.name;
     nm.onclick = () => goProject(p.id);
     head.appendChild(nm);
-    const parts = subtasksOf(p.id);
+    const parts = shownParts(p.id);
     tile.appendChild(head);
     const inner = el('div', 'pbox-parts');
     if (!parts.length) inner.appendChild(el('p', 'empty-hint')).textContent = 'No parts yet.';
@@ -3265,7 +3280,7 @@ function partBox(part, { screen = false, board = false } = {}) {
     box.title = canStart ? 'Click to start' : 'Click to tick \u201c' + nextStep.title + '\u201d';
     box.onclick = (e) => {
       if (screen && e.target.closest('input, .part-name')) return;
-      if (canStart) startCard(part.id); else tickStep(part.id, nextStep.id);
+      thenResort(part.id, () => (canStart ? startCard(part.id) : tickStep(part.id, nextStep.id)));
     };
   }
   const view = screen || board || dashEditing ? 'details' : state.settings.cardView;
@@ -4156,6 +4171,10 @@ function renderProject() {
       .filter(Boolean).join(' \u00b7 ');
     top.appendChild(due);
   }
+  const order = el('div', 'proj-sort');
+  order.appendChild(el('span', 'dash-editlabel')).textContent = 'Card order';
+  order.appendChild(sortSwitch(PART_SORTS, 'partSort', renderProject));
+  top.appendChild(order);
   top.appendChild(btn('btn-ghost proj-edit', 'Edit project', 'edit', () => openProjectModal(p.id)));
   top.appendChild(btn('btn-primary', '\uff0b Add part', 'add', () => {
     const made = addTask({ title: 'New part', parentId: p.id, categoryId: p.categoryId, weight: 1 });
@@ -4179,7 +4198,7 @@ function renderProject() {
   host.appendChild(head);
 
   const grid = el('div', 'proj-grid');
-  const parts = subtasksOf(p.id);
+  const parts = shownParts(p.id);
   if (!parts.length) grid.appendChild(el('p', 'empty-hint')).textContent = 'No parts yet.';
   parts.forEach((part) => grid.appendChild(partCard(part, cat, btn)));
   host.appendChild(grid);
@@ -4202,21 +4221,22 @@ function partCard(part, cat, btn) {
   const grip = btn('pgrip', '\u2237', id + ':grip');
   grip.title = 'Drag to reorder';
   grip.setAttribute('aria-label', 'Drag to reorder');
-  head.appendChild(grip);
+  // a sorted screen has no order of its own to drag
+  if (state.settings.partSort !== 'colour') head.appendChild(grip);
   head.appendChild(partBox(part, { screen: true }));
   card.appendChild(head);
 
   if (part.startedOn) {
     const row = el('div', 'pcard-row pcard-started');
     row.appendChild(el('span', 'pcard-label-wide')).textContent = 'Started ' + shortDate(part.startedOn);
-    row.appendChild(btn('btn-ghost', 'Not started', id + ':unstart', () => setStarted(id, null)));
+    row.appendChild(btn('btn-ghost', 'Not started', id + ':unstart', () => thenResort(id, () => setStarted(id, null))));
     card.appendChild(row);
   }
   // with dates the colour follows them, so there is nothing to choose
   if (cardState(part) === null) {
     const upkeep = el('div', 'wm pcard-upkeep');
     UPKEEP_STATES.forEach((state_) => upkeep.appendChild(btn('wm-btn up-' + state_ + (upkeepOf(part) === state_ ? ' on' : ''),
-      state_.charAt(0).toUpperCase() + state_.slice(1), id + ':up:' + state_, () => setUpkeep(id, state_))));
+      state_.charAt(0).toUpperCase() + state_.slice(1), id + ':up:' + state_, () => thenResort(id, () => setUpkeep(id, state_)))));
     card.appendChild(upkeep);
   }
 
@@ -4281,7 +4301,7 @@ function partCard(part, cat, btn) {
     tick.checked = s.done;
     tick.dataset.key = id + ':tick:' + s.id;
     tick.setAttribute('aria-label', 'Done: ' + s.title);
-    tick.onchange = () => toggleStep(id, s.id);
+    tick.onchange = () => thenResort(id, () => toggleStep(id, s.id));
     line.appendChild(tick);
     line.appendChild(liveField(el('input', 'text-input pstep-title'), id + ':step:' + s.id, s.title, (v) => {
       // an emptied name removes the step, as it would fail to save anyway
@@ -4309,7 +4329,7 @@ function partCard(part, cat, btn) {
   }
 
   const foot = el('div', 'pcard-foot');
-  foot.appendChild(btn('btn-ghost', part.done ? '\u21ba Reopen' : '\u2713 Mark done', id + ':done', () => toggleTask(id)));
+  foot.appendChild(btn('btn-ghost', part.done ? '\u21ba Reopen' : '\u2713 Mark done', id + ':done', () => thenResort(id, () => toggleTask(id))));
   const del = btn('btn-danger', 'Delete', id + ':del');
   holdToConfirm(del, () => deleteTask(id));
   del.dataset.confirm = `Delete "${part.title}"?`;
@@ -4353,16 +4373,59 @@ function orderedProjects() {
   return (state.projects || []).slice().sort((a, b) => at(a) - at(b) || (a.order || 0) - (b.order || 0));
 }
 
-const URGENCY = { todo: ['red', 'yellow', 'green'], doing: ['black', 'orange', 'blue'] };
 // `list` arrives in project then part order, which a stable sort keeps for ties
 function sortColumn(col, list) {
   if (col === 'done') {
     const when = (t) => (t.completedOn || '') + ' ' + (t.completedAt || '');
     return list.sort((a, b) => when(b).localeCompare(when(a)));
   }
-  const rank = (t) => { const i = URGENCY[col].indexOf(cardState(t)); return i < 0 ? 9 : i; };
+  if (state.settings.workflowSort === 'project') return list;
+  if (state.settings.workflowSort === 'colour') return byColour(list);
   const date = (t) => (col === 'todo' ? startOf(t) : endOf(t)) || '9999';
-  return list.sort((a, b) => rank(a) - rank(b) || date(a).localeCompare(date(b)));
+  return list.sort((a, b) => date(a).localeCompare(date(b)));
+}
+
+// A project's parts in the order its two screens show them. The saved order is
+// never touched, so Manual is always there to go back to.
+let heldParts = null;                  // the old order, kept a moment after a click
+function shownParts(projectId) {
+  const parts = subtasksOf(projectId);
+  if (dashEditing || state.settings.partSort !== 'colour') return parts;
+  if (heldParts && heldParts.projectId === projectId) {
+    const at = (t) => heldParts.ids.indexOf(t.id);
+    return parts.sort((a, b) => at(a) - at(b));
+  }
+  return byColour(parts);
+}
+
+// Run a click's change. If it recolours the card, leave the card where it was
+// long enough to be seen, then slide it to its new place.
+function thenResort(partId, change) {
+  const part = findTask(partId);
+  if (!part || heldParts || state.settings.partSort !== 'colour' || currentPage === 'workflow') { change(); return; }
+  const was = colourRank(part);
+  heldParts = { projectId: part.parentId, ids: shownParts(part.parentId).map((t) => t.id) };
+  change();
+  if (colourRank(findTask(partId)) === was) { heldParts = null; return; }
+  setTimeout(resort, 400);
+}
+function resort() {
+  if (drag || (currentPage === 'project' && pointerHeld)) { setTimeout(resort, 100); return; }
+  heldParts = null;
+  const screen = currentPage === 'project';
+  if (!screen && currentPage !== 'dashboard') return;
+  const cards = () => [...document.querySelectorAll(screen ? '#page-project .pcard' : '#dashGrid .part')];
+  const before = new Map(cards().map((n) => [n.dataset.part, n.getBoundingClientRect()]));
+  const focused = document.activeElement && document.activeElement.closest('#dashGrid .part');
+  if (screen) renderProject(); else renderDashboard();
+  if (focused) { const again = document.querySelector(`#dashGrid .part[data-part="${CSS.escape(focused.dataset.part)}"]`); if (again) again.focus(); }
+  if (calm()) return;
+  cards().forEach((n) => {
+    const from = before.get(n.dataset.part);
+    if (!from) return;
+    const to = n.getBoundingClientRect(), dx = from.left - to.left, dy = from.top - to.top;
+    if (dx || dy) n.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'ease' });
+  });
 }
 
 function renderWorkflow() {
@@ -4394,6 +4457,8 @@ function renderWorkflow() {
   filter.value = chosen;
   filter.onchange = () => { state.settings.workflowProject = filter.value; save(); renderWorkflow(); };
   bar.appendChild(filter);
+  bar.appendChild(el('span', 'dash-editlabel')).textContent = 'Sort';
+  bar.appendChild(sortSwitch(BOARD_SORTS, 'workflowSort', renderWorkflow));
   host.appendChild(bar);
 
   const parts = projects.filter((p) => chosen === 'all' || p.id === chosen).flatMap((p) => subtasksOf(p.id));
@@ -4413,7 +4478,14 @@ function renderWorkflow() {
       list = list.filter((t) => (t.completedOn || '') >= recent);
       older = all - list.length;
     }
-    list.forEach((t) => body.appendChild(boardCard(t)));
+    let group = null;
+    list.forEach((t) => {
+      if (col !== 'done' && state.settings.workflowSort === 'project' && t.parentId !== group) {
+        group = t.parentId;
+        body.appendChild(el('h3', 'wf-group')).textContent = getProject(group).name;
+      }
+      body.appendChild(boardCard(t));
+    });
     if (!list.length) body.appendChild(el('p', 'empty-hint wf-empty')).textContent = empty;
     if (older) {
       const more = body.appendChild(el('button', 'btn-ghost wf-older'));

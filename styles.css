@@ -2496,6 +2496,8 @@ body.is-editing .pcard .part.can-tick { cursor: pointer; }
 .wf-project { background: none; border: 0; padding: 0 6px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; color: var(--c, var(--text-soft)); }
 .wf-project:hover { text-decoration: underline; }
 .wf-empty { text-align: center; }
+.wf-group { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-soft); }
+.proj-sort { display: flex; align-items: center; gap: 6px; }
 @media (max-width: 1040px) {
   .wf-board { grid-template-columns: repeat(3, minmax(260px, 80%)); overflow-x: auto; scroll-snap-type: x mandatory; }
   .wf-column { scroll-snap-align: start; }

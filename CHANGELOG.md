@@ -45,6 +45,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Dated parts change colour as their dates approach: green, yellow and red before starting, then blue, orange or black once you click to start.
 - Project cards can be shown as Details, Days left or Blank; switch them in edit mode.
 - New Workflow tab: every current project's parts on a To do / In progress / Done board; drag or Alt+arrows to move them.
+- Project cards can be shown most urgent first (Card order: Manual / Colour), and the Workflow board has a Sort switch: Colour, Date or Project.
 
 ## [2.18.0] — 2026-12-21
 

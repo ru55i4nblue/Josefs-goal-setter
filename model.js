@@ -404,6 +404,8 @@ function defaultState() {
       tileRatio: 'wide',  // see TILE_RATIOS
       railPos: 'right',   // see RAIL_POSITIONS
       cardView: 'details', // see CARD_VIEWS
+      partSort: 'manual',  // project cards: manual | colour
+      workflowSort: 'colour', // the Workflow board: see BOARD_SORTS
       workflowProject: 'all', // the Workflow board's filter
       railSize: 'md'      // see RAIL_SIZES
     },
@@ -569,6 +571,8 @@ function migrate(s) {
   if (!TILE_RATIOS.includes(s.settings.tileRatio)) s.settings.tileRatio = 'wide';
   if (!RAIL_POSITIONS.includes(s.settings.railPos)) s.settings.railPos = 'right';
   if (!CARD_VIEWS.some(([v]) => v === s.settings.cardView)) s.settings.cardView = 'details';
+  if (!PART_SORTS.some(([v]) => v === s.settings.partSort)) s.settings.partSort = 'manual';
+  if (!BOARD_SORTS.some(([v]) => v === s.settings.workflowSort)) s.settings.workflowSort = 'colour';
   if (!RAIL_SIZES.includes(s.settings.railSize)) s.settings.railSize = 'md';
   if (!Array.isArray(s.settings.dashLayout)) s.settings.dashLayout = [];
   const seenTile = new Set();
@@ -935,6 +939,21 @@ function projectDatesProblem(projectId, startBy, deliverBy) {
 
 // how a part's box looks on the dashboard
 const CARD_VIEWS = [['details', 'Details'], ['days', 'Days left'], ['blank', 'Blank']];
+
+const PART_SORTS = [['manual', 'Manual'], ['colour', 'Colour']];
+const BOARD_SORTS = [['colour', 'Colour'], ['date', 'Date'], ['project', 'Project']];
+
+// Most urgent first. A part without dates ranks by the colour chosen by hand.
+const COLOUR_ORDER = ['black', 'red', 'orange', 'yellow', 'blue', 'green', 'done'];
+function colourRank(part, today = todayKey()) {
+  const colour = cardState(part, today) || { today: 'red', due: 'yellow', idle: 'green' }[upkeepOf(part)];
+  return COLOUR_ORDER.indexOf(colour);
+}
+// A sorted copy: ties go to the earlier end date, then keep the order given.
+function byColour(parts, today = todayKey()) {
+  const end = (t) => endOf(t) || '9999';
+  return parts.slice().sort((a, b) => colourRank(a, today) - colourRank(b, today) || end(a).localeCompare(end(b)));
+}
 
 /* ---- what colour a part is ----
    Green, yellow and red are the run-up to the start date; blue, orange and black

@@ -1,0 +1,96 @@
+/* "Needs you now". Laid out by the tile's own width, not the window's.
+   Every class starts with nw-. */
+[data-mod].tile-tq { grid-column: span 45; }
+.nw-need { container-type: inline-size; }
+.nw-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.nw-head .nw-title { margin: 0; }
+.nw-gap { flex: 1; }
+.nw-hidden { font-size: 12px; color: var(--text-soft); }
+.nw-more, .nw-show { border: 0; background: none; padding: 2px 4px; border-radius: 6px; font: inherit; font-size: 12px; color: var(--text-soft); cursor: pointer; text-align: right; overflow-wrap: anywhere; }
+.nw-show { text-decoration: underline; }
+.nw-more:hover, .nw-show:hover { color: var(--text); text-decoration: underline; }
+
+.nw-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-auto-rows: 1fr; gap: 10px; flex: 1 0 auto; }
+.nw-hero { grid-row: 1 / 3; }
+.nw-n1 { grid-template-columns: minmax(0, 1fr); }
+.nw-n1 .nw-hero, .nw-n2 .nw-hero { grid-row: auto; }
+
+.nw-card { display: flex; gap: 14px; min-width: 0; padding: 7px 10px; border-radius: 8px; cursor: pointer; text-align: left;
+  border: 1px solid var(--mark, var(--border-strong)); background: var(--card, var(--bg-elev)); color: var(--text); }
+.nw-card:is(.stat-green, .stat-yellow, .stat-red, .stat-blue, .stat-orange) { --text: #0b0b0d; --text-soft: #1f1f22; --text-faint: #333338; }
+body.dark .nw-card:is(.stat-green, .stat-yellow, .stat-red, .stat-blue, .stat-orange) { --text: #ffffff; --text-soft: #eaeaea; --text-faint: #cfcfcf; }
+.nw-card.stat-black { --card: #0b0b0d; --text: #ffffff; --text-soft: #dcdcdc; --text-faint: #b4b4b4; box-shadow: 0 0 7px 1px var(--mark); }
+.nw-card.stat-orange { box-shadow: 0 0 7px 1px var(--glow); }
+.nw-main { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.nw-why { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; }
+.nw-pill { font-size: 11px; font-weight: 700; line-height: 1.6; padding: 0 8px; border-radius: 6px; white-space: nowrap;
+  background: var(--mark, var(--track)); color: var(--mark-text, var(--text)); }
+.nw-name { border: 0; background: none; padding: 0; margin: 2px 0 0; font: inherit; font-size: 14px; font-weight: 700; line-height: 1.25; color: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.nw-name.is-striking { text-decoration: line-through; }
+.nw-of { font-size: 12px; color: var(--text-soft); overflow-wrap: anywhere; }
+.nw-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 5px; }
+.nw-go, .nw-later { font: inherit; font-size: 12px; border-radius: 6px; padding: 2px 11px; cursor: pointer; border: 1px solid transparent; }
+.nw-go { background: var(--text); color: var(--card, var(--bg-elev)); font-weight: 700; }
+.nw-later { background: none; color: inherit; border-color: color-mix(in srgb, currentColor 40%, transparent); }
+.nw-go:hover { filter: brightness(1.15); }
+.nw-later:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+
+.nw-hero { padding: 12px 14px; }
+.nw-hero .nw-why { font-size: 13px; }
+.nw-hero .nw-name { font-size: 22px; margin-top: 8px; }
+.nw-hero .nw-of { font-size: 13px; }
+.nw-hero .nw-go, .nw-hero .nw-later { font-size: 13px; padding: 5px 18px; }
+
+.nw-steps { list-style: none; margin: 0; padding: 0 0 0 20px; flex: 0 1 40%; min-width: 130px; align-self: center; border-left: 1px solid color-mix(in srgb, currentColor 45%, transparent); font-size: 12px; line-height: 1.3; display: grid; gap: 4px; }
+.nw-steps li { position: relative; overflow-wrap: anywhere; }
+.nw-steps li::before { content: ""; position: absolute; left: -26px; top: 2px; width: 11px; height: 11px; box-sizing: border-box; border-radius: 50%; border: 2px solid currentColor; background: var(--card, var(--bg-elev)); }
+.nw-steps .nw-done { color: var(--text-soft); text-decoration: line-through; }
+.nw-steps .nw-done::before { background: currentColor; }
+.nw-steps .nw-cur { font-weight: 700; }
+.nw-steps .nw-cur::before { border-color: var(--text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mark, var(--text)) 45%, transparent); }
+
+.nw-calm { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; text-align: center; padding: 8px; }
+.nw-calm b { font-size: 18px; }
+.nw-calm span { font-size: 13px; color: var(--text-soft); }
+
+@container (max-width: 620px) { .nw-steps { display: none; } }
+@container (max-width: 480px) {
+  .nw-grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  .nw-hero { grid-row: auto; }
+}
+
+/* ---- Hardware: heavy casing, cream buttons, square step marks ---- */
+body[data-theme="hardware"] .nw-card { border: 4px solid #0b0b09; border-radius: 0 14px 0 14px; }
+body[data-theme="hardware"] .nw-card:is(.stat-red, .stat-yellow, .stat-green, .stat-blue, .stat-orange, .stat-none) { background: var(--hw-fill, var(--hw-cream)); --text: #0b0b09; --text-soft: #0b0b09; color: #0b0b09; }
+body[data-theme="hardware"] .nw-card.stat-none { --card: var(--hw-cream); }
+body[data-theme="hardware"] .nw-card.stat-black { background: #0b0b09; --card: #0b0b09; --text: #fbfbe9; --text-soft: #fbfbe9; color: #fbfbe9; box-shadow: inset 0 0 0 3px #ff3b2b; }
+body[data-theme="hardware"] .nw-card.stat-orange { box-shadow: 0 0 0 2px #2f8cff, 0 0 12px 2px #2f8cff; }
+body[data-theme="hardware"] .nw-pill { background: #0b0b09; color: #fbfbe9; border-radius: 0; text-transform: uppercase; }
+body[data-theme="hardware"] .nw-card.stat-black .nw-pill { background: #ff3b2b; color: #0b0b09; }
+body[data-theme="hardware"] :is(.nw-go, .nw-later) { border: 2px solid #0b0b09; border-radius: 0; text-transform: uppercase; }
+body[data-theme="hardware"] .nw-go { background: #ff9a1f; color: #0b0b09; }
+body[data-theme="hardware"] .nw-later { background: #45453e; color: #fbfbe9; }
+body[data-theme="hardware"] .nw-card.stat-black :is(.nw-go, .nw-later) { border-color: #fbfbe9; }
+body[data-theme="hardware"] .nw-steps li::before { border-radius: 0; }
+body[data-theme="hardware"] .nw-steps .nw-done { color: inherit; }
+body[data-theme="hardware"] .hw-mapdash .hw-map { height: 320px; }
+
+/* ---- Bitmap: three inks, hard edges ---- */
+body[data-theme="bitmap"] .nw-card { --card: #fff; --text: #000; --text-soft: #000; background: #fff; color: #000; border: 2px solid #000; border-left: 8px solid #000; border-radius: 0; box-shadow: none; }
+body[data-theme="bitmap"] .nw-card:is(.stat-black, .stat-red) { --card: #000; --text: #fff; --text-soft: #fff; background: #000; color: #fff; }
+body[data-theme="bitmap"] .nw-card.stat-red { --card: var(--ink); background: var(--ink); }
+body[data-theme="bitmap"] .nw-card.stat-orange { border-color: var(--ink); }
+body[data-theme="bitmap"] .nw-pill { background: #fff; color: #000; border: 1px solid #000; border-radius: 0; }
+body[data-theme="bitmap"] :is(.nw-go, .nw-later) { border: 2px solid currentColor; border-radius: 0; }
+body[data-theme="bitmap"] .nw-go { background: var(--text); color: var(--card); }
+body[data-theme="bitmap"] .nw-go:hover { filter: none; outline: 2px solid currentColor; outline-offset: 1px; }
+body[data-theme="bitmap"] .nw-steps li::before { border-radius: 0; }
+
+/* ---- Desk: index cards, brass for the main button ---- */
+body[data-theme="desk"] .nw-card { --card: color-mix(in srgb, var(--mark, var(--paper)) 26%, var(--paper)); --text: var(--dk-text, #2a2017); --text-soft: var(--dk-text, #2a2017); background: var(--card); color: var(--text); border-radius: 3px; box-shadow: 0 2px 4px rgb(30 15 5 / .4); }
+body[data-theme="desk"] .nw-card.stat-none { --card: var(--paper); }
+body[data-theme="desk"] .nw-card.stat-black { --card: var(--paper); border: 3px solid #b3251c; }
+body[data-theme="desk"] .nw-card.stat-orange { border: 2px solid #1d5fd1; }
+body[data-theme="desk"] .nw-go { background: var(--brass, #c9a04a); color: #2a1d06; border-color: #6e5016; }
+body[data-theme="desk"] .nw-later { background: #f6efd9; color: #2a2017; border-color: #8d7a55; }
+body[data-theme="desk"] :is(.nw-go, .nw-later):active { transform: translateY(2px); }

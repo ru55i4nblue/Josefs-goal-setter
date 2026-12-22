@@ -72,6 +72,7 @@ function logHistory() {
 // A copy from another device is not this one's doing: keep both logs, log nothing.
 function adoptRemote(remote) {
   const local = state;
+  keepNewTiles(remote, local);
   state = migrate(Object.assign(defaultState(), remote));
   try { adoptHistory(state, local); historySeen = historyPicture(state); }
   catch (e) { console.error('Goal Setter: history not merged', e); }

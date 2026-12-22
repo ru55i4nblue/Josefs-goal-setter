@@ -177,8 +177,10 @@ function drawDashboard() {
   renderMonthTile();
   renderDashCharts();
   renderSlots();
+  renderNeeds();
   $('#dashGrid').querySelectorAll('[data-mod]').forEach((n) => tileChrome(n, n.dataset.mod));
   applyDashLayout();
+  nwRefocus();
   wirePointerDrag();
   wirePartKeys();
   wireTileMenus();
@@ -2307,7 +2309,9 @@ const SIZE_CHOICES = () => PART_SIZES.map((v) => [v, v.toUpperCase()]);
 const TEXT_GROUPS = () => [['Title size', 'partTitleSize', SIZE_CHOICES()], ['Subtitle size', 'partSubSize', SIZE_CHOICES()]];
 const DISPLAY_DASH = () => [['Card order', 'partSort', PART_SORTS], ['Card view', 'cardView', CARD_VIEWS], ...TEXT_GROUPS(),
   ['Stats rail position', 'railPos', [['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']]],
-  ['Rail size', 'railSize', [['sm', 'S'], ['md', 'M'], ['lg', 'L']]]];
+  ['Rail size', 'railSize', [['sm', 'S'], ['md', 'M'], ['lg', 'L']]],
+  ['Needs you now', 'showNeeds', [['on', 'On'], ['off', 'Off']],
+    { get: () => (nwOn() ? 'on' : 'off'), set: (v) => { state.settings.showNeeds = v === 'on'; save(); } }]];
 const DISPLAY_PROJECT = () => [['Card order', 'partSort', PART_SORTS], ...TEXT_GROUPS()];
 const DISPLAY_BOARD = () => [['Sort', 'workflowSort', BOARD_SORTS], ...TEXT_GROUPS()];
 
@@ -3589,6 +3593,7 @@ function applyDashLayout() {
   // leaves it wherever it was -- which is first. It belongs at the end.
   const add = grid.querySelector('.ch-add');
   if (add) grid.appendChild(add);
+  requestAnimationFrame(nwFit);
 }
 
 /* ---- the month tile ----
@@ -3735,9 +3740,9 @@ function wireMonthPicking() {
   const host = $('#page-dashboard');
   const pick = (target) => {
     const tile = host.querySelector('[data-mod="calendar"]');
-    const card = target && target.closest && target.closest('#dashGrid .part[data-part]');
+    const card = target && target.closest && target.closest('#dashGrid .part[data-part], #dashGrid .nw-card');
     const day = target && target.closest && target.closest('.cal-day');
-    const ids = new Set(card ? [card.dataset.part] : day ? day.dataset.parts.split(' ').filter(Boolean) : []);
+    const ids = new Set(card ? [card.dataset.part || card.dataset.nw] : day ? day.dataset.parts.split(' ').filter(Boolean) : []);
     const lines = [...tile.querySelectorAll('.cal-line')];
     const any = lines.some((n) => ids.has(n.dataset.part));
     lines.forEach((n) => n.classList.toggle('is-faded', any && !ids.has(n.dataset.part)));
@@ -3862,6 +3867,7 @@ function sizeRows() {
   const below = state.settings.railPos === 'bottom' && rail && rail.offsetHeight ? rail.offsetHeight + gap : 0;
   const free = page.clientHeight - above - below - (parseFloat(getComputedStyle(page).paddingBottom) || 0);
   grid.style.setProperty('--row-h', Math.max(120, (free - 2 * gap) / 3) + 'px');
+  nwFit();
 }
 
 let rowsWired = false;
@@ -3950,7 +3956,8 @@ function openTileMenu(anchor, { id, chart, projectId }) {
   if (id) {
     const t = tileLayout().find((x) => x.id === id) || {};
     section('Size');
-    TILE_SIZES.forEach((sz) => item(TILE_LABEL[sz], sz === t.size, () => setTileSize(id, sz)));
+    TILE_SIZES.filter((sz) => sz !== 'tq' || id === 'needs')
+      .forEach((sz) => item(TILE_LABEL[sz], sz === t.size, () => setTileSize(id, sz)));
     section('Height');
     TILE_ROWS.forEach((n) => item(n === 1 ? '1 row' : n + ' rows', n === t.rows, () => setTileRows(id, n)));
   }
@@ -4731,7 +4738,7 @@ function projectMenuItems(project) {
 function menuFor(target) {
   if (!target.closest || target.closest('textarea, input:not([type="checkbox"])')) return null;
   const name = target.closest('.pbox-name');
-  const card = target.closest('#dashGrid .part[data-part], .wf-card, .prow');
+  const card = target.closest('#dashGrid .part[data-part], .wf-card, .prow, #dashGrid .nw-card');
   if (dashEditing) {
     const tile = target.closest('#dashGrid > [data-mod]');
     const more = tile && tile.querySelector('.tile-more');
@@ -4741,7 +4748,7 @@ function menuFor(target) {
     const p = getProject(name.closest('[data-mod]').dataset.mod.slice('project:'.length));
     return p ? { node: name, items: projectMenuItems(p) } : null;
   }
-  const part = card && findTask(card.dataset.part);
+  const part = card && findTask(card.dataset.part || card.dataset.nw);
   return part ? { node: card, items: partMenuItems(part) } : null;
 }
 let contextWired = false;

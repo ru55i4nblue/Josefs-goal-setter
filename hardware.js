@@ -94,6 +94,7 @@ const Hardware = (() => {
     drawn.clear();
     delete kept['hw-info'];
     delete kept['hw-mapbox'];
+    delete kept['hw-mapbox hw-mapdash'];
   }
   function applyScreen() {
     const s = screen();
@@ -460,6 +461,13 @@ const Hardware = (() => {
     const host = document.getElementById('page-dashboard');
     const parts = allParts(), lines = sentences(parts);
     const seed = (state.projects || []).map((p) => p.id).sort().join();
+    // "Needs you now" says these things itself: then only the map stays, full width
+    const needs = state.settings.showNeeds !== false;
+    kept[needs ? 'hw-info' : 'hw-mapbox hw-mapdash']?.remove();
+    if (needs) {
+      place(host, 'hw-mapbox hw-mapdash', mapData(parts), (box) => box.appendChild(territory(parts, seed, 900, 300, 9, 'd')));
+      return;
+    }
     place(host, 'hw-info', [todayKey(), lines.map((l) => [l.part.id, l.part.title, l.rest]), mapData(parts)], (box) => {
       const say = make('div', 'hw-say', box);
       make('h2', 'hw-tag', say).textContent = 'Information';

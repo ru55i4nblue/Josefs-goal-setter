@@ -237,9 +237,10 @@ const CHART_TITLE_MAX = 40;
 // Sixty columns, because that is the smallest number divisible by three, four
 // and five -- a fifth, a quarter and a third all have to be exact.
 const TILE_COLUMNS = 60;
-const TILE_SIZES = ['xs', 'sm', 'md', 'lg', 'xl'];
-const TILE_SPAN = { xs: 12, sm: 15, md: 20, lg: 30, xl: 60 };
-const TILE_LABEL = { xs: 'Fifth', sm: 'Quarter', md: 'Third', lg: 'Half', xl: 'Full width' };
+// 'tq' is offered for "Needs you now" only
+const TILE_SIZES = ['xs', 'sm', 'md', 'lg', 'tq', 'xl'];
+const TILE_SPAN = { xs: 12, sm: 15, md: 20, lg: 30, tq: 45, xl: 60 };
+const TILE_LABEL = { xs: 'Fifth', sm: 'Quarter', md: 'Third', lg: 'Half', tq: 'Three quarters', xl: 'Full width' };
 // How tall a tile is relative to its width. 'wide' is the 2:3 height-to-width
 // the user asked for; 'auto' lets content decide, as it used to.
 // Nothing reads tileRatio any more; it is still kept for older devices.
@@ -261,9 +262,9 @@ const RAIL_SIZES = ['sm', 'md', 'lg'];
 const WEEK_MODES = ['rolling', 'calendar'];
 // 'standing' and 'now' are gone; each project is its own tile, keyed
 // 'project:<id>', alongside 'chart:<id>'.
-const BUILTIN_TILES = ['ratings', 'habits', 'calendar'];
+const BUILTIN_TILES = ['ratings', 'habits', 'calendar', 'needs'];
 // Graphs get a quarter, projects a third, everything else a fifth.
-const DEFAULT_TILE_SIZE = { ratings: 'sm', habits: 'sm', calendar: 'sm' };
+const DEFAULT_TILE_SIZE = { ratings: 'sm', habits: 'sm', calendar: 'sm', needs: 'tq' };
 const PROJECT_TILE_SIZE = 'md';
 const PLAIN_TILE_SIZE = 'xs';
 // A chart is only graph-shaped if it plots a series; a donut or a single
@@ -414,10 +415,12 @@ function defaultState() {
       partSort: 'manual',  // project cards: manual | colour
       workflowSort: 'colour', // the Workflow board: see BOARD_SORTS
       workflowProject: 'all', // the Workflow board's filter
-      railSize: 'md'      // see RAIL_SIZES
+      railSize: 'md',     // see RAIL_SIZES
+      showNeeds: true      // the "Needs you now" tile
     },
     taskmasterView: 'categories',   // 'categories' (per-category boxes) | 'grouped' (one due-today box)
     lastDay: todayKey(),
+    notToday: [],               // [{id, d}] parts put off until tomorrow
     history: [],                // what happened to projects and parts; see historyPicture()
     historySince: todayKey(),   // the day the log was first switched on
     lastWeek: weekKey(),
@@ -600,6 +603,83 @@ function finishedBetween(from, to) {
   return out;
 }
 
+/* ---------- what needs doing, and what has gone quiet ----------
+   Days without anyone touching a part: from 7 it is a little stale, from 14
+   stale, from 21 very. */
+const STALE_DAYS = [7, 14, 21];
+
+// a part waiting for its start date is not stale
+function quietDays(part, today = todayKey()) {
+  if (part.done) return 0;
+  let from = lastTouched(part.id, today) || state.historySince || today;
+  const start = startOf(part);
+  if (!part.startedOn && start && start > from) from = start;
+  return Math.max(0, daysBetween(from, today));
+}
+const staleLevel = (part, today = todayKey()) => STALE_DAYS.filter((n) => quietDays(part, today) >= n).length;
+
+const openParts = () => (state.tasks || []).filter((t) => t.parentId && !t.done && getProject(t.parentId));
+const hiddenToday = (today = todayKey()) => (state.notToday || [])
+  .filter((x) => x.d === today && openParts().some((t) => t.id === x.id));
+
+// every part that wants attention, most pressing first
+function needsNow(today = todayKey()) {
+  const hidden = new Set(hiddenToday(today).map((x) => x.id));
+  const open = openParts().filter((t) => !hidden.has(t.id));
+  const tie = (a, b) => (b.weight || 1) - (a.weight || 1)
+    || String(endOf(a) || '9999').localeCompare(String(endOf(b) || '9999')) || String(a.id).localeCompare(String(b.id));
+  const urgent = open.filter((t) => ['black', 'red', 'orange'].includes(statusOf(t, today).key))
+    .sort((a, b) => colourRank(a, today) - colourRank(b, today) || tie(a, b));
+  const stale = open.filter((t) => !urgent.includes(t) && staleLevel(t, today) >= 2)
+    .sort((a, b) => quietDays(b, today) - quietDays(a, today) || tie(a, b));
+  return urgent.concat(stale);
+}
+
+// why it is on the list, in one line
+function needReason(part, today = todayKey()) {
+  const days = (n) => n + (n === 1 ? ' day' : ' days');
+  const key = statusOf(part, today).key;
+  const steps = stepsOf(part), open = steps.filter((s) => !s.done).length;
+  const stepsLeft = !steps.length ? '' : open ? open + (open === 1 ? ' step' : ' steps') + ' left' : 'all steps done';
+  const end = endOf(part), start = startOf(part);
+  const left = end ? daysBetween(today, end) : null;
+  const time = left === null ? '' : left > 0 ? days(left) + ' left' : left === 0 ? 'ends today' : days(-left) + ' over';
+  const say = (a, b) => {
+    const s = [a, b].filter(Boolean).join(', ');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+  if (key === 'black') return left < 0 ? say(time, stepsLeft) : say(stepsLeft, time) + '. Not enough time';
+  if (key === 'orange') return say(stepsLeft, time) + '. No room to slip';
+  if (key === 'red') {
+    if (!start || !end) return 'Set to do today';
+    const away = daysBetween(today, start);
+    const when = away === 0 ? 'Planned to start today' : away === 1 ? 'Starts tomorrow'
+      : away > 1 ? 'Starts in ' + days(away) : 'Should have started ' + days(-away) + ' ago';
+    const length = { 1: '1 day', 7: '1 week', 14: '2 weeks' }[part.estDays] || '1 week';
+    return when + ', ' + length + ' of work';
+  }
+  return 'Untouched for ' + days(quietDays(part, today));
+}
+
+// the next part due to begin, for when nothing needs doing
+function nextUp(today = todayKey()) {
+  return openParts().filter((t) => !t.startedOn && startOf(t) > today)
+    .sort((a, b) => startOf(a).localeCompare(startOf(b)) || String(a.id).localeCompare(String(b.id)))[0] || null;
+}
+
+// A phone on an older version drops tiles it has never heard of and sends the
+// layout back without them. Put them back where this device had them.
+const NEW_TILES = ['needs'];
+function keepNewTiles(remote, local) {
+  const mine = (local.settings && local.settings.dashLayout) || [];
+  const theirs = remote && remote.settings && remote.settings.dashLayout;
+  if (!Array.isArray(theirs)) return;
+  NEW_TILES.forEach((id) => {
+    const at = mine.findIndex((t) => t.id === id);
+    if (at >= 0 && !theirs.some((t) => t && t.id === id)) theirs.splice(Math.min(at, theirs.length), 0, { ...mine[at] });
+  });
+}
+
 /* ---------- migration from the v1 shape ---------- */
 function migrate(s) {
   // Categories are now just grouping — progress is driven by dates, so none of
@@ -775,8 +855,9 @@ function migrate(s) {
   BUILTIN_TILES.forEach((id) => {
     if (seenTile.has(id)) return;
     const tile = { id, size: DEFAULT_TILE_SIZE[id] || 'sm', rows: 1, weekMode: null };
-    // the calendar goes at the right-hand end of the first row, the rest last
-    let at = s.settings.dashLayout.length;
+    // what needs doing goes first, the calendar at the right-hand end of the
+    // first row, the rest last
+    let at = id === 'needs' ? 0 : s.settings.dashLayout.length;
     if (id === 'calendar') {
       let used = 0;
       at = s.settings.dashLayout.findIndex((t) => (used += TILE_SPAN[t.size]) > TILE_COLUMNS - TILE_SPAN[tile.size]);
@@ -939,6 +1020,11 @@ function migrate(s) {
     if (typeof t.order !== 'number') t.order = i;
   });
   s.archive.forEach((t) => { t.weight = Math.max(1, Math.min(5, Number(t.weight) || 1)); });
+  // parts put off for the day: only today's, and only ones still here
+  s.notToday = (Array.isArray(s.notToday) ? s.notToday : [])
+    .filter((x) => isRecord(x) && x.d === todayKey() && s.tasks.some((t) => t.id === x.id));
+  if (typeof s.settings.showNeeds !== 'boolean') s.settings.showNeeds = true;
+
   // ---- the history log ----
   const oldest = addDays(todayKey(), -HISTORY_KEEP_DAYS);
   const seenEvent = new Set();

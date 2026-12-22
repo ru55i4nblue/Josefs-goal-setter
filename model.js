@@ -123,9 +123,9 @@ function dueLabel(key) {
 /* ---------- themes ---------- */
 const THEMES = [['light', 'Light'], ['dark', 'Dark'], ['pond', 'Pond'], ['space', 'Outer space'],
   ['ember', 'Ember'], ['tide', 'Tide'], ['moss', 'Moss'], ['clay', 'Clay'], ['dusk', 'Dusk'],
-  ['fern', 'Fern'], ['cherry', 'Cherry'], ['saffron', 'Saffron'], ['abyss', 'Abyss'], ['bloom', 'Bloom']];
+  ['fern', 'Fern'], ['cherry', 'Cherry'], ['saffron', 'Saffron'], ['abyss', 'Abyss'], ['bloom', 'Bloom'], ['hardware', 'Hardware']];
 const THEME_ICONS = { light: '☀️', dark: '🌙', pond: '🪷', space: '✦',
-  ember: '🔥', tide: '🌊', moss: '🌿', clay: '🏺', dusk: '🌆', fern: '🍃', cherry: '🍒', saffron: '🌼', abyss: '🕳️', bloom: '🌸' };
+  ember: '🔥', tide: '🌊', moss: '🌿', clay: '🏺', dusk: '🌆', fern: '🍃', cherry: '🍒', saffron: '🌼', abyss: '🕳️', bloom: '🌸', hardware: '🕹️' };
 // Themes in the dark family wear `dark` as well as their own class, so every
 // existing body.dark rule applies and they only override what differs.
 /* Gallery previews: [background, surface, primary, accent].
@@ -139,6 +139,7 @@ const THEME_SWATCH_BUILTIN = {
   dark:  ['#191919', '#202020', '#a78bfa', '#2bff88'],
   pond:  ['#eef5f5', '#f8fbfa', '#2f6b5f', '#5f9e46'],
   space: ['#000000', '#08080b', '#a78bfa', '#67e8f9'],
+  hardware: ['#b7b28a', '#fbfbe9', '#ff9a1f', '#0b0b09'],
 };
 /* GEN:themes-start (scripts/gen-themes.js) */
 const THEME_SWATCH_GEN = {

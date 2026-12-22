@@ -1436,6 +1436,7 @@ function applyTheme() {
   document.body.classList.toggle('pond', t === 'pond');
   document.body.classList.toggle('space', t === 'space');
   document.body.dataset.theme = t;
+  if (typeof Hardware !== 'undefined') Hardware.set(t === 'hardware');
   const btn = $('#themeToggle');
   if (btn) {
     btn.textContent = `${THEME_ICONS[t]} Theme: ${themeLabel(t)}`;

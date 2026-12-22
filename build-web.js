@@ -14,6 +14,8 @@ const files = [
   'renderer.js',
   'model.js',
   'pages.js',
+  'hardware.js',
+  'hardware.css',
   'store.js',
   'supabase-config.js',
   'supabase-backend.js',

@@ -13,6 +13,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - One Display button on the dashboard, project screen and Workflow holds card order, view, text sizes and rail settings. Title size applies to cards again.
 - A small calendar tile shows each dated part as a thin coloured line; hover to pick one out, click a day to open its parts.
 - Things you do now move: a ticked step is struck through, finished parts throw sparks and slide to Done, and cards, the panel, pages and the calendar ease in. Off with reduced motion.
+- A new theme, Hardware: a late-90s console casing under a CRT screen, with its own page backgrounds, a status strip in place of the dock, a radar for the week's ratings and lettered squares for daily anchors. Pick it under Theme; the switch at the bottom right sets Full, Light or Clean screen.
 
 ## [2.19.0] — 2026-12-22
 

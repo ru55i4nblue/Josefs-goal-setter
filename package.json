@@ -34,6 +34,8 @@
       "renderer.js",
       "model.js",
       "pages.js",
+      "hardware.js",
+      "hardware.css",
       "widget.html",
       "widget.js",
       "widget.css",

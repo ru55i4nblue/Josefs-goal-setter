@@ -1136,6 +1136,11 @@ body.dark .checkbox.neon.checked::after { color: #08130c; }
 }
 .date-field { display: flex; align-items: center; gap: 8px; }
 .date-field .text-input { flex: 1; min-width: 0; }
+.date-error { color: var(--danger-text); font-size: 12px; font-weight: 600; margin-top: 4px; }
+.date-error:empty { display: none; }
+.pcard-label { font-size: 11px; color: var(--text-soft); width: 32px; flex: none; }
+.pcard-hint { font-size: 11px; color: var(--text-faint); margin: -4px 0 0 38px; }
+.pcard-length { align-self: flex-start; }
 
 /* ===================== TASKMASTER ===================== */
 .page-taskmaster { padding: 26px 36px; overflow-y: auto; }

@@ -331,6 +331,18 @@
       <textarea id="taskNote" class="text-area note-area"
         placeholder="Context for the weighting — why it needs doing, and what happens if it isn't."></textarea>
 
+      <div id="partRow" class="part-row hidden">
+        <label class="field-label">Start date <span class="field-optional">optional — otherwise the project's</span></label>
+        <div class="date-field">
+          <input id="taskStart" class="text-input" type="date" />
+          <button id="taskClearStart" type="button" class="btn-ghost btn-small hidden">Clear</button>
+        </div>
+        <label class="field-label">Expected length</label>
+        <select id="taskLength" class="text-input">
+          <option value="1">1 day</option><option value="7" selected>1 week</option><option value="14">2 weeks</option>
+        </select>
+      </div>
+
       <div id="dateRow" class="date-row">
         <label id="dateLabel" class="field-label">Deliver by <span class="field-optional">optional</span></label>
         <div class="date-field">
@@ -339,6 +351,8 @@
                   title="Remove the deliver-by date — the task becomes a someday item">Clear</button>
         </div>
       </div>
+
+      <div id="taskDateError" class="date-error" role="alert"></div>
 
       <label class="field-label">Steps
         <span class="field-optional">a checklist inside this task — no weight, no date</span></label>
@@ -402,13 +416,20 @@
       <textarea id="projectNote" class="text-area note-area"
         placeholder="Context for the project as a whole."></textarea>
 
-      <label class="field-label">Deliver by
+      <label class="field-label">Start date <span class="field-optional">optional</span></label>
+      <div class="date-field">
+        <input id="projectStart" class="text-input" type="date" />
+        <button id="projectClearStart" type="button" class="btn-ghost btn-small hidden">Clear</button>
+      </div>
+
+      <label class="field-label">End date
         <span class="field-optional">optional — defaults to the last sub-task</span></label>
       <div class="date-field">
         <input id="projectDate" class="text-input" type="date" />
         <button id="projectClearDate" type="button" class="btn-ghost btn-small hidden"
                 title="Remove the project deadline">Clear</button>
       </div>
+      <div id="projectDateError" class="date-error" role="alert"></div>
 
       <div class="modal-actions">
         <button id="projectDelete" class="btn-danger hidden">Delete</button>

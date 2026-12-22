@@ -41,6 +41,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Chart y-axis numbers no longer stretch in wide or fullscreen tiles.
 - The project screen shows each part as its dashboard card: click the name to rename, click the card to tick the next step.
 - Claude on this computer can read your projects from `projects.json` and change them with an `edits` file in the inbox (for example, tick a step or move a date), with one Undo. Inbox files with spaces in their names are now picked up once.
+- Projects and parts now have a start date and an end date, and parts an expected length of 1 day, 1 week or 2 weeks.
 
 ## [2.18.0] — 2026-12-21
 

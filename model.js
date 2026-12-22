@@ -450,6 +450,8 @@ function migrate(s) {
     e.tasks = Array.isArray(e.tasks) ? e.tasks.filter(isRecord) : [];
     return e;
   });
+  s.deleted.forEach(cleanTaskDates);
+  s.projectArchive.forEach((e) => { e.startBy = cleanDay(e.startBy); e.tasks.forEach(cleanTaskDates); });
   // recently-deleted is a safety net, not storage — drop anything over 30 days old
   const cutoff = addDays(todayKey(), -30);
   s.deleted = s.deleted.filter((t) => (t.deletedAt || '9999') >= cutoff).slice(0, 200);
@@ -698,6 +700,7 @@ function migrate(s) {
         : (s.categories[0] ? s.categories[0].id : 'daily'),
       deliverBy: /^\d{4}-\d{2}-\d{2}$/.test(p.deliverBy || '') ? p.deliverBy : null,
       note: typeof p.note === 'string' ? p.note : '',
+      startBy: cleanDay(p.startBy),
       order: typeof p.order === 'number' ? p.order : i
     }));
 
@@ -727,6 +730,7 @@ function migrate(s) {
       .map((x) => ({ id: x.id || uid(), title: String(x.title).trim().slice(0, 120), done: !!x.done }))
       .slice(0, STEP_MAX);
     if (UPKEEP_STATES.indexOf(t.upkeep) < 0) t.upkeep = 'idle';
+    cleanTaskDates(t);
     if (t.parentId && !s.projects.some((p) => p.id === t.parentId)) t.parentId = null;
     if (!t.parentId) t.parentId = null;
     // a sub-task always belongs to its project's category
@@ -896,6 +900,34 @@ function projectsOf(catId) {
       return manual(a, b);
     });
 }
+/* ---- start, end and expected length ----
+   `deliverBy` is the end date. A part without its own start or end borrows its
+   project's. */
+const EST_DAYS = [1, 7, 14];
+const cleanDay = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
+  && !Number.isNaN(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v ? v : null);
+function cleanTaskDates(t) {
+  t.startBy = cleanDay(t.startBy);
+  t.startedOn = cleanDay(t.startedOn);
+  if (!EST_DAYS.includes(t.estDays)) t.estDays = 7;
+}
+const startOf = (part) => part.startBy || (getProject(part.parentId) || {}).startBy || null;
+const endOf = (part) => part.deliverBy || (getProject(part.parentId) || {}).deliverBy || null;
+
+const DATE_ORDER = 'The start date is after the end date';
+// what is wrong with these dates on a part of this project, or null
+function partDatesProblem(project, startBy, deliverBy) {
+  const start = startBy || (project && project.startBy), end = deliverBy || (project && project.deliverBy);
+  return start && end && start > end ? DATE_ORDER : null;
+}
+// the same for a project, including every part that borrows one of its dates
+function projectDatesProblem(projectId, startBy, deliverBy) {
+  if (startBy && deliverBy && startBy > deliverBy) return DATE_ORDER;
+  const clash = subtasksOf(projectId).find((t) => !(t.startBy && t.deliverBy)
+    && partDatesProblem({ startBy, deliverBy }, t.startBy, t.deliverBy));
+  return clash ? `${DATE_ORDER} for the part "${clash.title}"` : null;
+}
+
 function subtasksOf(projectId) {
   return state.tasks.filter((t) => t.parentId === projectId)
     .sort((a, b) => (a.order || 0) - (b.order || 0));

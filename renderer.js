@@ -59,6 +59,7 @@ function save() {
 function snapshot(list) {
   return list.map((t) => ({
     id: t.id, title: t.title, weight: t.weight, note: t.note || '',
+    startBy: t.startBy || null, estDays: t.estDays || 7, startedOn: t.startedOn || null,
     done: t.done, completedAt: t.completedAt || null, categoryId: t.categoryId
   }));
 }
@@ -259,6 +260,7 @@ function addProject(opts) {
     name: name.slice(0, 60),
     categoryId: cat.id,
     deliverBy: opts.deliverBy || null,
+    startBy: cleanDay(opts.startBy),
     note: opts.note || '',
     order: Date.now()
   };
@@ -273,6 +275,7 @@ function updateProject(id, patch) {
   const name = (patch.name || '').trim();
   if (name) p.name = name.slice(0, 60);
   if (patch.deliverBy !== undefined) p.deliverBy = patch.deliverBy || null;
+  if (patch.startBy !== undefined) p.startBy = cleanDay(patch.startBy);
   if (typeof patch.note === 'string') p.note = patch.note;
   if (patch.categoryId && getCat(patch.categoryId)) {
     p.categoryId = patch.categoryId;
@@ -364,6 +367,9 @@ function addTask(opts) {
     upkeep: UPKEEP_STATES.indexOf(opts.upkeep) >= 0 ? opts.upkeep : 'idle',
     // optional, and never set for routine — a chore recurs, it isn't due
     deliverBy: cat.type === 'routine' ? null : (opts.deliverBy || null),
+    startBy: cleanDay(opts.startBy),
+    estDays: EST_DAYS.includes(opts.estDays) ? opts.estDays : 7,
+    startedOn: cleanDay(opts.startedOn),
     done: false,
     completedAt: null,
     order: Date.now(),
@@ -398,6 +404,10 @@ function updateTask(id, patch) {
     recurring: !!patch.recurring
   });
   if (patch.steps !== undefined) t.steps = normaliseSteps(patch.steps);
+  // only when sent: not every caller knows about these
+  if (patch.startBy !== undefined) t.startBy = cleanDay(patch.startBy);
+  if (patch.startedOn !== undefined) t.startedOn = cleanDay(patch.startedOn);
+  if (EST_DAYS.includes(patch.estDays)) t.estDays = patch.estDays;
   const cat = getCat(t.categoryId);
   if (t.recurring) {
     t.cadence = patch.cadence || t.cadence || (cat.type === 'weekly' ? 'weekly' : 'daily');
@@ -405,6 +415,14 @@ function updateTask(id, patch) {
   } else {
     t.cadence = null; t.days = [];
   }
+  afterChange();
+}
+
+// The day a part was begun, or null for not yet.
+function setStarted(id, day) {
+  const t = findTask(id);
+  if (!t) return;
+  t.startedOn = cleanDay(day);
   afterChange();
 }
 
@@ -1232,6 +1250,12 @@ function syncModalFields() {
     cat.type === 'routine' || (cat.type === 'custom' && recurring));
   $('#dateLabel').textContent = isWeeklyCat ? 'Deliver by (any date in the target week)' : 'Deliver by';
   $('#clearDateBtn').classList.toggle('hidden', !$('#taskDate').value);
+  // start and length belong to project parts only
+  const part = !!getProject(modalParentId);
+  $('#partRow').classList.toggle('hidden', !part);
+  if (part) $('#dateLabel').textContent = 'End date';
+  $('#taskClearStart').classList.toggle('hidden', !$('#taskStart').value);
+  $('#taskDateError').textContent = '';
   renderModalSteps();
 }
 
@@ -1250,6 +1274,8 @@ function openModal(opts = {}) {
   $('#taskNote').value = '';
   // blank unless the caller supplied one — a date is now opt-in
   $('#taskDate').value = opts.deliverBy || '';
+  $('#taskStart').value = '';
+  $('#taskLength').value = '7';
   $('#recurringChk').checked = false;
   $('#taskCadence').value = 'daily';
   $('#modalDateNote').classList.add('hidden');
@@ -1281,6 +1307,8 @@ function openEditModal(id) {
   $('#taskTitle').value = t.title;
   $('#taskNote').value = t.note || '';
   $('#taskDate').value = t.deliverBy || '';
+  $('#taskStart').value = t.startBy || '';
+  $('#taskLength').value = String(t.estDays || 7);
   $('#recurringChk').checked = !!t.recurring;
   $('#taskCadence').value = t.cadence || 'daily';
   $('#modalDateNote').classList.add('hidden');
@@ -1313,6 +1341,13 @@ function saveModal() {
     parentId: modalParentId,
     steps: modalSteps
   };
+  const project = getProject(modalParentId);
+  if (project) {
+    payload.startBy = $('#taskStart').value || null;
+    payload.estDays = Number($('#taskLength').value);
+    const problem = partDatesProblem(project, payload.startBy, payload.deliverBy);
+    if (problem) { $('#taskDateError').textContent = problem; return; }
+  }
   if (modalEditId) updateTask(modalEditId, payload);
   else addTask(payload);
   closeModal();
@@ -1331,6 +1366,7 @@ function openProjectModal(id) {
   $('#projectName').value = p ? p.name : '';
   $('#projectNote').value = p ? (p.note || '') : '';
   $('#projectDate').value = p ? (p.deliverBy || '') : '';
+  $('#projectStart').value = p ? (p.startBy || '') : '';
   fillCategorySelect($('#projectCategory'), p ? p.categoryId : defaultCatId());
   syncProjectModal();
   $('#projectModal').classList.remove('hidden');
@@ -1339,15 +1375,21 @@ function openProjectModal(id) {
 function closeProjectModal() { $('#projectModal').classList.add('hidden'); }
 function syncProjectModal() {
   $('#projectClearDate').classList.toggle('hidden', !$('#projectDate').value);
+  $('#projectClearStart').classList.toggle('hidden', !$('#projectStart').value);
+  $('#projectDateError').textContent = '';
 }
 function saveProjectModal() {
   const payload = {
     name: $('#projectName').value,
     categoryId: $('#projectCategory').value,
     note: $('#projectNote').value.trim(),
-    deliverBy: $('#projectDate').value || null
+    deliverBy: $('#projectDate').value || null,
+    startBy: $('#projectStart').value || null
   };
   if (!payload.name.trim()) { toast('Give the project a name first'); return; }
+  const problem = projectEditId ? projectDatesProblem(projectEditId, payload.startBy, payload.deliverBy)
+    : partDatesProblem(null, payload.startBy, payload.deliverBy);
+  if (problem) { $('#projectDateError').textContent = problem; return; }
   if (projectEditId) updateProject(projectEditId, payload);
   else {
     const p = addProject(payload);

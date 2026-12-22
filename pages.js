@@ -1215,6 +1215,8 @@ function wire() {
   $('#taskCadence').addEventListener('change', syncModalFields);
   $('#taskDate').addEventListener('input', syncModalFields);   // show/hide Clear
   $('#clearDateBtn').onclick = () => { $('#taskDate').value = ''; syncModalFields(); };
+  $('#taskStart').addEventListener('input', syncModalFields);
+  $('#taskClearStart').onclick = () => { $('#taskStart').value = ''; syncModalFields(); };
   $('#stepAddBtn').onclick = addModalStep;
   $('#stepInput').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
@@ -1228,6 +1230,8 @@ function wire() {
   $('#projectSave').onclick = saveProjectModal;
   $('#projectDate').addEventListener('input', syncProjectModal);
   $('#projectClearDate').onclick = () => { $('#projectDate').value = ''; syncProjectModal(); };
+  $('#projectStart').addEventListener('input', syncProjectModal);
+  $('#projectClearStart').onclick = () => { $('#projectStart').value = ''; syncProjectModal(); };
   $('#projectDelete').onclick = () => {
     if (projectEditId) deleteProject(projectEditId);
     closeProjectModal();
@@ -2354,7 +2358,9 @@ function declareProjects(list) {
     let proj = (state.projects || []).find((x) => normName(x.name) === normName(name));
     if (!proj) {
       const cat = catByName.get(normName(d.category)) || getCat(defaultCatId());
-      proj = addProject({ name, categoryId: cat && cat.id, deliverBy: d.due || null, note: d.note || '' });
+      const end = d.end || d.due || null;
+      proj = addProject({ name, categoryId: cat && cat.id, deliverBy: end,
+        startBy: partDatesProblem(null, d.start, end) ? null : d.start, note: d.note || '' });
       if (!proj) return;
       made.push(name);
     }
@@ -2371,7 +2377,10 @@ function declareProjects(list) {
       addTask({
         title, categoryId: proj.categoryId, parentId: proj.id,
         weight: Number(part && part.weight) || 2,
-        deliverBy: (part && part.due) || null,
+        deliverBy: (part && (part.end || part.due)) || null,
+        // a start after the end is left off rather than saved
+        startBy: part && !partDatesProblem(proj, part.start, part.end || part.due) ? part.start : null,
+        estDays: part && LENGTHS[part.length], startedOn: part && part.started,
         upkeep: part && part.upkeep,
         steps: (part && Array.isArray(part.steps)) ? part.steps.map((x) => ({ title: String(x) })) : []
       });
@@ -2411,9 +2420,10 @@ function projectsSnapshot() {
     writtenAt: new Date().toISOString(),
     projects: list.map((p) => ({
       id: p.id, name: p.name, category: (getCat(p.categoryId) || {}).name || null,
-      due: p.deliverBy || null, note: p.note || '',
+      due: p.deliverBy || null, start: p.startBy || null, end: p.deliverBy || null, note: p.note || '',
       parts: subtasksOf(p.id).map((t) => ({
         id: t.id, title: t.title, upkeep: upkeepOf(t), due: t.deliverBy || null, weight: t.weight,
+        start: t.startBy || null, end: t.deliverBy || null, length: lengthName(t.estDays), started: t.startedOn || null,
         note: t.note || '', done: !!t.done,
         steps: stepsOf(t).map((s) => ({ id: s.id, title: s.title, done: !!s.done }))
       }))
@@ -2435,6 +2445,8 @@ function scheduleProjectsWrite() {
 const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
   && !Number.isNaN(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
 const isText = (v) => typeof v === 'string' && !!v.trim();
+const LENGTHS = { '1d': 1, '1w': 7, '2w': 14 };
+const lengthName = (days) => Object.keys(LENGTHS).find((k) => LENGTHS[k] === days) || '1w';
 const partById = (id) => (state.tasks || []).find((t) => t.id === id && t.parentId && getProject(t.parentId));
 
 // `set` for a part or a project: each field is checked on its own, so one bad
@@ -2442,9 +2454,13 @@ const partById = (id) => (state.tasks || []).find((t) => t.id === id && t.parent
 const PART_FIELDS = {
   title: isText, upkeep: (v) => UPKEEP_STATES.includes(v), due: (v) => v === null || isDay(v),
   weight: (v) => Number.isInteger(v) && v >= 1 && v <= 5, note: (v) => v === null || typeof v === 'string',
-  done: (v) => typeof v === 'boolean'
+  done: (v) => typeof v === 'boolean',
+  start: (v) => v === null || isDay(v), end: (v) => v === null || isDay(v),
+  length: (v) => Object.prototype.hasOwnProperty.call(LENGTHS, v), started: (v) => v === null || isDay(v)
 };
-const PROJECT_FIELDS = { name: isText, due: PART_FIELDS.due, note: PART_FIELDS.note };
+const PROJECT_FIELDS = { name: isText, due: PART_FIELDS.due, start: PART_FIELDS.start, end: PART_FIELDS.end, note: PART_FIELDS.note };
+// `end` and `due` are the same date under two names
+const endIn = (f) => (f.end !== undefined ? f.end : f.due);
 function goodFields(set, rules, fail) {
   const out = {};
   if (!set || typeof set !== 'object' || Array.isArray(set)) { fail('"set" must be an object'); return out; }
@@ -2496,7 +2512,15 @@ function editPart(e, fail) {
     const f = goodFields(e.set, PART_FIELDS, fail);
     const change = {};
     if (f.title !== undefined && f.title !== now().title) change.title = f.title;
-    if (f.due !== undefined && f.due !== (now().deliverBy || null)) change.deliverBy = f.due;
+    if (endIn(f) !== undefined && endIn(f) !== (now().deliverBy || null)) change.deliverBy = endIn(f);
+    if (f.start !== undefined && f.start !== (now().startBy || null)) change.startBy = f.start;
+    if (change.startBy !== undefined || change.deliverBy !== undefined) {
+      const next = { startBy: now().startBy, deliverBy: now().deliverBy, ...change };
+      const problem = partDatesProblem(getProject(now().parentId), next.startBy, next.deliverBy);
+      if (problem) { fail(problem); delete change.startBy; delete change.deliverBy; }
+    }
+    if (f.length !== undefined && LENGTHS[f.length] !== now().estDays) change.estDays = LENGTHS[f.length];
+    if (f.started !== undefined && f.started !== (now().startedOn || null)) setStarted(id, f.started);
     if (f.weight !== undefined && f.weight !== now().weight) change.weight = f.weight;
     if (f.note !== undefined && (f.note || '') !== (now().note || '')) change.note = f.note || '';
     if (Object.keys(change).length) patchPart(id, change);
@@ -2542,7 +2566,13 @@ function editProject(e, fail, added) {
     const f = goodFields(e.set, PROJECT_FIELDS, fail);
     const change = {};
     if (f.name !== undefined && f.name.slice(0, 60) !== p.name) change.name = f.name;
-    if (f.due !== undefined && f.due !== (p.deliverBy || null)) change.deliverBy = f.due;
+    if (endIn(f) !== undefined && endIn(f) !== (p.deliverBy || null)) change.deliverBy = endIn(f);
+    if (f.start !== undefined && f.start !== (p.startBy || null)) change.startBy = f.start;
+    if (change.startBy !== undefined || change.deliverBy !== undefined) {
+      const next = { startBy: p.startBy, deliverBy: p.deliverBy, ...change };
+      const problem = projectDatesProblem(p.id, next.startBy, next.deliverBy);
+      if (problem) { fail(problem); delete change.startBy; delete change.deliverBy; }
+    }
     if (f.note !== undefined && (f.note || '') !== (p.note || '')) change.note = f.note || '';
     if (Object.keys(change).length) updateProject(p.id, change);
   }
@@ -2554,9 +2584,11 @@ function editProject(e, fail, added) {
       const rules = { ...PART_FIELDS };
       delete rules.title; delete rules.done;
       const f = goodFields(rest, rules, fail);
-      const made = addTask({
+      const problem = partDatesProblem(p, f.start, endIn(f));
+      if (problem) fail(problem);
+      const made = problem ? null : addTask({
         title: title.trim(), categoryId: p.categoryId, parentId: p.id, weight: f.weight || 2,
-        deliverBy: f.due || null, note: f.note || '', upkeep: f.upkeep,
+        deliverBy: endIn(f) || null, startBy: f.start, estDays: LENGTHS[f.length], startedOn: f.started, note: f.note || '', upkeep: f.upkeep,
         steps: steps === undefined ? [] : texts(steps, fail, 'steps')
       });
       if (made) added.push(made.id);
@@ -3245,8 +3277,10 @@ function partDue(part) {
   const own = dueDateOf(part);
   const project = getProject(part.parentId);
   const date = own || (project && project.deliverBy) || null;
+  const start = startOf(part);
   const label = el('div', 'part-due');
   label.textContent = part.done ? 'Done'
+    : start ? (date ? `${shortDate(start)} \u2192 ${shortDate(date)}` : 'Starts ' + shortDate(start))
     : own ? dueLabel(own)
     : date ? 'Project: ' + dueLabel(date)
     : 'No date';
@@ -3996,9 +4030,10 @@ function renderProject() {
   const title = el('h1', 'proj-title');
   title.textContent = p.name;
   top.appendChild(title);
-  if (p.deliverBy) {
+  if (p.startBy || p.deliverBy) {
     const due = el('span', 'proj-due');
-    due.textContent = dueLabel(p.deliverBy);
+    due.textContent = [p.startBy && 'Start ' + shortDate(p.startBy), p.deliverBy && 'End ' + shortDate(p.deliverBy)]
+      .filter(Boolean).join(' \u00b7 ');
     top.appendChild(due);
   }
   top.appendChild(btn('btn-ghost proj-edit', 'Edit project', 'edit', () => openProjectModal(p.id)));
@@ -4056,17 +4091,38 @@ function partCard(part, cat, btn) {
     state_.charAt(0).toUpperCase() + state_.slice(1), id + ':up:' + state_, () => setUpkeep(id, state_))));
   card.appendChild(upkeep);
 
-  const row = el('div', 'pcard-row');
-  const date = el('input', 'text-input pcard-date');
-  date.type = 'date';
-  date.value = part.deliverBy || '';
-  date.dataset.key = id + ':date';
-  date.setAttribute('aria-label', 'Due date');
-  // a year being typed passes through 0002 and 0020 on the way
-  date.onchange = () => { if (!date.value || date.value >= '2000') patchPart(id, { deliverBy: date.value || null }); };
-  row.appendChild(date);
-  if (part.deliverBy) row.appendChild(btn('btn-ghost', 'Clear', id + ':clear', () => patchPart(id, { deliverBy: null })));
-  card.appendChild(row);
+  const project = getProject(part.parentId) || {};
+  const problem = el('div', 'date-error');
+  problem.setAttribute('role', 'alert');
+  const save_ = (field, value) => {
+    const next = { startBy: part.startBy, deliverBy: part.deliverBy, [field]: value };
+    problem.textContent = partDatesProblem(project, next.startBy, next.deliverBy) || '';
+    if (!problem.textContent) patchPart(id, { [field]: value });
+  };
+  [['startBy', 'Start', ':start', ':clearstart'], ['deliverBy', 'End', ':date', ':clear']].forEach(([field, label, key, clearKey]) => {
+    const row = el('label', 'pcard-row');
+    row.appendChild(el('span', 'pcard-label')).textContent = label;
+    const date = el('input', 'text-input pcard-date');
+    date.type = 'date';
+    date.value = part[field] || '';
+    date.dataset.key = id + key;
+    date.setAttribute('aria-label', label + ' date');
+    // a year being typed passes through 0002 and 0020 on the way
+    date.onchange = () => { if (!date.value || date.value >= '2000') save_(field, date.value || null); };
+    row.appendChild(date);
+    if (part[field]) row.appendChild(btn('btn-ghost', 'Clear', id + clearKey, () => save_(field, null)));
+    card.appendChild(row);
+    if (!part[field] && project[field]) {
+      card.appendChild(el('div', 'pcard-hint')).textContent = 'from project: ' + shortDate(project[field]);
+    }
+  });
+  card.appendChild(problem);
+
+  const length = el('div', 'wm pcard-length');
+  length.setAttribute('aria-label', 'Expected length');
+  [[1, '1 day'], [7, '1 week'], [14, '2 weeks']].forEach(([days, text]) => length.appendChild(
+    btn('wm-btn' + ((part.estDays || 7) === days ? ' on' : ''), text, id + ':len' + days, () => patchPart(id, { estDays: days }))));
+  card.appendChild(length);
 
   const weights = el('div', 'wm pcard-weight');
   weights.setAttribute('aria-label', 'Weight');

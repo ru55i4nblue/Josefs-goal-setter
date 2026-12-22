@@ -160,6 +160,11 @@ const themeSwatch = (id) =>
   THEME_SWATCH_BUILTIN[id] || THEME_SWATCH_GEN[id] || null;
 
 const DARK_FAMILY = ['dark', 'space', 'ember', 'moss', 'dusk', 'cherry', 'abyss'];
+/* How the pickers sort them: the hand-made themes apart, then by ground. */
+const SPECIAL_THEMES = ['hardware', 'bitmap', 'desk'];
+const THEME_GROUPS = [['light', 'Light'], ['dark', 'Dark'], ['special', 'Special']];
+const themeGroup = (id) => (SPECIAL_THEMES.includes(id) ? 'special' : DARK_FAMILY.includes(id) ? 'dark' : 'light');
+const themesIn = (group) => THEMES.filter(([id]) => themeGroup(id) === group);
 const themeId = (t) => (THEMES.some(([id]) => id === t) ? t : 'light');
 const themeLabel = (t) => (THEMES.find(([id]) => id === themeId(t)) || THEMES[0])[1];
 

@@ -326,10 +326,15 @@ function addCategory(name) {
 function renderSettings() {
   const th = $('#setTheme');
   th.innerHTML = '';
-  THEMES.forEach(([id, label]) => {
-    const o = document.createElement('option');
-    o.value = id; o.textContent = `${THEME_ICONS[id]}  ${label}`;
-    th.appendChild(o);
+  THEME_GROUPS.forEach(([group, name]) => {
+    const themes = themesIn(group);
+    if (!themes.length) return;
+    const box = th.appendChild(document.createElement('optgroup'));
+    box.label = name;
+    themes.forEach(([id, label]) => {
+      const o = box.appendChild(document.createElement('option'));
+      o.value = id; o.textContent = `${THEME_ICONS[id]}  ${label}`;
+    });
   });
   th.value = themeId(state.theme);
 
@@ -1178,18 +1183,34 @@ function wire() {
   /* theme gallery: a popover of previews instead of cycling one button */
   const gallery = $('#themeGallery');
   const themeBtn = $('#themeToggle');
-  THEMES.forEach(([id, label]) => {
+  THEME_GROUPS.forEach(([group, name]) => {
+    const themes = themesIn(group);
+    if (!themes.length) return;
+    const box = gallery.appendChild(el('div', 'theme-group theme-group-' + group));
+    box.setAttribute('role', 'group');
+    const head = box.appendChild(el('div', 'theme-group-h'));
+    head.id = 'themeGroup-' + group;
+    head.textContent = name;
+    box.setAttribute('aria-labelledby', head.id);
+    themes.forEach(([id, label]) => {
     // no swatch is a missing preview, never a thrown error inside wire()
     const [bg, sf, pr, ac] = themeSwatch(id) || [];
     const c = document.createElement('button');
     c.type = 'button'; c.className = 'theme-card'; c.dataset.theme = id;
     c.setAttribute('role', 'menuitemradio');
-    c.innerHTML = bg
-      ? `<span class="theme-prev" style="background:${bg};border-color:${sf}"><i style="background:${sf}"></i><b style="background:${pr}"></b><b style="background:${ac}"></b></span><span class="theme-name"></span>`
-      : '<span class="theme-prev theme-prev-none"></span><span class="theme-name"></span>';
+    // the theme was applied before these cards existed: mark it now
+    c.classList.toggle('active', id === themeId(state.theme));
+    c.setAttribute('aria-checked', id === themeId(state.theme));
+    // a hand-made theme's preview is drawn to hint at it; styles.css has them
+    c.innerHTML = group === 'special'
+      ? `<span class="theme-prev theme-prev-${id}"><i></i><b></b><b></b></span><span class="theme-name"></span>`
+      : bg
+        ? `<span class="theme-prev" style="background:${bg};border-color:${sf}"><i style="background:${sf}"></i><b style="background:${pr}"></b><b style="background:${ac}"></b></span><span class="theme-name"></span>`
+        : '<span class="theme-prev theme-prev-none"></span><span class="theme-name"></span>';
     c.querySelector('.theme-name').textContent = `${THEME_ICONS[id]} ${label}`;
     c.onclick = () => { state.theme = id; save(); applyTheme(); pushWidget(); };
-    gallery.appendChild(c);
+    box.appendChild(c);
+    });
   });
   const setGallery = (open) => {
     gallery.classList.toggle('hidden', !open);

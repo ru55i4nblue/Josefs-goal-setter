@@ -2133,7 +2133,8 @@ body.dark { --st-blue: #6aa8ff; --st-red: #ff4d4d; --st-orange: #4d2000;
 .rt-days span, .st-d { font-variant-numeric: tabular-nums; }
 
 @media (max-width: 1040px) {
-  [data-mod] { grid-column: span 60 !important; }
+  /* not "span 60": in a one-column grid that invents 59 more, wider than a phone */
+  [data-mod] { grid-column: 1 / -1 !important; }
 }
 
 /* ---------- nav along the foot of the window ---------- */
@@ -2287,6 +2288,12 @@ body > .weekly-bar-wrap { flex: 0 0 auto; }
 .dock .theme-gallery { bottom: 44px; left: auto; right: 10px; }
 /* a small window: give up the extras first, and wrap before anything is cut off */
 .dock, .dock-right { flex-wrap: wrap; }
+/* a phone: the five tabs share one row, icon over name */
+@media (max-width: 520px) {
+  .dock .nav-bar { flex: 1 0 100%; display: flex; }
+  .dock .nav-item { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; gap: 1px; padding: 4px 0; font-size: 10px; }
+  .dock-title { display: none; }
+}
 @media (max-width: 1400px) {
   .dock .app-version, .dock .account-email { display: none; }
   .dock .sidebar-btn { padding: 5px 6px; }

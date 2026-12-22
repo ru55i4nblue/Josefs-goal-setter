@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Phone and narrow windows: dashboard tiles no longer run off the side, and the five tabs fit in one row.
 
 ## [2.19.0] — 2026-12-22
 

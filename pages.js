@@ -163,6 +163,9 @@ function renderDashboard() {
   if (currentPage === 'workflow') { renderWorkflow(); return; }
   const host = $('#page-dashboard');
   if (!host || host.classList.contains('hidden')) return;
+  animated($('#dashGrid'), '.part[data-part]', drawDashboard);
+}
+function drawDashboard() {
 
   renderDayAction();
   applyRail();
@@ -985,6 +988,7 @@ function applyRemote(remote) {
   window.__goalApplyingRemote = true;
   try {
     state = migrate(Object.assign(defaultState(), remote));
+    quiet();
     refreshFullUI();
     scheduleProjectsWrite();
   } finally { window.__goalApplyingRemote = false; }
@@ -2257,6 +2261,7 @@ function openDisplayMenu(anchor, groups, redraw) {
   const a = anchor.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight, pad = 8;
   menu.style.top = Math.max(pad, Math.min(a.bottom + 4, window.innerHeight - h - pad)) + 'px';
   menu.style.left = Math.max(pad, Math.min(a.left, window.innerWidth - w - pad)) + 'px';
+  growFrom(menu, (a.left + a.right) / 2, a.top);
   menu.querySelector('button.on, button').focus({ preventScroll: true });
 }
 
@@ -2853,7 +2858,7 @@ async function takeInbox(announce) {
       skipped: [...edits.skipped, ...res.skipped.map((s) => ({ edit: s.name, why: s.why }))]
     });
   }
-  if (wrote || madeMetrics || madeCharts || madeOther || undo.count) { save(); renderLog(); renderDashboard(); }
+  if (wrote || madeMetrics || madeCharts || madeOther || undo.count) { quiet(); save(); renderLog(); renderDashboard(); }
   // one toast for all the edits, shown even at launch so they can be undone
   if (undo.count) {
     const ids = [...undo.projects.keys()];
@@ -3361,8 +3366,9 @@ function startCard(partId) {
 function tickStep(partId, stepId) {
   const step = stepsOf(findTask(partId)).find((s) => s.id === stepId);
   if (!step || step.done) return;
+  strikeStep(partId, stepId, step.title);
   toggleStep(partId, stepId);
-  fadeNext(partId);
+  showStrike();
   toast(`Ticked \u201c${step.title}\u201d`, 'Undo', () => {
     const now = stepsOf(findTask(partId) || {}).find((s) => s.id === stepId);
     if (now && now.done) { toggleStep(partId, stepId); fadeNext(partId); }
@@ -3371,7 +3377,7 @@ function tickStep(partId, stepId) {
 
 // the redrawn box fades its new subtitle in
 function fadeNext(partId) {
-  if (calm()) return;
+  if (!moving()) return;
   // the project screen redraws a moment later, and fades it then
   if (currentPage === 'project') { projectFade = partId; return; }
   if (currentPage === 'workflow') { fadeIn($('#page-workflow').querySelector(`.wf-card[data-part="${CSS.escape(partId)}"] .part-next`)); return; }
@@ -3495,7 +3501,8 @@ function applyDashLayout() {
 let calMonth = null;                   // 'YYYY-MM-01' while looking elsewhere
 let calWeeks = [];                     // what drawMonthLines() works from
 // the lines depend on how tall a week is, whatever changed it
-const calSize = new ResizeObserver(() => drawMonthLines());
+let calDrawn = 0;                      // the week height the lines were drawn for
+const calSize = new ResizeObserver(() => { if (calWeeks.length && calWeeks[0].week.clientHeight !== calDrawn) drawMonthLines(); });
 
 function monthShift(first, by) {
   const [y, m] = first.split('-').map(Number);
@@ -3518,7 +3525,11 @@ function renderMonthTile() {
 
   const head = host.appendChild(el('div', 'cal-top'));
   const nav = (text, label, key, to) => {
-    const b = head.appendChild(uiButton('cal-nav', text, key, () => { calMonth = to === current ? null : to; renderMonthTile(); drawMonthLines(); }));
+    const b = head.appendChild(uiButton('cal-nav', text, key, () => {
+      calMonth = to === current ? null : to;
+      renderMonthTile();
+      if (to !== first && moving()) monthEnter(to > first ? 1 : -1);
+    }));
     b.setAttribute('aria-label', label);
     b.disabled = dashEditing;
   };
@@ -3587,6 +3598,7 @@ function drawMonthLines() {
   const compact = tile.clientHeight < 170;
   tile.classList.toggle('is-compact', compact);
   const height = calWeeks[0].week.clientHeight;
+  calDrawn = height;
   if (!height) return;
   const top = compact ? 10 : 15, step = compact ? 4 : 5;
   const most = Math.max(...calWeeks.flatMap((w) => w.segments.map((s) => s.lane + 1)), 0);
@@ -3610,6 +3622,13 @@ function drawMonthLines() {
       more.style.left = `calc(${col} * 100% / 7)`;
     });
   });
+}
+
+// the month slides in the way you are travelling, and its lines grow
+function monthEnter(way) {
+  const body = $('#dashGrid .cal-weeks');
+  body.animate([{ opacity: 0, transform: `translateX(${way * 24}px)` }, { opacity: 1, transform: 'none' }], { duration: 220, easing: EASE });
+  body.querySelectorAll('.cal-line').forEach((n) => n.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 320, delay: 100, easing: EASE, fill: 'backwards' }));
 }
 
 let pickingWired = false;
@@ -3886,6 +3905,7 @@ function openTileMenu(anchor, { id, chart, projectId }) {
   menu.style.top = Math.max(pad, Math.min(top, window.innerHeight - h - pad)) + 'px';
   menu.style.left = Math.max(pad, Math.min(a.right - w, window.innerWidth - w - pad)) + 'px';
   menuReturn = returnPoint(anchor);
+  growFrom(menu, (a.left + a.right) / 2, a.top);
   const first = menu.querySelector('button');
   if (first) first.focus({ preventScroll: true });
 }
@@ -3948,6 +3968,154 @@ let drag = null;
 let dragWired = false;
 const SLIDE = '180ms cubic-bezier(.2,.8,.2,1)';
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- motion ----
+   Only what the owner does is animated: a redraw counts as theirs for a moment
+   after a click or a key. A sync, an inbox file and the midnight turn call
+   quiet() first, so they just change the screen. The data is always saved at
+   once; only the picture of it moves. */
+let ownerAt = -1e9;
+['pointerdown', 'pointerup', 'keydown', 'change'].forEach((type) =>
+  window.addEventListener(type, (e) => { if (e.isTrusted) ownerAt = performance.now(); }, true));
+const quiet = () => { ownerAt = -1e9; };
+const moving = () => !calm() && !drag && !(dashEditing && currentPage === 'dashboard') && performance.now() - ownerAt < 900;
+const EASE = 'cubic-bezier(.2,.8,.2,1)';
+let entering = false;                  // a page just opened has its own entrance
+
+function measureCards(root, sel) {
+  return new Map([...root.querySelectorAll(sel)].map((node) => [node.dataset.part, {
+    node, r: node.getBoundingClientRect(),
+    done: node.matches('.is-done, .stat-done') || !!node.querySelector('.is-done'),
+    tick: (node.querySelector('.part-tick, .prow-tick') || node).getBoundingClientRect(),
+    column: (node.closest('.wf-column') || { dataset: {} }).dataset.col,
+    steps: [...node.querySelectorAll('.part-steps i, .prow-steps i')].map((i) => i.classList.contains('on'))
+  }]));
+}
+const measureBars = (root) => new Map([
+  ...[...root.querySelectorAll('.proj-ring .v')].map((n) => ['ring:' + n.closest('[data-mod]').dataset.mod, n.getAttribute('stroke-dasharray')]),
+  ...[...root.querySelectorAll('.proj-bar-fill')].map((n) => ['bar', n.style.width])
+]);
+
+// a copy that can leave, or fly, while the real thing has already changed
+function ghost(node, r, frames, ms) {
+  if (!r.width) return null;
+  const g = node.cloneNode(true);
+  [g, ...g.querySelectorAll('*')].forEach((n) => ['id', 'data-part', 'data-key', 'data-mod'].forEach((a) => n.removeAttribute(a)));
+  g.classList.add('ghost');
+  Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  document.body.appendChild(g);
+  const anim = g.animate(frames, { duration: ms, easing: EASE });
+  anim.finished.then(() => g.remove(), () => g.remove());
+  return anim;
+}
+
+// finishing a part throws a few sparks from where its box was
+function burst(r) {
+  if (!r.width) return;
+  for (let i = 0; i < 10; i++) {
+    const bit = document.body.appendChild(el('i', 'spark-bit spark-' + (i % 3)));
+    bit.style.left = r.left + Math.min(r.width, 16) / 2 + 'px';
+    bit.style.top = r.top + r.height / 2 + 'px';
+    const a = i * Math.PI / 5, far = i % 2 ? 22 : 34;
+    bit.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * far}px, ${Math.sin(a) * far}px) scale(.2)`, opacity: 0 }],
+      { duration: 480, easing: EASE }).finished.then(() => bit.remove(), () => bit.remove());
+  }
+}
+
+// draw, then move everything from where it was to where it now is. The moving
+// is worked out in the next frame, so it adds nothing to the click's own task,
+// and several redraws before then count as one change.
+const redrawn = new Map();
+function animated(root, sel, draw) {
+  if (root && !entering && moving() && !redrawn.has(root) && !root.closest('.page').classList.contains('hidden')) {
+    redrawn.set(root, { before: measureCards(root, sel), bars: measureBars(root) });
+    requestAnimationFrame(() => playMoves(root, sel));
+  }
+  draw();
+  showStrike();
+}
+function playMoves(root, sel) {
+  const { before, bars } = redrawn.get(root);
+  redrawn.delete(root);
+  const after = measureCards(root, sel);
+  after.forEach((now, id) => {
+    const was = before.get(id);
+    if (!was) {
+      if (before.size) now.node.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: EASE });
+      return;
+    }
+    if (!was.r.width || !now.r.width) return;
+    if (now.done && !was.done) burst(was.tick);
+    const dx = was.r.left - now.r.left, dy = was.r.top - now.r.top;
+    const slideFrom = [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }];
+    if (was.column !== now.column) {
+      // a column clips what leaves it, so a copy makes the trip
+      const flight = ghost(now.node, now.r, slideFrom, 280);
+      if (flight) now.node.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 280 });
+    } else if (Math.abs(dx) > 1 || Math.abs(dy) > 1) now.node.animate(slideFrom, { duration: 260, easing: EASE });
+    now.node.querySelectorAll('.part-steps i, .prow-steps i').forEach((i, n) => {
+      if (i.classList.contains('on') && !was.steps[n]) i.animate([{ backgroundColor: 'transparent' }, { backgroundColor: getComputedStyle(i).backgroundColor }], { duration: 400, easing: EASE });
+    });
+  });
+  [...before].filter(([id]) => !after.has(id)).slice(0, 12).forEach(([id, was]) => {
+    const part = findTask(id);
+    if (part && part.done && !was.done) burst(was.tick);
+    ghost(was.node, was.r, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.92)' }], 200);
+  });
+  root.querySelectorAll('.proj-ring .v').forEach((n) => {
+    const from = bars.get('ring:' + n.closest('[data-mod]').dataset.mod), to = n.getAttribute('stroke-dasharray');
+    if (from && from !== to) n.animate([{ strokeDasharray: from }, { strokeDasharray: to }], { duration: 500, easing: EASE });
+  });
+  root.querySelectorAll('.proj-bar-fill').forEach((n) => {
+    const from = bars.get('bar');
+    if (from && from !== n.style.width) n.animate([{ width: from }, { width: n.style.width }], { duration: 500, easing: EASE });
+  });
+}
+
+/* Ticking a step: the box pops and a line runs through the words, then the next
+   step fades in. A second click in that third of a second ticks nothing. */
+let striking = null;
+function strikeStep(partId, stepId, text) {
+  if (!moving()) return;
+  const mine = striking = { part: partId, step: stepId, text };   // the redraw shows it
+  setTimeout(() => {
+    if (striking !== mine) return;
+    striking = null;
+    document.querySelectorAll('.is-striking').forEach((n) => {
+      n.classList.remove('is-striking');
+      n.textContent = n.dataset.then;
+      fadeIn(n);
+      const tick = n.parentNode.querySelector('.part-tick');
+      if (tick) { tick.checked = false; tick.classList.remove('popping'); tick.onclick = (e) => e.stopPropagation(); }
+    });
+    document.querySelectorAll('.pstep.just-done').forEach((n) => n.classList.remove('just-done'));
+  }, 330);
+}
+function showStrike() {
+  if (!striking) return;
+  const id = CSS.escape(striking.part);
+  document.querySelectorAll(`.page:not(.hidden) [data-part="${id}"] :is(.part-next, .prow-next):not(.is-striking)`).forEach((n) => {
+    n.dataset.then = n.textContent;
+    n.textContent = '';
+    n.appendChild(el('span', 'strike')).textContent = striking.text;
+    n.classList.add('is-striking');
+    const tick = n.parentNode.querySelector('.part-tick');
+    if (tick) { tick.checked = true; tick.classList.add('popping'); tick.onclick = (e) => { e.preventDefault(); e.stopPropagation(); }; }
+  });
+  const row = $('#partPanel').querySelector(`[data-key="${id}:tick:${CSS.escape(striking.step)}"]`);
+  if (row && row.checked) row.closest('.pstep').classList.add('just-done');
+}
+
+// a page eases in and its cards follow, inside 300ms
+function pageEnter(page) {
+  const host = $('#page-' + page);
+  if (!host || !moving() || morphing) return;
+  const rise = [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }];
+  host.animate(rise, { duration: 240, easing: EASE });
+  [...host.querySelectorAll('.dash-grid > [data-mod], .wf-card, .prow')].slice(0, 24)
+    .forEach((n, i) => n.animate(rise, { duration: 220, delay: Math.min(i, 8) * 10, easing: EASE, fill: 'backwards' }));
+}
+
 
 function wirePointerDrag() {
   const grid = $('#dashGrid');
@@ -4210,8 +4378,10 @@ function wirePartKeys() {
 let currentProjectId = null;
 
 // Grow the tile into the screen and back, where the browser can.
+let morphing = false;
 function morph(from, update) {
   if (!document.startViewTransition || calm()) { update(); return; }
+  morphing = true;
   const name = 'proj-' + currentProjectId;
   if (from) from.style.viewTransitionName = name;
   let to = null;
@@ -4220,7 +4390,7 @@ function morph(from, update) {
     to = update();
     if (to) to.style.viewTransitionName = name;
   });
-  vt.finished.finally(() => { if (to) to.style.viewTransitionName = ''; });
+  vt.finished.finally(() => { morphing = false; if (to) to.style.viewTransitionName = ''; });
 }
 const projectTile = () => $('#dashGrid').querySelector(`[data-mod="project:${CSS.escape(currentProjectId)}"]`);
 
@@ -4280,6 +4450,10 @@ function liveField(node, key, value, commit) {
 function renderProject() {
   const host = $('#page-project');
   if (!host || currentPage !== 'project') return;
+  animated(host, '.prow', drawProject);
+}
+function drawProject() {
+  const host = $('#page-project');
   const p = getProject(currentProjectId);
   if (!p) { showPage(projectFrom); return; }             // deleted or archived
 
@@ -4559,8 +4733,20 @@ function openMenu(anchor, items) {
   if (top + h > window.innerHeight - pad) top = a.top - h - 4;
   menu.style.top = Math.max(pad, Math.min(top, window.innerHeight - h - pad)) + 'px';
   menu.style.left = Math.max(pad, Math.min(point ? a.left : a.right - w, window.innerWidth - w - pad)) + 'px';
+  growFrom(menu, point ? anchor.x : (a.left + a.right) / 2, point ? anchor.y : a.top);
   menu.querySelector('button').focus({ preventScroll: true });
 }
+// where a menu or dialog scales in from: the point that opened it
+function growFrom(node, x, y) {
+  const r = node.getBoundingClientRect();
+  node.style.transformOrigin = `${x - r.left}px ${y - r.top}px`;
+}
+window.addEventListener('click', (e) => {
+  if (!e.clientX && !e.clientY) return;
+  setTimeout(() => document.querySelectorAll('.modal-overlay:not(.hidden) .modal').forEach((m) => {
+    if (!m.style.transformOrigin) growFrom(m, e.clientX, e.clientY);
+  }), 0);
+}, true);
 
 /* ---- the list on a project's screen ---- */
 const GROUPS = [['doing', 'In progress'], ['todo', 'To do'], ['done', 'Done']];
@@ -4634,8 +4820,14 @@ function moveInGroup(projectId, ids) {
 /* ---- the side panel ---- */
 function openPart(id, { selectName = false } = {}) {
   if (!findTask(id)) return;
+  const was = panelPart;
   panelPart = id;
   renderPanel();
+  if (moving()) {
+    const panel = $('#partPanel');
+    if (!was) panel.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], { duration: 220, easing: EASE });
+    else if (was !== id) [...panel.children].forEach((n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease' }));
+  }
   document.querySelectorAll('.prow').forEach((n) => n.classList.toggle('is-open', n.dataset.part === id));
   const name = $('#partPanel').querySelector('.panel-name');
   if (selectName) { name.focus(); name.select(); }
@@ -4646,6 +4838,7 @@ function closePart({ refocus = true } = {}) {
   const id = panelPart;
   panelPart = null;
   const panel = $('#partPanel');
+  if (moving()) ghost(panel, panel.getBoundingClientRect(), [{ transform: 'none', opacity: 1 }, { transform: 'translateX(100%)', opacity: .4 }], 200);
   drawingProject = true;
   panel.innerHTML = '';
   drawingProject = false;
@@ -4774,7 +4967,10 @@ function renderPanel() {
     tick.checked = s.done;
     tick.dataset.key = id + ':tick:' + s.id;
     tick.setAttribute('aria-label', 'Done: ' + s.title);
-    tick.onchange = () => thenResort(id, () => toggleStep(id, s.id));
+    tick.onchange = () => {
+      if (tick.checked) strikeStep(id, s.id, s.title);
+      thenResort(id, () => toggleStep(id, s.id));
+    };
     line.appendChild(liveField(el('input', 'text-input pstep-title'), id + ':step:' + s.id, s.title, (v) => {
       // an emptied name removes the step, as it would fail to save anyway
       setSteps(stepsOf(findTask(id)).map((x) => (x.id === s.id ? { ...x, title: v } : x)));
@@ -4864,24 +5060,19 @@ function resort() {
   heldParts = null;
   const screen = currentPage === 'project';
   if (!screen && currentPage !== 'dashboard') return;
-  const cards = () => [...document.querySelectorAll(screen ? '#page-project .prow' : '#dashGrid .part')];
-  const before = new Map(cards().map((n) => [n.dataset.part, n.getBoundingClientRect()]));
   const focused = document.activeElement && document.activeElement.closest('#dashGrid .part');
   if (screen) renderProject(); else renderDashboard();
   if (focused) { const again = document.querySelector(`#dashGrid .part[data-part="${CSS.escape(focused.dataset.part)}"]`); if (again) again.focus(); }
-  if (calm()) return;
-  cards().forEach((n) => {
-    const from = before.get(n.dataset.part);
-    if (!from) return;
-    const to = n.getBoundingClientRect(), dx = from.left - to.left, dy = from.top - to.top;
-    if (dx || dy) n.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'ease' });
-  });
 }
 
 function renderWorkflow() {
   const host = $('#page-workflow');
   if (!host || currentPage !== 'workflow') return;
   if (drag) { setTimeout(renderWorkflow, 100); return; }          // not under a drag
+  animated(host, '.wf-card', drawWorkflow);
+}
+function drawWorkflow() {
+  const host = $('#page-workflow');
   applyPartText();
   const focused = host.contains(document.activeElement) ? document.activeElement.closest('[data-key]') : null;
   const key = focused && focused.dataset.key;

@@ -1509,6 +1509,7 @@ function showPage(page) {
   // the panel follows only to its own project's screen
   if (panelPart && !(page === 'project' && (findTask(panelPart) || {}).parentId === currentProjectId)) closePart({ refocus: false });
   PAGES.forEach((p) => $('#page-' + p).classList.toggle('hidden', p !== page));
+  entering = true;
   if (page !== 'dashboard' && dashEditing) setDashEditing(false);
   document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
   if (page === 'archives') renderArchive();
@@ -1520,6 +1521,8 @@ function showPage(page) {
   if (page === 'log') renderLog();
   if (page === 'project') renderProject();
   if (page === 'workflow') renderWorkflow();
+  entering = false;
+  requestAnimationFrame(() => pageEnter(page));
 }
 
 // Big Picture has no tab any more, so sending someone there would strand them
@@ -1552,6 +1555,7 @@ setupSync();
 // the card colours depend on today, so a new day redraws whatever is showing
 setInterval(() => {
   if (!rolloverIfNeeded()) return;
+  quiet();
   render();
   if (currentPage === 'project') queueProject();
 }, 60 * 1000);

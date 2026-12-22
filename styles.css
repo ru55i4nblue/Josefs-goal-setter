@@ -2149,7 +2149,7 @@ body.side-collapsed .nav-bar .nav-label { display: inline; }
 }
 .due-toggle:hover { color: var(--text); }
 .part { position: relative; }
-.part > :not(.part-due) { transition: filter .12s ease, opacity .12s ease; }
+.part > :not(.part-due) { transition: opacity .12s ease; }
 .part-due {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   padding: 0 4px; text-align: center; font-size: 13px; font-weight: 600; color: var(--text);
@@ -2559,6 +2559,31 @@ body.dark :is(.stat-black, .k-black, .stat-green, .stat-yellow, .stat-red, .stat
 .wf-project:hover { text-decoration: underline; }
 .wf-empty { text-align: center; }
 .wf-group { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-soft); }
+/* ---------- motion ----------
+   Lift and press use translate and scale, which leave transform to the slides. */
+.part, .wf-card, .prow { transition: translate .15s ease; }
+body:not(.is-editing) :is(.dash-grid .part, .wf-card, .prow):hover { translate: 0 -2px; }
+.wf-card > .part:hover { translate: none; }
+button:not(:disabled):active { scale: .97; }
+.tile-menu { animation: menuIn .14s cubic-bezier(.2,.8,.2,1); }
+@keyframes menuIn { from { opacity: 0; transform: scale(.9); } }
+.ghost { position: fixed; margin: 0 !important; pointer-events: none; z-index: 60; }
+.ghost.part { display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 5px 9px; }
+.spark-bit { position: fixed; z-index: 90; width: 7px; height: 7px; margin: -3px; border-radius: 999px; pointer-events: none; background: var(--accent-solid); }
+.spark-1 { background: #17a35a; }
+.spark-2 { background: #e0a100; }
+.popping { animation: popTick .3s ease; }
+@keyframes popTick { 40% { transform: scale(1.4); } }
+.strike { position: relative; display: inline-block; max-width: 100%; }
+.strike::after, .pstep.just-done::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: currentColor; transform-origin: left; animation: strikeIn .25s ease both; }
+.pstep.just-done { position: relative; }
+.pstep.just-done::after { left: 46px; right: 34px; }
+@keyframes strikeIn { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .tile-menu, .modal, .modal-overlay, .toast, .popping { animation: none !important; }
+  .part, .wf-card, .prow, button { transition: none !important; translate: none !important; scale: none !important; }
+}
+
 /* ---------- the month tile ---------- */
 .dash-grid > .dash-cal { overflow: hidden; padding: 6px 8px; gap: 2px; }
 .cal-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }

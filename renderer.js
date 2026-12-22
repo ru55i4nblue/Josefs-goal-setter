@@ -52,6 +52,7 @@ function save() {
   }
   if (!window.__goalApplyingRemote) lastLocalEditAt = Date.now();
   logHistory();
+  if (!window.__goalApplyingRemote) nwBlow();   // another device's change cleans quietly
   GoalStore.write(state);
   scheduleProjectsWrite();
 }

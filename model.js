@@ -417,7 +417,8 @@ function defaultState() {
       workflowProject: 'all', // the Workflow board's filter
       railSize: 'md',     // see RAIL_SIZES
       showNeeds: true,     // the "Needs you now" tile
-      showCaution: true    // the "Master caution" tile
+      showCaution: true,   // the "Master caution" tile
+      showDust: true       // dust on cards nobody has touched
     },
     taskmasterView: 'categories',   // 'categories' (per-category boxes) | 'grouped' (one due-today box)
     lastDay: todayKey(),
@@ -1066,6 +1067,7 @@ function migrate(s) {
     .filter((x) => isRecord(x) && x.d === todayKey() && s.tasks.some((t) => t.id === x.id));
   if (typeof s.settings.showNeeds !== 'boolean') s.settings.showNeeds = true;
   if (typeof s.settings.showCaution !== 'boolean') s.settings.showCaution = true;
+  if (typeof s.settings.showDust !== 'boolean') s.settings.showDust = true;
   s.cautionSeen = [...new Set((Array.isArray(s.cautionSeen) ? s.cautionSeen : [])
     .filter((k) => typeof k === 'string' && k))].slice(-CAUTION_SEEN_MAX);
 

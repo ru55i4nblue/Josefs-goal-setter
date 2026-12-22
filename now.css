@@ -161,3 +161,46 @@ body[data-theme="desk"] .nw-mc button:focus-visible { outline-color: #2a1d06; }
   body .nw-mc .nw-lp { text-transform: none; letter-spacing: 0; font-size: 10px; padding-left: 0; padding-right: 0; }
   body .nw-mc .nw-mb b { font-size: 13px; letter-spacing: 0; }
 }
+
+/* ---------- going stale: dust behind the words, never over the status ---------- */
+.nw-dusty { position: relative; isolation: isolate; }
+.nw-dust { --nw-dust: #6d6455; --nw-under: var(--bg); position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+.nw-dust::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--nw-dust); opacity: .72; }
+/* the folded corner */
+.nw-dust::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: var(--nw-fold); height: var(--nw-fold); border-radius: 5px 0 0 0;
+  background: linear-gradient(135deg, transparent 0 6%, #cfc8b8 7% 40%, #57534a 50%, var(--nw-under) 51%); box-shadow: -2px -2px 4px rgb(0 0 0 / .28); }
+.prow > .nw-dust::after { content: none; }
+.nw-o1 { --nw-fold: 13px; }
+.nw-o2 { --nw-fold: 18px; }
+.nw-o3 { --nw-fold: 25px; }
+.part.nw-dusty > .part-meta { flex-wrap: wrap; }
+.part.nw-dusty > :is(.part-meta, .part-steps) { margin-right: calc(var(--nw-fold) - 8px); }
+/* A dashboard card is a fixed height. In a box where one carries the words, the
+   cards take their height from what is in them instead. */
+.dash-grid > [data-mod^="project:"] > .pbox-parts:has(.nw-unt) { grid-auto-rows: minmax(min-content, 1fr); }
+.dash-grid .pbox-parts:has(.nw-unt) > .part { container-type: inline-size; min-height: 50px; }
+.dash-grid .part.nw-dusty > .part-meta { row-gap: 1px; }
+.nw-unt { line-height: 1.25; font-size: 11px; font-weight: 650; white-space: nowrap; border-bottom: 1px dashed currentColor; }
+.prow.nw-dusty > .prow-main { display: grid; grid-template-columns: minmax(0, max-content) max-content; justify-content: start; column-gap: 10px; align-items: baseline; }
+.prow.nw-dusty > .prow-main > .prow-name { grid-column: 1 / -1; }
+/* a very narrow card puts the words on two lines */
+@container (max-width: 130px) { .nw-unt { white-space: normal; } }
+/* dust stays put in the Days left and Blank views, which fade the details */
+.part.part.part.part > .nw-dust.nw-dust { opacity: 1 !important; }
+
+body.dark .nw-dust, .stat-black > .nw-dust { --nw-dust: #d8d2c4; }
+.stat-black > .nw-dust { --nw-dust: #b9ae92; }
+body[data-theme="hardware"] .nw-dust { --nw-dust: #2b210c; }
+body[data-theme="hardware"] .stat-black > .nw-dust { --nw-dust: #b9ae92; }
+body[data-theme="bitmap"] .nw-dust { --nw-dust: #000; }
+body[data-theme="bitmap"] .nw-dust::before { opacity: .55; }
+body[data-theme="bitmap"] :is(.stat-black, .stat-red) > .nw-dust { --nw-dust: #fff; }
+body[data-theme="bitmap"].bm-colour .stat-red > .nw-dust { --nw-dust: #000; }
+body[data-theme="desk"] .nw-dust { --nw-dust: #fffaf0; }
+/* black words on Hardware's red need the grime thinner */
+body[data-theme="hardware"] .stat-red > .nw-dust::before { opacity: .3; }
+body[data-theme="desk"] .stat-black > .nw-dust { --nw-dust: #b9ae92; }
+
+.nw-mote { position: fixed; z-index: 30; border-radius: 50%; pointer-events: none; }
+
+.nw-dust { will-change: transform; }   /* its own layer: scrolling costs no more */

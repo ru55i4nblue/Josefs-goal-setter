@@ -2308,15 +2308,17 @@ function applyPartText() {
    settings that change it; a choice applies at once and the menu stays open. */
 const SIZE_CHOICES = () => PART_SIZES.map((v) => [v, v.toUpperCase()]);
 const TEXT_GROUPS = () => [['Title size', 'partTitleSize', SIZE_CHOICES()], ['Subtitle size', 'partSubSize', SIZE_CHOICES()]];
+const DUST_GROUP = () => ['Dust on untouched cards', 'showDust', [['on', 'On'], ['off', 'Off']],
+  { get: () => (nwDustOn() ? 'on' : 'off'), set: (v) => { state.settings.showDust = v === 'on'; save(); } }];
 const DISPLAY_DASH = () => [['Card order', 'partSort', PART_SORTS], ['Card view', 'cardView', CARD_VIEWS], ...TEXT_GROUPS(),
   ['Stats rail position', 'railPos', [['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']]],
   ['Rail size', 'railSize', [['sm', 'S'], ['md', 'M'], ['lg', 'L']]],
   ['Needs you now', 'showNeeds', [['on', 'On'], ['off', 'Off']],
     { get: () => (nwOn() ? 'on' : 'off'), set: (v) => { state.settings.showNeeds = v === 'on'; save(); } }],
   ['Master caution', 'showCaution', [['on', 'On'], ['off', 'Off']],
-    { get: () => (mcOn() ? 'on' : 'off'), set: (v) => { state.settings.showCaution = v === 'on'; save(); } }]];
-const DISPLAY_PROJECT = () => [['Card order', 'partSort', PART_SORTS], ...TEXT_GROUPS()];
-const DISPLAY_BOARD = () => [['Sort', 'workflowSort', BOARD_SORTS], ...TEXT_GROUPS()];
+    { get: () => (mcOn() ? 'on' : 'off'), set: (v) => { state.settings.showCaution = v === 'on'; save(); } }], DUST_GROUP()];
+const DISPLAY_PROJECT = () => [['Card order', 'partSort', PART_SORTS], ...TEXT_GROUPS(), DUST_GROUP()];
+const DISPLAY_BOARD = () => [['Sort', 'workflowSort', BOARD_SORTS], ...TEXT_GROUPS(), DUST_GROUP()];
 
 function openDisplayMenu(anchor, groups, redraw) {
   if (tileMenu && tileMenuAnchor === anchor) { closeTileMenus(true); return; }
@@ -3442,9 +3444,10 @@ function partBox(part, { board = false } = {}) {
       };
     }
   }
-  if (board) return box;
+  if (board) { nwDust(box, part, meta); return box; }
   const view = dashEditing ? 'details' : state.settings.cardView;
   if (view !== 'details') showAs(box, part, view);
+  nwDust(box, part, view === 'details' ? meta : null);
   box.appendChild(partDue(part));
   box.dataset.part = part.id;
   box.dataset.project = part.parentId;
@@ -4894,6 +4897,7 @@ function partRow(part) {
   more.setAttribute('aria-label', 'More for ' + part.title);
   more.onclick = (e) => { e.stopPropagation(); openMenu(more, partMenuItems(part)); };
   row.onclick = (e) => { if (!e.target.closest('button, input')) openPart(id); };
+  nwDust(row, part, main);
   row.onkeydown = (e) => {
     if (e.target !== row || (e.key !== 'Enter' && e.key !== ' ')) return;
     e.preventDefault();
@@ -5273,6 +5277,7 @@ function boardCard(part) {
   label.title = 'Open ' + p.name;
   label.onclick = () => goProject(p.id);
   card.appendChild(partBox(part, { board: true }));
+  nwDustLabel(card, part);
   return card;
 }
 

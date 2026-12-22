@@ -363,3 +363,110 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) nwStopWatch();
   else if (currentPage === 'dashboard') renderDashboard();
 });
+
+/* ---------- going stale ----------
+   A card nobody has touched gathers dust, so stuck work shows even when its
+   dates say it is on track. The level is staleLevel()'s and nothing else's. */
+const WEB_PATH = 'M90 0L4 6M90 0L18 40M90 0L50 72M90 0L84 86M62 2Q61 11 66 13Q68 21 76 23Q79 29 88 29'
+  + 'M42 3.5Q41 18 49 22Q53 35 66 41Q71 50 86.5 50M20 5Q20 24 33 31Q39 48 57 58Q64 70 85 72';
+let nwDrawn = false;
+
+const nwDustOn = () => state.settings.showDust !== false;
+
+// One picture per level, drawn once and used as a mask over each theme's own
+// dust colour. Heavier at the edges, thin where a card's name sits.
+function nwDustPicture(level) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  const W = (c.width = 640), H = (c.height = 300);
+  let seed = level * 911;
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = g.strokeStyle = '#000';
+  const count = [0, 1500, 4600, 9800][level];
+  for (let i = 0; i < count; i++) {
+    const x = r() * W, y = r() * H;
+    const ex = Math.min(x, W - x) / W * 2, ey = Math.min(y, H - y) / H * 2;
+    const k = 1 - Math.min(ex * 1.5, ey * 1.1, 1);
+    if (r() > k * k + .07 * level) continue;
+    g.globalAlpha = .25 + r() * .6;
+    const z = r() < .06 ? 3.2 : r() < .35 ? 2 : 1.2;
+    g.fillRect(x, y, z, z);
+  }
+  g.globalAlpha = .6;
+  g.lineWidth = 1.3;
+  for (let i = 0; i < level * 7; i++) {
+    const x = r() * W, y = r() < .5 ? r() * 60 : H - r() * 60;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + r() * 30 - 15, y + r() * 20 - 10, x + r() * 44 - 22, y + r() * 24 - 12);
+    g.stroke();
+  }
+  const f = g.createLinearGradient(0, 0, 0, H);
+  [[0, .08], [.35, .035], [.7, .035], [1, .12]].forEach(([at, a]) => f.addColorStop(at, `rgba(0,0,0,${a * level})`));
+  g.globalAlpha = 1;
+  g.fillStyle = f;
+  g.fillRect(0, 0, W, H);
+  // thin it behind the name
+  g.globalCompositeOperation = 'destination-out';
+  g.filter = 'blur(10px)';
+  g.fillStyle = 'rgba(0,0,0,.75)';
+  g.fillRect(-20, 8, W * .84, H * .28);
+  return c.toDataURL();
+}
+
+function nwDustPictures() {
+  if (nwDrawn) return;
+  nwDrawn = true;
+  const web = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90"><path d="${WEB_PATH}" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="1.2"/></svg>`)}")`;
+  const style = document.head.appendChild(document.createElement('style'));
+  style.textContent = [1, 2, 3].map((level) => {
+    const dust = `url("${nwDustPicture(level)}") 0 0 / 100% 100% no-repeat`;
+    const rule = (host, size) => `${host}.nw-o${level} > .nw-dust::before { -webkit-mask: ${level === 3 ? `${web} right top / ${size} no-repeat, ` : ''}${dust}; }`;
+    return rule('', '78px 78px') + (level === 3 ? rule('.prow', '46px 46px') : '');
+  }).join('\n');
+}
+
+function nwDustLabel(node, part) {
+  if (!nwDustOn() || !staleLevel(part) || !node.hasAttribute('aria-label')) return;
+  node.setAttribute('aria-label', `${node.getAttribute('aria-label').replace(/\.$/, '')}. Untouched ${quietDays(part)} days`);
+}
+
+// `words` is where "Untouched 9 days" goes, when the view has room for it
+function nwDust(box, part, words) {
+  if (!nwDustOn()) return;
+  const level = staleLevel(part);
+  if (!level) return;
+  nwDustPictures();
+  box.classList.add('nw-dusty', 'nw-o' + level);
+  const dust = nwEl('i', 'nw-dust');
+  dust.setAttribute('aria-hidden', 'true');
+  dust.dataset.nwDust = part.id;
+  box.prepend(dust);
+  if (words) words.appendChild(nwEl('span', 'nw-unt', `Untouched ${quietDays(part)} days`));
+  nwDustLabel(box, part);
+}
+
+// Called on a change made here, before the screen is redrawn: any card still
+// showing dust whose part is now clean has it blown off, once.
+function nwBlow() {
+  document.querySelectorAll('.page:not(.hidden) .nw-dust').forEach((dust) => {
+    const part = findTask(dust.dataset.nwDust);
+    if (!part || staleLevel(part)) return;
+    const box = dust.parentNode;
+    const r = box.getBoundingClientRect();
+    const colour = getComputedStyle(dust).getPropertyValue('--nw-dust');
+    dust.remove();
+    box.classList.remove('nw-dusty', 'nw-o1', 'nw-o2', 'nw-o3');
+    box.querySelector('.nw-unt')?.remove();
+    if (calm() || drag || document.hidden || !r.width) return;
+    for (let i = 0; i < 30; i++) {
+      const mote = document.body.appendChild(nwEl('i', 'nw-mote'));
+      const size = 2 + Math.random() * 4;
+      mote.setAttribute('aria-hidden', 'true');
+      mote.style.cssText = `left:${r.left + Math.random() * r.width}px;top:${r.top + Math.random() * r.height}px;width:${size}px;height:${size}px;background:${colour}`;
+      mote.animate([{ transform: 'none', opacity: .9 },
+        { transform: `translate(${50 + Math.random() * 130}px, ${-10 - Math.random() * 50}px)`, opacity: 0 }],
+        { duration: 600 + Math.random() * 600, easing: 'cubic-bezier(.1,.6,.3,1)', fill: 'forwards' })
+        .onfinish = () => mote.remove();
+    }
+  });
+}

@@ -1141,6 +1141,8 @@ body.dark .checkbox.neon.checked::after { color: #08130c; }
 .pcard-label { font-size: 11px; color: var(--text-soft); width: 32px; flex: none; }
 .pcard-hint { font-size: 11px; color: var(--text-faint); margin: -4px 0 0 38px; }
 .pcard-length { align-self: flex-start; }
+.pcard-label-wide { flex: 1; font-size: 12px; color: var(--text-soft); }
+.pcard-head { padding: 4px; }
 
 /* ===================== TASKMASTER ===================== */
 .page-taskmaster { padding: 26px 36px; overflow-y: auto; }
@@ -1991,13 +1993,18 @@ body.side-collapsed .theme-gallery { left: 64px; }
 .part.up-idle  { --up: var(--ok-text);     --up-tint: var(--ok-tint); }
 .part.up-due   { --up: var(--warn-text);   --up-tint: var(--warn-tint); }
 .part.up-today { --up: var(--danger-text); --up-tint: var(--danger-tint); }
+/* dated parts: the run-up reuses the upkeep look */
+.part.st-green  { --up: var(--ok-text);     --up-tint: var(--ok-tint); }
+.part.st-yellow { --up: var(--warn-text);   --up-tint: var(--warn-tint); }
+.part.st-red    { --up: var(--danger-text); --up-tint: var(--danger-tint); }
+.part.st-blue   { --up: var(--st-blue); }
 /* Mixed into the surface rather than laid over it as a low-alpha tint: the
    theme tints are built for badges on a light panel and all but vanish here.
    Even mixed, a wash dark enough to keep the title legible holds too little
    chroma to tell apart on its own -- the three washes sat within 1.04:1 of each
    other -- so the state is carried by a solid edge bar, and the wash only
    backs it up. */
-.part[class*="up-"] {
+.part[class*="up-"], .part[class*="st-"] {
   border-color: color-mix(in oklab, var(--up) 55%, transparent);
   border-left: 3px solid var(--up);
   background: linear-gradient(158deg,
@@ -2007,6 +2014,24 @@ body.side-collapsed .theme-gallery { left: 64px; }
 /* A finished part wants nothing, whatever it was marked: the colour would be
    shouting about work that no longer exists. */
 .part.is-done { --up: var(--text-faint); --up-tint: transparent; }
+
+/* Orange and black are solid fills with a glow, so neither can be taken for a
+   wash. They bring their own text colours. */
+body { --st-blue: #1d5fd1; --st-red: #c4161c; --st-orange: #ffcf9e;
+  --st-orange-text: #160b02; --st-orange-soft: #3a1f08; --st-orange-faint: #53300f; --st-orange-danger: #7a150c; }
+body.dark { --st-blue: #6aa8ff; --st-red: #ff4d4d; --st-orange: #4d2000;
+  --st-orange-text: #ffffff; --st-orange-soft: #ffe6d2; --st-orange-faint: #e8c3a6; --st-orange-danger: #ffb4ab; }
+.part.st-orange, .part.st-black {
+  border: 1px solid var(--glow); border-left-width: 3px;
+  box-shadow: 0 0 7px 1px var(--glow), 0 0 20px 3px color-mix(in oklab, var(--glow) 50%, transparent);
+  color: var(--text);
+}
+.part.st-orange { --glow: var(--st-blue); background: var(--st-orange);
+  --text: var(--st-orange-text); --text-soft: var(--st-orange-soft); --text-faint: var(--st-orange-faint); --danger-text: var(--st-orange-danger); }
+.part.st-black { --glow: var(--st-red); background: #0b0b0d;
+  --text: #ffffff; --text-soft: #dcdcdc; --text-faint: #b4b4b4; --danger-text: #ff8a80; }
+.part[class*="st-"] .pcard-title { background: transparent; color: var(--text); }
+.part.st-orange .part-steps i:not(.on), .part.st-black .part-steps i:not(.on) { background: var(--text-faint); opacity: .5; }
 
 .dash-grid { grid-template-areas: "standing ratings" "now habits" "tasks tasks" "projects projects" "next next"; }
 @media (max-width: 1040px) {
@@ -2358,6 +2383,8 @@ body.is-editing .dash-grid > [data-mod] { outline: 1px dashed var(--border-stron
   .dash-grid [data-mod] :has(> .ch-plot) { display: flex; flex-direction: column; min-height: 0; }
   .dash-grid [data-mod] :has(> .ch-plot) > .ch-plot { flex: 1 1 0; min-height: 55px; }
 }
+/* room for the glow: both the grid and the tile scroll, which would cut it */
+.dash-grid > [data-mod^="project:"] > .pbox-parts { gap: 10px; padding: 10px; }
 /* Parts share the tile's height but never shrink below their text. */
 .dash-grid > [data-mod^="project:"] > .pbox-parts { flex: 1 0 auto; grid-auto-rows: minmax(min-content, 1fr); }
 

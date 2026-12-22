@@ -928,6 +928,34 @@ function projectDatesProblem(projectId, startBy, deliverBy) {
   return clash ? `${DATE_ORDER} for the part "${clash.title}"` : null;
 }
 
+/* ---- what colour a part is ----
+   Green, yellow and red are the run-up to the start date; blue, orange and black
+   are how a started part is doing against its end date. Everything on screen
+   asks this and nothing else works it out. null means the dates don't say. */
+const daysBetween = (from, to) => Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000);
+function cardState(part, today = todayKey()) {
+  if (part.done) return 'done';
+  const start = startOf(part), end = endOf(part);
+  if (!start || !end) return null;
+  if (!part.startedOn) {
+    const away = daysBetween(today, start);
+    return away > 7 ? 'green' : away >= 2 ? 'yellow' : 'red';
+  }
+  const left = daysBetween(today, end) + 1;          // counting today
+  if (left <= 0) return 'black';
+  const steps = stepsOf(part), length = part.estDays || 7;
+  if (steps.length >= 2) {
+    const open = steps.filter((s) => !s.done).length;
+    const perStep = length / steps.length;
+    const need = open * perStep;
+    // behind: the current step should already be finished
+    if (left < Math.max(0, open - 1) * perStep - 1e-9) return 'black';
+    return left <= need + 1e-9 ? 'orange' : 'blue';
+  }
+  const need = Math.max(0, length - daysBetween(part.startedOn, today));
+  return left < need ? 'black' : left === need && need > 0 ? 'orange' : 'blue';
+}
+
 function subtasksOf(projectId) {
   return state.tasks.filter((t) => t.parentId === projectId)
     .sort((a, b) => (a.order || 0) - (b.order || 0));

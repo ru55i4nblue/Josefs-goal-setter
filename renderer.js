@@ -1540,7 +1540,12 @@ showAppVersion();
 render();
 setupSync();
 
-setInterval(() => { if (rolloverIfNeeded()) render(); }, 60 * 1000);
+// the card colours depend on today, so a new day redraws whatever is showing
+setInterval(() => {
+  if (!rolloverIfNeeded()) return;
+  render();
+  if (currentPage === 'project') queueProject();
+}, 60 * 1000);
 
 let resizeRaf;
 window.addEventListener('resize', () => {

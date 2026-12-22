@@ -3166,14 +3166,23 @@ function partBox(part, { screen = false } = {}) {
   const nextStep = steps.find((st) => !st.done);
   const due = dueDateOf(part);
   const over = !part.done && due && due < todayKey();
-  const box = el('div', 'part up-' + upkeepOf(part) + (part.done ? ' is-done' : ''));
+  // dates decide the colour where there are any; otherwise the manual upkeep does
+  const dated = cardState(part);
+  const byDate = dated && dated !== 'done' ? dated : null;
+  const box = el('div', 'part ' + (byDate ? 'st-' + byDate : 'up-' + upkeepOf(part)) + (part.done ? ' is-done' : ''));
+  if (byDate) box.dataset.state = byDate;
   const top = el('div', 'part-top');
   // outside edit mode, a click anywhere on the box ticks the step it shows
-  const canTick = (screen || !dashEditing) && !part.done && !!nextStep;
+  const live = (screen || !dashEditing) && !part.done;
+  const canStart = live && !part.startedOn && ['green', 'yellow', 'red'].includes(byDate);
+  const canTick = canStart || (live && !!nextStep);
   if (canTick) {
     box.classList.add('can-tick');
-    box.title = 'Click to tick \u201c' + nextStep.title + '\u201d';
-    box.onclick = (e) => { if (!screen || !e.target.closest('input, .part-name')) tickStep(part.id, nextStep.id); };
+    box.title = canStart ? 'Click to start' : 'Click to tick \u201c' + nextStep.title + '\u201d';
+    box.onclick = (e) => {
+      if (screen && e.target.closest('input, .part-name')) return;
+      if (canStart) startCard(part.id); else tickStep(part.id, nextStep.id);
+    };
   }
   if (screen) top.appendChild(partName(part));
   else {
@@ -3212,6 +3221,14 @@ function partBox(part, { screen = false } = {}) {
     box.appendChild(grip);
   }
   return box;
+}
+
+function startCard(partId) {
+  const t = findTask(partId);
+  if (!t || t.startedOn) return;
+  setStarted(partId, todayKey());
+  fadeNext(partId);
+  toast(`Started \u201c${t.title}\u201d`, 'Undo', () => { setStarted(partId, null); fadeNext(partId); });
 }
 
 function tickStep(partId, stepId) {
@@ -4086,10 +4103,19 @@ function partCard(part, cat, btn) {
   head.appendChild(partBox(part, { screen: true }));
   card.appendChild(head);
 
-  const upkeep = el('div', 'wm pcard-upkeep');
-  UPKEEP_STATES.forEach((state_) => upkeep.appendChild(btn('wm-btn up-' + state_ + (upkeepOf(part) === state_ ? ' on' : ''),
-    state_.charAt(0).toUpperCase() + state_.slice(1), id + ':up:' + state_, () => setUpkeep(id, state_))));
-  card.appendChild(upkeep);
+  if (part.startedOn) {
+    const row = el('div', 'pcard-row pcard-started');
+    row.appendChild(el('span', 'pcard-label-wide')).textContent = 'Started ' + shortDate(part.startedOn);
+    row.appendChild(btn('btn-ghost', 'Not started', id + ':unstart', () => setStarted(id, null)));
+    card.appendChild(row);
+  }
+  // with dates the colour follows them, so there is nothing to choose
+  if (cardState(part) === null) {
+    const upkeep = el('div', 'wm pcard-upkeep');
+    UPKEEP_STATES.forEach((state_) => upkeep.appendChild(btn('wm-btn up-' + state_ + (upkeepOf(part) === state_ ? ' on' : ''),
+      state_.charAt(0).toUpperCase() + state_.slice(1), id + ':up:' + state_, () => setUpkeep(id, state_))));
+    card.appendChild(upkeep);
+  }
 
   const project = getProject(part.parentId) || {};
   const problem = el('div', 'date-error');

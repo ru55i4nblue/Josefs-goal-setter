@@ -17,7 +17,8 @@ contextBridge.exposeInMainWorld('goalAPI', {
   onObjectiveProject: (cb) => ipcRenderer.on('objective:set-project', (_e, info) => cb(info || {})),
   // metric inbox: files another tool drops for the app to ingest
   inboxRead: () => ipcRenderer.invoke('inbox:read'),
-  inboxArchive: (file, ok) => ipcRenderer.invoke('inbox:archive', { file, ok }),
+  inboxArchive: (file, ok, result) => ipcRenderer.invoke('inbox:archive', { file, ok, result }),
+  writeProjects: (json) => ipcRenderer.invoke('projects:write', json),
   inboxOpenFolder: () => ipcRenderer.invoke('inbox:open-folder'),
   inboxPath: () => ipcRenderer.invoke('inbox:path')
 });

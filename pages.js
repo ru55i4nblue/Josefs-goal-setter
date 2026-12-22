@@ -903,6 +903,10 @@ async function exportToGoogleCalendar() {
    Cloud sync
    ============================================================ */
 let authMode = 'signin', hydrated = false, unsubRemote = null;
+// The inbox waits for this: anything it changed before the first pull would be
+// overwritten by the cloud copy, after the file had already been put away.
+let cloudSettle;
+const cloudSettled = new Promise((resolve) => { cloudSettle = resolve; });
 
 function refreshFullUI() {
   rolloverIfNeeded();
@@ -911,6 +915,7 @@ function refreshFullUI() {
   if (currentPage === 'archives') renderArchive();
   if (currentPage === 'settings') renderCatManager();
   if (currentPage === 'project') queueProject();
+  scheduleProjectsWrite();
 }
 // A v1 client stores tasks in dailyTasks/scheduled/weeklyTasks and knows nothing
 // about `tasks`. If such a client is still running on another device it will push
@@ -978,6 +983,7 @@ function applyRemote(remote) {
   try {
     state = migrate(Object.assign(defaultState(), remote));
     refreshFullUI();
+    scheduleProjectsWrite();
   } finally { window.__goalApplyingRemote = false; }
 }
 
@@ -1035,6 +1041,10 @@ function onRemoteState(remote) {
 async function hydrateFromCloud() {
   if (hydrated) return;
   hydrated = true;
+  try { await firstPull(); } finally { cloudSettle(); }
+}
+
+async function firstPull() {
   const remote = await window.GoalCloud.pull();
   if (remote && Object.keys(remote).length && isStaleSchema(remote)) {
     // don't adopt an old-format payload over newer local data — republish ours
@@ -1113,7 +1123,7 @@ function wireAuth() {
 }
 
 async function setupSync() {
-  if (!(window.GoalCloud && window.GoalCloud.available())) return;
+  if (!(window.GoalCloud && window.GoalCloud.available())) { cloudSettle(); return; }
   wireAuth();
   await window.GoalCloud.init();
   GoalStore.use(window.GoalCloud.backend());
@@ -1144,7 +1154,7 @@ async function setupSync() {
   setInterval(() => scheduleReconcile(0, 60000), 5 * 60 * 1000);
 
   if (window.GoalCloud.getSession()) { hideAuth(); await hydrateFromCloud(); }
-  else { updateAccountUI(); showAuth(); }
+  else { cloudSettle(); updateAccountUI(); showAuth(); }
 }
 
 /* ============================================================
@@ -2389,7 +2399,218 @@ function declareTasks(list) {
   return made;
 }
 
-function parseInboxPayload(text) {
+/* ---- projects.json and the `edits` list ----
+   The app publishes its projects to a file, and accepts changes to them through
+   the inbox. Every edit states the value wanted, never a toggle, so sending the
+   same file twice changes nothing. Nothing can be deleted this way. */
+function projectsSnapshot() {
+  const placed = (state.settings.dashLayout || []).map((t) => t.id);
+  const at = (p) => { const i = placed.indexOf('project:' + p.id); return i < 0 ? placed.length : i; };
+  const list = (state.projects || []).slice().sort((a, b) => at(a) - at(b) || (a.order || 0) - (b.order || 0));
+  return {
+    writtenAt: new Date().toISOString(),
+    projects: list.map((p) => ({
+      id: p.id, name: p.name, category: (getCat(p.categoryId) || {}).name || null,
+      due: p.deliverBy || null, note: p.note || '',
+      parts: subtasksOf(p.id).map((t) => ({
+        id: t.id, title: t.title, upkeep: upkeepOf(t), due: t.deliverBy || null, weight: t.weight,
+        note: t.note || '', done: !!t.done,
+        steps: stepsOf(t).map((s) => ({ id: s.id, title: s.title, done: !!s.done }))
+      }))
+    }))
+  };
+}
+
+let projectsTimer = null;
+function scheduleProjectsWrite() {
+  if (projectsTimer || !window.goalAPI || !goalAPI.writeProjects) return;
+  projectsTimer = setTimeout(() => {
+    projectsTimer = null;
+    if (loadFailed) return;                    // a blank default is not the owner's data
+    try { goalAPI.writeProjects(JSON.stringify(projectsSnapshot(), null, 2)).catch(() => {}); }
+    catch (e) { console.error('Goal Setter: projects.json not written', e); }
+  }, 1000);
+}
+
+const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
+  && !Number.isNaN(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
+const isText = (v) => typeof v === 'string' && !!v.trim();
+const partById = (id) => (state.tasks || []).find((t) => t.id === id && t.parentId && getProject(t.parentId));
+
+// `set` for a part or a project: each field is checked on its own, so one bad
+// value doesn't cost the others.
+const PART_FIELDS = {
+  title: isText, upkeep: (v) => UPKEEP_STATES.includes(v), due: (v) => v === null || isDay(v),
+  weight: (v) => Number.isInteger(v) && v >= 1 && v <= 5, note: (v) => v === null || typeof v === 'string',
+  done: (v) => typeof v === 'boolean'
+};
+const PROJECT_FIELDS = { name: isText, due: PART_FIELDS.due, note: PART_FIELDS.note };
+function goodFields(set, rules, fail) {
+  const out = {};
+  if (!set || typeof set !== 'object' || Array.isArray(set)) { fail('"set" must be an object'); return out; }
+  Object.entries(set).forEach(([k, v]) => {
+    if (!Object.prototype.hasOwnProperty.call(rules, k)) fail(`unknown field "${k}"`);
+    else if (!rules[k](v)) fail(`bad value for "${k}"`);
+    else out[k] = typeof v === 'string' ? v.trim() : v;
+  });
+  return out;
+}
+
+const texts = (list, fail, what) => {
+  if (!Array.isArray(list)) { fail(`"${what}" must be a list`); return []; }
+  return list.filter((x) => { if (isText(x)) return true; fail(`bad value in "${what}"`); return false; }).map((x) => x.trim());
+};
+
+// listed ids first, in that order; anything unlisted keeps its place after them
+function reorderBy(list, ids, fail) {
+  if (!Array.isArray(ids)) { fail('the order must be a list of ids'); return list; }
+  const byId = new Map(list.map((x) => [x.id, x]));
+  const first = [];
+  ids.forEach((id) => {
+    if (!byId.has(id)) fail(`no item with id "${id}"`);
+    else if (!first.includes(byId.get(id))) first.push(byId.get(id));
+  });
+  return first.concat(list.filter((x) => !first.includes(x)));
+}
+
+function editPart(e, fail) {
+  const t = partById(e.part);
+  if (!t) { fail('no part with that id'); return false; }
+  const id = t.id;
+  const now = () => findTask(id);
+  const before = JSON.stringify(now());
+  Object.keys(e).forEach((k) => {
+    if (!['part', 'set', 'step', 'addSteps', 'removeSteps', 'stepOrder'].includes(k)) fail(`unknown field "${k}"`);
+  });
+  if (e.step !== undefined) {
+    const s = stepsOf(now()).find((x) => x.id === e.step);
+    if (!s) fail('no step with that id');
+    else {
+      const f = goodFields(e.set, { title: isText, done: PART_FIELDS.done }, fail);
+      if (f.title !== undefined && f.title.slice(0, 120) !== s.title) {
+        patchPart(id, { steps: stepsOf(now()).map((x) => (x.id === s.id ? { ...x, title: f.title } : x)) });
+      }
+      if (f.done !== undefined && f.done !== !!stepsOf(now()).find((x) => x.id === s.id).done) toggleStep(id, s.id);
+    }
+  } else if (e.set !== undefined) {
+    const f = goodFields(e.set, PART_FIELDS, fail);
+    const change = {};
+    if (f.title !== undefined && f.title !== now().title) change.title = f.title;
+    if (f.due !== undefined && f.due !== (now().deliverBy || null)) change.deliverBy = f.due;
+    if (f.weight !== undefined && f.weight !== now().weight) change.weight = f.weight;
+    if (f.note !== undefined && (f.note || '') !== (now().note || '')) change.note = f.note || '';
+    if (Object.keys(change).length) patchPart(id, change);
+    if (f.upkeep !== undefined && f.upkeep !== upkeepOf(now())) setUpkeep(id, f.upkeep);
+    if (f.done !== undefined && f.done !== !!now().done) {
+      // ticking a repeating part with a backlog only clears one missed day
+      if (now().recurring) fail('a repeating part can only be ticked in the app');
+      else toggleTask(id);
+    }
+  }
+  if (e.addSteps !== undefined) {
+    const next = stepsOf(now()).slice();
+    texts(e.addSteps, fail, 'addSteps').forEach((title) => {
+      const name = normName(title.slice(0, 120));
+      if (next.some((s) => normName(s.title) === name)) return;
+      if (next.length >= STEP_MAX) fail(`no room for "${title}": a part holds ${STEP_MAX} steps`);
+      else next.push({ title, done: false });
+    });
+    if (next.length !== stepsOf(now()).length) patchPart(id, { steps: next });
+  }
+  if (e.removeSteps !== undefined) {
+    const gone = texts(e.removeSteps, fail, 'removeSteps');
+    gone.forEach((sid) => { if (!stepsOf(now()).some((s) => s.id === sid)) fail(`no step with id "${sid}"`); });
+    const next = stepsOf(now()).filter((s) => !gone.includes(s.id));
+    if (next.length !== stepsOf(now()).length) patchPart(id, { steps: next });
+  }
+  if (e.stepOrder !== undefined) {
+    const next = reorderBy(stepsOf(now()), e.stepOrder, fail);
+    if (next.map((s) => s.id).join() !== stepsOf(now()).map((s) => s.id).join()) patchPart(id, { steps: next });
+  }
+  return JSON.stringify(now()) !== before;
+}
+
+function editProject(e, fail, added) {
+  const p = getProject(e.project);
+  if (!p) { fail('no project with that id'); return false; }
+  const look = () => JSON.stringify([getProject(p.id), subtasksOf(p.id)]);
+  const before = look();
+  Object.keys(e).forEach((k) => {
+    if (!['project', 'set', 'addPart', 'partOrder'].includes(k)) fail(`unknown field "${k}"`);
+  });
+  if (e.set !== undefined) {
+    const f = goodFields(e.set, PROJECT_FIELDS, fail);
+    const change = {};
+    if (f.name !== undefined && f.name.slice(0, 60) !== p.name) change.name = f.name;
+    if (f.due !== undefined && f.due !== (p.deliverBy || null)) change.deliverBy = f.due;
+    if (f.note !== undefined && (f.note || '') !== (p.note || '')) change.note = f.note || '';
+    if (Object.keys(change).length) updateProject(p.id, change);
+  }
+  if (e.addPart !== undefined) {
+    const d = e.addPart && typeof e.addPart === 'object' ? e.addPart : {};
+    const { title, steps, ...rest } = d;
+    if (!isText(title)) fail('"addPart" needs a title');
+    else if (!subtasksOf(p.id).some((t) => normName(t.title) === normName(title))) {
+      const rules = { ...PART_FIELDS };
+      delete rules.title; delete rules.done;
+      const f = goodFields(rest, rules, fail);
+      const made = addTask({
+        title: title.trim(), categoryId: p.categoryId, parentId: p.id, weight: f.weight || 2,
+        deliverBy: f.due || null, note: f.note || '', upkeep: f.upkeep,
+        steps: steps === undefined ? [] : texts(steps, fail, 'steps')
+      });
+      if (made) added.push(made.id);
+    }
+  }
+  if (e.partOrder !== undefined) {
+    const was = subtasksOf(p.id);
+    const next = reorderBy(was, e.partOrder, fail);
+    if (next.map((t) => t.id).join() !== was.map((t) => t.id).join()) {
+      next.forEach((t, i) => { t.order = i; });
+      afterChange();
+    }
+  }
+  return look() !== before;
+}
+
+// `undo` collects a copy of each project before its first change, plus the ids
+// of any parts made, across every file taken in one go.
+function applyEdits(list, undo) {
+  const out = { applied: 0, skipped: [] };
+  if (!Array.isArray(list)) { out.skipped.push({ edit: null, why: '"edits" must be a list' }); return out; }
+  list.forEach((e) => {
+    const fail = (why) => out.skipped.push({ edit: e, why });
+    if (!e || typeof e !== 'object' || (e.part === undefined) === (e.project === undefined)) {
+      fail('name exactly one of "part" or "project"');
+      return;
+    }
+    const pid = e.part !== undefined ? (partById(e.part) || {}).parentId : (getProject(e.project) || {}).id;
+    let copy = null;
+    if (pid && !undo.projects.has(pid)) copy = JSON.stringify({ project: getProject(pid), parts: subtasksOf(pid) });
+    let changed = false;
+    try { changed = e.part !== undefined ? editPart(e, fail) : editProject(e, fail, undo.added); }
+    catch (err) { fail(String(err.message || err)); }
+    if (!changed) return;
+    out.applied++;
+    undo.count++;
+    if (copy) undo.projects.set(pid, copy);
+  });
+  return out;
+}
+
+function undoEdits(undo) {
+  state.tasks = state.tasks.filter((t) => !undo.added.includes(t.id));
+  undo.projects.forEach((json, pid) => {
+    const { project, parts } = JSON.parse(json);
+    state.projects = state.projects.map((p) => (p.id === pid ? project : p));
+    const was = new Map(parts.map((t) => [t.id, t]));
+    state.tasks = state.tasks.map((t) => was.get(t.id) || t);
+  });
+  afterChange();
+  renderDashboard();
+}
+
+function parseInboxPayload(text, undo) {
   let data;
   try { data = JSON.parse(text); } catch (e) { return { error: 'not valid JSON: ' + e.message }; }
   if (!data || typeof data !== 'object') return { error: 'top level must be an object' };
@@ -2397,11 +2618,12 @@ function parseInboxPayload(text) {
   const builtCharts = declareCharts(data.charts);
   const builtProjects = declareProjects(data.projects);
   const builtTasks = declareTasks(data.tasks);
+  const edits = data.edits === undefined ? null : applyEdits(data.edits, undo);
   // A file that only declares things is complete in itself. Judge it on having
   // declared something, not on having made something new: applying the same
   // setup twice is a no-op, not a failure.
-  if (!data.entries && (data.metrics || data.charts || data.projects || data.tasks)) {
-    return { applied: [], skipped: [], declared, builtCharts, builtProjects, builtTasks, setupOnly: true };
+  if (!data.entries && (data.metrics || data.charts || data.projects || data.tasks || edits)) {
+    return { applied: [], skipped: [], declared, builtCharts, builtProjects, builtTasks, edits, setupOnly: true };
   }
   const fallbackDate = typeof data.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.date)
     ? data.date : todayKey();
@@ -2413,10 +2635,10 @@ function parseInboxPayload(text) {
   } else if (data.entries && typeof data.entries === 'object') {
     rows = Object.entries(data.entries).map(([name, value]) => ({ name, value }));
   } else {
-    return { error: 'no "entries" object or array' };
+    return { error: 'no "entries" object or array', edits };
   }
 
-  if (!rows.length) return { error: '"entries" is empty' };
+  if (!rows.length) return { error: '"entries" is empty', edits };
 
   const byName = new Map(activeMetrics().map((m) => [normName(m.name), m]));
   const applied = [], skipped = [];
@@ -2435,10 +2657,22 @@ function parseInboxPayload(text) {
     }
     applied.push({ metric, date, value: v, note: typeof r.note === 'string' ? r.note : '' });
   });
-  return { applied, skipped, declared, builtCharts, builtProjects, builtTasks };
+  return { applied, skipped, declared, builtCharts, builtProjects, builtTasks, edits };
 }
 
+// focus and the timer can both ask at once; a second pass would re-read files
+let ingesting = false;
 async function ingestInbox(announce) {
+  if (ingesting) return null;
+  ingesting = true;
+  try {
+    // offline, the pull may never answer; don't hold the inbox for ever
+    await Promise.race([cloudSettled, new Promise((r) => setTimeout(r, 20000))]);
+    return await takeInbox(announce);
+  } finally { ingesting = false; }
+}
+
+async function takeInbox(announce) {
   if (!window.goalAPI || !goalAPI.inboxRead) return null;
   let files = [];
   try { files = await goalAPI.inboxRead(); } catch (e) { return null; }
@@ -2446,13 +2680,17 @@ async function ingestInbox(announce) {
 
   let wrote = 0, failedFiles = 0, madeMetrics = 0, madeCharts = 0, madeOther = 0;
   const allSkipped = [];
+  const undo = { projects: new Map(), added: [], count: 0 };
   for (const f of files) {
-    if (f.error) { failedFiles++; await goalAPI.inboxArchive(f.file, false); continue; }
-    const res = parseInboxPayload(f.json);
+    const nothing = (why) => ({ applied: 0, skipped: [{ edit: null, why }] });
+    if (f.error) { failedFiles++; await goalAPI.inboxArchive(f.file, false, nothing(f.error)); continue; }
+    const res = parseInboxPayload(f.json, undo);
+    const edits = res.edits || { applied: 0, skipped: [] };
+    edits.skipped.forEach((s) => allSkipped.push({ name: 'edit', why: s.why }));
     if (res.error) {
       failedFiles++;
       allSkipped.push({ name: f.file, why: res.error });
-      await goalAPI.inboxArchive(f.file, false);
+      await goalAPI.inboxArchive(f.file, false, { applied: edits.applied, skipped: [...edits.skipped, { edit: null, why: res.error }] });
       continue;
     }
     res.applied.forEach((a) => { setLog(a.metric.id, a.date, a.value, a.note); wrote++; });
@@ -2463,9 +2701,23 @@ async function ingestInbox(announce) {
     madeCharts += (res.builtCharts || []).length;
     madeOther += ((res.builtProjects || []).length) + ((res.builtTasks || []).length);
     // A file that resolved nothing is marked failed so it stands out in applied/.
-    await goalAPI.inboxArchive(f.file, res.applied.length > 0 || setup > 0);
+    // Edits that change nothing are a re-send, which is fine.
+    const ok = res.edits ? res.applied.length + edits.applied > 0 || !edits.skipped.length
+      : res.applied.length > 0 || setup > 0;
+    await goalAPI.inboxArchive(f.file, ok, {
+      applied: res.applied.length + edits.applied,
+      skipped: [...edits.skipped, ...res.skipped.map((s) => ({ edit: s.name, why: s.why }))]
+    });
   }
-  if (wrote || madeMetrics || madeCharts || madeOther) { save(); renderLog(); renderDashboard(); }
+  if (wrote || madeMetrics || madeCharts || madeOther || undo.count) { save(); renderLog(); renderDashboard(); }
+  // one toast for all the edits, shown even at launch so they can be undone
+  if (undo.count) {
+    const ids = [...undo.projects.keys()];
+    const where = ids.length === 1 ? (getProject(ids[0]) || {}).name : `${ids.length} projects`;
+    const extra = allSkipped.length ? ` \u00b7 ${allSkipped.length} skipped` : '';
+    toast(`Claude changed ${undo.count} thing${undo.count > 1 ? 's' : ''} in ${where}${extra}`, 'Undo', () => undoEdits(undo));
+    return { wrote, skipped: allSkipped.length, failedFiles, madeMetrics, madeCharts, madeOther, edited: undo.count };
+  }
 
   if (announce !== false && (wrote || allSkipped.length || madeMetrics || madeCharts || madeOther)) {
     const bits = [];
@@ -2483,6 +2735,7 @@ async function ingestInbox(announce) {
 function wireInbox() {
   if (!window.goalAPI || !goalAPI.inboxRead) return;   // PWA: no file access, sync brings the data
   ingestInbox(false);
+  scheduleProjectsWrite();
   window.addEventListener('focus', () => ingestInbox());
   setInterval(() => ingestInbox(), 60000);
 }
@@ -3702,7 +3955,8 @@ function liveField(node, key, value, commit) {
   node.defaultValue = value;
   node.dataset.key = key;
   node.addEventListener('blur', () => {
-    if (node.isConnected && node.value !== node.defaultValue) commit(node.value);
+    // a redraw blurs the field it is about to replace; that is not "finished typing"
+    if (!drawingProject && node.isConnected && node.value !== node.defaultValue) commit(node.value);
   });
   node.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && node.tagName !== 'TEXTAREA') { e.preventDefault(); node.blur(); }

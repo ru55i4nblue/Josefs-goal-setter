@@ -50,6 +50,7 @@ function save() {
   }
   if (!window.__goalApplyingRemote) lastLocalEditAt = Date.now();
   GoalStore.write(state);
+  scheduleProjectsWrite();
 }
 
 /* ============================================================

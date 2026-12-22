@@ -180,17 +180,34 @@ ipcMain.handle('inbox:read', () => {
 });
 
 // Move a handled file into applied/, stamped so repeated names cannot collide.
-ipcMain.handle('inbox:archive', (_e, { file, ok } = {}) => {
+// What the app tells an outside tool about the projects. One fixed path, written
+// aside and renamed so a reader never sees half a file.
+ipcMain.handle('projects:write', (_e, json) => {
+  try {
+    const dir = path.dirname(inboxHome());
+    fs.mkdirSync(dir, { recursive: true });
+    const dest = path.join(dir, 'projects.json');
+    fs.writeFileSync(dest + '.tmp', String(json), 'utf8');
+    fs.renameSync(dest + '.tmp', dest);
+    return true;
+  } catch (e) { return false; }
+});
+
+ipcMain.handle('inbox:archive', (_e, { file, ok, result } = {}) => {
   const [dir, name] = String(file || '').split('|');
   // Only ever touch a folder we watch, and only a plain name inside it.
   if (!dir || !name || !inboxDirs().includes(dir)) return false;
+  if (name !== path.basename(name) || /[\\/]/.test(name) || name.includes('..')) return false;
+  // look the file up by its real name; only the archived copy's name is tidied
+  const src = path.join(dir, name);
   const safe = name.replace(/[^a-z0-9._-]/gi, '_');
-  const src = path.join(dir, safe);
   if (!fs.existsSync(src)) return false;
   try {
     fs.mkdirSync(inboxDone(dir), { recursive: true });
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    fs.renameSync(src, path.join(inboxDone(dir), `${ok ? 'ok' : 'failed'}-${stamp}-${safe}`));
+    const archived = `${ok ? 'ok' : 'failed'}-${stamp}-${safe}`;
+    fs.renameSync(src, path.join(inboxDone(dir), archived));
+    if (result) fs.writeFileSync(path.join(inboxDone(dir), archived + '.result.json'), JSON.stringify(result, null, 2), 'utf8');
     return true;
   } catch (e) { return false; }
 });

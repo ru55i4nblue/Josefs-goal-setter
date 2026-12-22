@@ -955,6 +955,35 @@ function byColour(parts, today = todayKey()) {
   return parts.slice().sort((a, b) => colourRank(a, today) - colourRank(b, today) || end(a).localeCompare(end(b)));
 }
 
+/* ---- the words for a part's colour ----
+   One place, so every screen says the same thing. */
+const STATUS_LABEL = { black: 'Behind', orange: 'No time to spare', blue: 'On track',
+  red: 'Start now', yellow: 'Starts soon', green: 'Starts later', done: 'Done' };
+const IMPORTANCE = ['Lowest', 'Low', 'Medium', 'High', 'Highest'];   // weight 1..5
+function statusOf(part, today = todayKey()) {
+  const colour = cardState(part, today);
+  if (colour) return { key: colour, label: STATUS_LABEL[colour] };
+  const upkeep = upkeepOf(part);             // no dates: the colour chosen by hand
+  return upkeep === 'today' ? { key: 'red', label: 'Do today' }
+    : upkeep === 'due' ? { key: 'yellow', label: 'Due' }
+    : { key: 'none', label: 'No dates' };
+}
+// The plain words beside the status. Nothing when undated or done.
+function timeLeft(part, today = todayKey()) {
+  const start = startOf(part), end = endOf(part);
+  if (part.done || !start || !end) return '';
+  const days = (n) => n + (n === 1 ? ' day' : ' days');
+  if (!part.startedOn) {
+    const away = daysBetween(today, start);
+    if (away > 1) return 'Starts in ' + days(away);
+    if (away === 1) return 'Starts tomorrow';
+    if (away === 0) return 'Starts today';
+    return 'Due to start ' + shortDate(start);
+  }
+  const left = daysBetween(today, end);
+  return left > 0 ? days(left) + ' left' : left === 0 ? 'Ends today' : days(-left) + ' over';
+}
+
 /* ---- what colour a part is ----
    Green, yellow and red are the run-up to the start date; blue, orange and black
    are how a started part is doing against its end date. Everything on screen

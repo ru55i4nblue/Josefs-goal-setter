@@ -3261,7 +3261,7 @@ function renderProjectBoxes() {
 
 // `screen` is the same box on the project screen: no due overlay, no edit-mode
 // grip or drag data (its card carries those), and the name renames.
-function partBox(part, { screen = false, board = false } = {}) {
+function partBox(part, { board = false } = {}) {
   const steps = Array.isArray(part.steps) ? part.steps : [];
   const nextStep = steps.find((st) => !st.done);
   const due = dueDateOf(part);
@@ -3273,20 +3273,18 @@ function partBox(part, { screen = false, board = false } = {}) {
   if (byDate) box.dataset.state = byDate;
   const top = el('div', 'part-top');
   // outside edit mode, a click anywhere on the box ticks the step it shows
-  const live = (screen || !dashEditing) && !part.done;
+  const live = !dashEditing && !part.done;
   const canStart = live && !part.startedOn && ['green', 'yellow', 'red'].includes(byDate);
   const canTick = canStart || (live && !!nextStep);
   if (canTick) {
     box.classList.add('can-tick');
     box.title = canStart ? 'Click to start' : 'Click to tick \u201c' + nextStep.title + '\u201d';
-    box.onclick = (e) => {
-      if (screen && e.target.closest('input, .part-name')) return;
+    box.onclick = () => {
       thenResort(part.id, () => (canStart ? startCard(part.id) : tickStep(part.id, nextStep.id)));
     };
   }
-  const view = screen || board || dashEditing ? 'details' : state.settings.cardView;
-  if (screen) top.appendChild(partName(part));
-  else {
+  const view = board || dashEditing ? 'details' : state.settings.cardView;
+  {
     // in the other views the whole box is the button
     const button = canTick && view === 'details';
     const nm = el(button ? 'button' : 'div', 'part-name');
@@ -3311,7 +3309,7 @@ function partBox(part, { screen = false, board = false } = {}) {
     });
     box.appendChild(prog);
   }
-  if (screen || board) return box;
+  if (board) return box;
   if (view !== 'details') showAs(box, part, view);
   box.appendChild(partDue(part));
   box.dataset.part = part.id;
@@ -3358,41 +3356,8 @@ function fadeIn(node) {
   if (node) node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease' });
 }
 
-// The name on the project screen: a button that turns into its own text field.
-// `renamingPart` outlives a redraw, so an incoming change can't close the field.
-let renamingPart = null;
-let drawingProject = false;
+let drawingProject = false;            // a redraw blurring a field is not "finished typing"
 let projectFade = null;
-function partName(part) {
-  const id = part.id;
-  const field = () => {
-    const input = liveField(el('input', 'text-input pcard-title'), id + ':title', part.title,
-      (v) => patchPart(id, { title: v }));
-    input.setAttribute('aria-label', 'Part name');
-    input.addEventListener('blur', () => {
-      if (drawingProject) return;
-      if (renamingPart === id) renamingPart = null;
-      queueProject();
-    });
-    return input;
-  };
-  if (renamingPart === id) return field();
-  const b = el('button', 'part-name');
-  b.type = 'button';
-  b.textContent = part.title;
-  b.title = 'Rename';
-  b.dataset.key = id + ':name';
-  b.onclick = (e) => {
-    e.stopPropagation();
-    renamingPart = id;
-    const input = field();
-    b.replaceWith(input);
-    input.focus();
-    input.select();
-  };
-  return b;
-}
-
 // Laid over the box while "Due dates" is held: the part's own date, else its
 // project's.
 function partDue(part) {
@@ -3875,7 +3840,7 @@ function dragTick() {
   if (!drag) return;
   if (!drag.holder.isConnected) { endDrag(); return; }        // re-rendered under us
   // each board column scrolls by itself
-  const page = drag.holder.closest('.wf-list, .page'), r = page.getBoundingClientRect();
+  const page = drag.holder.closest('.wf-list, .page, .part-panel'), r = page.getBoundingClientRect();
   const board = drag.sel === '.wf-card' && $('#page-workflow').querySelector('.wf-board');
   if (board) {                                    // narrow windows scroll sideways
     const b = board.getBoundingClientRect();
@@ -4020,13 +3985,12 @@ function commitDrag(d) {
     moveToColumn(d.item.dataset.part, d.item.closest('.wf-column').dataset.col);
     return;
   }
-  if (d.sel === '.pcard') {
-    const ids = [...d.item.parentNode.querySelectorAll(':scope > .pcard')].map((n) => n.dataset.part);
-    movePart(d.item.dataset.part, ids.indexOf(d.item.dataset.part));
+  if (d.sel === '.prow') {
+    moveInGroup(currentProjectId, [...d.item.parentNode.querySelectorAll(':scope > .prow')].map((n) => n.dataset.part));
     return;
   }
   if (d.sel === '.pstep') {
-    const id = d.item.closest('.pcard').dataset.part;
+    const id = panelPart;
     const byId = new Map(stepsOf(findTask(id)).map((s) => [s.id, s]));
     const next = [...d.item.parentNode.querySelectorAll(':scope > .pstep')].map((n) => byId.get(n.dataset.step)).filter(Boolean);
     if (next.length === byId.size) patchPart(id, { steps: next });
@@ -4151,14 +4115,7 @@ function renderProject() {
   drawingProject = false;
 
   const cat = getCat(p.categoryId);
-  const btn = (cls, text, key, onClick) => {
-    const b = el('button', cls);
-    b.type = 'button';
-    b.textContent = text;
-    if (key) b.dataset.key = key;
-    if (onClick) b.onclick = onClick;
-    return b;
-  };
+  const btn = uiButton;
 
   const head = el('div', 'proj-head tint-' + (cat ? cat.color : 'gray'));
   head.id = 'projHead';
@@ -4181,8 +4138,7 @@ function renderProject() {
   top.appendChild(btn('btn-primary', '\uff0b Add part', 'add', () => {
     const made = addTask({ title: 'New part', parentId: p.id, categoryId: p.categoryId, weight: 1 });
     if (!made) return;
-    renamingPart = made.id;                               // a new part opens with its name in edit
-    setTimeout(() => { const i = host.querySelector(`[data-key="${made.id}:title"]`); if (i) { i.focus(); i.select(); } }, 30);
+    setTimeout(() => openPart(made.id, { selectName: true }), 0);   // to be named straight away
   }));
   head.appendChild(top);
   const progress = projectProgress(p);
@@ -4199,126 +4155,355 @@ function renderProject() {
   }
   host.appendChild(head);
 
-  const grid = el('div', 'proj-grid');
   const parts = shownParts(p.id);
-  if (!parts.length) grid.appendChild(el('p', 'empty-hint')).textContent = 'No parts yet.';
-  parts.forEach((part) => grid.appendChild(partCard(part, cat, btn)));
-  host.appendChild(grid);
+  const count = el('p', 'proj-count');
+  count.textContent = `${parts.filter((t) => t.done).length} of ${parts.length} ${parts.length === 1 ? 'part' : 'parts'} done`;
+  head.appendChild(count);
+  host.appendChild(partList(parts));
 
   host.scrollTop = scrolled;
   if (keep) {
     const again = host.querySelector(`[data-key="${CSS.escape(keep.key)}"]`);
     if (again) { again.focus(); if (keep.dirty) again.value = keep.value; }
   }
-  if (projectFade) fadeIn(host.querySelector(`.pcard[data-part="${CSS.escape(projectFade)}"] .part-next`));
+  if (projectFade) fadeIn(host.querySelector(`.prow[data-part="${CSS.escape(projectFade)}"] .prow-next`));
   projectFade = null;
 }
 
-function partCard(part, cat, btn) {
+
+function wireProject() {
+  [$('#page-project'), $('#partPanel')].forEach((host) => host.addEventListener('pointerdown', (e) => {
+    pointerHeld = true;
+    const grip = e.target.closest('.pgrip');
+    if (!grip || drag || e.button !== 0) return;
+    const step = grip.closest('.pstep');
+    armDrag(e, step || grip.closest('.prow'), step ? '.pstep' : '.prow');
+  }));
+  window.addEventListener('pointerup', () => { pointerHeld = false; }, true);
+  window.addEventListener('pointercancel', () => { pointerHeld = false; }, true);
+  // before the dialogs' own Escape, so an open one is closed and nothing else
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || drag || tileMenu) return;
+    if (document.querySelector('.modal-overlay:not(.hidden)')) return;
+    const at = document.activeElement;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName) && at.type !== 'checkbox') return;
+    // the panel first, and only then the screen
+    if (!panelPart && currentPage !== 'project') return;
+    e.preventDefault();
+    if (panelPart) closePart(); else leaveProject();
+  }, true);
+}
+
+/* ---- parts as rows, and the panel a part opens in ---------------- */
+let panelPart = null;                   // the part the side panel is showing
+let panelQueued = false;
+
+const uiButton = (cls, text, key, onClick) => {
+  const b = el('button', cls);
+  b.type = 'button';
+  b.textContent = text;
+  if (key) b.dataset.key = key;
+  if (onClick) b.onclick = onClick;
+  return b;
+};
+
+function statusPill(part) {
+  const st = statusOf(part);
+  const pill = el('span', 'stat-pill k-' + st.key);
+  pill.textContent = st.label;
+  return pill;
+}
+function importanceBars(weight) {
+  const n = Math.max(1, Math.min(5, weight || 1));
+  const bars = el('span', 'imp');
+  bars.setAttribute('role', 'img');
+  bars.setAttribute('aria-label', 'Importance: ' + IMPORTANCE[n - 1]);
+  bars.title = bars.getAttribute('aria-label');
+  for (let i = 1; i <= 5; i++) {
+    const bar = bars.appendChild(el('i', i <= n ? 'on' : ''));
+    bar.style.height = (3 + i * 2) + 'px';
+  }
+  return bars;
+}
+const nextLine = (part) => {
+  const steps = stepsOf(part), next = steps.find((s) => !s.done);
+  if (part.done) return 'Done';
+  return next ? 'Next: ' + next.title : steps.length ? 'All steps done' : 'No steps yet';
+};
+
+// A change to a whole part, with an Undo that puts it back exactly.
+function changePart(id, change, message) {
+  const t = findTask(id);
+  if (!t) return;
+  const before = JSON.stringify(t);
+  thenResort(id, () => change(id));
+  toast(message, 'Undo', () => {
+    state.tasks = state.tasks.map((x) => (x.id === id ? JSON.parse(before) : x));
+    afterChange();
+  });
+}
+function completePart(id) {
+  const t = findTask(id);
+  if (t) changePart(id, toggleTask, `${t.done ? 'Reopened' : 'Completed'} \u201c${t.title}\u201d`);
+}
+
+// What \u22ef offers for a part.
+function partMenuItems(part, { open = true } = {}) {
+  const id = part.id, items = [];
+  if (open) items.push({ label: 'Open', act: () => openPart(id) });
+  if (part.startedOn && !part.done) items.push({ label: 'Mark as not started', act: () => changePart(id, (x) => setStarted(x, null), `\u201c${part.title}\u201d is not started`) });
+  items.push({ label: part.done ? 'Reopen' : 'Mark complete', act: () => completePart(id) });
+  items.push({ label: 'Delete', hold: `Delete "${part.title}"?`, act: () => deleteTask(id) });
+  return items;
+}
+function openMenu(anchor, items) {
+  if (tileMenu && tileMenuAnchor === anchor) { closeTileMenus(); return; }
+  closeTileMenus();
+  wireTileMenus();
+  const menu = el('div', 'tile-menu');
+  menu.setAttribute('role', 'menu');
+  items.forEach((i) => {
+    const b = menu.appendChild(uiButton('tile-menu-item' + (i.hold ? ' is-danger' : ''), i.label, null));
+    b.setAttribute('role', 'menuitem');
+    const run = () => { closeTileMenus(); i.act(); };
+    if (i.hold) { holdToConfirm(b, run); b.dataset.confirm = i.hold; b.onclick = (e) => e.stopPropagation(); }
+    else b.onclick = (e) => { e.stopPropagation(); run(); };
+  });
+  document.body.appendChild(menu);
+  tileMenu = menu;
+  tileMenuAnchor = anchor;
+  const a = anchor.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight, pad = 8;
+  let top = a.bottom + 4;
+  if (top + h > window.innerHeight - pad) top = a.top - h - 4;
+  menu.style.top = Math.max(pad, Math.min(top, window.innerHeight - h - pad)) + 'px';
+  menu.style.left = Math.max(pad, Math.min(a.right - w, window.innerWidth - w - pad)) + 'px';
+  menu.querySelector('button').focus();
+}
+
+/* ---- the list on a project's screen ---- */
+const GROUPS = [['doing', 'In progress'], ['todo', 'To do'], ['done', 'Done']];
+
+function partRow(part) {
   const id = part.id;
-  const card = el('section', 'dash-panel pcard tint-' + (cat ? cat.color : 'gray') + (part.done ? ' is-done' : ''));
-  card.dataset.part = id;
+  const row = el('div', 'prow stat-' + statusOf(part).key);
+  row.dataset.part = id;
+  row.dataset.key = id + ':row';
+  row.tabIndex = 0;
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', part.title + ', ' + statusOf(part).label);
+  if (panelPart === id) row.classList.add('is-open');
+  if (state.settings.partSort !== 'colour') {
+    const grip = row.appendChild(uiButton('pgrip', '\u2237', id + ':grip'));
+    grip.title = 'Drag to reorder';
+    grip.setAttribute('aria-label', 'Drag to reorder');
+  } else row.appendChild(el('span'));
+  const tick = row.appendChild(el('input', 'prow-tick'));
+  tick.type = 'checkbox';
+  tick.checked = !!part.done;
+  tick.dataset.key = id + ':done';
+  tick.setAttribute('aria-label', 'Complete ' + part.title);
+  tick.onchange = () => completePart(id);
+  const main = row.appendChild(el('div', 'prow-main'));
+  main.appendChild(el('span', 'prow-name')).textContent = part.title;
+  main.appendChild(el('span', 'prow-next')).textContent = nextLine(part);
+  row.appendChild(statusPill(part));
+  row.appendChild(el('span', 'prow-time')).textContent = timeLeft(part);
+  const segs = row.appendChild(el('span', 'prow-steps'));
+  stepsOf(part).forEach((s) => { segs.appendChild(el('i', s.done ? 'on' : '')).title = s.title; });
+  const more = row.appendChild(uiButton('prow-more', '\u22ef', id + ':more'));
+  more.setAttribute('aria-label', 'More for ' + part.title);
+  more.onclick = (e) => { e.stopPropagation(); openMenu(more, partMenuItems(part)); };
+  row.onclick = (e) => { if (!e.target.closest('button, input')) openPart(id); };
+  row.onkeydown = (e) => {
+    if (e.target !== row || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    openPart(id);
+  };
+  return row;
+}
 
-  const head = el('div', 'pcard-head');
-  const grip = btn('pgrip', '\u2237', id + ':grip');
-  grip.title = 'Drag to reorder';
-  grip.setAttribute('aria-label', 'Drag to reorder');
-  // a sorted screen has no order of its own to drag
-  if (state.settings.partSort !== 'colour') head.appendChild(grip);
-  head.appendChild(partBox(part, { screen: true }));
-  card.appendChild(head);
+function partList(parts) {
+  const list = el('div', 'plist');
+  if (!parts.length) list.appendChild(el('p', 'empty-hint')).textContent = 'No parts yet.';
+  GROUPS.forEach(([group, name]) => {
+    const own = parts.filter((t) => columnOf(t) === group);
+    if (!own.length) return;
+    const head = list.appendChild(el('h2', 'plist-head'));
+    head.textContent = `${name} (${own.length})`;
+    const box = list.appendChild(el('div', 'plist-group'));
+    box.dataset.group = group;
+    own.forEach((part) => box.appendChild(partRow(part)));
+  });
+  return list;
+}
 
-  if (part.startedOn) {
-    const row = el('div', 'pcard-row pcard-started');
-    row.appendChild(el('span', 'pcard-label-wide')).textContent = 'Started ' + shortDate(part.startedOn);
-    row.appendChild(btn('btn-ghost', 'Not started', id + ':unstart', () => thenResort(id, () => setStarted(id, null))));
-    card.appendChild(row);
-  }
-  // with dates the colour follows them, so there is nothing to choose
-  if (cardState(part) === null) {
-    const upkeep = el('div', 'wm pcard-upkeep');
-    UPKEEP_STATES.forEach((state_) => upkeep.appendChild(btn('wm-btn up-' + state_ + (upkeepOf(part) === state_ ? ' on' : ''),
-      state_.charAt(0).toUpperCase() + state_.slice(1), id + ':up:' + state_, () => thenResort(id, () => setUpkeep(id, state_)))));
-    card.appendChild(upkeep);
-  }
+// Reorder one group: its parts swap the places they already hold, so the
+// others stay exactly where they were.
+function moveInGroup(projectId, ids) {
+  const list = subtasksOf(projectId);
+  const slots = list.map((t, i) => (ids.includes(t.id) ? i : -1)).filter((i) => i >= 0);
+  const next = list.slice();
+  slots.forEach((slot, i) => { next[slot] = list.find((t) => t.id === ids[i]); });
+  if (next.every((t, i) => t === list[i])) return;
+  next.forEach((t, i) => { t.order = i; });
+  afterChange();
+}
 
-  const project = getProject(part.parentId) || {};
+/* ---- the side panel ---- */
+function openPart(id, { selectName = false } = {}) {
+  if (!findTask(id)) return;
+  panelPart = id;
+  renderPanel();
+  document.querySelectorAll('.prow').forEach((n) => n.classList.toggle('is-open', n.dataset.part === id));
+  const name = $('#partPanel').querySelector('.panel-name');
+  if (selectName) { name.focus(); name.select(); }
+  else $('#partPanel').querySelector('[data-key="panel:close"]').focus();
+}
+function closePart({ refocus = true } = {}) {
+  if (!panelPart) return;
+  const id = panelPart;
+  panelPart = null;
+  const panel = $('#partPanel');
+  drawingProject = true;
+  panel.innerHTML = '';
+  drawingProject = false;
+  panel.classList.add('hidden');
+  closeTileMenus();
+  document.querySelectorAll('.prow.is-open').forEach((n) => n.classList.remove('is-open'));
+  const back = refocus && document.querySelector(`.page:not(.hidden) [data-part="${CSS.escape(id)}"]`);
+  if (back) back.focus();
+}
+function queuePanel() {
+  if (!panelPart || panelQueued) return;
+  panelQueued = true;
+  const run = () => {
+    if (pointerHeld || drag) { setTimeout(run, 60); return; }
+    panelQueued = false;
+    renderPanel();
+  };
+  setTimeout(run, 0);
+}
+
+function renderPanel() {
+  const host = $('#partPanel');
+  if (!panelPart) return;
+  const part = findTask(panelPart);
+  const project = part && getProject(part.parentId);
+  if (!project) { closePart({ refocus: false }); return; }   // deleted or archived elsewhere
+  const id = part.id;
+
+  // keep the reader's place, and anything typed but not yet saved
+  const had = host.contains(document.activeElement) ? document.activeElement : null;
+  const keep = had && had.dataset.key ? { key: had.dataset.key, value: had.value, dirty: had.value !== had.defaultValue } : null;
+  const same = host.dataset.part === id;
+  const scrolled = same ? host.scrollTop : 0;
+  host.dataset.part = id;
+  drawingProject = true;
+  host.innerHTML = '';
+  drawingProject = false;
+  host.classList.remove('hidden');
+  const cat = getCat(project.categoryId);
+  host.className = 'part-panel tint-' + (cat ? cat.color : 'gray');
+
+  const top = host.appendChild(el('div', 'panel-top'));
+  const name = liveField(el('input', 'text-input panel-name'), id + ':title', part.title, (v) => { patchPart(id, { title: v }); queuePanel(); });
+  name.setAttribute('aria-label', 'Part name');
+  top.appendChild(name);
+  const more = top.appendChild(uiButton('prow-more', '\u22ef', 'panel:more'));
+  more.setAttribute('aria-label', 'More');
+  more.onclick = (e) => { e.stopPropagation(); openMenu(more, partMenuItems(part, { open: false })); };
+  const shut = top.appendChild(uiButton('prow-more', '\u2715', 'panel:close', () => closePart()));
+  shut.setAttribute('aria-label', 'Close');
+
+  const meta = host.appendChild(el('div', 'panel-meta'));
+  meta.appendChild(statusPill(part));
+  meta.appendChild(el('span', 'panel-time')).textContent = timeLeft(part);
+  meta.appendChild(importanceBars(part.weight));
+  meta.appendChild(uiButton('panel-project', project.name, 'panel:project', () => goProject(project.id)));
+
+  const main = part.done ? ['Reopen', () => completePart(id)]
+    : part.startedOn ? ['Mark complete', () => completePart(id)]
+    : ['Start this part', () => thenResort(id, () => startCard(id))];
+  host.appendChild(uiButton('btn-primary panel-main', main[0], 'panel:main', main[1]));
+
+  const field = (label) => {
+    const row = host.appendChild(el('div', 'panel-field'));
+    row.appendChild(el('span', 'panel-label')).textContent = label;
+    return row.appendChild(el('div', 'panel-value'));
+  };
+  const choices = (box, list, current, key, pick) => {
+    const group = box.appendChild(el('div', 'wm'));
+    list.forEach(([value, text]) => group.appendChild(uiButton('wm-btn' + (current === value ? ' on' : ''), text, id + ':' + key + value, () => pick(value))));
+  };
+
   const problem = el('div', 'date-error');
   problem.setAttribute('role', 'alert');
-  const save_ = (field, value) => {
-    const next = { startBy: part.startBy, deliverBy: part.deliverBy, [field]: value };
+  const saveDate = (key, value) => {
+    const next = { startBy: part.startBy, deliverBy: part.deliverBy, [key]: value };
     problem.textContent = partDatesProblem(project, next.startBy, next.deliverBy) || '';
-    if (!problem.textContent) patchPart(id, { [field]: value });
+    if (!problem.textContent) thenResort(id, () => patchPart(id, { [key]: value }));
   };
-  [['startBy', 'Start', ':start', ':clearstart'], ['deliverBy', 'End', ':date', ':clear']].forEach(([field, label, key, clearKey]) => {
-    const row = el('label', 'pcard-row');
-    row.appendChild(el('span', 'pcard-label')).textContent = label;
-    const date = el('input', 'text-input pcard-date');
+  [['startBy', 'Start date', ':start', ':clearstart'], ['deliverBy', 'End date', ':date', ':clear']].forEach(([key, label, dataKey, clearKey]) => {
+    const box = field(label);
+    const date = el('input', 'text-input panel-date');
     date.type = 'date';
-    date.value = part[field] || '';
-    date.dataset.key = id + key;
-    date.setAttribute('aria-label', label + ' date');
+    date.value = part[key] || '';
+    date.dataset.key = id + dataKey;
+    date.setAttribute('aria-label', label);
     // a year being typed passes through 0002 and 0020 on the way
-    date.onchange = () => { if (!date.value || date.value >= '2000') save_(field, date.value || null); };
-    row.appendChild(date);
-    if (part[field]) row.appendChild(btn('btn-ghost', 'Clear', id + clearKey, () => save_(field, null)));
-    card.appendChild(row);
-    if (!part[field] && project[field]) {
-      card.appendChild(el('div', 'pcard-hint')).textContent = 'from project: ' + shortDate(project[field]);
-    }
+    date.onchange = () => { if (!date.value || date.value >= '2000') saveDate(key, date.value || null); };
+    box.appendChild(date);
+    if (part[key]) box.appendChild(uiButton('btn-ghost', 'Clear', id + clearKey, () => saveDate(key, null)));
+    if (!part[key] && project[key]) box.appendChild(el('span', 'panel-hint')).textContent = 'from project: ' + shortDate(project[key]);
   });
-  card.appendChild(problem);
+  host.appendChild(problem);
 
-  const length = el('div', 'wm pcard-length');
-  length.setAttribute('aria-label', 'Expected length');
-  [[1, '1 day'], [7, '1 week'], [14, '2 weeks']].forEach(([days, text]) => length.appendChild(
-    btn('wm-btn' + ((part.estDays || 7) === days ? ' on' : ''), text, id + ':len' + days, () => patchPart(id, { estDays: days }))));
-  card.appendChild(length);
+  choices(field('Time needed'), [[1, '1 day'], [7, '1 week'], [14, '2 weeks']], part.estDays || 7, 'len', (v) => thenResort(id, () => patchPart(id, { estDays: v })));
 
-  const weights = el('div', 'wm pcard-weight');
-  weights.setAttribute('aria-label', 'Weight');
-  for (let w = 1; w <= 5; w++) {
-    weights.appendChild(btn('wm-btn' + (part.weight === w ? ' on' : ''), String(w), id + ':w' + w,
-      () => patchPart(id, { weight: w })));
+  const weight = el('select', 'text-input panel-select');
+  weight.dataset.key = id + ':weight';
+  weight.setAttribute('aria-label', 'Importance');
+  IMPORTANCE.forEach((text, i) => {
+    const o = weight.appendChild(el('option'));
+    o.value = i + 1;
+    o.textContent = text;
+  });
+  weight.value = part.weight || 1;
+  weight.onchange = () => patchPart(id, { weight: Number(weight.value) });
+  field('Importance').appendChild(weight);
+
+  if (!startOf(part) || !endOf(part)) {
+    choices(field('Urgency'), [['idle', 'No rush'], ['due', 'Due'], ['today', 'Today']], upkeepOf(part), 'up', (v) => thenResort(id, () => setUpkeep(id, v)));
   }
-  card.appendChild(weights);
 
-  const note = el('textarea', 'text-area pcard-note');
-  note.placeholder = 'Note';
-  note.rows = 2;
-  card.appendChild(liveField(note, id + ':note', part.note || '', (v) => { patchPart(id, { note: v.trim() }); queueProject(); }));
-
-  const list = el('div', 'psteps');
   const steps = stepsOf(part);
   const setSteps = (next) => patchPart(id, { steps: next });
+  host.appendChild(el('h2', 'panel-head')).textContent = steps.length
+    ? `Steps (${steps.filter((s) => s.done).length} of ${steps.length})` : 'Steps';
+  const list = host.appendChild(el('div', 'psteps'));
   steps.forEach((s) => {
     const line = el('div', 'pstep' + (s.done ? ' is-done' : ''));
     line.dataset.step = s.id;
-    const g = btn('pgrip', '\u2237', id + ':sg:' + s.id);
-    g.title = 'Drag to reorder';
-    g.setAttribute('aria-label', 'Drag to reorder step');
-    line.appendChild(g);
-    const tick = el('input');
+    const grip = line.appendChild(uiButton('pgrip', '\u2237', id + ':sg:' + s.id));
+    grip.title = 'Drag to reorder';
+    grip.setAttribute('aria-label', 'Drag to reorder step');
+    const tick = line.appendChild(el('input'));
     tick.type = 'checkbox';
     tick.checked = s.done;
     tick.dataset.key = id + ':tick:' + s.id;
     tick.setAttribute('aria-label', 'Done: ' + s.title);
     tick.onchange = () => thenResort(id, () => toggleStep(id, s.id));
-    line.appendChild(tick);
     line.appendChild(liveField(el('input', 'text-input pstep-title'), id + ':step:' + s.id, s.title, (v) => {
       // an emptied name removes the step, as it would fail to save anyway
       setSteps(stepsOf(findTask(id)).map((x) => (x.id === s.id ? { ...x, title: v } : x)));
-      queueProject();
+      queuePanel();
     }));
-    const del = btn('pstep-del', '\u2715', id + ':sd:' + s.id,
-      () => setSteps(stepsOf(findTask(id)).filter((x) => x.id !== s.id)));
+    const del = line.appendChild(uiButton('pstep-del', '\u2715', id + ':sd:' + s.id, () => setSteps(stepsOf(findTask(id)).filter((x) => x.id !== s.id))));
     del.setAttribute('aria-label', 'Delete step');
-    line.appendChild(del);
     list.appendChild(line);
   });
-  card.appendChild(list);
   if (steps.length < STEP_MAX) {
-    const add = el('input', 'text-input pstep-new');
+    const add = host.appendChild(el('input', 'text-input pstep-new'));
     add.placeholder = 'Add a step\u2026';
     add.dataset.key = id + ':new';
     add.onkeydown = (e) => {
@@ -4327,38 +4512,19 @@ function partCard(part, cat, btn) {
       add.value = '';
       setSteps([...stepsOf(findTask(id)), { title, done: false }]);
     };
-    card.appendChild(add);
   }
 
-  const foot = el('div', 'pcard-foot');
-  foot.appendChild(btn('btn-ghost', part.done ? '\u21ba Reopen' : '\u2713 Mark done', id + ':done', () => thenResort(id, () => toggleTask(id))));
-  const del = btn('btn-danger', 'Delete', id + ':del');
-  holdToConfirm(del, () => deleteTask(id));
-  del.dataset.confirm = `Delete "${part.title}"?`;
-  foot.appendChild(del);
-  card.appendChild(foot);
-  return card;
-}
+  host.appendChild(el('h2', 'panel-head')).textContent = 'Notes';
+  const note = el('textarea', 'text-area panel-note');
+  note.placeholder = 'Note';
+  note.rows = 3;
+  host.appendChild(liveField(note, id + ':note', part.note || '', (v) => { patchPart(id, { note: v.trim() }); queuePanel(); }));
 
-function wireProject() {
-  const host = $('#page-project');
-  host.addEventListener('pointerdown', (e) => {
-    pointerHeld = true;
-    const grip = e.target.closest('.pgrip');
-    if (!grip || drag || e.button !== 0) return;
-    const step = grip.closest('.pstep');
-    armDrag(e, step || grip.closest('.pcard'), step ? '.pstep' : '.pcard');
-  });
-  window.addEventListener('pointerup', () => { pointerHeld = false; }, true);
-  window.addEventListener('pointercancel', () => { pointerHeld = false; }, true);
-  // before the dialogs' own Escape, so an open one is closed and nothing else
-  window.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || currentPage !== 'project' || drag) return;
-    if (document.querySelector('.modal-overlay:not(.hidden)')) return;
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
-    e.preventDefault();
-    leaveProject();
-  }, true);
+  host.scrollTop = scrolled;
+  if (keep && same) {
+    const again = host.querySelector(`[data-key="${CSS.escape(keep.key)}"]`);
+    if (again) { again.focus(); if (keep.dirty) again.value = keep.value; }
+  }
 }
 
 /* ---- the Workflow board ----
@@ -4416,7 +4582,7 @@ function resort() {
   heldParts = null;
   const screen = currentPage === 'project';
   if (!screen && currentPage !== 'dashboard') return;
-  const cards = () => [...document.querySelectorAll(screen ? '#page-project .pcard' : '#dashGrid .part')];
+  const cards = () => [...document.querySelectorAll(screen ? '#page-project .prow' : '#dashGrid .part')];
   const before = new Map(cards().map((n) => [n.dataset.part, n.getBoundingClientRect()]));
   const focused = document.activeElement && document.activeElement.closest('#dashGrid .part');
   if (screen) renderProject(); else renderDashboard();

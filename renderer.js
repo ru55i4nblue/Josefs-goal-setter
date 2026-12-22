@@ -446,6 +446,7 @@ function recurLabel(t) {
 }
 
 function render() {
+  queuePanel();
   renderTaskArea();
   renderBars();
   renderDashboard();
@@ -1504,6 +1505,8 @@ let currentPage = 'dashboard';
 const PAGES = ['dashboard', 'taskmaster', 'bigpicture', 'calendar', 'log', 'archives', 'settings', 'project', 'workflow'];
 function showPage(page) {
   currentPage = page;
+  // the panel follows only to its own project's screen
+  if (panelPart && !(page === 'project' && (findTask(panelPart) || {}).parentId === currentProjectId)) closePart({ refocus: false });
   PAGES.forEach((p) => $('#page-' + p).classList.toggle('hidden', p !== page));
   if (page !== 'dashboard' && dashEditing) setDashEditing(false);
   document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.page === page));

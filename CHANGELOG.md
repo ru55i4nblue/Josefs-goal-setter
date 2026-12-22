@@ -7,6 +7,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 - Phone and narrow windows: dashboard tiles no longer run off the side, and the five tabs fit in one row.
+- A project's screen is now a list grouped by In progress, To do and Done, and a part opens in a side panel. Each part says its status in words, with the time left.
 
 ## [2.19.0] — 2026-12-22
 

@@ -73,4 +73,31 @@ const ties = [
 ];
 same(byColour(ties, today).map((t) => t.id), ['soon', 'soon-too', 'late', 'undated-first', 'undated-second'], 'ties');
 console.log(sorted + ' colour order cases pass');
-process.exit(failed ? 1 : 0);
+if (failed) process.exit(1);
+
+/* ---- the words for each colour ---- */
+const statusOf = vm.runInContext('statusOf', ctx);
+const timeLeft = vm.runInContext('timeLeft', ctx);
+let words = 0;
+const says = (got, want, what) => {
+  if (got !== want) { console.error('FAIL', what, JSON.stringify(got), JSON.stringify(want)); process.exit(1); }
+  words++;
+};
+const label = (t) => { const s = statusOf(t, today); return s.key + ' ' + s.label; };
+[['black', 'black Behind'], ['orange', 'orange No time to spare'], ['blue', 'blue On track'], ['red', 'red Start now'],
+  ['yellow', 'yellow Starts soon'], ['green', 'green Starts later'], ['done', 'done Done']].forEach(([k, want]) => says(label(one[k]), want, k));
+says(label(undated('today')), 'red Do today', 'undated today');
+says(label(undated('due')), 'yellow Due', 'undated due');
+says(label(undated('idle')), 'none No dates', 'undated idle');
+says(timeLeft(dated(-1, 9, today), today), '9 days left', 'nine left');
+says(timeLeft(dated(-1, 1, today), today), '1 day left', 'one left');
+says(timeLeft(dated(-1, 0, today), today), 'Ends today', 'ends today');
+says(timeLeft(dated(-9, -1, today), today), '1 day over', 'one over');
+says(timeLeft(dated(4, 20), today), 'Starts in 4 days', 'in four');
+says(timeLeft(dated(1, 20), today), 'Starts tomorrow', 'tomorrow');
+says(timeLeft(dated(0, 20), today), 'Starts today', 'today');
+says(timeLeft(dated(-2, 20), today).startsWith('Due to start '), true, 'past start');
+says(timeLeft(one.done, today), '', 'done');
+says(timeLeft(undated('due'), today), '', 'undated');
+console.log(words + ' wording cases pass');
+process.exit(0);

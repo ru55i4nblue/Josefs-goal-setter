@@ -171,6 +171,7 @@ function renderDashboard() {
   renderRatings();
   renderHabits();
   renderProjectBoxes();
+  renderMonthTile();
   renderDashCharts();
   renderSlots();
   $('#dashGrid').querySelectorAll('[data-mod]').forEach((n) => tileChrome(n, n.dataset.mod));
@@ -3487,6 +3488,150 @@ function applyDashLayout() {
   if (add) grid.appendChild(add);
 }
 
+/* ---- the month tile ----
+   A small month with one thin line per dated part, from the day it starts to the
+   day it ends. The lines carry no words: hovering a card or a day picks them
+   out, and a day lists its parts. Days are built from date keys only. */
+let calMonth = null;                   // 'YYYY-MM-01' while looking elsewhere
+let calWeeks = [];                     // what drawMonthLines() works from
+// the lines depend on how tall a week is, whatever changed it
+const calSize = new ResizeObserver(() => drawMonthLines());
+
+function monthShift(first, by) {
+  const [y, m] = first.split('-').map(Number);
+  return todayKey(new Date(y, m - 1 + by, 1));
+}
+function datedParts() {
+  return (state.projects || []).flatMap((p) => subtasksOf(p.id))
+    .filter((t) => startOf(t) && endOf(t) && startOf(t) <= endOf(t))
+    .sort((a, b) => startOf(a).localeCompare(startOf(b)) || endOf(a).localeCompare(endOf(b)) || a.id.localeCompare(b.id));
+}
+
+function renderMonthTile() {
+  const host = $('#dashGrid [data-mod="calendar"]');
+  if (!host) return;
+  const today = todayKey(), current = today.slice(0, 8) + '01', first = calMonth || current;
+  const held = host.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+  [...host.children].forEach((n) => { if (!n.classList.contains('tile-bar')) n.remove(); });
+  const [y, m] = first.split('-').map(Number);
+  const month = new Date(y, m - 1, 1).toLocaleDateString('en', { month: 'long' });
+
+  const head = host.appendChild(el('div', 'cal-top'));
+  const nav = (text, label, key, to) => {
+    const b = head.appendChild(uiButton('cal-nav', text, key, () => { calMonth = to === current ? null : to; renderMonthTile(); drawMonthLines(); }));
+    b.setAttribute('aria-label', label);
+    b.disabled = dashEditing;
+  };
+  nav('\u2039', 'Previous month', 'cal:prev', monthShift(first, -1));
+  nav(month + ' ' + y, month + ' ' + y + ', back to this month', 'cal:month', current);
+  nav('\u203a', 'Next month', 'cal:next', monthShift(first, 1));
+
+  const from = addDays(first, -((weekdayOf(first) - weekStartDay() + 7) % 7));
+  const last = addDays(monthShift(first, 1), -1);
+  const names = host.appendChild(el('div', 'cal-names'));
+  for (let i = 0; i < 7; i++) names.appendChild(el('span')).textContent = 'SMTWTFS'[(weekStartDay() + i) % 7];
+
+  const parts = datedParts();
+  const body = host.appendChild(el('div', 'cal-weeks'));
+  calWeeks = [];
+  const free = [];                     // the last day each lane is taken, so a part keeps its lane
+  const lanes = new Map();
+  let to = from;
+  while (to <= last) to = addDays(to, 7);
+  parts.filter((t) => startOf(t) < to && endOf(t) >= from).forEach((t) => {
+    let lane = free.findIndex((end) => end < startOf(t));
+    if (lane < 0) lane = free.length;
+    free[lane] = endOf(t);
+    lanes.set(t.id, lane);
+  });
+  for (let start = from; start < to; start = addDays(start, 7)) {
+    const week = body.appendChild(el('div', 'cal-week'));
+    const days = weekDays(start);
+    days.forEach((key) => {
+      const on = parts.filter((t) => startOf(t) <= key && endOf(t) >= key);
+      const [dy, dm, dd] = key.split('-').map(Number);
+      const b = week.appendChild(uiButton('cal-day' + (key === today ? ' is-today' : '') + (key < first || key > last ? ' is-outside' : ''), '', 'cal:day:' + key, (e) => {
+        e.stopPropagation();
+        if (!on.length) return;
+        openMenu(b, on.map((t) => ({ label: t.title, dot: statusOf(t).key, act: () => openPart(t.id) })));
+      }));
+      b.appendChild(el('span', 'cal-num')).textContent = dd;
+      b.dataset.day = key;
+      b.dataset.parts = on.map((t) => t.id).join(' ');
+      b.setAttribute('aria-label', new Date(dy, dm - 1, dd).toLocaleDateString('en', { month: 'long', day: 'numeric' })
+        + `, ${on.length} task${on.length === 1 ? '' : 's'}`);
+      b.disabled = dashEditing;
+    });
+    const end = days[6];
+    calWeeks.push({ week, days, segments: parts.filter((t) => startOf(t) <= end && endOf(t) >= start).map((t) => {
+      const a = startOf(t) > start ? startOf(t) : start, z = endOf(t) < end ? endOf(t) : end;
+      return { id: t.id, lane: lanes.get(t.id), key: statusOf(t).key, col: days.indexOf(a), span: days.indexOf(z) - days.indexOf(a) + 1,
+        starts: a === startOf(t), ends: z === endOf(t) };
+    }) });
+  }
+  if (held) {
+    const again = host.querySelector(`[data-key="${CSS.escape(held)}"]`);
+    if (again) again.focus({ preventScroll: true });
+  }
+  calSize.disconnect();
+  calSize.observe(body);
+  drawMonthLines();
+  wireMonthPicking();
+}
+
+// As many lanes as the weeks are tall enough for; the rest count as "+n".
+function drawMonthLines() {
+  if (!calWeeks.length || !calWeeks[0].week.isConnected) return;
+  // a short tile drops the weekday letters and draws thinner lines
+  const tile = calWeeks[0].week.closest('.dash-cal');
+  const compact = tile.clientHeight < 170;
+  tile.classList.toggle('is-compact', compact);
+  const height = calWeeks[0].week.clientHeight;
+  if (!height) return;
+  const top = compact ? 10 : 15, step = compact ? 4 : 5;
+  const most = Math.max(...calWeeks.flatMap((w) => w.segments.map((s) => s.lane + 1)), 0);
+  let fit = Math.max(0, Math.floor((height - top + 1) / step));
+  if (most > fit && !compact) fit = Math.max(0, Math.floor((height - top - 9) / step));   // room for the "+n"
+  calWeeks.forEach(({ week, days, segments }) => {
+    week.querySelectorAll('.cal-line, .cal-more').forEach((n) => n.remove());
+    segments.forEach((s) => {
+      if (s.lane >= fit) return;
+      const line = week.appendChild(el('i', `cal-line k-${s.key}${s.starts ? ' starts' : ''}${s.ends ? ' ends' : ''}`));
+      line.dataset.part = s.id;
+      line.style.left = `calc(${s.col} * 100% / 7 + ${s.starts ? 2 : 0}px)`;
+      line.style.width = `calc(${s.span} * 100% / 7 - ${(s.starts ? 2 : 0) + (s.ends ? 2 : 0)}px)`;
+      line.style.top = top + s.lane * step + 'px';
+    });
+    days.forEach((key, col) => {
+      const hidden = segments.filter((s) => s.lane >= fit && col >= s.col && col < s.col + s.span).length;
+      if (!hidden) return;
+      const more = week.appendChild(el('span', 'cal-more'));
+      more.textContent = '+' + hidden;
+      more.style.left = `calc(${col} * 100% / 7)`;
+    });
+  });
+}
+
+let pickingWired = false;
+function wireMonthPicking() {
+  if (pickingWired) return;
+  pickingWired = true;
+  const host = $('#page-dashboard');
+  const pick = (target) => {
+    const tile = host.querySelector('[data-mod="calendar"]');
+    const card = target && target.closest && target.closest('#dashGrid .part[data-part]');
+    const day = target && target.closest && target.closest('.cal-day');
+    const ids = new Set(card ? [card.dataset.part] : day ? day.dataset.parts.split(' ').filter(Boolean) : []);
+    const lines = [...tile.querySelectorAll('.cal-line')];
+    const any = lines.some((n) => ids.has(n.dataset.part));
+    lines.forEach((n) => n.classList.toggle('is-faded', any && !ids.has(n.dataset.part)));
+  };
+  host.addEventListener('pointerover', (e) => pick(e.target));
+  host.addEventListener('pointerleave', () => pick(null));
+  host.addEventListener('focusin', (e) => pick(e.target));
+  host.addEventListener('focusout', () => pick(null));
+}
+
 /* ---- blank slots ----
    A slot is a layout entry with no module. It holds its space on the grid, is
    drawn only while editing, and can be filled with any module. */
@@ -3556,7 +3701,7 @@ function fillSlot(slotId, modId) {
 
 // Every module by the name it shows on the dashboard.
 function moduleChoices() {
-  const out = [{ id: 'ratings', label: 'Ratings' }, { id: 'habits', label: 'Habits' }];
+  const out = [{ id: 'ratings', label: 'Ratings' }, { id: 'habits', label: 'Habits' }, { id: 'calendar', label: 'Calendar' }];
   (state.settings.dashCharts || []).forEach((c) => {
     const names = c.metricIds.map((m) => (getMetric(m) || {}).name).filter(Boolean).join(', ');
     const kind = c.type === 'number' ? '(as line)' : '\u00b7 ' + CHART_TYPE_LABEL[c.type].toLowerCase();
@@ -4400,6 +4545,7 @@ function openMenu(anchor, items) {
   items.forEach((i) => {
     const b = menu.appendChild(uiButton('tile-menu-item' + (i.hold ? ' is-danger' : ''), i.label, null));
     b.setAttribute('role', 'menuitem');
+    if (i.dot) b.prepend(el('span', 'menu-dot k-' + i.dot));
     const run = () => chooseItem(i.act);
     if (i.hold) { holdToConfirm(b, run); b.dataset.confirm = i.hold; b.onclick = (e) => e.stopPropagation(); }
     else b.onclick = (e) => { e.stopPropagation(); run(); };

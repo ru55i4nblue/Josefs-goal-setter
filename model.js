@@ -254,9 +254,9 @@ const RAIL_SIZES = ['sm', 'md', 'lg'];
 const WEEK_MODES = ['rolling', 'calendar'];
 // 'standing' and 'now' are gone; each project is its own tile, keyed
 // 'project:<id>', alongside 'chart:<id>'.
-const BUILTIN_TILES = ['ratings', 'habits'];
+const BUILTIN_TILES = ['ratings', 'habits', 'calendar'];
 // Graphs get a quarter, projects a third, everything else a fifth.
-const DEFAULT_TILE_SIZE = { ratings: 'sm', habits: 'sm' };
+const DEFAULT_TILE_SIZE = { ratings: 'sm', habits: 'sm', calendar: 'sm' };
 const PROJECT_TILE_SIZE = 'md';
 const PLAIN_TILE_SIZE = 'xs';
 // A chart is only graph-shaped if it plots a series; a donut or a single
@@ -593,7 +593,16 @@ function migrate(s) {
     return t;
   });
   BUILTIN_TILES.forEach((id) => {
-    if (!seenTile.has(id)) s.settings.dashLayout.push({ id, size: DEFAULT_TILE_SIZE[id] || 'sm', rows: 1, weekMode: null });
+    if (seenTile.has(id)) return;
+    const tile = { id, size: DEFAULT_TILE_SIZE[id] || 'sm', rows: 1, weekMode: null };
+    // the calendar goes at the right-hand end of the first row, the rest last
+    let at = s.settings.dashLayout.length;
+    if (id === 'calendar') {
+      let used = 0;
+      at = s.settings.dashLayout.findIndex((t) => (used += TILE_SPAN[t.size]) > TILE_COLUMNS - TILE_SPAN[tile.size]);
+      if (at < 0) at = s.settings.dashLayout.length;
+    }
+    s.settings.dashLayout.splice(at, 0, tile);
   });
   if (!Array.isArray(s.settings.dashCharts)) s.settings.dashCharts = [];
   const metricIds = new Set((s.metrics || []).map((m) => m.id));

@@ -11,6 +11,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Cards are filled with their status colour and say it in words. A click opens the part; a checkbox ticks the current step; project tiles show how many parts are done.
 - Right-click, the Menu key and Shift+F10 open a menu on a part or a project name, with Undo. Menus work from the arrow keys and give focus back when closed.
 - One Display button on the dashboard, project screen and Workflow holds card order, view, text sizes and rail settings. Title size applies to cards again.
+- A small calendar tile shows each dated part as a thin coloured line; hover to pick one out, click a day to open its parts.
 
 ## [2.19.0] — 2026-12-22
 

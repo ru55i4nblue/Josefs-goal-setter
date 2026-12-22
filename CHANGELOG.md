@@ -17,6 +17,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Hardware theme: an Information box under the dashboard says in plain sentences what is most urgent, and a territory map (one on the dashboard, a larger one on each project's screen) fills a region for each part as its steps are finished.
 - Hardware theme: a start screen with your real counts when the app is opened (any click or key skips it; the GS badge replays it), and a red DONE stamp when you finish a part.
 - The keyboard now works in every dialog (Tab stays inside, and closing returns you to where you were), field labels focus their fields, the round tick marks in the overdue list can be reached and pressed, and the focus edge is easier to see.
+- New Bitmap theme: pure blue, black and white, with dot fills for status, drawn project headers, a wall of letters for ratings and squares for anchors. Display has Ground (white or blue) and Status colours (ink or colour) while it is on.
 
 ## [2.19.0] — 2026-12-22
 

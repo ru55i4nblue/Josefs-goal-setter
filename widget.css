@@ -356,3 +356,10 @@ body[data-theme="bloom"] {
   --accent-tint: rgba(217, 42, 117, 0.14);
 }
 /* GEN:themes-end */
+
+/* the hand-made themes: their plain colours only, no textures or drawing */
+body[data-theme="bitmap"] {
+  --bg: #fff; --text: #000; --text-soft: #000; --text-faint: #555;
+  --border: #000; --border-strong: #000; --track: #fff;
+  --purple: #1400ff; --neon: #1400ff; --chip-text: #000; --accent-text: #1400ff; --accent-tint: #fff;
+}

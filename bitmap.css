@@ -1,0 +1,235 @@
+/* ============================================================
+   The Bitmap theme: pure blue, black and white, square corners, 1px lines.
+   Everything here is scoped to body[data-theme="bitmap"]. The only greys are
+   for disabled and secondary text.
+   ============================================================ */
+
+/* ---------- tokens ---------- */
+body[data-theme="bitmap"] {
+  --ink: #1400ff;
+  --bg: #fff; --bg-elev: #fff; --bg-sidebar: #fff;
+  --text: #000; --text-soft: #000; --text-faint: #555;
+  --border: #000; --border-strong: #000; --hover: #fff; --track: #fff;
+  --modal-backdrop: transparent;
+  --purple: #1400ff; --purple-glow: transparent; --purple-deep: #1400ff;
+  --neon: #1400ff; --neon-glow: transparent; --neon-deep: #1400ff;
+  --shadow: none; --radius: 0px;
+  --chip-bg: #fff; --chip-text: #000;
+  --accent-text: #1400ff; --accent-tint: #fff; --accent-line: #1400ff;
+  --accent-solid: #1400ff; --accent-solid-text: #fff;
+  --danger-text: #000; --danger-tint: #fff; --danger-line: #000;
+  --ok-text: #1400ff; --ok-tint: #fff; --ok-line: #1400ff;
+  --warn-text: #000; --warn-tint: #fff; --warn-line: #000;
+  --st-blue: #1400ff; --st-red: #000; --st-orange: #1400ff; --st-orange-text: #1400ff;
+  color-scheme: light;
+  font-family: Consolas, "Cascadia Mono", "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+  background: conic-gradient(at 1px 1px, transparent 75%, #1400ff 0) 0 0 / 12px 12px, #fff;
+}
+body[data-theme="bitmap"].bm-blue { background: conic-gradient(at 1px 1px, transparent 75%, #fff 0) 0 0 / 12px 12px, #1400ff; }
+body[data-theme="bitmap"] :is(button, input, select, textarea) { font-family: inherit; }
+body[data-theme="bitmap"] *, body[data-theme="bitmap"] *::before, body[data-theme="bitmap"] *::after { border-radius: 0 !important; text-shadow: none !important; }
+body[data-theme="bitmap"] [class*="tint-"] { --c: #1400ff; }
+
+/* ---------- the ground and the shape in its corner ---------- */
+#bmField { position: fixed; right: 0; bottom: 0; image-rendering: pixelated; z-index: 0; pointer-events: none; }
+body[data-theme="bitmap"] .app-body { position: relative; z-index: 1; background: transparent; }
+body[data-theme="bitmap"] :is(.page, .wf-board) { background: transparent; }
+body[data-theme="bitmap"] .weekly-bar-wrap { position: relative; z-index: 1; background: #fff; border-bottom: 1px solid #000; }
+body[data-theme="bitmap"] .weekly-bar-track, body[data-theme="bitmap"] .proj-bar { border: 1px solid #000; background: #fff; }
+body[data-theme="bitmap"] .weekly-bar-fill, body[data-theme="bitmap"] .proj-bar-fill { background: var(--ink); box-shadow: none; }
+body[data-theme="bitmap"] .weekly-bar-label, body[data-theme="bitmap"] .weekly-pct { color: #000; }
+body[data-theme="bitmap"] .proj-bar { height: 9px; }
+
+/* loose words always have a white plate, so neither ground nor shape runs under them */
+body[data-theme="bitmap"] :is(.archive-title, .proj-count, .proj-note, .proj-due, .wf-bar > span, .page > .empty-hint, .bm-echo) {
+  background: #fff; color: #000; border: 1px solid #000; padding: 1px 8px; width: fit-content; max-width: 100%; }
+body[data-theme="bitmap"] .archive-title { line-height: 0; padding: 5px 8px; }
+body[data-theme="bitmap"] canvas.bm-px { display: block; image-rendering: pixelated; max-width: 100%; height: auto; }
+body[data-theme="bitmap"] .bm-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; line-height: 1; }
+body[data-theme="bitmap"] .bm-echo { display: block; margin: 6px 0; color: var(--ink); font-weight: 700; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+body[data-theme="bitmap"] .bm-echo::after { content: ""; display: inline-block; width: 7px; height: 12px; background: currentColor; margin-left: 4px; vertical-align: -2px; }
+
+/* ---------- buttons, fields, the dock ---------- */
+body[data-theme="bitmap"] :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .archive-tab, .log-step, .log-chip, .log-pill, .log-stp, .wm-btn, .w-btn, .day-pick button, .dock .sidebar-btn, .cal-nav, .ch-add) {
+  background: #fff; color: #000; border: 1px solid #000; box-shadow: none; }
+body[data-theme="bitmap"] :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .archive-tab, .log-step, .log-chip, .log-pill, .log-stp, .wm-btn, .w-btn, .day-pick button, .dock .sidebar-btn, .cal-nav, .ch-add):hover:not(:disabled) { background: #000; color: #fff; }
+body[data-theme="bitmap"] :is(.btn-primary, .btn-danger) { background: var(--ink); color: #fff; border: 1px solid #000; box-shadow: none; filter: none; }
+body[data-theme="bitmap"] .btn-danger { background: #000; }
+body[data-theme="bitmap"] :is(.btn-primary, .btn-danger):hover { background: #000; color: #fff; filter: none; }
+body[data-theme="bitmap"] :is(.wm-btn.on, .w-btn.active, .day-pick button.active, .log-pill.on, .archive-tab.active, .log-chip.active) { background: var(--ink); color: #fff; }
+body[data-theme="bitmap"] :is(.text-input, .text-area, .log-inp) { background: #fff; color: #000; border: 1px solid #000; }
+body[data-theme="bitmap"] .dock { background: #fff; border-top: 1px solid #000; }
+body[data-theme="bitmap"] .nav-item:hover { background: #000; color: #fff; }
+body[data-theme="bitmap"] .nav-item.active { background: var(--ink); color: #fff; }
+body[data-theme="bitmap"] .nav-item::before, body[data-theme="bitmap"] .nav-item::after { display: none; }
+body[data-theme="bitmap"] input[type="checkbox"] { appearance: none; width: 15px; height: 15px; margin: 0; flex: none; border: 1.5px solid currentColor; background: none; cursor: pointer; }
+body[data-theme="bitmap"] input[type="checkbox"]:checked { background: linear-gradient(currentColor, currentColor) center / 9px 9px no-repeat; }
+
+body[data-theme="bitmap"] #logNewMetric { background: #fff; color: #000; border: 1px solid #000; }
+body[data-theme="bitmap"] #logNewMetric:hover { background: #000; color: #fff; }
+body[data-theme="bitmap"] .log-block.log-bool.on { background: var(--ink); color: #fff; --text: #fff; --text-soft: #fff; --text-faint: #fff; }
+body[data-theme="bitmap"] .log-block.log-bool.on .log-dot { background: #fff; }
+
+/* ---------- blocks ---------- */
+body[data-theme="bitmap"] :is(.dash-grid > [data-mod]:not(.tile-slot), .dash-rail > *, .plist, .wf-column, .dash-panel, .create-card, .archive-card, .cat-box, .box, .part-panel, .od-pop, .theme-gallery) {
+  background: #fff; color: #000; border: 1px solid #000; box-shadow: none; }
+body[data-theme="bitmap"] :is(.modal, .tile-menu, .od-pop, .theme-gallery) { background: #fff; border: 1px solid #000; box-shadow: 6px 6px 0 -1px var(--ink); }
+body[data-theme="bitmap"] .modal-overlay { background: conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0) 0 0 / 4px 4px; }
+body[data-theme="bitmap"] .tile-menu-item:hover, body[data-theme="bitmap"] .tile-menu-item:focus-visible { background: #000; color: #fff; }
+body[data-theme="bitmap"] .theme-card:hover { background: #fff; outline: 2px solid var(--ink); }
+body[data-theme="bitmap"] #toast { background: #000; color: #fff; border: 1px solid #fff; box-shadow: 6px 6px 0 -1px var(--ink); }
+body[data-theme="bitmap"] #toast button { color: #fff; }
+
+/* ---------- fuller ink means more urgent ---------- */
+body[data-theme="bitmap"] :is(.stat-none, .k-none, .stat-done, .k-done) { --pat: linear-gradient(#fff, #fff); }
+body[data-theme="bitmap"] :is(.stat-black, .k-black) { --pat: linear-gradient(#000, #000); }
+body[data-theme="bitmap"] :is(.stat-red, .k-red) { --pat: linear-gradient(#1400ff, #1400ff); }
+body[data-theme="bitmap"] :is(.stat-orange, .k-orange) { --pat: conic-gradient(at 2px 2px, #1400ff 75%, #fff 0) 0 0 / 4px 4px; }
+body[data-theme="bitmap"] :is(.stat-yellow, .k-yellow) { --pat: conic-gradient(#1400ff 25%, #fff 0 50%, #1400ff 0 75%, #fff 0) 0 0 / 4px 4px; }
+body[data-theme="bitmap"] :is(.stat-blue, .k-blue) { --pat: conic-gradient(at 2px 2px, #fff 75%, #1400ff 0) 0 0 / 4px 4px; }
+body[data-theme="bitmap"] :is(.stat-green, .k-green) { --pat: conic-gradient(at 2px 2px, #fff 75%, #1400ff 0) 0 0 / 8px 8px; }
+body[data-theme="bitmap"].bm-colour :is(.stat-red, .k-red, .stat-orange, .k-orange, .stat-yellow, .k-yellow, .stat-blue, .k-blue, .stat-green, .k-green) { --pat: linear-gradient(var(--mark), var(--mark)); }
+
+/* ---------- cards and rows ---------- */
+body[data-theme="bitmap"] .pbox-parts { gap: 14px 10px; padding-top: 10px; }
+body[data-theme="bitmap"] :is(.part, .part[class*="stat-"], .prow, .prow[class*="stat-"]) {
+  position: relative; background: #fff; color: #000; border: 1px solid #000; box-shadow: none; opacity: 1;
+  --text: #000; --text-soft: #000; --text-faint: #555; }
+body[data-theme="bitmap"] .part { padding-left: 30px; overflow: visible; min-height: 54px; }
+body[data-theme="bitmap"] .prow { padding-left: 32px; }
+body[data-theme="bitmap"] :is(.part, .prow)::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 20px; background: var(--pat); border-right: 1px solid #000; pointer-events: none; }
+body[data-theme="bitmap"] :is(.part, .prow).stat-none { border-style: dashed; }
+body[data-theme="bitmap"] :is(.part, .prow).stat-none::before, body[data-theme="bitmap"] :is(.part, .prow).stat-done::before { border-right-style: dashed; }
+body[data-theme="bitmap"] :is(.part, .prow).stat-done::before { background: linear-gradient(to top right, transparent calc(50% - .7px), #000 0 calc(50% + .7px), transparent 0); }
+body[data-theme="bitmap"]:not(.bm-colour) :is(.part, .prow).stat-orange { border: 2px solid var(--ink); }
+body[data-theme="bitmap"]:not(.bm-colour) :is(.part, .prow).stat-red { background: var(--ink); color: #fff; --text: #fff; --text-soft: #fff; --text-faint: #fff; }
+body[data-theme="bitmap"] :is(.part, .prow).stat-black { background: #000; color: #fff; --text: #fff; --text-soft: #fff; --text-faint: #fff; }
+body[data-theme="bitmap"] :is(.part, .prow).stat-black::before, body[data-theme="bitmap"] :is(.part, .prow).stat-red::before { border-right-color: #fff; }
+body[data-theme="bitmap"]:not(.bm-colour) :is(.part, .prow).stat-black::before { background: conic-gradient(at 2px 2px, #000 75%, #fff 0) 0 0 / 6px 6px; }
+body[data-theme="bitmap"].bm-colour :is(.part, .prow):is(.stat-red, .stat-orange, .stat-yellow, .stat-blue, .stat-green) { background: var(--card); color: #000; }
+body[data-theme="bitmap"].bm-colour :is(.part, .prow).stat-black::before { background: var(--mark); }
+body[data-theme="bitmap"] :is(.part, .prow) input[type="checkbox"] { color: var(--text); }
+
+/* the label: a small tag clipped to the card's top edge */
+body[data-theme="bitmap"] .stat-pill { background: #fff; color: #000; border: 1px solid #000; padding: 0 6px; line-height: 16px; font-weight: 700; white-space: nowrap; }
+body[data-theme="bitmap"] :is(.stat-pill.k-red, .stat-pill.k-orange) { background: var(--ink); color: #fff; }
+body[data-theme="bitmap"] .stat-pill.k-red { border-color: #000; }
+body[data-theme="bitmap"] .stat-pill.k-black { background: #000; color: #fff; border-color: #fff; outline: 1px solid #000; }
+body[data-theme="bitmap"].bm-colour .stat-pill:is(.k-red, .k-orange, .k-yellow, .k-blue, .k-green) { background: var(--mark); color: #fff; border-color: #000; }
+body[data-theme="bitmap"] .part > .part-meta > .stat-pill { position: absolute; left: 26px; top: -10px; z-index: 1; font-size: 11px; }
+body[data-theme="bitmap"] .part > .part-meta:not(:has(.part-time:not(:empty))) { min-height: 0; margin: 0; }
+body[data-theme="bitmap"] .part-grip { color: currentColor; }
+body[data-theme="bitmap"] .part-due { background: #fff; color: #000; border: 1px solid #000; }
+body[data-theme="bitmap"] .part-due:not(.overdue) { font-weight: 400; }
+body[data-theme="bitmap"] :is(.part-steps, .prow-steps) i { height: 9px; background: none; border: 1px solid currentColor; }
+body[data-theme="bitmap"] :is(.part-steps, .prow-steps) i.on { background: var(--ink); }
+body[data-theme="bitmap"]:not(.bm-colour) :is(.stat-red, .stat-black) :is(.part-steps, .prow-steps) i.on { background: #fff; }
+body[data-theme="bitmap"] .stat-black :is(.part-steps, .prow-steps) i.on { background: #fff; }
+body[data-theme="bitmap"] .imp i { background: currentColor; opacity: .25; }
+body[data-theme="bitmap"] .imp i.on { opacity: 1; }
+body[data-theme="bitmap"] .wf-card { background: none; border: 0; box-shadow: none; padding: 0; }
+body[data-theme="bitmap"] .wf-card > .wf-top { background: #fff; color: #000; border: 1px solid #000; border-bottom: 0; padding: 2px 8px; margin: 0; }
+body[data-theme="bitmap"] .wf-card > .wf-top > .wf-project { color: #000; }
+body[data-theme="bitmap"] .wf-card > .part { margin-top: 8px; }
+body[data-theme="bitmap"] .wf-head { border-bottom: 1px solid #000; color: #000; }
+body[data-theme="bitmap"] .plist-head { background: #fff; color: #000; }
+
+/* corner brackets on hover, focus and selection */
+body[data-theme="bitmap"] :is(.part:hover, .part:focus-visible, .prow:hover, .prow:focus-visible, .prow.is-open)::after {
+  content: ""; position: absolute; inset: -5px; pointer-events: none; z-index: 2;
+  background: linear-gradient(#1400ff, #1400ff) 0 0 / 12px 2px, linear-gradient(#1400ff, #1400ff) 0 0 / 2px 12px,
+    linear-gradient(#1400ff, #1400ff) 100% 0 / 12px 2px, linear-gradient(#1400ff, #1400ff) 100% 0 / 2px 12px,
+    linear-gradient(#1400ff, #1400ff) 0 100% / 12px 2px, linear-gradient(#1400ff, #1400ff) 0 100% / 2px 12px,
+    linear-gradient(#1400ff, #1400ff) 100% 100% / 12px 2px, linear-gradient(#1400ff, #1400ff) 100% 100% / 2px 12px;
+  background-repeat: no-repeat; }
+body[data-theme="bitmap"] .prow.is-open { outline: 2px solid var(--ink); outline-offset: -2px; box-shadow: none; }
+body[data-theme="bitmap"] :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* calendar lines and menu dots wear the same fills */
+body[data-theme="bitmap"] .cal-line { height: 5px; background: var(--pat); border: solid #000; border-width: 1px 0; box-sizing: border-box; }
+body[data-theme="bitmap"] .cal-line.starts { border-left-width: 1px; }
+body[data-theme="bitmap"] .cal-line.ends { border-right-width: 1px; }
+body[data-theme="bitmap"] .cal-line.k-black { background: #000; border-color: #000; }
+body[data-theme="bitmap"] .menu-dot { width: 11px; height: 11px; background: var(--pat); border: 1px solid #000; box-shadow: none; }
+body[data-theme="bitmap"] .tile-menu-item:hover .menu-dot { outline: 1px solid #fff; }
+body[data-theme="bitmap"] .cal-day:hover:not(:disabled) { background: #000; color: #fff; }
+body[data-theme="bitmap"] .cal-day:hover:not(:disabled) .cal-num { color: #fff; }
+body[data-theme="bitmap"] .cal-day.is-today .cal-num { background: var(--ink); color: #fff; }
+body[data-theme="bitmap"] .cal-day.is-outside .cal-num { color: #555; opacity: 1; }
+
+/* ---------- project headers ---------- */
+body[data-theme="bitmap"] .proj-ring { display: none; }
+body[data-theme="bitmap"] .pbox > .pbox-head { position: relative; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0; flex: none;
+  min-height: 108px; margin: -1px -1px 4px; padding: 0 0 0 0; border: 1px solid #000; overflow: hidden; background: #fff; }
+/* the picture runs to the tile's edges, whatever its padding */
+body[data-theme="bitmap"] .pbox > .pbox-head { margin: 0 0 4px; }
+body[data-theme="bitmap"] canvas.bm-art { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
+body[data-theme="bitmap"] .pbox-head > :is(.pbox-name, .pbox-done) { position: relative; z-index: 1; background: #fff; max-width: calc(100% - 96px); text-align: left; }
+body[data-theme="bitmap"] .pbox-head > .pbox-name { white-space: normal; overflow-wrap: anywhere; padding: 3px 10px 1px; border: 1px solid #000; border-width: 1px 1px 0 0; color: #000; font-weight: 700; font-size: 15px; }
+body[data-theme="bitmap"] .pbox-head > .pbox-name:hover { background: #000; color: #fff; }
+body[data-theme="bitmap"] .pbox-head > .pbox-done { padding: 0 10px 2px; border-right: 1px solid #000; color: #000; }
+body[data-theme="bitmap"] .bm-ring { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; z-index: 1; }
+body[data-theme="bitmap"] .bm-ring canvas { grid-area: 1 / 1; image-rendering: pixelated; }
+body[data-theme="bitmap"] .bm-ring b { grid-area: 1 / 1; background: #fff; color: #000; border: 1px solid #000; padding: 0 3px; font-size: 13px; line-height: 16px; }
+body[data-theme="bitmap"] .bm-short > .pbox-head { min-height: 38px; flex-direction: row; align-items: center; justify-content: flex-start; padding-right: 40px; border-width: 0 0 1px; }
+body[data-theme="bitmap"] .bm-short > .pbox-head > :is(.pbox-name, .pbox-done) { border: 0; max-width: none; min-width: 0; }
+body[data-theme="bitmap"] .bm-short > .pbox-head > .pbox-done { font-size: 11px; }
+body[data-theme="bitmap"] .bm-short .bm-ring { right: 3px; }
+body[data-theme="bitmap"] .bm-short .bm-ring b { font-size: 9px; line-height: 10px; padding: 0 1px; border: 0; }
+
+body[data-theme="bitmap"] .proj-top > .proj-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; padding: 0; }
+body[data-theme="bitmap"] .bm-ban { position: relative; height: 150px; margin: 8px 0; background: #fff; border: 1px solid #000; overflow: hidden; }
+body[data-theme="bitmap"] .bm-plate { position: absolute; left: 0; bottom: 0; max-width: calc(100% - 140px); background: #fff; border: 1px solid #000; border-width: 1px 1px 0 0; padding: 10px 14px 6px; }
+body[data-theme="bitmap"] .bm-ban .bm-ring { right: 18px; }
+body[data-theme="bitmap"] .bm-ban .bm-ring b { font-size: 15px; }
+
+/* ---------- ratings and anchors ---------- */
+body[data-theme="bitmap"] .bm-walled > :is(.ch-plot, .ch-legend) { display: none; }
+body[data-theme="bitmap"] .bm-walled { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+body[data-theme="bitmap"] .bm-wall { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 6px 8px; align-items: stretch; max-height: 230px; }
+body[data-theme="bitmap"] .bm-wall > :nth-last-child(-n+2) { align-self: start; height: 13px; }
+body[data-theme="bitmap"] .bm-wall-name { align-self: end; font-size: 11px; max-width: 90px; overflow-wrap: anywhere; line-height: 12px; }
+body[data-theme="bitmap"] .bm-wall-row, body[data-theme="bitmap"] .bm-wall-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+body[data-theme="bitmap"] .bm-wall-row { min-height: 0; border-bottom: 1px solid #000; }
+body[data-theme="bitmap"] .bm-col { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; height: 100%; }
+body[data-theme="bitmap"] .bm-col i { display: block; overflow: hidden; border-top: 2px solid #000; color: var(--ink); font: 700 9px/8px Consolas, "SF Mono", Menlo, monospace; word-break: break-all; text-align: center; user-select: none; }
+body[data-theme="bitmap"] .bm-wall-days { text-align: center; font-size: 11px; line-height: 13px; }
+
+body[data-theme="bitmap"] #dashHabits:has(> .bm-anchors) > :not(.bm-anchors) { display: none; }
+body[data-theme="bitmap"] .bm-anchors { display: grid; grid-template-columns: minmax(0, auto) repeat(7, minmax(0, 1fr)); gap: 4px 4px; align-items: center; font-size: 12px; }
+body[data-theme="bitmap"] .bm-anchor-name { overflow-wrap: anywhere; max-width: 90px; line-height: 13px; }
+body[data-theme="bitmap"] .bm-square { height: 17px; min-width: 0; padding: 0; border: 1px solid #000; background: #fff; color: #000; font-size: 10px; cursor: pointer; }
+body[data-theme="bitmap"] .bm-square.on { background: var(--ink); color: #fff; }
+
+/* ---------- other charts ---------- */
+body[data-theme="bitmap"] .ch-grid { stroke: #000; stroke-dasharray: 1 5; }
+body[data-theme="bitmap"] :is(.ch-line, .ch-bridge, .ch-dot) { stroke: #1400ff; }
+body[data-theme="bitmap"] :is(.ch-line, .ch-bridge, .ch-dot)[data-bm="1"] { stroke: #000; }
+body[data-theme="bitmap"] .ch-line[data-bm="1"] { stroke-dasharray: 8 4; }
+body[data-theme="bitmap"] .ch-line[data-bm="2"] { stroke-dasharray: 2 4; }
+body[data-theme="bitmap"] .ch-line[data-bm="3"] { stroke: #000; stroke-dasharray: 12 4 2 4; }
+body[data-theme="bitmap"] .ch-bridge { stroke-dasharray: 2 6; }
+body[data-theme="bitmap"] :is(.ch-dot)[data-bm="3"] { stroke: #000; }
+body[data-theme="bitmap"] .ch-bar { fill: #1400ff; stroke: #000; }
+body[data-theme="bitmap"] .ch-bar[data-bm="1"] { fill: #000; }
+body[data-theme="bitmap"] .ch-bar[data-bm="2"] { fill: url(#bmCheck); }
+body[data-theme="bitmap"] .ch-bar[data-bm="3"] { fill: url(#bmDots); }
+body[data-theme="bitmap"] .ch-ring { stroke: #1400ff; }
+body[data-theme="bitmap"] .ch-ring[data-bm="1"] { stroke: #000; }
+body[data-theme="bitmap"] .ch-ring[data-bm="2"] { stroke: url(#bmCheck); }
+body[data-theme="bitmap"] .ch-ring[data-bm="3"] { stroke: url(#bmDots); }
+body[data-theme="bitmap"] .ch-ring-empty { stroke: #fff; }
+body[data-theme="bitmap"] :is(.ch-leg > i, .ch-key-row > i, .ch-sw, .log-dot) { background: #1400ff; border: 1px solid #000; }
+body[data-theme="bitmap"] :is(.ch-leg > i, .ch-key-row > i, .ch-sw)[data-bm="1"] { background: #000; }
+body[data-theme="bitmap"] :is(.ch-leg > i, .ch-key-row > i, .ch-sw)[data-bm="2"] { background: conic-gradient(#1400ff 25%, #fff 0 50%, #1400ff 0 75%, #fff 0) 0 0 / 4px 4px; }
+body[data-theme="bitmap"] :is(.ch-leg > i, .ch-key-row > i, .ch-sw)[data-bm="3"] { background: conic-gradient(at 2px 2px, #fff 75%, #000 0) 0 0 / 4px 4px; }
+
+/* ---------- motion ---------- */
+#bmWipe { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; z-index: 80; }
+.bm-spark { position: fixed; width: 7px; height: 7px; border: 1px solid #000; pointer-events: none; z-index: 90; }
+#bmFills { position: absolute; width: 0; height: 0; }
+
+@media (max-width: 760px) {
+  body[data-theme="bitmap"] .bm-ban { height: 130px; }
+  body[data-theme="bitmap"] .bm-plate { max-width: calc(100% - 122px); }
+}

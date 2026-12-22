@@ -2296,7 +2296,10 @@ function openDisplayMenu(anchor, groups, redraw) {
   wireTileMenus();
   const menu = el('div', 'tile-menu display-menu');
   menu.setAttribute('role', 'menu');
-  groups().forEach(([name, key, choices]) => {
+  // a theme may add groups of its own, which say where their value lives
+  const extra = typeof ThemeKit !== 'undefined' ? ThemeKit.groups() : [];
+  [...groups(), ...extra].forEach(([name, key, choices, store]) => {
+    const read = () => (store ? store.get() : state.settings[key]);
     menu.appendChild(el('div', 'tile-menu-h')).textContent = name;
     const row = menu.appendChild(el('div', 'wm'));
     row.setAttribute('role', 'group');
@@ -2308,11 +2311,15 @@ function openDisplayMenu(anchor, groups, redraw) {
       b.dataset.set = key + ':' + value;
       b.setAttribute('role', 'menuitemradio');
       const mark = () => [...row.children].forEach((n) => {
-        const on = n.dataset.set === key + ':' + state.settings[key];
+        const on = n.dataset.set === key + ':' + read();
         n.classList.toggle('on', on);
         n.setAttribute('aria-checked', String(on));
       });
-      b.onclick = () => { state.settings[key] = value; save(); redraw(); mark(); };
+      b.onclick = () => {
+        if (store) store.set(value);
+        else { state.settings[key] = value; save(); }
+        redraw(); mark();
+      };
       if (choices[choices.length - 1][0] === value) mark();
     });
   });
@@ -4579,7 +4586,7 @@ function drawProject() {
   host.appendChild(partList(parts));
   // what the theme hangs under the list goes back first, or the page is too
   // short for a moment and the reader loses their place
-  if (typeof Hardware !== 'undefined') Hardware.listDrawn();
+  if (typeof ThemeKit !== 'undefined') ThemeKit.listDrawn();
 
   host.scrollTop = scrolled;
   if (keep) {

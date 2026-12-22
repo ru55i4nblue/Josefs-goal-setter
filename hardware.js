@@ -11,77 +11,14 @@ const Hardware = (() => {
   const STAMP = { black: 'LATE', red: 'GO', orange: 'TIGHT', yellow: 'SOON', blue: 'OK', green: 'WAIT', done: 'DONE' };
   const SCREENS = ['full', 'light', 'clean'];
   const SCREEN_LABEL = { full: 'FULL CRT', light: 'LIGHT CRT', clean: 'CLEAN' };
-  let on = false, watcher = null, queued = false, shownPage = '';
+  let on = false, shownPage = '';
 
-  const make = (tag, cls, parent) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (parent) parent.appendChild(n);
-    return n;
-  };
-  const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const { make, still, rng, hash } = ThemeKit;
   const screen = () => {
     const s = localStorage.getItem('hwScreen');
     return SCREENS.includes(s) ? s : 'full';
   };
-  function rng(seed) {
-    let q = seed;
-    return () => (q = (q * 16807) % 2147483647) / 2147483647;
-  }
-
-  /* ---- lettering ----
-     Drawn once at low resolution and shown with hard pixels. The words stay in
-     the page, out of sight, for screen readers and for anything that reads them. */
-  const glyphs = new Map();
-  function pixels(text, colour, size) {
-    const key = text + '|' + colour + '|' + size;
-    let made = glyphs.get(key);
-    if (!made) {
-      const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
-      const font = `bold ${size}px Verdana, "DejaVu Sans", sans-serif`;
-      g.font = font;
-      c.width = Math.ceil(g.measureText(text).width) + 1;
-      c.height = Math.ceil(size * 1.2);
-      g.font = font;
-      g.fillStyle = '#000';
-      g.fillText(text, 0, size);
-      const data = g.getImageData(0, 0, c.width, c.height);
-      const rgb = [1, 3, 5].map((i) => parseInt(colour.substr(i, 2), 16));
-      for (let i = 0; i < data.data.length; i += 4) {
-        const solid = data.data[i + 3] > 105;
-        data.data[i] = rgb[0]; data.data[i + 1] = rgb[1]; data.data[i + 2] = rgb[2]; data.data[i + 3] = solid ? 255 : 0;
-      }
-      g.putImageData(data, 0, 0);
-      made = c;
-      glyphs.set(key, made);
-    }
-    const out = document.createElement('canvas');
-    out.width = made.width; out.height = made.height;
-    out.getContext('2d').drawImage(made, 0, 0);
-    out.className = 'hw-px';
-    out.setAttribute('aria-hidden', 'true');
-    return out;
-  }
-  function letter(node, colour, size, text) {
-    const word = (text || node.textContent).trim();
-    if (!word) return;
-    const mark = word + colour + size;
-    if (node.dataset.hwMark === mark && node.querySelector(':scope > canvas.hw-px')) return;
-    node.querySelectorAll(':scope > canvas.hw-px, :scope > .hw-sr').forEach((n) => n.remove());
-    let sr = [...node.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
-    if (sr) {
-      const span = make('span', 'hw-words');
-      span.textContent = sr.textContent;
-      node.replaceChild(span, sr);
-    }
-    node.appendChild(pixels(word.toUpperCase(), colour, size));
-    node.dataset.hwMark = mark;
-  }
-  function unletter() {
-    document.querySelectorAll('canvas.hw-px').forEach((n) => n.remove());
-    document.querySelectorAll('.hw-words').forEach((n) => n.replaceWith(document.createTextNode(n.textContent)));
-    document.querySelectorAll('[data-hw-mark]').forEach((n) => delete n.dataset.hwMark);
-  }
+  const { pixels, letter, unletter } = ThemeKit.lettering('hw', 'Verdana, "DejaVu Sans", sans-serif');
 
   /* ---- the casing ---- */
   function build() {
@@ -357,28 +294,6 @@ const Hardware = (() => {
     host.insertBefore(root, host.querySelector('.ch-legend'));
   }
 
-  /* Daily anchors as lettered squares: a row an anchor, a square a day. */
-  function anchors() {
-    const host = document.getElementById('dashHabits');
-    if (!host || host.querySelector('.hw-anchors')) return;
-    const bools = activeMetrics().filter((m) => m.kind === 'bool');
-    const days = tileWeekDays('habits');
-    if (!bools.length || !host.querySelector('.stack-wrap')) return;
-    const box = make('div', 'hw-anchors', host);
-    bools.forEach((m) => {
-      make('span', 'hw-anchor-name', box).textContent = m.name;
-      days.forEach((date) => {
-        const done = bools.filter((x) => logValue(x.id, date) === 1).length;
-        const b = make('button', 'hw-square' + (logValue(m.id, date) === 1 ? ' on' : ''), box);
-        b.type = 'button';
-        b.textContent = 'SMTWTFS'[weekdayOf(date)];
-        b.title = `${prettyDate(date)} \u2014 ${done} of ${bools.length}`;
-        b.setAttribute('aria-label', `${m.name}, ${prettyDate(date)}: ${logValue(m.id, date) === 1 ? 'done' : 'not done'}`);
-        b.onclick = () => { logDay = date; showPage('log'); };
-      });
-    });
-  }
-
   function titleAndStrip() {
     const title = document.getElementById('hwTitle');
     if (!title) return;
@@ -430,11 +345,6 @@ const Hardware = (() => {
     ];
   }
 
-  const hash = (text) => {
-    let h = 2166136261;
-    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-    return (h >>> 0) % 2147483646 + 1;
-  };
   // one island of hexagons; its coast comes from the seed alone
   function land(W, H, R, seed) {
     const r = rng(seed), dx = R * Math.sqrt(3), dy = R * 1.5, cells = [];
@@ -653,7 +563,6 @@ const Hardware = (() => {
   }
 
   function decorate() {
-    queued = false;
     if (!on) return;
     const page = currentPage + (currentPage === 'project' ? currentProjectId : '');
     if (page !== shownPage) {
@@ -664,16 +573,11 @@ const Hardware = (() => {
     }
     cards();
     stamps();
-    if (currentPage === 'dashboard') { radar(); anchors(); connectors(); information(); }
+    if (currentPage === 'dashboard') { radar(); ThemeKit.anchors('hw'); connectors(); information(); }
     if (currentPage === 'project') projectMap();
     titleAndStrip();
-    watcher.takeRecords();                 // our own additions are not news
   }
-  function later() {
-    if (queued) return;
-    queued = true;
-    queueMicrotask(decorate);
-  }
+  const watch = ThemeKit.watcher(decorate);
   let resizing = 0;
   function resized() {
     cancelAnimationFrame(resizing);
@@ -682,23 +586,23 @@ const Hardware = (() => {
   const slept = () => document.body.classList.toggle('hw-asleep', document.hidden);
 
   function set(want) {
-    if (want === on) { if (on) later(); return; }
+    if (want === on) { if (on) watch.later(); return; }
     on = want;
     if (!on) {
-      watcher.disconnect();
+      watch.stop();
       window.removeEventListener('resize', resized);
       document.removeEventListener('visibilitychange', slept);
       demolish();
       return;
     }
     build();
-    watcher = watcher || new MutationObserver(later);
-    watcher.observe(document.querySelector('.app-body'), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+    watch.start();
     window.addEventListener('resize', resized);
     document.addEventListener('visibilitychange', slept);
     applyScreen();
     drawBand();
-    later();
+    watch.later();
   }
   return { set, start, listDrawn: () => { if (on) projectMap(); } };
 })();
+ThemeKit.register('hardware', Hardware);

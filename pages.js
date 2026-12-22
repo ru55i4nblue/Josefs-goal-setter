@@ -3237,7 +3237,7 @@ function projectRing(project, parts) {
   const pct = Math.round(projectProgress(project).pct);
   const wrap = el('span', 'pbox-done');
   wrap.title = pct + '% done, by importance';
-  wrap.innerHTML = '<svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/>'
+  wrap.innerHTML = '<svg class="proj-ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/>'
     + `<circle class="v" cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="${pct} 100"/></svg>`;
   wrap.appendChild(el('span')).textContent = `${parts.filter((t) => t.done).length} of ${parts.length} done`;
   return wrap;

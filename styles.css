@@ -2414,9 +2414,9 @@ body.show-due .dash-grid .part[class*="view-"] > :not(.part-face, .part-due) { o
 @container (max-height: 56px) { .part-line { display: none; } }
 .pbox-head { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .pbox-done { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-soft); white-space: nowrap; }
-.ring { width: 18px; height: 18px; transform: rotate(-90deg); }
-.ring circle { fill: none; stroke-width: 3.5; stroke: var(--track); }
-.ring .v { stroke: var(--c, var(--accent-solid)); }
+.proj-ring { width: 18px; height: 18px; transform: rotate(-90deg); }
+.proj-ring circle { fill: none; stroke-width: 3.5; stroke: var(--track); }
+.proj-ring .v { stroke: var(--c, var(--accent-solid)); }
 .part[class*="view-"]:not(:hover, :focus-within, .revealed) .part-tick { visibility: hidden; }
 body.is-editing .part, body.is-editing .part .part-name { cursor: grab; }
 .part-grip { position: absolute; top: 3px; right: 6px; font-size: 11px; color: var(--text-faint); pointer-events: none; }

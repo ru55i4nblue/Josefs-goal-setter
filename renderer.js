@@ -1498,7 +1498,7 @@ function setStartupLabel(on) {
 }
 
 let currentPage = 'dashboard';
-const PAGES = ['dashboard', 'taskmaster', 'bigpicture', 'calendar', 'log', 'archives', 'settings', 'project'];
+const PAGES = ['dashboard', 'taskmaster', 'bigpicture', 'calendar', 'log', 'archives', 'settings', 'project', 'workflow'];
 function showPage(page) {
   currentPage = page;
   PAGES.forEach((p) => $('#page-' + p).classList.toggle('hidden', p !== page));
@@ -1512,6 +1512,7 @@ function showPage(page) {
   if (page === 'bigpicture') renderBigPicture();
   if (page === 'log') renderLog();
   if (page === 'project') renderProject();
+  if (page === 'workflow') renderWorkflow();
 }
 
 // Big Picture has no tab any more, so sending someone there would strand them
@@ -1534,6 +1535,7 @@ wireChartModal();
 wireInbox();
 wireSidebar();
 wireProject();
+wireWorkflow();
 applyPlatformUI();
 wireFullscreen();
 showAppVersion();

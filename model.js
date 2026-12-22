@@ -404,6 +404,7 @@ function defaultState() {
       tileRatio: 'wide',  // see TILE_RATIOS
       railPos: 'right',   // see RAIL_POSITIONS
       cardView: 'details', // see CARD_VIEWS
+      workflowProject: 'all', // the Workflow board's filter
       railSize: 'md'      // see RAIL_SIZES
     },
     taskmasterView: 'categories',   // 'categories' (per-category boxes) | 'grouped' (one due-today box)
@@ -705,6 +706,8 @@ function migrate(s) {
       startBy: cleanDay(p.startBy),
       order: typeof p.order === 'number' ? p.order : i
     }));
+
+  if (!s.projects.some((p) => p.id === s.settings.workflowProject)) s.settings.workflowProject = 'all';
 
   // normalise every task
   const fallbackCat = s.categories[0] ? s.categories[0].id : 'daily';

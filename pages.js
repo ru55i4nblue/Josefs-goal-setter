@@ -160,6 +160,7 @@ function setDashEditing(on) {
 }
 
 function renderDashboard() {
+  if (currentPage === 'workflow') { renderWorkflow(); return; }
   const host = $('#page-dashboard');
   if (!host || host.classList.contains('hidden')) return;
 
@@ -3244,7 +3245,7 @@ function renderProjectBoxes() {
 
 // `screen` is the same box on the project screen: no due overlay, no edit-mode
 // grip or drag data (its card carries those), and the name renames.
-function partBox(part, { screen = false } = {}) {
+function partBox(part, { screen = false, board = false } = {}) {
   const steps = Array.isArray(part.steps) ? part.steps : [];
   const nextStep = steps.find((st) => !st.done);
   const due = dueDateOf(part);
@@ -3267,7 +3268,7 @@ function partBox(part, { screen = false } = {}) {
       if (canStart) startCard(part.id); else tickStep(part.id, nextStep.id);
     };
   }
-  const view = screen || dashEditing ? 'details' : state.settings.cardView;
+  const view = screen || board || dashEditing ? 'details' : state.settings.cardView;
   if (screen) top.appendChild(partName(part));
   else {
     // in the other views the whole box is the button
@@ -3294,7 +3295,7 @@ function partBox(part, { screen = false } = {}) {
     });
     box.appendChild(prog);
   }
-  if (screen) return box;
+  if (screen || board) return box;
   if (view !== 'details') showAs(box, part, view);
   box.appendChild(partDue(part));
   box.dataset.part = part.id;
@@ -3334,6 +3335,7 @@ function fadeNext(partId) {
   if (calm()) return;
   // the project screen redraws a moment later, and fades it then
   if (currentPage === 'project') { projectFade = partId; return; }
+  if (currentPage === 'workflow') { fadeIn($('#page-workflow').querySelector(`.wf-card[data-part="${CSS.escape(partId)}"] .part-next`)); return; }
   fadeIn($('#dashGrid').querySelector(`.part[data-part="${CSS.escape(partId)}"] .part-next`));
 }
 function fadeIn(node) {
@@ -3824,7 +3826,7 @@ function startDrag(item, sel, pointerId, from, first) {
   holder.style.gridRow = cs.gridRow;
   holder.style.minHeight = box.height + 'px';
   item.before(holder);
-  drag = { item, sel, holder, pointerId, from, box, home: item.nextSibling, x: first.clientX, y: first.clientY, over: null };
+  drag = { item, sel, holder, pointerId, from, box, home: item.nextSibling, homeParent: holder.parentNode, x: first.clientX, y: first.clientY, over: null };
   Object.assign(item.style, {
     position: 'fixed', left: box.left + 'px', top: box.top + 'px', width: box.width + 'px', height: box.height + 'px',
     margin: '0', zIndex: '80', pointerEvents: 'none'
@@ -3855,7 +3857,14 @@ function dragMove(e) {
 function dragTick() {
   if (!drag) return;
   if (!drag.holder.isConnected) { endDrag(); return; }        // re-rendered under us
-  const page = drag.holder.closest('.page'), r = page.getBoundingClientRect();
+  // each board column scrolls by itself
+  const page = drag.holder.closest('.wf-list, .page'), r = page.getBoundingClientRect();
+  const board = drag.sel === '.wf-card' && $('#page-workflow').querySelector('.wf-board');
+  if (board) {                                    // narrow windows scroll sideways
+    const b = board.getBoundingClientRect();
+    const side = drag.x < b.left + 40 ? -12 : drag.x > b.right - 40 ? 12 : 0;
+    if (side) { const was = board.scrollLeft; board.scrollLeft += side; if (board.scrollLeft !== was) place(); }
+  }
   const step = drag.y < r.top + 40 ? -10 : drag.y > r.bottom - 40 ? 10 : 0;
   if (step) {
     const was = page.scrollTop;
@@ -3878,6 +3887,7 @@ const dragSiblings = () => [...drag.holder.parentNode.children]
 
 // Move the placeholder to the side of the hovered sibling the pointer is on.
 function place() {
+  if (drag.sel === '.wf-card') { placeInColumns(); return; }
   const { holder, x, y } = drag;
   const siblings = dragSiblings();
   if (!siblings.length) return;
@@ -3937,7 +3947,7 @@ function dragKey(e) {
 
 function dragCancel() {
   if (!drag) return;
-  if (drag.holder.isConnected) slide(dragSiblings(), () => drag.holder.parentNode.insertBefore(drag.holder, drag.home));
+  if (drag.holder.isConnected) slide(dragSiblings(), () => drag.homeParent.insertBefore(drag.holder, drag.home));
   settle(false);
 }
 
@@ -3989,6 +3999,10 @@ function endDrag() {
 
 // Read the new order off the screen and save it.
 function commitDrag(d) {
+  if (d.sel === '.wf-card') {
+    moveToColumn(d.item.dataset.part, d.item.closest('.wf-column').dataset.col);
+    return;
+  }
   if (d.sel === '.pcard') {
     const ids = [...d.item.parentNode.querySelectorAll(':scope > .pcard')].map((n) => n.dataset.part);
     movePart(d.item.dataset.part, ids.indexOf(d.item.dataset.part));
@@ -4052,12 +4066,14 @@ function morph(from, update) {
 }
 const projectTile = () => $('#dashGrid').querySelector(`[data-mod="project:${CSS.escape(currentProjectId)}"]`);
 
+let projectFrom = 'dashboard';
 function goProject(id) {
   currentProjectId = id;
-  morph(projectTile(), () => { showPage('project'); $('#page-project').scrollTop = 0; return $('#projHead'); });
+  if (currentPage !== 'project') projectFrom = currentPage === 'workflow' ? 'workflow' : 'dashboard';
+  morph(projectFrom === 'dashboard' ? projectTile() : null, () => { showPage('project'); $('#page-project').scrollTop = 0; return $('#projHead'); });
 }
 function leaveProject() {
-  morph($('#projHead'), () => { showPage('dashboard'); return projectTile(); });
+  morph($('#projHead'), () => { showPage(projectFrom); return projectFrom === 'dashboard' ? projectTile() : null; });
 }
 
 // updateTask takes a whole task's worth of fields, so send the current ones
@@ -4107,7 +4123,7 @@ function renderProject() {
   const host = $('#page-project');
   if (!host || currentPage !== 'project') return;
   const p = getProject(currentProjectId);
-  if (!p) { showPage('dashboard'); return; }             // deleted or archived
+  if (!p) { showPage(projectFrom); return; }             // deleted or archived
 
   // keep the reader's place, and anything typed but not yet saved
   const had = host.contains(document.activeElement) ? document.activeElement : null;
@@ -4130,7 +4146,7 @@ function renderProject() {
   const head = el('div', 'proj-head tint-' + (cat ? cat.color : 'gray'));
   head.id = 'projHead';
   const top = el('div', 'proj-top');
-  top.appendChild(btn('btn-ghost', '\u2039 Dashboard', 'back', leaveProject));
+  top.appendChild(btn('btn-ghost', projectFrom === 'workflow' ? '\u2039 Workflow' : '\u2039 Dashboard', 'back', leaveProject));
   const title = el('h1', 'proj-title');
   title.textContent = p.name;
   top.appendChild(title);
@@ -4321,6 +4337,172 @@ function wireProject() {
     e.preventDefault();
     leaveProject();
   }, true);
+}
+
+/* ---- the Workflow board ----
+   Every current project's parts in three columns. A card's column is worked out
+   from the part itself (done, started, or neither), so nothing new is saved. */
+const COLUMNS = [['todo', 'To do', 'Nothing waiting to be started'], ['doing', 'In progress', 'Nothing on the go'], ['done', 'Done', 'Nothing finished yet']];
+const columnOf = (t) => (t.done ? 'done' : t.startedOn ? 'doing' : 'todo');
+let showOlderDone = false;
+
+// projects in the order their tiles sit on the dashboard
+function orderedProjects() {
+  const placed = (state.settings.dashLayout || []).map((t) => t.id);
+  const at = (p) => { const i = placed.indexOf('project:' + p.id); return i < 0 ? placed.length : i; };
+  return (state.projects || []).slice().sort((a, b) => at(a) - at(b) || (a.order || 0) - (b.order || 0));
+}
+
+const URGENCY = { todo: ['red', 'yellow', 'green'], doing: ['black', 'orange', 'blue'] };
+// `list` arrives in project then part order, which a stable sort keeps for ties
+function sortColumn(col, list) {
+  if (col === 'done') {
+    const when = (t) => (t.completedOn || '') + ' ' + (t.completedAt || '');
+    return list.sort((a, b) => when(b).localeCompare(when(a)));
+  }
+  const rank = (t) => { const i = URGENCY[col].indexOf(cardState(t)); return i < 0 ? 9 : i; };
+  const date = (t) => (col === 'todo' ? startOf(t) : endOf(t)) || '9999';
+  return list.sort((a, b) => rank(a) - rank(b) || date(a).localeCompare(date(b)));
+}
+
+function renderWorkflow() {
+  const host = $('#page-workflow');
+  if (!host || currentPage !== 'workflow') return;
+  if (drag) { setTimeout(renderWorkflow, 100); return; }          // not under a drag
+  host.style.setProperty('--part-title', PART_TITLE_PX[state.settings.partTitleSize] + 'px');
+  host.style.setProperty('--part-sub', PART_SUB_PX[state.settings.partSubSize] + 'px');
+  const focused = host.contains(document.activeElement) ? document.activeElement.closest('[data-key]') : null;
+  const key = focused && focused.dataset.key;
+  const scrolls = new Map([...host.querySelectorAll('.wf-column')].map((n) => [n.dataset.col, n.querySelector('.wf-list').scrollTop]));
+  host.innerHTML = '';
+
+  const projects = orderedProjects();
+  let chosen = state.settings.workflowProject;
+  if (!projects.some((p) => p.id === chosen)) chosen = 'all';
+
+  const bar = el('div', 'wf-bar');
+  bar.appendChild(el('h1', 'archive-title')).textContent = 'Workflow';
+  const filter = el('select', 'text-input wf-filter');
+  filter.setAttribute('aria-label', 'Project');
+  filter.dataset.key = 'filter';
+  [['all', 'All projects'], ...projects.map((p) => [p.id, p.name])].forEach(([value, text]) => {
+    const o = el('option');
+    o.value = value;
+    o.textContent = text;
+    filter.appendChild(o);
+  });
+  filter.value = chosen;
+  filter.onchange = () => { state.settings.workflowProject = filter.value; save(); renderWorkflow(); };
+  bar.appendChild(filter);
+  host.appendChild(bar);
+
+  const parts = projects.filter((p) => chosen === 'all' || p.id === chosen).flatMap((p) => subtasksOf(p.id));
+  const board = el('div', 'wf-board');
+  const recent = addDays(todayKey(), -13);
+  COLUMNS.forEach(([col, name, empty]) => {
+    let list = sortColumn(col, parts.filter((t) => columnOf(t) === col));
+    const column = el('section', 'wf-column');
+    column.dataset.col = col;
+    const head = column.appendChild(el('h2', 'wf-head'));
+    head.textContent = name;
+    head.appendChild(el('span', 'wf-count')).textContent = list.length;
+    const body = column.appendChild(el('div', 'wf-list'));
+    let older = 0;
+    if (col === 'done' && !showOlderDone) {
+      const all = list.length;
+      list = list.filter((t) => (t.completedOn || '') >= recent);
+      older = all - list.length;
+    }
+    list.forEach((t) => body.appendChild(boardCard(t)));
+    if (!list.length) body.appendChild(el('p', 'empty-hint wf-empty')).textContent = empty;
+    if (older) {
+      const more = body.appendChild(el('button', 'btn-ghost wf-older'));
+      more.type = 'button';
+      more.dataset.key = 'older';
+      more.textContent = `Show older (${older})`;
+      more.onclick = () => { showOlderDone = true; renderWorkflow(); };
+    }
+    board.appendChild(column);
+  });
+  host.appendChild(board);
+  board.querySelectorAll('.wf-column').forEach((n) => { n.querySelector('.wf-list').scrollTop = scrolls.get(n.dataset.col) || 0; });
+  if (key) { const again = host.querySelector(`[data-key="${CSS.escape(key)}"]`); if (again) again.focus(); }
+}
+
+function boardCard(part) {
+  const p = getProject(part.parentId);
+  const card = el('div', 'wf-card tint-' + ((getCat(p.categoryId) || {}).color || 'gray'));
+  card.dataset.part = part.id;
+  card.dataset.key = part.id;
+  card.tabIndex = 0;
+  card.setAttribute('aria-label', `${part.title}, ${p.name}. Alt and arrow keys move it between columns.`);
+  const top = card.appendChild(el('div', 'wf-top'));
+  const label = top.appendChild(el('button', 'wf-project'));
+  label.type = 'button';
+  label.textContent = p.name;
+  label.title = 'Open ' + p.name;
+  label.onclick = () => goProject(p.id);
+  card.appendChild(partBox(part, { board: true }));
+  return card;
+}
+
+// Move a part to another column, with an Undo that puts it back exactly.
+function moveToColumn(id, col) {
+  const t = findTask(id);
+  if (!t || columnOf(t) === col) { renderWorkflow(); return; }
+  const before = JSON.stringify(t);
+  if (col === 'done') toggleTask(id);
+  else {
+    if (t.done) toggleTask(id);
+    if (col === 'todo') setStarted(id, null);
+    else if (!findTask(id).startedOn) setStarted(id, todayKey());
+  }
+  renderWorkflow();
+  toast(`Moved \u201c${t.title}\u201d to ${COLUMNS.find((c) => c[0] === col)[1]}`, 'Undo', () => {
+    state.tasks = state.tasks.map((x) => (x.id === id ? JSON.parse(before) : x));
+    afterChange();
+  });
+}
+
+function wireWorkflow() {
+  const host = $('#page-workflow');
+  host.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.wf-card');
+    if (!card || drag || e.button !== 0) return;
+    // on a touch screen a swipe over a card scrolls; the top strip drags it
+    if (e.pointerType === 'touch' && !e.target.closest('.wf-top')) return;
+    armDrag(e, card, '.wf-card');
+  });
+  host.addEventListener('keydown', (e) => {
+    if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault();                       // Alt+Left is otherwise "back"
+    const card = e.target.closest('.wf-card');
+    if (!card) return;
+    const id = card.dataset.part;
+    const at = COLUMNS.findIndex((c) => c[0] === columnOf(findTask(id)));
+    const next = COLUMNS[at + (e.key === 'ArrowLeft' ? -1 : 1)];
+    if (!next) return;
+    moveToColumn(id, next[0]);
+    const again = host.querySelector(`.wf-card[data-part="${CSS.escape(id)}"]`);
+    if (again) again.focus();
+  });
+}
+
+// the column under the pointer takes the placeholder, above or below its cards
+function placeInColumns() {
+  const { holder, x, y } = drag;
+  const column = [...$('#page-workflow').querySelectorAll('.wf-column')].find((n) => {
+    const r = n.getBoundingClientRect();
+    return x >= r.left && x <= r.right;
+  });
+  if (!column) return;
+  const list = column.querySelector('.wf-list');
+  const cards = [...list.querySelectorAll(':scope > .wf-card')].filter((n) => n !== drag.item);
+  const ref = cards.find((n) => { const r = restingRect(n); return y < r.top + r.height / 2; })
+    || (cards.length ? cards[cards.length - 1].nextSibling : list.firstChild);
+  if (holder.parentNode === list && (ref === holder || ref === holder.nextSibling)) return;
+  const moving = [...new Set([...cards, ...holder.parentNode.querySelectorAll(':scope > .wf-card')])].filter((n) => n !== drag.item);
+  slide(moving, () => list.insertBefore(holder, ref));
 }
 
 /* ---- overdue, behind a toggle ---- */

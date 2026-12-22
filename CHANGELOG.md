@@ -44,6 +44,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Projects and parts now have a start date and an end date, and parts an expected length of 1 day, 1 week or 2 weeks.
 - Dated parts change colour as their dates approach: green, yellow and red before starting, then blue, orange or black once you click to start.
 - Project cards can be shown as Details, Days left or Blank; switch them in edit mode.
+- New Workflow tab: every current project's parts on a To do / In progress / Done board; drag or Alt+arrows to move them.
 
 ## [2.18.0] — 2026-12-21
 

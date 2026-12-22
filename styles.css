@@ -2285,6 +2285,12 @@ body > .weekly-bar-wrap { flex: 0 0 auto; }
 .dock .account-actions { display: flex; gap: 4px; }
 .dock .nav-bar { border: 0; background: transparent; padding: 0; width: auto; flex: 1; }
 .dock .theme-gallery { bottom: 44px; left: auto; right: 10px; }
+/* a small window: give up the extras first, and wrap before anything is cut off */
+.dock, .dock-right { flex-wrap: wrap; }
+@media (max-width: 1400px) {
+  .dock .app-version, .dock .account-email { display: none; }
+  .dock .sidebar-btn { padding: 5px 6px; }
+}
 
 /* ---------- anchors: four bars over three, key alongside ---------- */
 .stack-wrap { display: flex; gap: 10px; align-items: stretch; height: 100%; min-height: 0; }
@@ -2389,8 +2395,8 @@ body.is-editing .dash-grid > [data-mod] { outline: 1px dashed var(--border-stron
 .dash-grid > [data-mod^="project:"] > .pbox-parts { flex: 1 0 auto; grid-auto-rows: minmax(min-content, 1fr); }
 
 /* ---------- project text size and columns ---------- */
-.dash-grid .part-name, .dash-grid .part-due, .page-project .part-name, .page-project .pcard-title { font-size: var(--part-title, 14px); }
-.dash-grid .part-next, .page-project .part-next { font-size: var(--part-sub, 12.5px); }
+.dash-grid .part-name, .dash-grid .part-due, .page-project .part-name, .page-project .pcard-title, .page-workflow .part-name { font-size: var(--part-title, 14px); }
+.dash-grid .part-next, .page-project .part-next, .page-workflow .part-next { font-size: var(--part-sub, 12.5px); }
 .dash-grid .part-top { min-width: 0; }
 .dash-grid > .has-cols > .pbox-parts { grid-template-columns: repeat(var(--part-cols), minmax(0, 1fr)); }
 
@@ -2469,6 +2475,31 @@ body.is-editing .pcard .part.can-tick { cursor: pointer; }
 .pgrip, .pstep-del { border: 0; background: none; color: var(--text-faint); font: inherit; font-size: 12px; padding: 2px 4px; }
 .pstep-del { cursor: pointer; }
 .pstep-del:hover { color: var(--danger-text); }
+
+/* ---------- the workflow board ---------- */
+.page-workflow { display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; overflow: hidden; }
+.page-workflow.hidden { display: none; }
+.wf-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.wf-bar .archive-title { margin: 0; }
+.wf-filter { width: auto; margin: 0; }
+.wf-board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 12px; }
+.wf-column { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg); }
+.wf-head { margin: 0; padding: 10px 14px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--border);
+  font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.wf-count { color: var(--text-soft); font-variant-numeric: tabular-nums; }
+/* the padding leaves room for the glow, which scrolling would otherwise cut */
+.wf-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 12px; }
+.wf-card { flex: none; display: flex; flex-direction: column; gap: 3px; cursor: grab; user-select: none; border-radius: 8px; }
+.wf-card > .part { min-height: 56px; }
+.wf-card .part.can-tick { cursor: pointer; }
+.wf-top { display: flex; justify-content: center; touch-action: none; }
+.wf-project { background: none; border: 0; padding: 0 6px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; color: var(--c, var(--text-soft)); }
+.wf-project:hover { text-decoration: underline; }
+.wf-empty { text-align: center; }
+@media (max-width: 1040px) {
+  .wf-board { grid-template-columns: repeat(3, minmax(260px, 80%)); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .wf-column { scroll-snap-align: start; }
+}
 
 /* ---------- blank slots ---------- */
 body .dash-grid > .dash-panel.tile-slot {

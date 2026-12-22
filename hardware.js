@@ -88,8 +88,12 @@ const Hardware = (() => {
     const head = make('div', 'hw-head');
     head.id = 'hwHead';
     make('canvas', 'hw-band', head).setAttribute('aria-hidden', 'true');
-    const badge = make('div', 'hw-badge', head);
+    const badge = make('button', 'hw-badge', head);
     badge.id = 'hwMark';
+    badge.type = 'button';
+    badge.setAttribute('aria-label', 'Replay the start screen');
+    badge.title = 'Replay the start screen';
+    badge.onclick = startScreen;
     badge.appendChild(pixels('GS', CREAM, 18));
     make('div', 'hw-title', head).id = 'hwTitle';
     head.appendChild(document.querySelector('.nav-bar'));
@@ -136,6 +140,8 @@ const Hardware = (() => {
     return c.toDataURL();
   }
   function demolish() {
+    if (lift) lift();
+    finished = null;
     const nav = document.querySelector('.nav-bar'), weekly = document.querySelector('.weekly-bar-wrap');
     const head = document.getElementById('hwHead');
     if (!head) return;
@@ -144,7 +150,7 @@ const Hardware = (() => {
     document.body.insertBefore(weekly, document.querySelector('.app-body'));
     ['hwHead', 'hwGround', 'hwState', 'hwNeeds', 'hwScreen', 'hwCrt'].forEach((id) => document.getElementById(id)?.remove());
     unletter();
-    document.querySelectorAll('.hw-lk, .hw-lamp, .hw-conn, .hw-tear, .hw-radar, .hw-anchors, .hw-info, .hw-mapbox').forEach((n) => n.remove());
+    document.querySelectorAll('.hw-lk, .hw-lamp, .hw-conn, .hw-tear, .hw-radar, .hw-anchors, .hw-info, .hw-mapbox, .hw-stamp').forEach((n) => n.remove());
     document.querySelectorAll('[data-hw-stamp]').forEach((n) => delete n.dataset.hwStamp);
     document.body.classList.remove('hw-screen-full', 'hw-screen-light', 'hw-screen-clean', 'hw-asleep');
     shownPage = '';
@@ -575,6 +581,77 @@ const Hardware = (() => {
     place(host, 'hw-mapbox', mapData(parts), (box) => box.appendChild(territory(parts, project.id, 900, 300, 9, 'p')));
   }
 
+  /* ---- the start screen ----
+     Laid over the app while it starts underneath; it delays nothing. Once for
+     each time the window is opened: a reload keeps the session and skips it. */
+  let lift = null;
+  function startScreen() {
+    if (!on) return;
+    if (lift) lift();
+    const parts = allParts(), projects = (state.projects || []).length;
+    const late = parts.filter((t) => statusOf(t).key === 'black').length;
+    const box = make('button', 'hw-boot' + (still() ? ' is-still' : ''), document.body);
+    box.id = 'hwBoot';
+    box.type = 'button';
+    box.setAttribute('aria-label', 'Skip the start screen');
+    const left = make('span', 'hw-boot-a', box), right = make('span', 'hw-boot-b', box);
+    [`${parts.length} ${parts.length === 1 ? 'task' : 'tasks'} loaded`, `${projects} ${projects === 1 ? 'project' : 'projects'}`, `${late} behind`,
+      new Date().toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })].forEach((text, i) => {
+      const line = make('span', 'hw-boot-line', left);
+      make('span', 'hw-words', line).textContent = text;
+      line.appendChild(pixels(text.toUpperCase(), CREAM, 12));
+      line.style.animationDelay = 180 + i * 190 + 'ms';
+    });
+    make('span', 'hw-boot-mark', right).textContent = 'GS';
+    make('i', 'hw-boot-bar', make('span', 'hw-boot-track', right));
+    right.appendChild(pixels('GOAL SETTER STARTING UP. CLICK TO SKIP.', INK, 10));
+
+    const before = document.activeElement;
+    const key = (e) => { e.preventDefault(); e.stopImmediatePropagation(); end(); };
+    const end = () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', key, true);
+      lift = null;
+      if (!box.isConnected) return;
+      const had = document.activeElement === box;
+      box.remove();
+      if (had && before && before.isConnected) before.focus({ preventScroll: true });
+      tear();
+    };
+    const timer = setTimeout(end, still() ? 900 : 1600);
+    window.addEventListener('keydown', key, true);
+    box.onclick = end;
+    lift = end;
+    box.focus({ preventScroll: true });
+  }
+  function start() {
+    if (!on || sessionStorage.getItem('hwStarted')) return;
+    sessionStorage.setItem('hwStarted', '1');
+    startScreen();
+  }
+
+  /* ---- DONE ----
+     A part the owner has just finished. Changes from sync or the inbox call
+     quiet() first, so they pass without it. */
+  let finished = null;                     // part id -> done, as last seen
+  function stamps() {
+    const now = new Map(allParts().map((t) => [t.id, !!t.done]));
+    const fresh = finished && [...now].some(([id, done]) => done && finished.get(id) === false);
+    finished = now;
+    if (!fresh || document.hidden || performance.now() - ownerAt > 900) return;
+    document.querySelectorAll('.hw-stamp').forEach((n) => n.remove());
+    const mark = make('div', 'hw-stamp', document.body);
+    mark.textContent = 'DONE';
+    mark.setAttribute('aria-hidden', 'true');
+    const away = () => mark.remove();
+    if (still()) { setTimeout(away, 700); return; }
+    const at = (scale) => `translate(-50%, -50%) rotate(-9deg) scale(${scale})`;
+    mark.animate([{ transform: at(2.4), opacity: 0 }, { transform: at(1), opacity: 1, offset: .22 }, { transform: at(1.02), opacity: 1, offset: .7 }, { transform: at(1), opacity: 0 }],
+      { duration: 750, easing: 'ease-out' }).finished.then(away, away);
+    document.querySelector('.app-body').animate([{ transform: 'none' }, { transform: 'translate(5px, -4px)' }, { transform: 'translate(-4px, 3px)' }, { transform: 'none' }],
+      { duration: 150, delay: 150 });
+  }
+
   function decorate() {
     queued = false;
     if (!on) return;
@@ -586,6 +663,7 @@ const Hardware = (() => {
       if (!first) tear();
     }
     cards();
+    stamps();
     if (currentPage === 'dashboard') { radar(); anchors(); connectors(); information(); }
     if (currentPage === 'project') projectMap();
     titleAndStrip();
@@ -622,5 +700,5 @@ const Hardware = (() => {
     drawBand();
     later();
   }
-  return { set };
+  return { set, start, listDrawn: () => { if (on) projectMap(); } };
 })();

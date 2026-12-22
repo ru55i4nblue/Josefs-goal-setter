@@ -4508,6 +4508,9 @@ function drawProject() {
   count.textContent = `${parts.filter((t) => t.done).length} of ${parts.length} ${parts.length === 1 ? 'part' : 'parts'} done`;
   head.appendChild(count);
   host.appendChild(partList(parts));
+  // what the theme hangs under the list goes back first, or the page is too
+  // short for a moment and the reader loses their place
+  if (typeof Hardware !== 'undefined') Hardware.listDrawn();
 
   host.scrollTop = scrolled;
   if (keep) {

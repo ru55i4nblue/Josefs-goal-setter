@@ -1551,6 +1551,7 @@ applyPlatformUI();
 wireFullscreen();
 showAppVersion();
 render();
+if (typeof Hardware !== 'undefined') Hardware.start();
 setupSync();
 
 // the card colours depend on today, so a new day redraws whatever is showing

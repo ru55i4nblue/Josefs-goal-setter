@@ -46,6 +46,7 @@ body[data-theme="hardware"] .app-body { position: relative; z-index: 1; }
 .hw-band { position: absolute; left: 0; top: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .hw-badge { position: absolute; left: 16px; top: 12px; width: 60px; height: 42px; border: 3px solid var(--hw-cream); border-radius: 9px; background: var(--hw-ink); display: grid; place-items: center; box-shadow: 0 0 0 3px var(--hw-ink); }
 body[data-theme="hardware"] .hw-badge canvas { width: 36px; }
+.hw-badge { padding: 0; z-index: 1; }
 .hw-title { position: absolute; right: 0; top: 9px; width: calc(100% - 640px); min-width: 220px; height: 36px; padding: 0 30px 0 18px; box-sizing: border-box;
   background: var(--hw-cream); color: var(--hw-ink); border: 3px solid var(--hw-ink); border-right: 0; border-radius: 20px 0 0 20px; box-shadow: 0 0 0 3px var(--hw-cream);
   font: 900 24px/30px "Arial Black", Arial, sans-serif; text-transform: uppercase; letter-spacing: -.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -101,6 +102,8 @@ body[data-theme="hardware"] :is(.log-pick, .log-head) { color: var(--hw-ink); }
 body[data-theme="hardware"] :is(.log-chip, .log-pick, .archive-tab, .log-step) { border: 2px solid var(--hw-ink); border-radius: 0; background: var(--hw-cream); color: var(--hw-ink); }
 body[data-theme="hardware"] :is(.archive-tab.active, .log-chip.active) { background: var(--hw-orange); }
 body[data-theme="hardware"] .create-h2 { font-family: "Arial Black", Arial, sans-serif; text-transform: uppercase; }
+/* no rows held open below the last tile, so the Information box sits under the projects */
+body[data-theme="hardware"] .dash-grid { grid-template-areas: none; }
 body[data-theme="hardware"] .dash-grid { position: relative; column-gap: 20px; row-gap: 22px; padding-right: 6px; }
 .hw-conn { position: absolute; height: 17px; background: repeating-linear-gradient(var(--hw-ink) 0 3px, transparent 3px 7px); pointer-events: none; }
 body[data-theme="hardware"] :is(.dash-h, .pbox-name, .wf-head, .box-title) {
@@ -272,6 +275,24 @@ body[data-theme="hardware"] .hw-region:focus { outline: none; }
 .hw-mapbox { margin: 26px 6px 10px 0; border: 8px solid var(--hw-ink); border-radius: 0 28px 0 28px; box-shadow: 0 0 0 3px var(--hw-bevel), 6px 7px 0 3px rgb(11 11 9 / .5); background: #06120a; overflow: hidden; }
 .hw-mapbox .hw-map { height: 320px; }
 @media (max-width: 900px) { .hw-info { grid-template-columns: minmax(0, 1fr); } .hw-say p { font-size: 19px; } }
+
+/* ---------- the start screen and the stamp ---------- */
+body[data-theme="hardware"] .hw-boot { position: fixed; inset: 0; z-index: 990; display: grid; grid-template-columns: 55% 45%; grid-template-rows: 100vh; align-items: stretch; align-content: stretch; width: 100vw; height: 100vh; padding: 0; border: 0; border-radius: 0; text-align: left; outline: none; }
+.hw-boot-a { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 14%; background: #9c8b66; }
+.hw-boot-a::after { content: ""; position: absolute; left: 0; right: 14px; top: 64%; height: 16px; background: #5d5d58; }
+body[data-theme="hardware"] .hw-boot-line canvas { width: min(100%, 330px); height: auto; }
+.hw-boot-b { display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 0 14% 12%; background: var(--hw-cream); color: var(--hw-ink); min-width: 0; }
+.hw-boot-mark { font: 900 min(15vw, 190px)/.8 "Arial Black", Arial, sans-serif; letter-spacing: -.1em; }
+.hw-boot-track { display: block; height: 16px; border: 4px solid var(--hw-ink); }
+.hw-boot-bar { display: block; height: 100%; background: var(--hw-ink); transform-origin: left; }
+body[data-theme="hardware"] .hw-boot-b canvas { width: min(100%, 300px); height: auto; }
+.hw-stamp { position: fixed; left: 50%; top: 46%; z-index: 995; pointer-events: none; transform: translate(-50%, -50%) rotate(-9deg); color: #ff3b2b; border: 14px solid #ff3b2b; padding: 0 26px 8px 14px; mix-blend-mode: multiply; font: 900 min(150px, 24vw)/1 "Arial Black", Arial, sans-serif; letter-spacing: -.08em; }
+@media (prefers-reduced-motion: no-preference) {
+  .hw-boot:not(.is-still) .hw-boot-line { animation: hwLine 1ms both; }
+  .hw-boot:not(.is-still) .hw-boot-bar { animation: hwLoad 1.35s forwards; }
+}
+@keyframes hwLine { from { opacity: 0; } }
+@keyframes hwLoad { 0% { transform: scaleX(0); } 30% { transform: scaleX(.4); } 60% { transform: scaleX(.55); } 100% { transform: scaleX(1); } }
 
 /* ---------- the screen itself ---------- */
 .hw-crt { position: fixed; inset: 0; pointer-events: none; z-index: 1000; overflow: hidden; }

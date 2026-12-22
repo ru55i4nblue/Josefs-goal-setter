@@ -1985,47 +1985,20 @@ body.side-collapsed .theme-gallery { left: 64px; }
    How much attention a part wants, as a colour rather than a word: green is
    there only to be remembered, amber wants work, red wants it today. The box
    carries the state so the tile reads at a glance; it is set by inbox file. */
-.part.up-idle  { --up: var(--ok-text);     --up-tint: var(--ok-tint); }
-.part.up-due   { --up: var(--warn-text);   --up-tint: var(--warn-tint); }
-.part.up-today { --up: var(--danger-text); --up-tint: var(--danger-tint); }
-/* dated parts: the run-up reuses the upkeep look */
-.part.st-green  { --up: var(--ok-text);     --up-tint: var(--ok-tint); }
-.part.st-yellow { --up: var(--warn-text);   --up-tint: var(--warn-tint); }
-.part.st-red    { --up: var(--danger-text); --up-tint: var(--danger-tint); }
-.part.st-blue   { --up: var(--st-blue); }
-/* Mixed into the surface rather than laid over it as a low-alpha tint: the
-   theme tints are built for badges on a light panel and all but vanish here.
-   Even mixed, a wash dark enough to keep the title legible holds too little
-   chroma to tell apart on its own -- the three washes sat within 1.04:1 of each
-   other -- so the state is carried by a solid edge bar, and the wash only
-   backs it up. */
-.part[class*="up-"], .part[class*="st-"] {
-  border-color: color-mix(in oklab, var(--up) 55%, transparent);
-  border-left: 3px solid var(--up);
-  background: linear-gradient(158deg,
-    color-mix(in oklab, var(--up) 9%, var(--bg-elev)) 0%,
-    color-mix(in oklab, var(--up) 3%, var(--bg-elev)) 100%);
-}
-/* A finished part wants nothing, whatever it was marked: the colour would be
-   shouting about work that no longer exists. */
-.part.is-done { --up: var(--text-faint); --up-tint: transparent; }
-
-/* Orange and black are solid fills with a glow, so neither can be taken for a
-   wash. They bring their own text colours. */
-body { --st-blue: #1d5fd1; --st-red: #c4161c; --st-orange: #ffcf9e;
-  --st-orange-text: #160b02; --st-orange-soft: #3a1f08; --st-orange-faint: #53300f; --st-orange-danger: #7a150c; }
-body.dark { --st-blue: #6aa8ff; --st-red: #ff4d4d; --st-orange: #4d2000;
-  --st-orange-text: #ffffff; --st-orange-soft: #ffe6d2; --st-orange-faint: #e8c3a6; --st-orange-danger: #ffb4ab; }
-.part.st-orange, .part.st-black {
-  border: 1px solid var(--glow); border-left-width: 3px;
-  box-shadow: 0 0 7px 1px var(--glow), 0 0 20px 3px color-mix(in oklab, var(--glow) 50%, transparent);
-  color: var(--text);
-}
-.part.st-orange { --glow: var(--st-blue); background: var(--st-orange);
-  --text: var(--st-orange-text); --text-soft: var(--st-orange-soft); --text-faint: var(--st-orange-faint); --danger-text: var(--st-orange-danger); }
-.part.st-black { --glow: var(--st-red); background: #0b0b0d;
-  --text: #ffffff; --text-soft: #dcdcdc; --text-faint: #b4b4b4; --danger-text: #ff8a80; }
-.part.st-orange .part-steps i:not(.on), .part.st-black .part-steps i:not(.on) { background: var(--text-faint); opacity: .5; }
+/* A part's card is filled with its status colour. The fills are pale under
+   near-black ink in light themes and deep under white in dark ones, so the
+   text reads the same whichever theme is on. --mark is the full-strength
+   colour, for the border and the label. */
+.part[class*="stat-"] { border: 1px solid var(--mark, color-mix(in srgb, var(--text) 60%, var(--bg-elev)));
+  background: var(--card, var(--bg-elev)); color: var(--text); }
+.part.stat-green, .part.stat-yellow, .part.stat-red, .part.stat-blue, .part.stat-orange {
+  --text: #0b0b0d; --text-soft: #1f1f22; --text-faint: #333338; }
+body.dark .part:is(.stat-green, .stat-yellow, .stat-red, .stat-blue, .stat-orange) {
+  --text: #ffffff; --text-soft: #eaeaea; --text-faint: #cfcfcf; }
+.part.stat-black { --card: #0b0b0d; --text: #ffffff; --text-soft: #dcdcdc; --text-faint: #b4b4b4;
+  box-shadow: 0 0 7px 1px var(--mark), 0 0 20px 3px color-mix(in oklab, var(--mark) 50%, transparent); }
+.part.stat-orange { box-shadow: 0 0 7px 1px var(--glow), 0 0 20px 3px color-mix(in oklab, var(--glow) 50%, transparent); }
+.part.is-done .part-name { text-decoration: line-through; color: var(--text-soft); }
 
 .dash-grid { grid-template-areas: "standing ratings" "now habits" "tasks tasks" "projects projects" "next next"; }
 @media (max-width: 1040px) {
@@ -2420,8 +2393,31 @@ body.show-due .part-face { visibility: visible !important; }
 body.show-due .dash-grid .part[class*="view-"] > :not(.part-face, .part-due) { opacity: 0 !important; }
 
 /* ---------- rearranging parts ---------- */
-.part.can-tick, .part.can-tick .part-name { cursor: pointer; }
-.part:not(.can-tick) .part-name { cursor: default; }
+.part, .part .part-name { cursor: pointer; }
+.dash-grid .part, .wf-card > .part { justify-content: space-between; gap: 2px; text-align: left; }
+.part .part-top { justify-content: space-between; gap: 6px; min-width: 0; }
+.part-top .part-name { flex: 1; min-width: 0; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.part-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.part .part-line .part-next { flex: 1; min-width: 0; margin: 0; padding: 0; text-align: left; font-style: normal; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text-soft); }
+.part-tick { width: 15px; height: 15px; margin: 0; flex: none; cursor: pointer; accent-color: var(--accent-solid); }
+.part-meta { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.part-time { font-size: 11px; color: var(--text-soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.part .part-steps { justify-content: stretch; margin: 2px 0 0; padding: 0; }
+.part .part-steps i { flex: 1; height: 4px; background: color-mix(in srgb, var(--text) 25%, transparent); }
+.part .part-steps i.on { background: var(--text); }
+/* a card never gets shorter than its name and label need */
+.dash-grid > [data-mod^="project:"] > .pbox-parts { grid-auto-rows: minmax(50px, 1fr); }
+.dash-grid .part { container-type: size; padding: 5px 9px; overflow: hidden; }
+@container (max-height: 82px) { .part-top .imp { display: none; } }
+@container (max-height: 65px) { .part .part-steps { display: none; } }
+@container (max-height: 60px) { .part-time { display: none; } }
+@container (max-height: 56px) { .part-line { display: none; } }
+.pbox-head { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.pbox-done { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-soft); white-space: nowrap; }
+.ring { width: 18px; height: 18px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 3.5; stroke: var(--track); }
+.ring .v { stroke: var(--c, var(--accent-solid)); }
+.part[class*="view-"]:not(:hover, :focus-within, .revealed) .part-tick { visibility: hidden; }
 body.is-editing .part, body.is-editing .part .part-name { cursor: grab; }
 .part-grip { position: absolute; top: 3px; right: 6px; font-size: 11px; color: var(--text-faint); pointer-events: none; }
 /* ---------- donut fills its tile ---------- */
@@ -2456,15 +2452,24 @@ body.is-editing .part, body.is-editing .part .part-name { cursor: grab; }
 .part .part-top { justify-content: center; }
 
 /* ---------- status colours and words ---------- */
-.stat-green, .k-green { --fill: #17a35a; }
-.stat-yellow, .k-yellow { --fill: #e0a100; }
-.stat-red, .k-red { --fill: #ff6b5e; }
-.stat-blue, .k-blue { --fill: #5b9cff; }
-.stat-orange, .k-orange { --fill: #f27a1a; }
-.stat-black, .k-black { --fill: #ff4a3c; }
+.stat-green, .k-green { --mark: #0b7a3f; --card: #a8e6bd; }
+.stat-yellow, .k-yellow { --mark: #8a6100; --card: #ffd977; }
+.stat-red, .k-red { --mark: #c22f22; --card: #ffc6bf; }
+.stat-blue, .k-blue { --mark: #1d5fd1; --card: #bfd8ff; }
+.stat-orange, .k-orange { --mark: #b45300; --card: #ffc894; }
+.stat-black, .k-black { --mark: #d92d20; }
+body.dark :is(.stat-black, .k-black) { --mark: #ff4a3c; }
+.stat-green, .stat-yellow, .stat-red, .stat-blue, .stat-orange, .stat-black,
+.k-green, .k-yellow, .k-red, .k-blue, .k-orange, .k-black { --mark-text: #ffffff; }
+body.dark :is(.stat-green, .k-green) { --mark: #35c274; --card: #0f3b23; }
+body.dark :is(.stat-yellow, .k-yellow) { --mark: #e0a100; --card: #433000; }
+body.dark :is(.stat-red, .k-red) { --mark: #ff6b5e; --card: #571914; }
+body.dark :is(.stat-blue, .k-blue) { --mark: #5b9cff; --card: #142f63; }
+body.dark :is(.stat-orange, .k-orange) { --mark: #ff8a2e; --card: #542800; }
+body.dark :is(.stat-black, .k-black, .stat-green, .stat-yellow, .stat-red, .stat-blue, .stat-orange, .k-green, .k-yellow, .k-red, .k-blue, .k-orange) { --mark-text: #0b0b0d; }
+.stat-orange, .k-orange { --glow: var(--st-blue); }
 .stat-pill { display: inline-block; font-size: 11px; font-weight: 700; line-height: 1.6; padding: 0 8px; border-radius: 6px; white-space: nowrap;
-  background: var(--fill, var(--track)); color: var(--text); }
-.stat-pill[class*="k-"]:not(.k-none):not(.k-done) { color: #0b0b0d; }
+  background: var(--mark, var(--track)); color: var(--mark-text, var(--text)); }
 .imp { display: inline-flex; gap: 2px; align-items: flex-end; height: 13px; }
 .imp i { width: 3px; border-radius: 1px; background: currentColor; opacity: .28; }
 .imp i.on { opacity: 1; }
@@ -2476,9 +2481,9 @@ body.is-editing .part, body.is-editing .part .part-name { cursor: grab; }
 .plist-group { display: flex; flex-direction: column; gap: 4px; }
 .prow { display: grid; grid-template-columns: 18px 18px minmax(0, 1fr) auto 130px 72px 30px; align-items: center; gap: 10px;
   padding: 7px 8px; border: 1px solid var(--border); border-left: 6px solid var(--fill, var(--track)); border-radius: 8px;
-  background: color-mix(in srgb, var(--fill, transparent) var(--row-mix, 9%), var(--bg-elev)); color: var(--text); cursor: pointer; }
-.prow:hover, .prow.is-open { border-color: var(--fill, var(--border-strong)); }
-.prow.is-open { box-shadow: inset 0 0 0 1px var(--fill, var(--border-strong)); }
+  background: color-mix(in srgb, var(--mark, transparent) var(--row-mix, 9%), var(--bg-elev)); color: var(--text); cursor: pointer; }
+.prow:hover, .prow.is-open { border-color: var(--mark, var(--border-strong)); }
+.prow.is-open { box-shadow: inset 0 0 0 1px var(--mark, var(--border-strong)); }
 .prow .pgrip { opacity: 0; }
 .prow:hover .pgrip, .prow:focus-within .pgrip { opacity: 1; }
 .prow-tick, .pstep input[type="checkbox"] { width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: var(--accent-solid); }
@@ -2490,10 +2495,10 @@ body.is-editing .part, body.is-editing .part .part-name { cursor: grab; }
 .prow-time { font-size: 12px; color: var(--text-soft); }
 .prow-steps { display: flex; gap: 2px; }
 .prow-steps i { flex: 1; height: 5px; border-radius: 3px; background: var(--border-strong); }
-.prow-steps i.on { background: var(--fill, var(--text-soft)); }
+.prow-steps i.on { background: var(--mark, var(--text-soft)); }
 .prow-more { flex: none; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--text-soft); font: inherit; font-size: 14px; cursor: pointer; }
 .prow-more:hover { background: var(--hover); color: var(--text); }
-.prow.stat-black { background: #0b0b0d; border-color: var(--fill);
+.prow.stat-black { background: #0b0b0d; border-color: var(--mark);
   --text: #ffffff; --text-soft: #dcdcdc; --text-faint: #b4b4b4; --border-strong: #55555a; --hover: #26262b; }
 @container (max-width: 640px) {
   .prow { grid-template-columns: 18px 18px minmax(0, 1fr) auto 30px; }

@@ -2315,12 +2315,9 @@ function showAs(box, part, view) {
     if (act) act(e);
   };
   box.onkeydown = (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.target !== box || (e.key !== 'Enter' && e.key !== ' ')) return;
     e.preventDefault();
-    if (!act) return;
-    act(e);
-    const again = $('#dashGrid').querySelector(`.part[data-part="${CSS.escape(part.id)}"]`);
-    if (again) again.focus();
+    openPart(part.id);
   };
 }
 document.addEventListener('pointerdown', (e) => {
@@ -3235,6 +3232,16 @@ function renderHabits() {
 
 // A project is a bounding box; each of its parts is a box inside it showing
 // the next step waiting in that part.
+// how far a project has got: the ring by importance, the words by count
+function projectRing(project, parts) {
+  const pct = Math.round(projectProgress(project).pct);
+  const wrap = el('span', 'pbox-done');
+  wrap.title = pct + '% done, by importance';
+  wrap.innerHTML = '<svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/>'
+    + `<circle class="v" cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="${pct} 100"/></svg>`;
+  wrap.appendChild(el('span')).textContent = `${parts.filter((t) => t.done).length} of ${parts.length} done`;
+  return wrap;
+}
 function renderProjectBoxes() {
   const grid = $('#dashGrid');
   if (!grid) return;
@@ -3254,6 +3261,7 @@ function renderProjectBoxes() {
     const inner = el('div', 'pbox-parts');
     if (!parts.length) inner.appendChild(el('p', 'empty-hint')).textContent = 'No parts yet.';
     else parts.forEach((part) => inner.appendChild(partBox(part)));
+    if (parts.length) head.appendChild(projectRing(p, parts));
     tile.appendChild(inner);
     grid.appendChild(tile);
   });
@@ -3262,54 +3270,56 @@ function renderProjectBoxes() {
 // `screen` is the same box on the project screen: no due overlay, no edit-mode
 // grip or drag data (its card carries those), and the name renames.
 function partBox(part, { board = false } = {}) {
-  const steps = Array.isArray(part.steps) ? part.steps : [];
+  const steps = stepsOf(part);
   const nextStep = steps.find((st) => !st.done);
-  const due = dueDateOf(part);
-  const over = !part.done && due && due < todayKey();
-  // dates decide the colour where there are any; otherwise the manual upkeep does
-  const dated = cardState(part);
-  const byDate = dated && dated !== 'done' ? dated : null;
-  const box = el('div', 'part ' + (byDate ? 'st-' + byDate : 'up-' + upkeepOf(part)) + (part.done ? ' is-done' : ''));
-  if (byDate) box.dataset.state = byDate;
-  const top = el('div', 'part-top');
-  // outside edit mode, a click anywhere on the box ticks the step it shows
-  const live = !dashEditing && !part.done;
-  const canStart = live && !part.startedOn && ['green', 'yellow', 'red'].includes(byDate);
-  const canTick = canStart || (live && !!nextStep);
-  if (canTick) {
-    box.classList.add('can-tick');
-    box.title = canStart ? 'Click to start' : 'Click to tick \u201c' + nextStep.title + '\u201d';
-    box.onclick = () => {
-      thenResort(part.id, () => (canStart ? startCard(part.id) : tickStep(part.id, nextStep.id)));
-    };
+  const colour = cardState(part);
+  const box = el('div', 'part stat-' + statusOf(part).key + (part.done ? ' is-done' : ''));
+  if (colour && colour !== 'done') box.dataset.state = colour;
+
+  const top = box.appendChild(el('div', 'part-top'));
+  top.appendChild(el('span', 'part-name')).textContent = part.title;
+  top.appendChild(importanceBars(part.weight));
+
+  // what is actually next; its box ticks that step, never the part
+  const line = box.appendChild(el('div', 'part-line'));
+  if (nextStep && !part.done) {
+    const tick = line.appendChild(el('input', 'part-tick'));
+    tick.type = 'checkbox';
+    tick.disabled = dashEditing;
+    tick.setAttribute('aria-label', 'Done: ' + nextStep.title);
+    tick.onclick = (e) => e.stopPropagation();
+    tick.onchange = () => thenResort(part.id, () => tickStep(part.id, nextStep.id));
   }
-  const view = board || dashEditing ? 'details' : state.settings.cardView;
-  {
-    // in the other views the whole box is the button
-    const button = canTick && view === 'details';
-    const nm = el(button ? 'button' : 'div', 'part-name');
-    if (button) nm.type = 'button';
-    nm.textContent = part.title;
-    top.appendChild(nm);
-  }
-  box.appendChild(top);
-  // The point of the box: what is actually next in this part.
-  const next = el('div', 'part-next');
-  next.textContent = part.done ? 'done'
-    : nextStep ? nextStep.title
-    : steps.length ? 'all steps done' : 'no steps yet';
-  if (!part.done && !nextStep) next.classList.add('is-quiet');
-  box.appendChild(next);
+  const next = line.appendChild(el('span', 'part-next'));
+  next.textContent = part.done ? 'Done' : nextStep ? nextStep.title : steps.length ? 'All steps done' : 'No steps yet';
+
+  const meta = box.appendChild(el('div', 'part-meta'));
+  meta.appendChild(statusPill(part));
+  meta.appendChild(el('span', 'part-time')).textContent = timeLeft(part);
   if (steps.length) {
-    const prog = el('div', 'part-steps');
-    steps.forEach((st) => {
-      const d = el('i', st.done ? 'on' : '');
-      d.title = st.title;
-      prog.appendChild(d);
-    });
-    box.appendChild(prog);
+    const prog = box.appendChild(el('div', 'part-steps'));
+    steps.forEach((st) => { prog.appendChild(el('i', st.done ? 'on' : '')).title = st.title; });
+  }
+
+  // a click opens the part; in edit mode a card only drags
+  if (!dashEditing) {
+    box.onclick = (e) => {
+      if (e.target.closest('input') || Date.now() - draggedAt < 300) return;
+      openPart(part.id);
+    };
+    if (!board) {
+      box.tabIndex = 0;
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', part.title + ', ' + statusOf(part).label);
+      box.onkeydown = (e) => {
+        if (e.target !== box || (e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
+        openPart(part.id);
+      };
+    }
   }
   if (board) return box;
+  const view = dashEditing ? 'details' : state.settings.cardView;
   if (view !== 'details') showAs(box, part, view);
   box.appendChild(partDue(part));
   box.dataset.part = part.id;
@@ -3980,7 +3990,9 @@ function endDrag() {
 }
 
 // Read the new order off the screen and save it.
+let draggedAt = 0;                     // the click that ends a drag opens nothing
 function commitDrag(d) {
+  draggedAt = Date.now();
   if (d.sel === '.wf-card') {
     moveToColumn(d.item.dataset.part, d.item.closest('.wf-column').dataset.col);
     return;
@@ -4719,6 +4731,11 @@ function wireWorkflow() {
     armDrag(e, card, '.wf-card');
   });
   host.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('wf-card')) {
+      e.preventDefault();
+      openPart(e.target.dataset.part);
+      return;
+    }
     if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     e.preventDefault();                       // Alt+Left is otherwise "back"
     const card = e.target.closest('.wf-card');

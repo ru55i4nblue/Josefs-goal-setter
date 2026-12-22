@@ -48,6 +48,10 @@
   --warn-line: rgba(180, 115, 0, .45);
 }
 
+/* native controls (date icon, scrollbars, checkboxes) follow the theme */
+body { color-scheme: light; }
+body.dark { color-scheme: dark; }
+
 body.dark {
   --bg: #191919;
   --bg-elev: #202020;
@@ -2154,7 +2158,7 @@ body.side-collapsed .nav-bar .nav-label { display: inline; }
   opacity: 0; pointer-events: none; transition: opacity .12s ease;
 }
 .part-due.overdue { color: var(--danger-text); }
-body.show-due .part > :not(.part-due) { filter: blur(3px); opacity: .35; }
+body.show-due .dash-grid .part > :not(.part-due) { filter: blur(3px); opacity: .35; }
 body.show-due .part-due { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .part > :not(.part-due), .part-due { transition: none; }
@@ -2353,8 +2357,8 @@ body.is-editing .dash-grid > [data-mod] { outline: 1px dashed var(--border-stron
 .dash-grid > [data-mod^="project:"] > .pbox-parts { flex: 1 0 auto; grid-auto-rows: minmax(min-content, 1fr); }
 
 /* ---------- project text size and columns ---------- */
-.dash-grid .part-name, .dash-grid .part-due { font-size: var(--part-title, 14px); }
-.dash-grid .part-next { font-size: var(--part-sub, 12.5px); }
+.dash-grid .part-name, .dash-grid .part-due, .page-project .part-name, .page-project .pcard-title { font-size: var(--part-title, 14px); }
+.dash-grid .part-next, .page-project .part-next { font-size: var(--part-sub, 12.5px); }
 .dash-grid .part-top { min-width: 0; }
 .dash-grid > .has-cols > .pbox-parts { grid-template-columns: repeat(var(--part-cols), minmax(0, 1fr)); }
 
@@ -2397,8 +2401,14 @@ body.is-editing .part, body.is-editing .part .part-name { cursor: grab; }
 .pcard-head, .pcard-row, .pcard-foot, .pstep { display: flex; align-items: center; gap: 6px; }
 .pcard-foot { justify-content: space-between; }
 .page-project .text-input, .page-project .text-area { margin: 0; min-width: 0; }
-.pcard-title { flex: 1; font-weight: 700; }
-.pcard.is-done .pcard-title, .pstep.is-done .pstep-title { text-decoration: line-through; color: var(--text-soft); }
+.pcard-head { align-items: flex-start; }
+.pcard-head > .part { flex: 1; min-height: 64px; }
+.part .part-top { justify-content: center; }
+.pcard-title { flex: 1; font-weight: 700; text-align: center; padding-top: 2px; padding-bottom: 2px; }
+body.is-editing .pcard .part, body.is-editing .pcard .part .part-name { cursor: auto; }
+body.is-editing .pcard .part.can-tick { cursor: pointer; }
+.pcard .part-name { cursor: text; }
+.pstep.is-done .pstep-title { text-decoration: line-through; color: var(--text-soft); }
 .pcard-upkeep, .pcard-weight { align-self: flex-start; }
 .pcard-date { flex: 1; }
 .pcard-note { resize: vertical; min-height: 44px; }

@@ -2198,8 +2198,10 @@ function renderRailControls() {
 function renderPartText() {
   const grid = $('#dashGrid');
   if (!grid) return;
-  grid.style.setProperty('--part-title', PART_TITLE_PX[state.settings.partTitleSize] + 'px');
-  grid.style.setProperty('--part-sub', PART_SUB_PX[state.settings.partSubSize] + 'px');
+  [grid, $('#page-project')].forEach((n) => {
+    n.style.setProperty('--part-title', PART_TITLE_PX[state.settings.partTitleSize] + 'px');
+    n.style.setProperty('--part-sub', PART_SUB_PX[state.settings.partSubSize] + 'px');
+  });
   [['#dashPartTitle', 'partTitleSize'], ['#dashPartSub', 'partSubSize']].forEach(([sel, key]) => {
     const host = $(sel);
     host.innerHTML = '';
@@ -2872,7 +2874,9 @@ function renderProjectBoxes() {
   });
 }
 
-function partBox(part) {
+// `screen` is the same box on the project screen: no due overlay, no edit-mode
+// grip or drag data (its card carries those), and the name renames.
+function partBox(part, { screen = false } = {}) {
   const steps = Array.isArray(part.steps) ? part.steps : [];
   const nextStep = steps.find((st) => !st.done);
   const due = dueDateOf(part);
@@ -2880,16 +2884,19 @@ function partBox(part) {
   const box = el('div', 'part up-' + upkeepOf(part) + (part.done ? ' is-done' : ''));
   const top = el('div', 'part-top');
   // outside edit mode, a click anywhere on the box ticks the step it shows
-  const canTick = !dashEditing && !part.done && !!nextStep;
-  const nm = el(canTick ? 'button' : 'div', 'part-name');
+  const canTick = (screen || !dashEditing) && !part.done && !!nextStep;
   if (canTick) {
-    nm.type = 'button';
     box.classList.add('can-tick');
     box.title = 'Click to tick \u201c' + nextStep.title + '\u201d';
-    box.onclick = () => tickStep(part.id, nextStep.id);
+    box.onclick = (e) => { if (!screen || !e.target.closest('input, .part-name')) tickStep(part.id, nextStep.id); };
   }
-  nm.textContent = part.title;
-  top.appendChild(nm);
+  if (screen) top.appendChild(partName(part));
+  else {
+    const nm = el(canTick ? 'button' : 'div', 'part-name');
+    if (canTick) nm.type = 'button';
+    nm.textContent = part.title;
+    top.appendChild(nm);
+  }
   box.appendChild(top);
   // The point of the box: what is actually next in this part.
   const next = el('div', 'part-next');
@@ -2907,6 +2914,7 @@ function partBox(part) {
     });
     box.appendChild(prog);
   }
+  if (screen) return box;
   box.appendChild(partDue(part));
   box.dataset.part = part.id;
   box.dataset.project = part.parentId;
@@ -2935,8 +2943,47 @@ function tickStep(partId, stepId) {
 // the redrawn box fades its new subtitle in
 function fadeNext(partId) {
   if (calm()) return;
-  const next = $('#dashGrid').querySelector(`.part[data-part="${CSS.escape(partId)}"] .part-next`);
-  if (next) next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease' });
+  // the project screen redraws a moment later, and fades it then
+  if (currentPage === 'project') { projectFade = partId; return; }
+  fadeIn($('#dashGrid').querySelector(`.part[data-part="${CSS.escape(partId)}"] .part-next`));
+}
+function fadeIn(node) {
+  if (node) node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease' });
+}
+
+// The name on the project screen: a button that turns into its own text field.
+// `renamingPart` outlives a redraw, so an incoming change can't close the field.
+let renamingPart = null;
+let drawingProject = false;
+let projectFade = null;
+function partName(part) {
+  const id = part.id;
+  const field = () => {
+    const input = liveField(el('input', 'text-input pcard-title'), id + ':title', part.title,
+      (v) => patchPart(id, { title: v }));
+    input.setAttribute('aria-label', 'Part name');
+    input.addEventListener('blur', () => {
+      if (drawingProject) return;
+      if (renamingPart === id) renamingPart = null;
+      queueProject();
+    });
+    return input;
+  };
+  if (renamingPart === id) return field();
+  const b = el('button', 'part-name');
+  b.type = 'button';
+  b.textContent = part.title;
+  b.title = 'Rename';
+  b.dataset.key = id + ':name';
+  b.onclick = (e) => {
+    e.stopPropagation();
+    renamingPart = id;
+    const input = field();
+    b.replaceWith(input);
+    input.focus();
+    input.select();
+  };
+  return b;
 }
 
 // Laid over the box while "Due dates" is held: the part's own date, else its
@@ -3674,7 +3721,9 @@ function renderProject() {
   const had = host.contains(document.activeElement) ? document.activeElement : null;
   const keep = had && had.dataset.key ? { key: had.dataset.key, value: had.value, dirty: had.value !== had.defaultValue } : null;
   const scrolled = host.scrollTop;
+  drawingProject = true;
   host.innerHTML = '';
+  drawingProject = false;
 
   const cat = getCat(p.categoryId);
   const btn = (cls, text, key, onClick) => {
@@ -3702,6 +3751,7 @@ function renderProject() {
   top.appendChild(btn('btn-primary', '\uff0b Add part', 'add', () => {
     const made = addTask({ title: 'New part', parentId: p.id, categoryId: p.categoryId, weight: 1 });
     if (!made) return;
+    renamingPart = made.id;                               // a new part opens with its name in edit
     setTimeout(() => { const i = host.querySelector(`[data-key="${made.id}:title"]`); if (i) { i.focus(); i.select(); } }, 30);
   }));
   head.appendChild(top);
@@ -3730,6 +3780,8 @@ function renderProject() {
     const again = host.querySelector(`[data-key="${CSS.escape(keep.key)}"]`);
     if (again) { again.focus(); if (keep.dirty) again.value = keep.value; }
   }
+  if (projectFade) fadeIn(host.querySelector(`.pcard[data-part="${CSS.escape(projectFade)}"] .part-next`));
+  projectFade = null;
 }
 
 function partCard(part, cat, btn) {
@@ -3742,10 +3794,7 @@ function partCard(part, cat, btn) {
   grip.title = 'Drag to reorder';
   grip.setAttribute('aria-label', 'Drag to reorder');
   head.appendChild(grip);
-  const name = liveField(el('input', 'text-input pcard-title'), id + ':title', part.title,
-    (v) => { patchPart(id, { title: v }); queueProject(); });
-  name.setAttribute('aria-label', 'Part name');
-  head.appendChild(name);
+  head.appendChild(partBox(part, { screen: true }));
   card.appendChild(head);
 
   const upkeep = el('div', 'wm pcard-upkeep');

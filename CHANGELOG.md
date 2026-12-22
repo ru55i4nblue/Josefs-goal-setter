@@ -39,6 +39,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Clicking a project's name now opens its own screen, where every part can be edited in place.
 - Clicking a part on the dashboard now ticks its current step, with Undo.
 - Chart y-axis numbers no longer stretch in wide or fullscreen tiles.
+- The project screen shows each part as its dashboard card: click the name to rename, click the card to tick the next step.
 
 ## [2.18.0] — 2026-12-21
 

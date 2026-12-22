@@ -43,6 +43,8 @@ const ThemeKit = (() => {
     };
     return {
       later,
+      // forget changes a theme made outside its draw
+      settle() { if (observer) observer.takeRecords(); },
       start() {
         live = true;
         observer = observer || new MutationObserver(later);

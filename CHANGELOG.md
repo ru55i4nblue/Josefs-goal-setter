@@ -18,6 +18,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Hardware theme: a start screen with your real counts when the app is opened (any click or key skips it; the GS badge replays it), and a red DONE stamp when you finish a part.
 - The keyboard now works in every dialog (Tab stays inside, and closing returns you to where you were), field labels focus their fields, the round tick marks in the overdue list can be reached and pressed, and the focus edge is easier to see.
 - New Bitmap theme: pure blue, black and white, with dot fills for status, drawn project headers, a wall of letters for ratings and squares for anchors. Display has Ground (white or blue) and Status colours (ink or colour) while it is on.
+- New Desk theme: wooden drawers for projects, index cards, beads for steps, a tear-off calendar, pencils for ratings and stamped rings for anchors. Display has Ground (day or night) while it is on.
 
 ## [2.19.0] — 2026-12-22
 

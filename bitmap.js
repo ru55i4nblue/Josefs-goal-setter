@@ -21,8 +21,8 @@ const Bitmap = (() => {
   const ground = kept('bmGround', ['white', 'blue']);
   const inks = kept('bmInks', ['ink', 'colour']);
   const groups = () => [
-    ['Ground', 'bmGround', [['white', 'WHITE'], ['blue', 'BLUE']], ground],
-    ['Status colours', 'bmInks', [['ink', 'INK'], ['colour', 'COLOUR']], inks]
+    ['Ground', 'bmGround', [['white', 'White'], ['blue', 'Blue']], ground],
+    ['Status colours', 'bmInks', [['ink', 'Ink'], ['colour', 'Colour']], inks]
   ];
 
   /* ---- dot-shaded drawing, one cell at a time ---- */

@@ -358,6 +358,11 @@ body[data-theme="bloom"] {
 /* GEN:themes-end */
 
 /* the hand-made themes: their plain colours only, no textures or drawing */
+body[data-theme="desk"] {
+  --bg: #f3e8cd; --text: #2a2017; --text-soft: #4d3d2a; --text-faint: #5f4e37;
+  --border: #d5c39b; --border-strong: #a88f62; --track: #d9c9a6;
+  --purple: #23406b; --neon: #1f6b41; --chip-text: #2a2017; --accent-text: #23406b; --accent-tint: #e8dcc0;
+}
 body[data-theme="bitmap"] {
   --bg: #fff; --text: #000; --text-soft: #000; --text-faint: #555;
   --border: #000; --border-strong: #000; --track: #fff;

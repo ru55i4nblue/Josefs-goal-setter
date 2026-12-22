@@ -144,10 +144,13 @@ const Hardware = (() => {
     document.body.insertBefore(weekly, document.querySelector('.app-body'));
     ['hwHead', 'hwGround', 'hwState', 'hwNeeds', 'hwScreen', 'hwCrt'].forEach((id) => document.getElementById(id)?.remove());
     unletter();
-    document.querySelectorAll('.hw-lk, .hw-lamp, .hw-conn, .hw-tear, .hw-radar, .hw-anchors').forEach((n) => n.remove());
+    document.querySelectorAll('.hw-lk, .hw-lamp, .hw-conn, .hw-tear, .hw-radar, .hw-anchors, .hw-info, .hw-mapbox').forEach((n) => n.remove());
     document.querySelectorAll('[data-hw-stamp]').forEach((n) => delete n.dataset.hwStamp);
     document.body.classList.remove('hw-screen-full', 'hw-screen-light', 'hw-screen-clean', 'hw-asleep');
     shownPage = '';
+    drawn.clear();
+    delete kept['hw-info'];
+    delete kept['hw-mapbox'];
   }
   function applyScreen() {
     const s = screen();
@@ -401,6 +404,177 @@ const Hardware = (() => {
     if (text) node.appendChild(pixels(text.toUpperCase(), colour, 11));
   }
 
+  /* ---- the Information box and the territory map ---- */
+  const FILL = { black: '#ff3b2b', red: '#ff5a4b', orange: ORANGE, yellow: '#ffc60a', green: '#86c255', blue: '#62b4d8', none: CREAM, done: '#8b8768' };
+  const MOST = 4, LEAST = 12;              // sentences in the box, hexagons to a region
+  const allParts = () => (state.projects || []).flatMap((p) => subtasksOf(p.id));
+
+  // what the box says, most urgent first
+  function sentences(parts) {
+    const byEnd = (a, b) => String(endOf(a) || '9').localeCompare(String(endOf(b) || '9'));
+    const of = (test) => parts.filter((t) => !t.done && test(statusOf(t))).sort(byEnd);
+    const stop = (text) => (/[.!?…]$/.test(text) ? text : text + '.');
+    return [
+      ...of((s) => s.key === 'black').map((part) => {
+        const left = timeLeft(part), next = stepsOf(part).find((x) => !x.done);
+        return { part, rest: ` is ${/ over$/.test(left) ? left : 'behind'}.` + (next ? ` Next: ${stop(next.title)}` : '') };
+      }),
+      ...of((s) => s.label === 'Start now').map((part) => ({ part, rest: ' should start now.' })),
+      ...of((s) => s.key === 'orange').map((part) => ({ part, rest: ' has no slack.' + (timeLeft(part) ? ` ${timeLeft(part)}.` : '') }))
+    ];
+  }
+
+  const hash = (text) => {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    return (h >>> 0) % 2147483646 + 1;
+  };
+  // one island of hexagons; its coast comes from the seed alone
+  function land(W, H, R, seed) {
+    const r = rng(seed), dx = R * Math.sqrt(3), dy = R * 1.5, cells = [];
+    for (let i = 0; i < 8; i++) r();
+    const coast = Array.from({ length: 9 }, () => .72 + r() * .3);
+    for (let row = 0, y = R; y < H - R / 2; row++, y += dy) {
+      for (let x = R + (row % 2) * dx / 2; x < W - R / 2; x += dx) {
+        const u = (x - W / 2) / (W / 2), v = (y - H / 2) / (H / 2);
+        const at = ((Math.atan2(v, u) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2) * 9;
+        const i = Math.floor(at) % 9, f = at - Math.floor(at);
+        const limit = coast[i] * (1 - f) + coast[(i + 1) % 9] * f + (r() - .5) * .14;
+        if (Math.hypot(u, v) < limit) cells.push({ x, y, j: r() - .5 });
+      }
+    }
+    return cells;
+  }
+  // cut the island into equal shares, always across its longer side
+  function split(cells, ids, out) {
+    if (ids.length === 1) { out.set(ids[0], cells); return out; }
+    const span = (k) => Math.max(...cells.map((c) => c[k])) - Math.min(...cells.map((c) => c[k]));
+    const k = span('x') >= span('y') ? 'x' : 'y';
+    const half = Math.floor(ids.length / 2), take = Math.round(cells.length * half / ids.length);
+    const sorted = cells.slice().sort((a, b) => (a[k] + a.j * 26) - (b[k] + b.j * 26));
+    split(sorted.slice(0, take), ids.slice(0, half), out);
+    split(sorted.slice(take), ids.slice(half), out);
+    return out;
+  }
+  // which parts get ground when there is not room for all of them
+  function chosen(parts, room) {
+    if (parts.length <= room) return parts;
+    const when = (p) => String(startOf(p) || '9999');
+    return parts.slice().sort((a, b) => (a.done - b.done) || when(a).localeCompare(when(b))).slice(0, room);
+  }
+  const progressWords = (part) => {
+    const s = stepProgress(part);
+    return part.done ? 'done' : s.total ? `${s.done} of ${s.total} ${s.total === 1 ? 'step' : 'steps'} done` : 'no steps yet';
+  };
+  const drawn = new Map();                 // hexagons filled last time, to animate only the new ones
+
+  function territory(parts, seedText, W, H, R, where) {
+    const cells = land(W, H, R, hash(seedText));
+    const shown = chosen(parts, Math.floor(cells.length / LEAST));
+    const box = make('div', 'hw-map');
+    const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Territory map: a region for each part, filled as its steps are finished' }, box);
+    for (let x = 0; x < W; x += 22) svg('path', { d: `M${x} 0V${H}`, class: 'hw-grid' }, root);
+    for (let y = 0; y < H; y += 22) svg('path', { d: `M0 ${y}H${W}`, class: 'hw-grid' }, root);
+    const caption = make('p', 'hw-caption', box);
+    const rest = 'Steps done = ground taken' + (parts.length > shown.length ? ` · ${parts.length - shown.length} left out` : '');
+    caption.textContent = rest;
+    const corners = Array.from({ length: 6 }, (_, i) => {
+      const a = i * Math.PI / 3 + Math.PI / 6;
+      return `${(Math.cos(a) * R * .93).toFixed(1)},${(Math.sin(a) * R * .93).toFixed(1)}`;
+    }).join(' ');
+    if (!shown.length) {
+      cells.forEach((c) => svg('polygon', { points: corners, transform: `translate(${c.x.toFixed(1)},${c.y.toFixed(1)})`, class: 'hw-bare' }, root));
+      return box;
+    }
+    const regions = split(cells, shown.map((p) => p.id).sort((a, b) => hash(a) - hash(b) || a.localeCompare(b)), new Map());
+    shown.forEach((part) => {
+      const region = regions.get(part.id);
+      const mx = region.reduce((s, c) => s + c.x, 0) / region.length, my = region.reduce((s, c) => s + c.y, 0) / region.length;
+      region.sort((a, b) => Math.hypot(a.x - mx, a.y - my) - Math.hypot(b.x - mx, b.y - my) || a.y - b.y || a.x - b.x);
+      const steps = stepProgress(part);
+      const filled = part.done ? region.length : steps.done ? Math.max(1, Math.round(region.length * steps.done / steps.total)) : 0;
+      const colour = FILL[statusOf(part).key] || CREAM;
+      const name = `${part.title}: ${progressWords(part)}`;
+      const g = svg('g', { class: 'hw-region', tabindex: 0, role: 'button', 'aria-label': name, 'data-id': part.id, 'data-filled': filled, 'data-cells': region.length }, root);
+      svg('title', {}, g).textContent = name;
+      const before = drawn.get(where + part.id);
+      region.forEach((c, i) => {
+        const hex = svg('polygon', { points: corners, transform: `translate(${c.x.toFixed(1)},${c.y.toFixed(1)})`,
+          fill: i < filled ? colour : '#0f2a18', stroke: i < filled ? '#06120a' : colour }, g);
+        if (i >= filled) hex.setAttribute('class', 'hw-open');
+        else if (before !== undefined && i >= before && moving()) {
+          hex.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 100, delay: (i - before) * (480 / (filled - before)), fill: 'backwards' });
+        }
+      });
+      drawn.set(where + part.id, filled);
+      const say = () => { caption.textContent = name; };
+      const hush = () => { caption.textContent = rest; };
+      g.addEventListener('pointerenter', say);
+      g.addEventListener('focus', say);
+      g.addEventListener('pointerleave', hush);
+      g.addEventListener('blur', hush);
+      g.addEventListener('click', () => openPart(part.id));
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPart(part.id); }
+      });
+    });
+    return box;
+  }
+
+  // rebuild a block only when what it shows has changed, and keep the keyboard's place
+  const kept = {};                         // the last block built, which a page redraw throws away
+  function place(host, cls, data, build) {
+    let box = kept[cls];
+    const sign = JSON.stringify(data);
+    const current = box && box.dataset.sign === sign;
+    if (current && box === host.lastElementChild) return;
+    const active = box && box.contains(document.activeElement) ? document.activeElement.getAttribute('data-id') : null;
+    if (current) host.appendChild(box);     // the same nodes, so a fill in progress carries on
+    else {
+      if (box) box.remove();
+      box = kept[cls] = make('section', cls, host);
+      box.dataset.sign = sign;
+      build(box);
+    }
+    if (active) box.querySelector(`[data-id="${CSS.escape(active)}"]`)?.focus({ preventScroll: true });
+  }
+  const mapData = (parts) => parts.map((p) => [p.id, p.title, stepProgress(p).done, stepProgress(p).total, p.done, statusOf(p).key, startOf(p)]);
+
+  function information() {
+    const host = document.getElementById('page-dashboard');
+    const parts = allParts(), lines = sentences(parts);
+    const seed = (state.projects || []).map((p) => p.id).sort().join();
+    place(host, 'hw-info', [todayKey(), lines.map((l) => [l.part.id, l.part.title, l.rest]), mapData(parts)], (box) => {
+      const say = make('div', 'hw-say', box);
+      make('h2', 'hw-tag', say).textContent = 'Information';
+      lines.slice(0, MOST).forEach(({ part, rest }) => {
+        const p = make('p', '', say);
+        const name = make('button', 'hw-name', p);
+        name.type = 'button';
+        name.dataset.id = part.id;
+        name.textContent = part.title;
+        name.onclick = () => openPart(part.id);
+        p.appendChild(document.createTextNode(rest));
+      });
+      if (!lines.length) make('p', '', say).textContent = 'Nothing is urgent today.';
+      if (lines.length > MOST) {
+        const more = make('button', 'hw-more', say);
+        more.type = 'button';
+        more.dataset.id = 'more';
+        more.textContent = `and ${lines.length - MOST} more`;
+        more.onclick = () => showPage('workflow');
+      }
+      box.appendChild(territory(parts, seed, 380, 260, 8, 'd'));
+    });
+  }
+  function projectMap() {
+    const host = document.getElementById('page-project');
+    const project = getProject(currentProjectId);
+    if (!project) return;
+    const parts = subtasksOf(project.id);
+    place(host, 'hw-mapbox', mapData(parts), (box) => box.appendChild(territory(parts, project.id, 900, 300, 9, 'p')));
+  }
+
   function decorate() {
     queued = false;
     if (!on) return;
@@ -412,7 +586,8 @@ const Hardware = (() => {
       if (!first) tear();
     }
     cards();
-    if (currentPage === 'dashboard') { radar(); anchors(); connectors(); }
+    if (currentPage === 'dashboard') { radar(); anchors(); connectors(); information(); }
+    if (currentPage === 'project') projectMap();
     titleAndStrip();
     watcher.takeRecords();                 // our own additions are not news
   }

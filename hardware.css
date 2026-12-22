@@ -252,6 +252,27 @@ body[data-theme="hardware"] .btn-restore { background: var(--hw-cream) !importan
 body[data-theme="hardware"] .btn-restore:hover { background: var(--hw-orange) !important; }
 body[data-theme="hardware"] :is(.cat-count, .cat-count span) { color: var(--hw-ink); }
 
+/* ---------- the Information box and the territory map ---------- */
+.hw-info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 380px); margin: 26px 6px 8px 0; background: var(--hw-ink); border: 8px solid var(--hw-ink); border-radius: 0 28px 0 28px; box-shadow: 0 0 0 3px var(--hw-bevel), 6px 7px 0 3px rgb(11 11 9 / .5); }
+.hw-say { background: var(--hw-cream); color: var(--hw-ink); border-radius: 0 0 0 20px; padding: 14px 20px 14px; min-width: 0; }
+body[data-theme="hardware"] .hw-tag { margin: -14px 0 12px; width: fit-content; background: var(--hw-ink); color: var(--hw-cream); padding: 2px 20px 6px; border-radius: 0 0 14px 14px; font: 900 13px/1.3 "Arial Black", Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.hw-say p { margin: 0 0 9px; font-size: 23px; line-height: 1.15; overflow-wrap: anywhere; text-wrap: pretty; }
+body[data-theme="hardware"] .hw-name { font: inherit; background: var(--hw-ink); color: var(--hw-cream); border: 0; border-radius: 0; padding: 0 6px; text-align: left; }
+body[data-theme="hardware"] .hw-name:hover { background: var(--hw-orange); color: var(--hw-ink); }
+body[data-theme="hardware"] .hw-more { font: inherit; font-size: 17px; background: none; border: 0; padding: 0; text-decoration: underline; color: var(--hw-ink); }
+.hw-map { position: relative; background: #06120a; min-height: 200px; min-width: 0; display: flex; flex-direction: column; }
+.hw-map svg { display: block; width: 100%; flex: 1; min-height: 0; }
+.hw-grid { stroke: #1f5b33; stroke-width: .7; fill: none; }
+.hw-bare { fill: #0f2a18; stroke: #1f5b33; }
+.hw-region polygon { stroke-width: 1; }
+.hw-region polygon.hw-open { stroke-width: .7; stroke-opacity: .75; }
+body[data-theme="hardware"] .hw-region:hover polygon, body[data-theme="hardware"] .hw-region:focus-visible polygon { stroke: var(--hw-cream); stroke-width: 1.6; stroke-opacity: 1; }
+body[data-theme="hardware"] .hw-region:focus { outline: none; }
+.hw-caption { margin: 0; padding: 4px 10px 6px; color: #86c255; font-size: 13px; text-transform: uppercase; overflow-wrap: anywhere; }
+.hw-mapbox { margin: 26px 6px 10px 0; border: 8px solid var(--hw-ink); border-radius: 0 28px 0 28px; box-shadow: 0 0 0 3px var(--hw-bevel), 6px 7px 0 3px rgb(11 11 9 / .5); background: #06120a; overflow: hidden; }
+.hw-mapbox .hw-map { height: 320px; }
+@media (max-width: 900px) { .hw-info { grid-template-columns: minmax(0, 1fr); } .hw-say p { font-size: 19px; } }
+
 /* ---------- the screen itself ---------- */
 .hw-crt { position: fixed; inset: 0; pointer-events: none; z-index: 1000; overflow: hidden; }
 .hw-crt i { position: absolute; inset: 0; pointer-events: none; }

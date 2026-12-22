@@ -7,46 +7,56 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [2.19.0] — 2026-12-22
+
+Project parts get dates that colour them, a Workflow board, and a screen of
+their own.
+
+### Added
+
+- **Start and end dates.** Projects and parts have both, and parts an expected
+  length of 1 day, 1 week or 2 weeks.
+- **Colours from the dates.** A dated part turns green, yellow and red as its
+  start approaches. Click to start it, and it turns blue, orange or black.
+- **Workflow tab.** Every current project's parts on a To do / In progress / Done
+  board. Drag them or use Alt and the arrow keys, filter by project, and sort by
+  colour, date or project.
+- **A screen for each project.** Click its name to edit every part in place.
+- **Card views and order.** Show project cards as Details, Days left or Blank,
+  in your own order or most urgent first.
+- **New project** button on the dashboard and Workflow, and in a blank's menu.
+- Blank modules, 1 to 3 row tile heights, 1 to 4 columns in a project tile, and
+  S / M / L text for part names and next steps.
+- A Due dates button that shows each part's date.
+- Borderless fullscreen (button or F11).
+- Time of day metrics, and durations in hours.
+- Claude on this computer can read your projects and change them through the
+  inbox, with Undo.
+
 ### Changed
 
-- Project parts no longer carry a status ring or upkeep dot. Complete or reopen
-  a part from its edit dialog (Mark done / Reopen); upkeep is set by inbox file.
+- Clicking a part ticks its current step, with Undo.
+- Edit mode: tiles move, resize and change only after pressing Edit, and slide
+  out of the way as you drag.
+- The stats rail can sit on any side, in three sizes.
+- Charts show dates along the bottom, a dot per reading, and a dashed line over
+  days with nothing logged.
+- The Log page is a grid of blocks you press.
+- Text is easier to read in every theme.
+- The window keeps your screen's proportions, and the dock wraps when it is narrow.
+
+### Fixed
+
+- Chart numbers no longer stretch in wide or fullscreen tiles.
 - The task dialog scrolls when it is taller than the window.
-- Dashboard edit mode: tiles move, resize and change only after pressing Edit.
-  Its menu now opens unclipped, changes chart type and range, and reaches the
-  stats rail cards.
-- The stats rail can sit top, bottom, left or right, in three sizes.
+- Inbox files with spaces in their names are picked up once.
 
 ### Removed
 
-- Milestones, the daily log (auto-log and export), import / paste from Notion,
-  and inline weight notes. "Launch at startup" moved to the Widget card. Saved
-  data for the removed features is left in place.
-- Project, part and log buttons use the app font again, and dashboard titles are centred.
-- Line and bar charts have dates along the bottom; lines show a dot per reading and a dashed bridge over unlogged days.
-- The Log page is a grid of blocks; a done / not metric is toggled by pressing its block.
-- A Due dates button on the dashboard shows each project part's date while hovered or focused.
-- Text is easier to read in every theme: stronger text colours and a fainter upkeep wash on project parts.
-- The main window keeps your screen's proportions when you resize it.
-- Every dashboard module can be 1, 2 or 3 rows tall (tile menu, Height). This replaces the Wide / Square / Fit switch.
-- Blank modules: add one in edit mode, size it, then fill it with a chart or project. Unfilled blanks are invisible gaps, and any module can leave one behind.
-- Project part names and next steps have S / M / L text sizes (edit toolbar), and each project can be set to 1 to 4 columns (tile menu).
-- Project parts can be rearranged in edit mode, by dragging or with Alt and the arrow keys.
-- The Create page is gone and Categories moved to Settings. The donut fills its module, and the Log today button and done/not blocks no longer show counts.
-- Borderless fullscreen: a Fullscreen button, F11, and Esc to leave. Each computer remembers it.
-- Durations can be shown and typed in hours, and there is a new Time of day metric kind shown as a clock time.
-- In edit mode, tiles and project parts now slide out of the way as you drag them; Escape cancels.
-- Clicking a project's name now opens its own screen, where every part can be edited in place.
-- Clicking a part on the dashboard now ticks its current step, with Undo.
-- Chart y-axis numbers no longer stretch in wide or fullscreen tiles.
-- The project screen shows each part as its dashboard card: click the name to rename, click the card to tick the next step.
-- Claude on this computer can read your projects from `projects.json` and change them with an `edits` file in the inbox (for example, tick a step or move a date), with one Undo. Inbox files with spaces in their names are now picked up once.
-- Projects and parts now have a start date and an end date, and parts an expected length of 1 day, 1 week or 2 weeks.
-- Dated parts change colour as their dates approach: green, yellow and red before starting, then blue, orange or black once you click to start.
-- Project cards can be shown as Details, Days left or Blank; switch them in edit mode.
-- New Workflow tab: every current project's parts on a To do / In progress / Done board; drag or Alt+arrows to move them.
-- Project cards can be shown most urgent first (Card order: Manual / Colour), and the Workflow board has a Sort switch: Colour, Date or Project.
-- New project button on the dashboard and Workflow, and in a blank module's menu; a new project opens straight on its screen.
+- Milestones, the daily log, import / paste from Notion, inline weight notes and
+  the Create page (categories are now in Settings). "Launch at startup" moved to
+  the Widget card. Saved data for removed features is left in place.
+- The status ring and upkeep dot on project parts.
 
 ## [2.18.0] — 2026-12-21
 
@@ -835,7 +845,9 @@ First public release. Windows installer and macOS disk images published from CI.
 - Recurring tasks showing as already completed when viewing a future day.
 - macOS CI builds failing while attempting to publish a release.
 
-[Unreleased]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.17.0...HEAD
+[Unreleased]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.19.0...HEAD
+[2.19.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.18.0...v2.19.0
+[2.18.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.17.0...v2.18.0
 [2.17.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.16.1...v2.17.0
 [2.16.1]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.16.0...v2.16.1
 [2.16.0]: https://github.com/ru55i4nblue/Josefs-goal-setter/compare/v2.15.1...v2.16.0

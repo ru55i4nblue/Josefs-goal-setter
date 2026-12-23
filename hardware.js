@@ -313,7 +313,7 @@ const Hardware = (() => {
     const sync = document.getElementById('syncStatus');
     const signedIn = !document.getElementById('accountRow').classList.contains('hidden');
     const state_ = document.getElementById('hwState');
-    words(state_, (signedIn && sync.textContent.trim()) || 'Saved', INK);
+    words(state_, loadFailed ? 'Not saving' : (signedIn && sync.textContent.trim()) || 'Saved', INK);
     state_.title = signedIn ? sync.title : '';
   }
   // swaps the words under a label only when they change

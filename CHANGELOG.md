@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-- Saved data that can't be read no longer stops the app at startup: it opens empty and leaves the save as it is.
+- Saved data that can't be read no longer stops the app at startup: it opens empty, leaves the save as it is, and says that new changes won't be kept.
 - Phone and narrow windows: dashboard tiles no longer run off the side, and the five tabs fit in one row.
 - A project's screen is now a list grouped by In progress, To do and Done, and a part opens in a side panel. Each part says its status in words, with the time left.
 - Cards are filled with their status colour and say it in words. A click opens the part; a checkbox ticks the current step; project tiles show how many parts are done.

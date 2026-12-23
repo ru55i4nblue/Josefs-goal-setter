@@ -22,6 +22,15 @@ let state = load();
 let lastLocalEditAt = 0;
 // the projects and parts as the history log last saw them: starting logs nothing
 let historySeen = historyPicture(state);
+if (loadFailed) showLoadWarning();
+
+// Without this a failed load looks like an empty app that quietly forgets.
+function showLoadWarning() {
+  const bar = el('p', 'load-warning');
+  bar.setAttribute('role', 'alert');
+  bar.textContent = 'Your saved data on this device couldn’t be read. It has been left as it is, and nothing you change now will be kept.';
+  document.body.prepend(bar);
+}
 
 function load() {
   let raw = null;

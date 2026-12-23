@@ -2198,6 +2198,14 @@ html, body { height: 100%; }
 body { display: flex; flex-direction: column; min-height: 0; }
 body > .weekly-bar-wrap { flex: 0 0 auto; }
 
+/* shown only when the save couldn't be read; the same red in every theme */
+body > .load-warning {
+  flex: 0 0 auto; position: relative; z-index: 2; margin: 0;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+  background: #9b1c1c; color: #fff; border-bottom: 2px solid #fff;
+  font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center;
+}
+
 /* ---------- tile chrome: grip + menu ---------- */
 .tile-bar { position: absolute; top: 5px; right: 5px; display: flex; gap: 2px; z-index: 5; }
 .tile-grip, .tile-more {

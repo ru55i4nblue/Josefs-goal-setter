@@ -1640,7 +1640,7 @@ let savedTimer = null;
 function flashSaved() {
   const note = $('#logSaved');
   if (!note) return;
-  note.textContent = 'Saved';
+  note.textContent = loadFailed ? 'Not saved' : 'Saved';
   note.classList.add('on');
   clearTimeout(savedTimer);
   savedTimer = setTimeout(() => {

@@ -40,6 +40,7 @@
       "desk.js", "now.js",
       "desk.css", "now.css",
       "poster.js", "poster.css",
+      "tokyo-art.js", "tokyo.js", "tokyo.css",
       "poster/**",
       "widget.html",
       "widget.js",

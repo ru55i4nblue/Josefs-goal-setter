@@ -22,10 +22,8 @@ const Poster = (() => {
 
   // chosen by the label, not the colour: red and yellow each have two
   const WORDS = {
-    'Behind': ['behind', '遅延'], 'Start now': ['now', '開始'], 'Do today': ['today', '本日'],
-    'No time to spare': ['tight', '至急'], 'Starts soon': ['soon', '間近'], 'Due': ['due', '期日'],
-    'On track': ['ok', '順調'], 'Starts later': ['later', '後日'], 'No dates': ['none', '未定'],
-    'Done': ['done', '完了']
+    'Behind': 'behind', 'Start now': 'now', 'Do today': 'today', 'No time to spare': 'tight', 'Starts soon': 'soon',
+    'Due': 'due', 'On track': 'ok', 'Starts later': 'later', 'No dates': 'none', 'Done': 'done'
   };
 
   /* ---- every word is on the page once, hidden, and reused ---- */
@@ -82,7 +80,7 @@ const Poster = (() => {
   }
   function kanji(label, parent) {
     const j = make('span', 'po-jp', parent);
-    j.textContent = WORDS[label][1];
+    j.textContent = ThemeKit.japanese[label];
     j.lang = 'ja';
     j.setAttribute('aria-hidden', 'true');
     return j;
@@ -151,7 +149,7 @@ const Poster = (() => {
     if (has && has.dataset.po === label) return has;
     has?.remove();
     if (!WORDS[label]) return null;                // an unknown label keeps the plain tag
-    const emb = emblem(WORDS[label][0]);
+    const emb = emblem(WORDS[label]);
     emb.dataset.po = label;
     card.appendChild(emb);
     card.classList.add('po-has');
@@ -226,7 +224,7 @@ const Poster = (() => {
     top = make('div', 'po-ptop stat-' + statusOf(part).key);
     top.dataset.po = sign;
     top.setAttribute('aria-hidden', 'true');       // the status and time are said below
-    const emb = emblem(WORDS[label][0]);
+    const emb = emblem(WORDS[label]);
     top.appendChild(emb);
     const side = make('div', 'po-pr', top);
     if (japanese.get() === 'on') kanji(label, side);

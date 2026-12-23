@@ -2993,5 +2993,9 @@ body[data-theme="bloom"] {
 .theme-prev-poster i { left: 0; width: 46%; top: 0; bottom: 0; border-radius: 0; background: repeating-linear-gradient(90deg, transparent 0 6px, #15120f 6px 15px) 6px 8px / 100% calc(100% - 16px) no-repeat, #ee3f28; }
 .theme-prev-poster b:nth-of-type(1) { left: 52%; right: 8px; bottom: 8px; width: auto; height: 20px; border-radius: 0; background: #ece2cd; }
 .theme-prev-poster b:nth-of-type(2) { left: 52%; right: 18px; top: 9px; bottom: auto; width: auto; height: 11px; border-radius: 0; background: #15120f; }
+.theme-prev-tokyo { background: repeating-conic-gradient(from 3deg at 50% 100%, #f44b57 0 10deg, #e9d6b9 10deg 20deg, #f3a712 20deg 30deg, #e9d6b9 30deg 40deg); border-color: #1f1d1c; }
+.theme-prev-tokyo i { left: 14px; right: 14px; width: auto; top: 8px; bottom: auto; height: 11px; border-radius: 6px; background: #1f1d1c; }
+.theme-prev-tokyo b:nth-of-type(1) { left: 0; right: 0; width: auto; bottom: 0; height: 17px; border-radius: 0; background: radial-gradient(circle at 10px 10px, #f5e7cb 0 3px, #1f5673 3px 6px, #4f8fb4 6px 10px, transparent 10px) 0 0 / 20px 17px, #4f8fb4; border-top: 2px solid #1f1d1c; }
+.theme-prev-tokyo b:nth-of-type(2) { display: none; }
 .theme-name { font-size: 12px; font-weight: 600; }
 @media (max-width: 700px) { .theme-gallery { left: 12px; right: 12px; width: auto; } }

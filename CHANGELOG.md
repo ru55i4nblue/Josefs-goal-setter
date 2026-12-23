@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- A new theme, Tokyo Underground: every part is a woodblock scene whose sun rises as steps are done and whose sea rises as time runs out, Master Caution is a row of paper lanterns, and the dashboard can lay itself out as a shrine with Needs you now on the altar. Your saved layout is not changed. Display switches Shrine or Mine, Day or Night, and the Japanese labels.
 - Saved data that can't be read no longer stops the app at startup: it opens empty, leaves the save as it is, and says that new changes won't be kept.
 - Phone and narrow windows: dashboard tiles no longer run off the side, and the five tabs fit in one row.
 - A project's screen is now a list grouped by In progress, To do and Done, and a part opens in a side panel. Each part says its status in words, with the time left.

@@ -363,6 +363,11 @@ body[data-theme="desk"] {
   --border: #d5c39b; --border-strong: #a88f62; --track: #d9c9a6;
   --purple: #23406b; --neon: #1f6b41; --chip-text: #2a2017; --accent-text: #23406b; --accent-tint: #e8dcc0;
 }
+body[data-theme="tokyo"] {
+  --bg: #f5e7cb; --text: #1f1d1c; --text-soft: #4a433c; --text-faint: #5f564b;
+  --border: #d6c193; --border-strong: #1f1d1c; --track: #d6c193;
+  --purple: #1f1d1c; --neon: #c8202d; --chip-text: #1f1d1c; --accent-text: #1f1d1c; --accent-tint: #f3d99a;
+}
 body[data-theme="poster"] {
   --bg: #ece2cd; --text: #15120f; --text-soft: #40382e; --text-faint: #5a5042;
   --border: #b7b1a5; --border-strong: #6d675b; --track: #b7b1a5;

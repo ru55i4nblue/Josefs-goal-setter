@@ -3599,6 +3599,7 @@ function applyDashLayout() {
   // leaves it wherever it was -- which is first. It belongs at the end.
   const add = grid.querySelector('.ch-add');
   if (add) grid.appendChild(add);
+  if (typeof ThemeKit !== 'undefined') ThemeKit.tilesPlaced();
   requestAnimationFrame(nwFit);
 }
 

@@ -154,6 +154,14 @@ const ThemeKit = (() => {
     if (themes.has(id)) themes.get(id).set(true);
   }
   const listDrawn = () => themes.get(current)?.listDrawn?.();
+  // the dashboard's tiles are in order and the page is about to be measured
+  const tilesPlaced = () => themes.get(current)?.tilesPlaced?.();
+
+  // the word for each status in Japanese, for the themes that set one beside it
+  const japanese = {
+    'Behind': '遅延', 'Start now': '開始', 'Do today': '本日', 'No time to spare': '至急', 'Starts soon': '間近',
+    'Due': '期日', 'On track': '順調', 'Starts later': '後日', 'No dates': '未定', 'Done': '完了'
+  };
   // extra groups for the Display menu, only while their theme is on
   const groups = () => themes.get(current)?.groups?.() || [];
   // a choice a theme keeps on this device only
@@ -162,5 +170,5 @@ const ThemeKit = (() => {
     set: (v) => localStorage.setItem(key, v)
   });
 
-  return { make, still, rng, hash, watcher, lettering, anchors, weekRatings, register, apply, listDrawn, groups, choice };
+  return { make, still, rng, hash, watcher, lettering, anchors, weekRatings, register, apply, listDrawn, tilesPlaced, japanese, groups, choice };
 })();

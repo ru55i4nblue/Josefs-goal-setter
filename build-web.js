@@ -20,6 +20,7 @@ const files = [
   'desk.js', 'now.js',
   'desk.css', 'now.css',
   'poster.js', 'poster.css',
+  'tokyo-art.js', 'tokyo.js', 'tokyo.css',
   'store.js',
   'supabase-config.js',
   'supabase-backend.js',

@@ -114,7 +114,7 @@ body[data-theme="zero"] .stat-pill { background: var(--sc, #17181a); color: var(
 
 /* ---------- a project: canvases on a canvas ---------- */
 body[data-theme="zero"] #dashGrid > .pbox[data-mod]:not(.tile-slot) { padding: 3px 8px 9px; }
-body[data-theme="zero"] #dashGrid > .pbox > .pbox-head { flex: none; justify-content: flex-start; flex-wrap: wrap; gap: 0 10px; margin: 0; padding: 4px 3px 5px; min-height: 34px; box-sizing: border-box; color: #17181a; background: none; border: 0; }
+body[data-theme="zero"] #dashGrid > .pbox > .pbox-head { flex: none; container-type: inline-size; justify-content: flex-start; flex-wrap: wrap; gap: 0 10px; margin: 0; padding: 4px 3px 5px; min-height: 34px; box-sizing: border-box; color: #17181a; background: none; border: 0; }
 body[data-theme="zero"] .pbox-head > .pbox-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; text-align: left; color: inherit; background: none; font: 300 20px / 1.12 var(--zr-face); letter-spacing: 0; text-transform: none; }
 body[data-theme="zero"] .pbox-head > .pbox-done { color: inherit; font-size: 12px; font-weight: 400; }
 body[data-theme="zero"] .pbox-head .proj-ring { display: none; }
@@ -373,7 +373,7 @@ body[data-theme="zero"] :is(#dashGrid, .wf-list) .part > .part-face { right: 0; 
 .zr-bar { order: 9; flex: 0 0 100%; height: 9px; margin: 3px 0 2px; border-radius: 5px; background: #d9dadb; box-shadow: var(--zr-sunk); overflow: hidden; }
 .zr-bar > i { display: block; height: 100%; border-radius: 5px; background: #17181a; }
 /* in a narrow tile the bar says it, and the name and the count fit on one line */
-@container (max-width: 240px) { body[data-theme="zero"] #dashGrid > .pbox > .pbox-head > .pbox-pct { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@container (max-width: 225px) { body[data-theme="zero"] #dashGrid > .pbox > .pbox-head > .zr-pct { display: none; } }
 
 /* needs you now */
 body[data-theme="zero"] .nw-card, body[data-theme="zero"] .nw-card.stat-black { background: linear-gradient(var(--st) 0 0) 0 0 / 10px 100% no-repeat, var(--sc); }

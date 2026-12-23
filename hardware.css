@@ -278,6 +278,9 @@ body[data-theme="hardware"] .hw-region:focus { outline: none; }
 @media (max-width: 900px) { .hw-info { grid-template-columns: minmax(0, 1fr); } .hw-say p { font-size: 19px; } }
 
 /* ---------- the start screen and the stamp ---------- */
+/* the opening: one canvas over everything but the screen glass */
+body[data-theme="hardware"] .hw-film { position: fixed; inset: 0; z-index: 991; width: 100vw; height: 100vh; padding: 0; border: 0; border-radius: 0; background: #050507; cursor: pointer; outline: 0; }
+.hw-film > canvas { display: block; width: 100%; height: 100%; }
 body[data-theme="hardware"] .hw-boot { position: fixed; inset: 0; z-index: 990; display: grid; grid-template-columns: 55% 45%; grid-template-rows: 100vh; align-items: stretch; align-content: stretch; width: 100vw; height: 100vh; padding: 0; border: 0; border-radius: 0; text-align: left; outline: none; }
 .hw-boot-a { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 14%; background: #9c8b66; }
 .hw-boot-a::after { content: ""; position: absolute; left: 0; right: 14px; top: 64%; height: 16px; background: #5d5d58; }

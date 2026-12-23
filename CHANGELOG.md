@@ -6,10 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Hardware theme: a hidden opening made from your own projects and tasks. Any key or press ends it, and with reduced motion each picture is held still.
+- The bottom bar stays on one row at the usual window size in every theme, and today's date is clear in the small calendar.
 - Tide, Clay, Fern, Saffron, Bloom and Pond are easy to tell apart: each has its own page colour, solid bars at the top and the foot, and a coloured heading on every tile. Light stays plain white.
 - The empty circle in Log today shows in every theme, and Sync now and Sign out are no longer squeezed.
 - Every theme is faster: only the chosen theme's styles are switched on. Tokyo Underground has its suns back.
-- New Zero theme: white on white, drawn by light and shadow. Every card has a field of nails that go in as you finish steps, late work is cut through, darker means more pressing, and only what comes first is red. The numbers at the top count down the parts you have left. Display has Light (by the clock or from the left) and Colour (one red or every status) while it is on.
+- New Zero theme: white on white, drawn by light and shadow, where colour is only ever a status. Each card has the number of days on it large and a peg for each step, late work is black, and a key at the top counts how many parts stand where. Display has Light (by the clock or from the left) while it is on.
 - New Stained glass theme: every card has a leaded window with a pane for each step, and a finished step has light behind it. What comes first is a rose window, late work is cracked, and what you finish throws coloured light on the wall. Display has Light (day, night or by the clock) while it is on.
 - New Station board theme (replaces Desk): each task is a departure on a split-flap board, and only the flaps that change turn over. Display has Ground (day or night) and Flap sound while it is on.
 - A new theme, Tokyo Underground: every part is a woodblock scene whose sun rises as steps are done and whose sea rises as time runs out, Master Caution is a row of paper lanterns, and the dashboard can lay itself out as a shrine with Needs you now on the altar. Your saved layout is not changed. Display switches Shrine or Mine, Day or Night, and the Japanese labels.

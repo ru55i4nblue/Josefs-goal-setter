@@ -2288,6 +2288,13 @@ body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [da
   .dock .app-version, .dock .account-email { display: none; }
   .dock .sidebar-btn { padding: 5px 6px; }
 }
+/* every button, the longest theme name and the five tabs on one row in the default window (1184) */
+@media (min-width: 1100px) and (max-width: 1400px) {
+  .dock { gap: 4px; padding-left: 8px; padding-right: 6px; }
+  .dock-right { gap: 1px; }
+  .dock .sidebar-btn { padding-left: 5px; padding-right: 5px; }
+  .dock .nav-item { padding-left: 12px; padding-right: 12px; }
+}
 
 /* ---------- anchors: four bars over three, key alongside ---------- */
 .stack-wrap { display: flex; gap: 10px; align-items: stretch; height: 100%; min-height: 0; }
@@ -2619,7 +2626,7 @@ button:not(:disabled):active { scale: .97; }
 .cal-day { position: relative; display: flex; justify-content: center; align-items: flex-start; min-width: 0; padding: 0; background: none; border: 0; border-radius: 4px; cursor: pointer; font-family: inherit; color: var(--text); }
 .cal-day:hover { background: var(--hover); }
 .cal-num { font-size: 10px; line-height: 14px; min-width: 14px; border-radius: 999px; font-variant-numeric: tabular-nums; }
-.cal-day.is-today .cal-num { background: var(--text); color: var(--bg-elev); font-weight: 700; }
+.cal-day.is-today .cal-num { background: var(--text); color: var(--bg-elev); font-weight: 700; padding: 0 3px; border-radius: 4px; }
 .cal-day.is-outside .cal-num { color: var(--text-faint); opacity: .6; }
 .cal-line { position: absolute; height: 4px; box-sizing: border-box; background: var(--mark); pointer-events: none; }
 .cal-line.starts { border-top-left-radius: 2px; border-bottom-left-radius: 2px; }

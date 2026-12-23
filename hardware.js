@@ -30,7 +30,7 @@ const Hardware = (() => {
     badge.type = 'button';
     badge.setAttribute('aria-label', 'Replay the start screen');
     badge.title = 'Replay the start screen';
-    badge.onclick = startScreen;
+    badge.onclick = () => { if (!thrice()) startScreen(); };
     badge.appendChild(pixels('GS', CREAM, 18));
     make('div', 'hw-title', head).id = 'hwTitle';
     head.appendChild(document.querySelector('.nav-bar'));
@@ -538,10 +538,69 @@ const Hardware = (() => {
     };
     const timer = setTimeout(end, still() ? 900 : 1600);
     window.addEventListener('keydown', key, true);
+    box.onclick = () => { end(); thrice(); };
+    lift = end;
+    box.focus({ preventScroll: true });
+  }
+
+  /* ---- the opening, for whoever finds it ----
+     Three quick presses on the GS badge, or the letters E V A typed outside a
+     text field. Any key or press ends it. */
+  let presses = [], typed = '', film = null;
+  function thrice() {
+    const now = performance.now();
+    presses = [...presses.filter((at) => now - at < 1200), now];
+    if (presses.length < 3) return false;
+    presses = [];
+    opening();
+    return true;
+  }
+  function spelled(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.target.closest?.('input, textarea, select, [contenteditable="true"]')) { typed = ''; return; }
+    typed = (typed + e.key.toLowerCase()).slice(-3);
+    if (typed === 'eva') { typed = ''; opening(); }
+  }
+  function told() {
+    const today = todayKey(), words = (t) => {
+      const { key, label } = statusOf(t), steps = stepsOf(t), at = steps.find((s) => !s.done), left = timeLeft(t).replace('Starts tomorrow', 'Starts in 1 day'), n = /\d+(?= days?)/.exec(left);
+      return { name: t.title || 'Untitled', project: getProject(t.parentId)?.name || '', key, label, done: !!t.done, steps: steps.length, stepsDone: steps.filter((s) => s.done).length, step: at ? at.title : '',
+        kanji: ThemeKit.japanese[label] || '', n: n ? n[0] : left ? '0' : steps.length ? steps.filter((s) => s.done).length + '/' + steps.length : '?', unit: n ? left.replace(/^Starts in \d+ (days?)$/, '$1 to start').replace(/^\d+ /, '') : left || (steps.length ? 'steps done' : 'no dates'), end: t.startedOn && !t.done && endOf(t) };
+    };
+    const projects = (state.projects || []).map((p) => ({ name: p.name || 'Untitled', parts: subtasksOf(p.id).map(words) })), all = projects.flatMap((p) => p.parts);
+    const first = needsNow(today)[0], pressing = byColour(allParts().filter((t) => !t.done)), open = [...pressing.filter((t) => t.id === first?.id), ...pressing.filter((t) => t.id !== first?.id)].map(words), next = open.filter((t) => t.end).sort((a, b) => a.end.localeCompare(b.end))[0], days = next && daysBetween(today, next.end);
+    const date = new Date(), nth = Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 0)) / 864e5);
+    return { projects, all: open, urgent: open, top: open[0] || null, open: open.length, done: all.length - open.length, stepsDone: all.reduce((sum, t) => sum + t.stepsDone, 0), episode: 'EPISODE:' + nth,
+      time: next ? { n: Math.min(999, Math.abs(days)), late: days < 0, words: `${days < 0 ? 'DAYS OVER' : 'DAYS'}: ${next.name}` } : null,
+      date: date.toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) };
+  }
+  function opening() {
+    if (!on || film) return;
+    if (lift) lift();
+    const box = make('button', 'hw-film', document.body), before = document.activeElement;
+    box.type = 'button';
+    box.setAttribute('aria-label', 'Skip the opening');
+    const canvas = make('canvas', '', box);
+    canvas.setAttribute('aria-hidden', 'true');
+    const end = () => {
+      if (!film) return;
+      film.stop();
+      film = null;
+      lift = null;
+      window.removeEventListener('keydown', key, true);
+      document.removeEventListener('visibilitychange', away);
+      box.remove();
+      if (before && before.isConnected) before.focus({ preventScroll: true });
+      if (on) tear();
+    };
+    const key = (e) => { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) end(); }, away = () => { if (document.hidden) end(); };
+    film = HwOpening.play(canvas, told(), still(), end);
+    window.addEventListener('keydown', key, true);
+    document.addEventListener('visibilitychange', away);
     box.onclick = end;
     lift = end;
     box.focus({ preventScroll: true });
   }
+
   function start() {
     if (!on || sessionStorage.getItem('hwStarted')) return;
     sessionStorage.setItem('hwStarted', '1');
@@ -600,6 +659,7 @@ const Hardware = (() => {
       watch.stop();
       window.removeEventListener('resize', resized);
       document.removeEventListener('visibilitychange', slept);
+      window.removeEventListener('keydown', spelled);
       demolish();
       return;
     }
@@ -607,6 +667,7 @@ const Hardware = (() => {
     watch.start();
     window.addEventListener('resize', resized);
     document.addEventListener('visibilitychange', slept);
+    window.addEventListener('keydown', spelled);
     applyScreen();
     drawBand();
     watch.later();

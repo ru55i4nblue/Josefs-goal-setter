@@ -85,6 +85,7 @@ body[data-theme="hardware"] .dock .sync-status { display: none; }
 body[data-theme="hardware"] .account-email { color: var(--hw-cream); font-size: 12px; margin: 0; }
 body[data-theme="hardware"] .dock .sidebar-btn { width: auto; margin: 0; padding: 2px 8px; font-size: 12px; background: var(--hw-cream); color: var(--hw-ink); border: 0; border-radius: 0; flex: none; }
 body[data-theme="hardware"] .dock .sidebar-btn:hover { background: var(--hw-orange); }
+body[data-theme="hardware"] .dock .account-signout { padding: 2px 6px !important; }
 body[data-theme="hardware"] .dock .hw-screen-btn { min-height: 20px; display: flex; align-items: center; }
 body[data-theme="hardware"] .theme-gallery { bottom: 34px; }
 

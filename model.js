@@ -137,7 +137,7 @@ const THEME_ICONS = { light: '☀️', dark: '🌙', pond: '🪷', space: '✦',
 const THEME_SWATCH_BUILTIN = {
   light: ['#ffffff', '#f7f7f5', '#8b5cf6', '#2bff88'],
   dark:  ['#191919', '#202020', '#a78bfa', '#2bff88'],
-  pond:  ['#eef5f5', '#f8fbfa', '#2f6b5f', '#5f9e46'],
+  pond:  ['#b5d9d9', '#f1f9f8', '#2f6b5f', '#ffb3cb'],
   space: ['#000000', '#08080b', '#a78bfa', '#67e8f9'],
   hardware: ['#b7b28a', '#fbfbe9', '#ff9a1f', '#0b0b09'],
   poster: ['#958f82', '#ece2cd', '#ee3f28', '#15120f'], zero: ['#e6e6e5', '#fbfbfa', '#c4141c', '#17181a'], glass: ['#37333a', '#a50d28', '#1b429f', '#f2ae22'], station: ['#ece9df', '#2d3033', '#f4c51c', '#111214'], tokyo: ['#e9d6b9', '#f5e7cb', '#f44b57', '#1f1d1c'],
@@ -145,15 +145,15 @@ const THEME_SWATCH_BUILTIN = {
 /* GEN:themes-start (scripts/gen-themes.js) */
 const THEME_SWATCH_GEN = {
   ember: ['#140e0a', '#221813', '#ff6a1a', '#ffc36b'],
-  tide: ['#edf5f7', '#ffffff', '#1f5ad8', '#2ec5b6'],
+  tide: ['#c9e3f6', '#f4faff', '#1f5ad8', '#2ec5b6'],
   moss: ['#0f1511', '#1a241c', '#a4e360', '#f2d466'],
-  clay: ['#f8f1e7', '#fffcf7', '#c3410d', '#2f6d5e'],
+  clay: ['#efcfb0', '#fff8ee', '#c3410d', '#2f6d5e'],
   dusk: ['#15112a', '#221a3f', '#9278ff', '#ff7eb7'],
-  fern: ['#edf7ef', '#fcfefb', '#0b7952', '#93eac0'],
+  fern: ['#cdebb4', '#f8fdf1', '#0b7952', '#7cc142'],
   cherry: ['#170b0f', '#27141a', '#ff3356', '#ffb3bf'],
-  saffron: ['#fff8e5', '#fefdf8', '#eca400', '#2b3991'],
+  saffron: ['#ffe08a', '#fffbec', '#eca400', '#2b3991'],
   abyss: ['#07111b', '#0d1d2c', '#21c7ed', '#ff8a78'],
-  bloom: ['#fff1f6', '#ffffff', '#d92a75', '#ff9b43'],
+  bloom: ['#ffc9df', '#fff6fa', '#d92a75', '#ff9b43'],
 };
 /* GEN:themes-end */
 const themeSwatch = (id) =>

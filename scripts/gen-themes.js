@@ -3,15 +3,15 @@
 const fs = require('fs');
 const P = [
   ['ember',  'Ember',  1, '#140E0A', '#221813', '#FF6A1A', '#FFC36B', '#FBF1E8'],
-  ['tide',   'Tide',   0, '#EDF5F7', '#FFFFFF', '#1F5AD8', '#2EC5B6', '#0E1B2B'],
+  ['tide',   'Tide',   0, '#C9E3F6', '#F4FAFF', '#1F5AD8', '#2EC5B6', '#0E1B2B', ['#1746B0', '#5FE3D3']],
   ['moss',   'Moss',   1, '#0F1511', '#1A241C', '#A4E360', '#F2D466', '#EEF4EA'],
-  ['clay',   'Clay',   0, '#F8F1E7', '#FFFCF7', '#C3410D', '#2F6D5E', '#1E1B16'],
+  ['clay',   'Clay',   0, '#EFCFB0', '#FFF8EE', '#C3410D', '#2F6D5E', '#1E1B16', ['#A93A10', '#FFD27A']],
   ['dusk',   'Dusk',   1, '#15112A', '#221A3F', '#9278FF', '#FF7EB7', '#F3EFFE'],
-  ['fern',   'Fern',   0, '#EDF7EF', '#FCFEFB', '#0B7952', '#93EAC0', '#0E1F17'],
+  ['fern',   'Fern',   0, '#CDEBB4', '#F8FDF1', '#0B7952', '#7CC142', '#0E1F17', ['#0B6243', '#B9F27C']],
   ['cherry', 'Cherry', 1, '#170B0F', '#27141A', '#FF3356', '#FFB3BF', '#FFF0F3'],
-  ['saffron','Saffron',0, '#FFF8E5', '#FEFDF8', '#ECA400', '#2B3991', '#231B0E'],
+  ['saffron','Saffron',0, '#FFE08A', '#FFFBEC', '#ECA400', '#2B3991', '#231B0E', ['#F2AE00', '#2B3991']],
   ['abyss',  'Abyss',  1, '#07111B', '#0D1D2C', '#21C7ED', '#FF8A78', '#E8F7FC'],
-  ['bloom',  'Bloom',  0, '#FFF1F6', '#FFFFFF', '#D92A75', '#FF9B43', '#2B0F1E'],
+  ['bloom',  'Bloom',  0, '#FFC9DF', '#FFF6FA', '#D92A75', '#FF9B43', '#2B0F1E', ['#C91F68', '#FFC168']],
 ];
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
@@ -60,7 +60,7 @@ function textTokens(dark, bg, sf, tx) {
 }
 
 function tokens(p) {
-  const [id, , dark, bg, sf, pr, ac, tx] = p;
+  const [id, , dark, bg, sf, pr, ac, tx, bar] = p;
   const lo = (s) => s.toLowerCase();
   const T = { bg: lo(bg), sf: lo(sf), pr: lo(pr), ac: lo(ac), tx: lo(tx) };
   const { text, soft, faint } = textTokens(dark, T.bg, T.sf, T.tx);
@@ -72,8 +72,9 @@ function tokens(p) {
     solidText: best(solid, T.bg, T.tx, '#ffffff', '#000000'),
     chipBg, chipText: reach(mix(T.tx, T.bg, .2), T.tx, chipBg, 4.5),
     hover: mix(T.bg, T.tx, dark ? .08 : .06),
-    track: mix(T.bg, T.tx, dark ? .14 : .10),
+    track: mix(bar ? T.sf : T.bg, T.tx, dark ? .14 : .10),
     neonText: reach(T.ac, T.tx, T.bg, 4.5),
+    bar: bar && { bg: lo(bar[0]), fill: lo(bar[1]), text: best(lo(bar[0]), '#ffffff', T.tx) },
   };
 }
 function mainBlock(k) {
@@ -108,7 +109,11 @@ function mainBlock(k) {
   --accent-line: ${a(T.pr, .42)};
   --accent-solid: ${k.solid};
   --accent-solid-text: ${k.solidText};
-}`;
+${k.bar ? `
+  --bar: ${k.bar.bg};
+  --bar-text: ${k.bar.text};
+  --bar-fill: ${k.bar.fill};
+` : ''}}`;
 }
 function widgetBlock(k) {
   const { T } = k;

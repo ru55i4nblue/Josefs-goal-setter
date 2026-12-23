@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Tide, Clay, Fern, Saffron, Bloom and Pond are easy to tell apart: each has its own page colour, solid bars at the top and the foot, and a coloured heading on every tile. Light stays plain white.
 - The empty circle in Log today shows in every theme, and Sync now and Sign out are no longer squeezed.
 - Every theme is faster: only the chosen theme's styles are switched on. Tokyo Underground has its suns back.
 - New Zero theme: white on white, drawn by light and shadow. Every card has a field of nails that go in as you finish steps, late work is cut through, darker means more pressing, and only what comes first is red. The numbers at the top count down the parts you have left. Display has Light (by the clock or from the left) and Colour (one red or every status) while it is on.

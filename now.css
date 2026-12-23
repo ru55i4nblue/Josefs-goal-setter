@@ -75,15 +75,6 @@ body[data-theme="hardware"] .nw-steps li::before { border-radius: 0; }
 body[data-theme="hardware"] .nw-steps .nw-done { color: inherit; }
 body[data-theme="hardware"] .hw-mapdash .hw-map { height: 320px; }
 
-/* ---- Desk: index cards, brass for the main button ---- */
-body[data-theme="desk"] .nw-card { --card: color-mix(in srgb, var(--mark, var(--paper)) 26%, var(--paper)); --text: var(--dk-text, #2a2017); --text-soft: var(--dk-text, #2a2017); background: var(--card); color: var(--text); border-radius: 3px; box-shadow: 0 2px 4px rgb(30 15 5 / .4); }
-body[data-theme="desk"] .nw-card.stat-none { --card: var(--paper); }
-body[data-theme="desk"] .nw-card.stat-black { --card: var(--paper); border: 3px solid #b3251c; }
-body[data-theme="desk"] .nw-card.stat-orange { border: 2px solid #1d5fd1; }
-body[data-theme="desk"] .nw-go { background: var(--brass, #c9a04a); color: #2a1d06; border-color: #6e5016; }
-body[data-theme="desk"] .nw-later { background: #f6efd9; color: #2a2017; border-color: #8d7a55; }
-body[data-theme="desk"] :is(.nw-go, .nw-later):active { transform: translateY(2px); }
-
 /* ---------- master caution: a dark plate with lit caps, in every palette ---------- */
 .nw-mc { container-type: inline-size; }
 #dashGrid > [data-mod="caution"] { display: flex; flex-direction: column; gap: 8px; padding: 10px; color: #e9e6da; background: linear-gradient(#34342f, #272723); border-color: #0d0d0c; box-shadow: inset 0 1px rgb(255 255 255 / .13), inset 0 -2px rgb(0 0 0 / .4); }
@@ -126,15 +117,6 @@ body[data-theme="hardware"] .nw-mb.nw-seen { box-shadow: 0 0 0 3px #0b0b09, 0 0 
 body[data-theme="hardware"] .nw-lamps { gap: 11px; padding: 4px 6px; }
 body[data-theme="hardware"] .nw-lp.nw-new { outline: 3px solid #fbfbe9; outline-offset: 3px; }
 
-/* Desk: a brass plate with the theme's own lit windows */
-body[data-theme="desk"] #dashGrid > [data-mod="caution"] { background: var(--brass); color: #2a1d06; border-color: #6e5016; }
-body[data-theme="desk"] :is(.nw-mb, .nw-lp) { background: #2a2017; box-shadow: 0 0 0 2px #7a5a1c, inset 0 2px 5px rgb(0 0 0 / .7); }
-body[data-theme="desk"] .nw-mb.nw-new { background: #ffc247; color: #1b1100; box-shadow: 0 0 0 2px #7a5a1c, 0 0 14px 2px #ffd477; }
-body[data-theme="desk"] .nw-lp.nw-lit, body[data-theme="desk"] .nw-testing .nw-lp { background: radial-gradient(ellipse at 50% 40%, var(--a), var(--b) 80%); box-shadow: 0 0 0 2px #7a5a1c, 0 0 10px 1px var(--b); }
-body[data-theme="desk"] .nw-test { color: #2a1d06; }
-body[data-theme="desk"] .nw-test:hover { color: #000; }
-body[data-theme="desk"] .nw-mc button:focus-visible { outline-color: #2a1d06; }
-
 /* a very narrow plate (side panel open) keeps three across in smaller words */
 @container (max-width: 230px) {
   body .nw-mc .nw-lamps { gap: 6px; padding: 2px 0; }
@@ -172,10 +154,8 @@ body.dark .nw-dust, .stat-black > .nw-dust { --nw-dust: #d8d2c4; }
 .stat-black > .nw-dust { --nw-dust: #b9ae92; }
 body[data-theme="hardware"] .nw-dust { --nw-dust: #2b210c; }
 body[data-theme="hardware"] .stat-black > .nw-dust { --nw-dust: #b9ae92; }
-body[data-theme="desk"] .nw-dust { --nw-dust: #fffaf0; }
 /* black words on Hardware's red need the grime thinner */
 body[data-theme="hardware"] .stat-red > .nw-dust::before { opacity: .3; }
-body[data-theme="desk"] .stat-black > .nw-dust { --nw-dust: #b9ae92; }
 
 .nw-mote { position: fixed; z-index: 30; border-radius: 50%; pointer-events: none; }
 

@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- New Station board theme (replaces Desk): each task is a departure on a split-flap board, and only the flaps that change turn over. Display has Ground (day or night) and Flap sound while it is on.
 - A new theme, Tokyo Underground: every part is a woodblock scene whose sun rises as steps are done and whose sea rises as time runs out, Master Caution is a row of paper lanterns, and the dashboard can lay itself out as a shrine with Needs you now on the altar. Your saved layout is not changed. Display switches Shrine or Mine, Day or Night, and the Japanese labels.
 - Saved data that can't be read no longer stops the app at startup: it opens empty, leaves the save as it is, and says that new changes won't be kept.
 - Phone and narrow windows: dashboard tiles no longer run off the side, and the five tabs fit in one row.
@@ -19,13 +20,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Hardware theme: an Information box under the dashboard says in plain sentences what is most urgent, and a territory map (one on the dashboard, a larger one on each project's screen) fills a region for each part as its steps are finished.
 - Hardware theme: a start screen with your real counts when the app is opened (any click or key skips it; the GS badge replays it), and a red DONE stamp when you finish a part.
 - The keyboard now works in every dialog (Tab stays inside, and closing returns you to where you were), field labels focus their fields, the round tick marks in the overdue list can be reached and pressed, and the focus edge is easier to see.
-- New Desk theme: wooden drawers for projects, index cards, beads for steps, a tear-off calendar, pencils for ratings and stamped rings for anchors. Display has Ground (day or night) while it is on.
 - New Poster theme: worn posters where each status word acts out what it says, with project blocks, a poster for what needs you now and at the top of the part panel, and letters for ratings. Display has Ground (day or night) and Japanese labels while it is on.
 - The theme picker and the Settings list are sorted into Light, Dark and Special, and the active theme is marked in the picker from startup.
 - The app now keeps a dated history of what happens to projects and their parts (ids and dates only, nothing you wrote). Nothing on screen changes yet.
 - Needs you now: a tile at the top of the dashboard with the three things that most need doing, why, and a button for each. Turn it off in Display.
 - Added Master caution, a dashboard tile with six lamps: Behind, Start now, No time to spare, Gone stale, Not logged and Not synced. A new problem flashes until you press it; press a lamp to see what is behind it.
-- Fixed: in the Desk theme, a long project name on a narrow drawer broke after every few letters.
 - Added dust on untouched cards: a part nobody has touched for 7, 14 or 21 days gathers more of it, says how long it has sat, and is blown clean when you work on it. It can be turned off in the Display menu.
 
 ## [2.19.0] — 2026-12-22

@@ -358,10 +358,10 @@ body[data-theme="bloom"] {
 /* GEN:themes-end */
 
 /* the hand-made themes: their plain colours only, no textures or drawing */
-body[data-theme="desk"] {
-  --bg: #f3e8cd; --text: #2a2017; --text-soft: #4d3d2a; --text-faint: #5f4e37;
-  --border: #d5c39b; --border-strong: #a88f62; --track: #d9c9a6;
-  --purple: #23406b; --neon: #1f6b41; --chip-text: #2a2017; --accent-text: #23406b; --accent-tint: #e8dcc0;
+body[data-theme="station"] {
+  --bg: #2d3033; --text: #f7f6f1; --text-soft: #d5d6d4; --text-faint: #b4b8ba;
+  --border: #45494d; --border-strong: #6c7175; --track: #17181a;
+  --purple: #f4c51c; --neon: #f4c51c; --chip-text: #f7f6f1; --accent-text: #f4c51c; --accent-tint: #45494d;
 }
 body[data-theme="tokyo"] {
   --bg: #f5e7cb; --text: #1f1d1c; --text-soft: #4a433c; --text-faint: #5f564b;

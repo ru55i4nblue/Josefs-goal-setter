@@ -1579,6 +1579,7 @@ function openProject(id) {
 // the choices a removed theme kept on this device
 localStorage.removeItem('bmGround');
 localStorage.removeItem('bmInks');
+localStorage.removeItem('dkGround');
 rolloverIfNeeded();
 applyTheme();
 wire();

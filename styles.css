@@ -1,3 +1,6 @@
+/* Used by more than one hand-made theme, so it is here and not in one of theirs. */
+@font-face { font-family: PosterAnton; src: url("poster/Anton-Regular.ttf") format("truetype"); font-display: swap; }
+
 /* ===================== THEME TOKENS ===================== */
 :root {
   --bg: #ffffff;

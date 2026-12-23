@@ -3,7 +3,6 @@
    black, cream and grey, paper blocks that touch. Everything here is scoped to
    body[data-theme="poster"]; small words never lie on wear.
    ============================================================ */
-@font-face { font-family: PosterAnton; src: url("poster/Anton-Regular.ttf") format("truetype"); font-display: swap; }
 
 /* ---------- tokens ---------- */
 body[data-theme="poster"] {

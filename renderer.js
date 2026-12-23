@@ -1474,6 +1474,9 @@ function applyTheme() {
   document.body.classList.toggle('pond', t === 'pond');
   document.body.classList.toggle('space', t === 'space');
   document.body.dataset.theme = t;
+  // A hand-made theme's stylesheet is switched off while another theme is on. With
+  // all of them on, every redraw is matched against every theme's rules: twice as slow.
+  document.querySelectorAll('link[data-only]').forEach((l) => { if (l.sheet) l.sheet.disabled = l.dataset.only !== t; });
   if (typeof ThemeKit !== 'undefined') ThemeKit.apply(t);
   const btn = $('#themeToggle');
   if (btn) {

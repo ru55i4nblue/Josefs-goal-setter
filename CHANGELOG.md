@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Every theme is faster: only the chosen theme's styles are switched on. Tokyo Underground has its suns back.
 - New Situationist theme: a city map cut into islands, with red arrows for the way. Every card has an island for each step, with an arrow leading on from each one that is done; when a card is late the way runs off the map, and when it is finished the map is whole. At the top there is an island for each project, in the order they need you. Display has Ground (paper or lime) and Where to first (on or off) while it is on.
 - New Concrete poetry theme: plain paper and a typewriter. The picture on every card is its own steps, typed into a shape that says how it stands, and each finished step puts more of it in dark ink. The letters of a late card fall in a heap, and a finished card is a full stop. At the top there is one 'now' for every part that needs doing now and one 'later' for every other. Display has Paper (white or blue) and Words (its steps or its name) while it is on.
 - New Bauhaus theme: circle, square and triangle, small letters and heavy bars. Every status has a shape as well as a colour. Every card has a hanging on the loom, and each finished step weaves one more band. The three shapes at the top say how many parts are to do, in progress and done. Display has Ground (cream or yellow) and Letters (all small or as typed) while it is on.

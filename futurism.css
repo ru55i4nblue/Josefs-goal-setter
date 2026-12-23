@@ -5,7 +5,7 @@
    The pictures, the wheel and the swelling words are added by futurism.js.
    ============================================================ */
 @property --fu-an { syntax: "<angle>"; inherits: false; initial-value: 180deg; }
-@property --f { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --fu-f { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 /* ---------- tokens: cream first, so a page nobody named still reads ---------- */
 body[data-theme="futurism"] {
@@ -175,9 +175,9 @@ body[data-theme="futurism"] .imp i { border-radius: 0; transform: skewX(-14deg);
 body[data-theme="futurism"] :is(#dashGrid, .wf-list) .part > .part-steps { grid-area: 4 / 1; align-self: end; margin: 0 0 0 -5px; }
 body[data-theme="futurism"] :is(.part-steps, .prow-steps, .fu-trk) { position: relative; display: flex; gap: 0; padding: 0; min-width: 0; height: 19px; background: #0f1128; overflow: hidden; }
 body[data-theme="futurism"] :is(#dashGrid, .wf-list) .part.stat-black .imp, body[data-theme="futurism"] :is(#dashGrid, .wf-list) .part.stat-black > .part-steps, body[data-theme="futurism"] .nw-card.stat-black > .fu-trk { background: #23264a; }
-body[data-theme="futurism"] :is(.part-steps, .prow-steps, .fu-trk)::before { content: ""; --f: inherit; position: absolute; left: 0; top: 2px; bottom: 2px; width: calc(9px + (100% - 19px) * var(--f)); transform-origin: 0 50%; background: var(--fu-speed); background-repeat: no-repeat; }
+body[data-theme="futurism"] :is(.part-steps, .prow-steps, .fu-trk)::before { content: ""; --fu-f: inherit; position: absolute; left: 0; top: 2px; bottom: 2px; width: calc(9px + (100% - 19px) * var(--fu-f)); transform-origin: 0 50%; background: var(--fu-speed); background-repeat: no-repeat; }
 body[data-theme="futurism"] :is(.part-steps, .prow-steps, .fu-trk):not(.fu-off)::before { display: none; }
-body[data-theme="futurism"] :is(.part-steps, .prow-steps, .fu-trk)::after { content: ""; --f: inherit; position: absolute; left: calc((100% - 19px) * var(--f)); top: 0; height: 100%; aspect-ratio: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 40 40'%3E%3Ccircle r='16' fill='%230f1128' stroke='%23f5e6c6' stroke-width='5'/%3E%3Cpath d='M-15 0H15M0-15V15M-10.600-10.600L10.600 10.600M10.600-10.600L-10.600 10.600' stroke='%23f5e6c6' stroke-width='2'/%3E%3Ccircle r='5' fill='%23ea5226'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+body[data-theme="futurism"] :is(.part-steps, .prow-steps, .fu-trk)::after { content: ""; --fu-f: inherit; position: absolute; left: calc((100% - 19px) * var(--fu-f)); top: 0; height: 100%; aspect-ratio: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 40 40'%3E%3Ccircle r='16' fill='%230f1128' stroke='%23f5e6c6' stroke-width='5'/%3E%3Cpath d='M-15 0H15M0-15V15M-10.600-10.600L10.600 10.600M10.600-10.600L-10.600 10.600' stroke='%23f5e6c6' stroke-width='2'/%3E%3Ccircle r='5' fill='%23ea5226'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 body[data-theme="futurism"] :is(.part-steps, .prow-steps, .fu-trk) > i, body[data-theme="futurism"] :is(#dashGrid, .wf-list) .part .part-steps > :is(i, i.on) { flex: 1 1 0; width: auto; max-width: none; height: 100%; min-width: 0; margin: 0; background: none; border: 0; border-right: 1.5px solid rgb(245 230 198 / .4); border-radius: 0; box-sizing: border-box; transform: skewX(-14deg); }
 body[data-theme="futurism"] :is(.part-steps, .prow-steps, .fu-trk) > i:last-child, body[data-theme="futurism"] :is(.part-steps, .prow-steps, .fu-trk).fu-many > i { border: 0; }
 /* room for a second line of name */
@@ -248,8 +248,8 @@ body[data-theme="futurism"] .nw-hero { display: block; border-radius: 0 110px 0 
 body[data-theme="futurism"] .nw-hero > .fu-dz { width: 45%; border-radius: 0; }
 body[data-theme="futurism"] .nw-hero.fu-tracked > .fu-dz { bottom: 25px; }
 body[data-theme="futurism"] .nw-hero > .fu-trk { position: absolute; z-index: 2; left: 9px; right: 0; bottom: 0; height: 25px; }
-body[data-theme="futurism"] .nw-hero > .fu-trk::before { width: calc(12px + (100% - 25px) * var(--f)); }
-body[data-theme="futurism"] .nw-hero > .fu-trk::after { left: calc((100% - 25px) * var(--f)); }
+body[data-theme="futurism"] .nw-hero > .fu-trk::before { width: calc(12px + (100% - 25px) * var(--fu-f)); }
+body[data-theme="futurism"] .nw-hero > .fu-trk::after { left: calc((100% - 25px) * var(--fu-f)); }
 body[data-theme="futurism"] .nw-hero > .nw-main { height: 100%; box-sizing: border-box; width: 58%; display: flex; flex-direction: column; align-items: flex-start; padding: 10px 0 11px 22px; }
 body[data-theme="futurism"] .nw-hero.fu-tracked > .nw-main { padding-bottom: 33px; }
 body[data-theme="futurism"] .nw-hero .nw-why { margin: 0; gap: 4px 8px; }

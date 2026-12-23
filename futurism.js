@@ -137,7 +137,7 @@ const Futurism = (() => {
     if (!bar) return;
     bar.parentNode.classList.add('fu-tracked');
     const far = share(part), old = changed.get(part.id);
-    if (bar.style.getPropertyValue('--f') !== String(far)) bar.style.setProperty('--f', far);
+    if (bar.style.getPropertyValue('--fu-f') !== String(far)) bar.style.setProperty('--fu-f', far);
     bar.classList.toggle('fu-many', bar.children.length > 9);
     bar.classList.toggle('fu-off', far > 0);
     if (old && old.from !== far && moving()) rolling.push([bar, old.from, far]);
@@ -322,7 +322,7 @@ const Futurism = (() => {
       window.removeEventListener('resize', resized);
       document.querySelectorAll('.fu-dz, .fu-trk, .fu-zang, .fu-boom, .fu-pct, .fu-top, .fu-week, .fu-anchors').forEach((n) => n.remove());
       document.querySelectorAll('[data-fu]').forEach(hush);
-      document.querySelectorAll('.part-steps, .prow-steps').forEach((n) => { n.style.removeProperty('--f'); if (!n.getAttribute('style')) n.removeAttribute('style'); });
+      document.querySelectorAll('.part-steps, .prow-steps').forEach((n) => { n.style.removeProperty('--fu-f'); if (!n.getAttribute('style')) n.removeAttribute('style'); });
       ['fu-many', 'fu-off', 'fu-tracked', 'fu-has', 'fu-barred', 'fu-lines', 'fu-three', 'fu-all'].forEach((c) => document.querySelectorAll('.' + c).forEach((n) => n.classList.remove(c)));
       leaning?.style.removeProperty('--fu-an');
       leaning = null;

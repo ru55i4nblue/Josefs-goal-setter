@@ -418,3 +418,8 @@ body[data-theme="concrete"] {
   --border: #cfcabb; --border-strong: #1a1917; --track: #dedacd;
   --purple: #4456c0; --neon: #bb3e33; --chip-text: #1a1917; --accent-text: #1a1917; --accent-tint: #fae3a6;
 }
+body[data-theme="situ"] {
+  --bg: #fbf6ea; --text: #1b1917; --text-soft: #3d3830; --text-faint: #5c5546;
+  --border: #cdc2ab; --border-strong: #1b1917; --track: #ddd3bf;
+  --purple: #59398a; --neon: #c8120f; --chip-text: #1b1917; --accent-text: #1b1917; --accent-tint: #e6eaa0;
+}

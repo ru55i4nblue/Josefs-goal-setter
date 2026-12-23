@@ -1,0 +1,343 @@
+/* ============================================================
+   The Situationist theme: a city map cut into islands, red arrows for the way,
+   and one ink on cheap paper. Every sheet has the thin frame line of a map. The
+   maps and the way at the top of the page are added by situ.js.
+   ============================================================ */
+
+/* ---------- tokens ---------- */
+body[data-theme="situ"] {
+  --si-ink: #1b1917; --si-red: #c8120f; --si-yellow: #d3d93c; --si-lime: #59398a; --si-paper: #fbf6ea;
+  --si-ground: #e3dac6;
+  --si-arrow: polygon(0 27%, calc(100% - 13px) 27%, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, calc(100% - 13px) 73%, 0 73%);
+  --si-face: "Franklin Gothic Medium", "Libre Franklin", "Arial Narrow", Arial, sans-serif; --si-stamp: Rockwell, "Roboto Slab", Georgia, serif;
+  --bg: #fbf6ea; --bg-elev: #ffffff; --bg-sidebar: #fbf6ea;
+  --text: #1b1917; --text-soft: #3d3830; --text-faint: #5c5546;
+  --border: #cdc2ab; --border-strong: #1b1917; --hover: #e3dac6; --track: #ddd3bf;
+  --modal-backdrop: rgb(26 25 23 / .6);
+  --purple: #59398a; --purple-glow: transparent; --purple-deep: #4a2f74;
+  --neon: #c8120f; --neon-glow: transparent; --neon-deep: #960c0a;
+  --chip-bg: #ddd3bf; --chip-text: #1b1917;
+  --accent-text: #4a2f74; --accent-tint: #e6eaa0; --accent-line: #1b1917;
+  --accent-solid: #1b1917; --accent-solid-text: #fbf6ea;
+  --danger-text: #960c0a; --danger-tint: rgb(200 18 15 / .15); --danger-line: #960c0a;
+  --ok-text: #4a2f74; --ok-tint: rgb(89 57 138 / .13); --ok-line: #4a2f74;
+  --warn-text: #6b4300; --warn-tint: rgb(211 217 60 / .35); --warn-line: #6b4300;
+  --st-blue: #59398a; --st-red: #960c0a; --st-orange: #6b4300; --st-orange-text: #6b4300;
+  --shadow: none; --radius: 0px;
+  color-scheme: light; background: var(--si-ground); font-family: var(--si-face);
+}
+body[data-theme="situ"].si-lime { --si-ground: #d3d93c; }
+body[data-theme="situ"] :is(.page, .dash-body, .wf-board) { background: transparent; }
+body[data-theme="situ"] .page { background: var(--si-ground); }
+body[data-theme="situ"] :is(#page-dashboard, #page-workflow, #page-project) { position: relative; isolation: isolate; }
+body[data-theme="situ"] :focus-visible { outline: 3px solid #1b1917; outline-offset: 2px; box-shadow: 0 0 0 2px #fff, 0 0 0 7px #fff !important; }
+
+/* ---------- where to first: the projects, in the order they need you ---------- */
+.si-way { position: absolute; z-index: 1; height: 48px; display: grid; grid-auto-flow: column; grid-auto-columns: 106px; align-items: end; pointer-events: none; background: 0 0 no-repeat; font: 400 12px / 14px var(--si-face); color: #1b1917; }
+.si-way > span { overflow: hidden; padding-right: 10px; white-space: nowrap; text-overflow: ellipsis; }
+
+/* ---------- buttons ---------- */
+body[data-theme="situ"] :is(.btn-ghost, .btn-primary, .btn-danger, .btn-small, .due-toggle, .od-toggle, .day-action, .archive-tab, .nw-more, .nw-hidden, .nw-show, .wm-btn, .w-btn, .day-pick button, .log-step, .log-chip, .log-pill, .log-stp, button[id="logNewMetric"]) {
+  background: #fbf6ea; color: #1b1917; border: 1px solid #1b1917; border-radius: 0; box-shadow: none; font-weight: 400; }
+body[data-theme="situ"] :is(.btn-ghost, .btn-small, .due-toggle, .od-toggle, .day-action, .archive-tab, .nw-more, .nw-show, .wm-btn, .w-btn, .day-pick button, .log-step, .log-chip, .log-pill, .log-stp, button[id="logNewMetric"]):hover:not(:disabled) { background: #e6eaa0; color: #1b1917; filter: none; }
+body[data-theme="situ"] :is(.btn-primary, .day-action:not(.is-done), .archive-tab.active, .wm-btn.on, .w-btn.active, .day-pick button.active, .log-pill.on, .log-chip.active) { background: #1b1917; color: #fbf6ea; }
+body[data-theme="situ"] :is(.btn-primary, .day-action:not(.is-done), .archive-tab.active):hover:not(:disabled) { background: #59398a; color: #fff; filter: none; }
+body[data-theme="situ"] :is(.btn-danger, #overdueToggle) { background: #c8120f; color: #fff; }
+body[data-theme="situ"] :is(.btn-danger, #overdueToggle):hover:not(:disabled) { background: #960c0a; color: #fff; }
+body[data-theme="situ"] .day-action .ring { border-color: currentColor; }
+body[data-theme="situ"] .day-action .ring-done { background: #59398a; color: #fff; border-color: #59398a; }
+body[data-theme="situ"] :is(.text-input, .text-area, .log-inp) { background: #ffffff; color: #1b1917; border: 1px solid #1b1917; border-radius: 0; box-shadow: none; }
+/* a box, and an x in it */
+body[data-theme="situ"] input[type="checkbox"] { appearance: none; width: 17px; height: 17px; margin: 0; flex: none; border: 1.5px solid currentColor; border-radius: 0; background: transparent; color: inherit; cursor: pointer; box-sizing: border-box; }
+body[data-theme="situ"] input[type="checkbox"]:checked { background: linear-gradient(45deg, transparent 43%, currentColor 0 57%, transparent 0) center / 10px 10px no-repeat, linear-gradient(-45deg, transparent 43%, currentColor 0 57%, transparent 0) center / 10px 10px no-repeat; }
+
+/* ---------- page top ---------- */
+body[data-theme="situ"] :is(.archive-title, .proj-title) { width: fit-content; max-width: 100%; box-sizing: border-box; margin-left: 0; padding: 0 8px 0 0; color: #1b1917; background: none; border: 0; font: 700 35px / 1.05 var(--si-face); text-transform: uppercase; letter-spacing: .01em; overflow-wrap: anywhere; }
+body[data-theme="situ"] .dash-top { margin-bottom: 20px; }
+
+/* ---------- the week along the top, and the dock ---------- */
+body[data-theme="situ"] .weekly-bar-wrap { background: #fbf6ea; border: 0; border-bottom: 1px solid #1b1917; }
+body[data-theme="situ"] :is(.weekly-bar-label, .weekly-pct) { color: #1b1917; font-weight: 400; }
+body[data-theme="situ"] .weekly-bar-track { height: 14px; background: linear-gradient(90deg, #8a8171 60%, transparent 0) 0 50% / 9px 2px repeat-x; border: 0; border-radius: 0; box-shadow: none; }
+body[data-theme="situ"] .weekly-bar-fill { background: #c8120f; border-radius: 0; box-shadow: none; clip-path: var(--si-arrow); }
+body[data-theme="situ"] .weekly-dot { background: #1b1917; box-shadow: none; }
+body[data-theme="situ"] .dock { background: #fbf6ea; border: 0; border-top: 1px solid #1b1917; box-shadow: none; }
+body[data-theme="situ"] .dock :is(.account-email, .sync-status) { color: #1b1917; }
+body[data-theme="situ"] .dock .dock-title { color: #1b1917; font: 700 20px / 1 var(--si-face); text-transform: uppercase; letter-spacing: .01em; }
+body[data-theme="situ"] .dock .nav-item { color: #1b1917; font-weight: 400; border-radius: 0; background: none; }
+body[data-theme="situ"] .nav-bar .nav-item::before, body[data-theme="situ"] .nav-bar .nav-item.active::before, body[data-theme="situ"] .nav-item::after { display: none; }
+body[data-theme="situ"] .dock .nav-item:hover { background: #e3dac6; color: #1b1917; }
+body[data-theme="situ"] .dock .nav-item.active { background: #1b1917; color: #fbf6ea; box-shadow: none; }
+body[data-theme="situ"] .dock .nav-item.active .nav-ico { opacity: 1; }
+body[data-theme="situ"] .dock .sidebar-btn { background: #fbf6ea; color: #1b1917; border: 1px solid #1b1917; border-radius: 0; box-shadow: none; }
+body[data-theme="situ"] .dock .sidebar-btn:hover { background: #e6eaa0; }
+body[data-theme="situ"] .dock .sidebar-btn.on { background: #59398a; color: #fff; }
+
+/* ---------- a tile: a plain sheet under a heavy bar ---------- */
+body[data-theme="situ"] :is(#dashGrid > [data-mod]:not(.tile-slot), .dash-rail > *) { background: #fbf6ea; color: #1b1917; border: 0; border-radius: 0; box-shadow: inset 0 0 0 3px #fbf6ea, inset 0 0 0 4px #1b1917; }
+body[data-theme="situ"] :is(.create-card, .archive-card, .cat-box, .box, .page-log .dash-panel) { background: #fbf6ea; color: #1b1917; border: 0; border-radius: 0; box-shadow: inset 0 0 0 3px #fbf6ea, inset 0 0 0 4px #1b1917; }
+body[data-theme="situ"] :is(#dashGrid > [data-mod] .dash-h:not(.nw-title), .dash-rail .dash-h, .page-log .dash-panel > .dash-h) { align-self: stretch; text-align: left; }
+body[data-theme="situ"] .ch-head > .dash-h { flex: 1; }
+body[data-theme="situ"] .dash-h, body[data-theme="situ"] .dash-cal > .cal-top { font: 700 17px / 1.1 var(--si-face); text-transform: uppercase; letter-spacing: .01em; color: #1b1917; }
+body[data-theme="situ"] .dash-cal > .cal-top { white-space: nowrap; line-height: 1; }
+body[data-theme="situ"] .dash-cal > .cal-top > .cal-nav:not(:first-of-type, :last-of-type) { font: 700 17px / 1 var(--si-face); text-transform: uppercase; letter-spacing: .01em; }
+body[data-theme="situ"] .dash-cal > .cal-top :is(button, .cal-nav) { color: #1b1917; }
+body[data-theme="situ"] .dash-cal > .cal-top button:hover { background: #e6eaa0; color: #1b1917; }
+body[data-theme="situ"].is-editing #dashGrid .tile-bar { top: 6px; right: 3px; padding: 1px 4px; background: #ffffff; border: 1px solid #1b1917; z-index: 6; }
+body[data-theme="situ"].is-editing #dashGrid .tile-bar :is(.tile-grip, .tile-more) { color: #1b1917; }
+body[data-theme="situ"] .cal-names { color: #3d3830; font-weight: 400; }
+body[data-theme="situ"] .cal-day .cal-num { font-weight: 400; color: #1b1917; }
+body[data-theme="situ"] .cal-day.is-outside .cal-num { color: #5c5546; opacity: 1; }
+body[data-theme="situ"] .cal-day.is-today .cal-num { background: #c8120f; color: #fff; border-radius: 0; }
+body[data-theme="situ"] .cal-line { border-radius: 0; background: var(--mark); }
+body[data-theme="situ"] .ch-grid { stroke: #1b1917; stroke-opacity: .3; }
+body[data-theme="situ"] .ch-num-v { font-family: var(--si-face); text-transform: uppercase; letter-spacing: .01em; font-weight: 700; }
+body[data-theme="situ"] .ch-add { background: #fbf6ea; color: #1b1917; }
+body[data-theme="situ"] :is(.modal, .tile-menu, .od-pop, .theme-gallery) { background: #fbf6ea; color: #1b1917; border: 1px solid #1b1917; border-radius: 0; box-shadow: none; }
+body[data-theme="situ"] :is(.modal, .theme-gallery) :is(h2, h3) { font: 700 21px / 1.1 var(--si-face); text-transform: uppercase; letter-spacing: .01em; }
+body[data-theme="situ"] #toast { background: #d3d93c; color: #1b1917; border: 1px solid #1b1917; border-radius: 0; font-weight: 400; }
+body[data-theme="situ"] #toast button { color: #fbf6ea; background: #1b1917; border: 0; border-radius: 0; }
+body[data-theme="situ"] :is(.page-log, .page-settings, .page-archives) :is(div, button, input, label) { border-radius: 0; }
+body[data-theme="situ"] .page-log svg rect { rx: 0; }
+body[data-theme="situ"] :is(#dashGrid .empty-hint, .page > p, .wf-list > .empty-hint, .page-archives .empty-hint) { background: #fbf6ea; color: #1b1917; border-radius: 0; padding: 8px 12px; font-weight: 400; opacity: 1; }
+body[data-theme="situ"] .tile-slot { background: rgb(251 246 234 / .6); color: #1b1917; border-color: #1b1917; }
+
+/* ---------- status: --sc the colour, --on the ink ---------- */
+body[data-theme="situ"] :is(.stat-none, .k-none) { --sc: #ddd3bf; --on: #1b1917; --mark: #bcb29c; }
+body[data-theme="situ"] :is(.stat-black, .k-black) { --sc: #1b1917; --on: #fbf6ea; --mark: #1b1917; }
+body[data-theme="situ"] :is(.stat-red, .k-red) { --sc: #c8120f; --on: #fff; --mark: #c8120f; }
+body[data-theme="situ"] :is(.stat-orange, .k-orange) { --sc: #d3d93c; --on: #1b1917; --mark: #c2c833; }
+body[data-theme="situ"] :is(.stat-yellow, .k-yellow) { --sc: #e9edac; --on: #1b1917; --mark: #dbdf8c; }
+body[data-theme="situ"] :is(.stat-blue, .k-blue) { --sc: #8fbf70; --on: #1b1917; --mark: #8fbf70; }
+body[data-theme="situ"] :is(.stat-green, .k-green) { --sc: #d5dfc4; --on: #1b1917; --mark: #b3c79d; }
+body[data-theme="situ"] :is(.stat-done, .k-done) { --sc: #ffffff; --on: #1b1917; --mark: #c9bfa8; }
+body[data-theme="situ"] .stat-pill { background: var(--sc, #1b1917); color: var(--on, #fbf6ea); border: 0; border-radius: 0; box-shadow: none; font-weight: 400; }
+
+/* ---------- a project: sheets on a sheet ---------- */
+body[data-theme="situ"] #dashGrid > .pbox[data-mod]:not(.tile-slot) { padding: 8px 10px 11px; }
+body[data-theme="situ"] #dashGrid > .pbox > .pbox-head { justify-content: flex-start; flex-wrap: wrap; gap: 0 10px; margin: 0; padding: 3px 2px 5px; min-height: 34px; box-sizing: border-box; color: #1b1917; background: none; border: 0; }
+body[data-theme="situ"] .pbox-head > .pbox-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; text-align: left; color: inherit; background: none; font: 700 17.5px / 1.12 var(--si-face); text-transform: uppercase; letter-spacing: .01em; }
+body[data-theme="situ"] .pbox-head > .pbox-done { color: inherit; font-size: 12px; font-weight: 400; }
+body[data-theme="situ"] .pbox-head .proj-ring { display: none; }
+.si-pct { font: 700 21px / 1 var(--si-face); text-transform: uppercase; letter-spacing: .01em; color: #4a2f74; }
+body[data-theme="situ"] #dashGrid > .pbox > .pbox-parts { gap: 9px; padding: 0 1px; background: none; }
+
+/* ---------- a card: words, and the way ---------- */
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part { --text: var(--on); --text-soft: var(--on); --text-faint: var(--on); position: relative; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: space-between; gap: 2px 9px; padding: 6px 0 7px 10px; color: var(--on); background: var(--sc); border: 0; border-radius: 0; box-shadow: none; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part:hover { background: var(--sc); }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part.is-done { opacity: 1; box-shadow: inset 0 0 0 1px #1b1917; }
+.si-dz { position: absolute; z-index: -1; inset: 0 0 0 auto; width: 35%; box-sizing: border-box; pointer-events: none; overflow: hidden; }
+.si-dz > i { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part > .part-top { display: contents; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-name { position: relative; grid-area: 1 / 1 / 2 / 3; margin-right: 36%; padding-right: 3px; color: var(--on); font-size: calc(var(--part-title, 14px) + .5px); font-weight: 700; letter-spacing: -.025em; line-height: 1.14; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part.is-done .part-name { text-decoration: line-through; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part > .part-line { position: relative; grid-area: 2 / 1 / 3 / 3; margin-right: 22%; justify-content: flex-start; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-next { flex: 0 1 auto; padding-right: 5px; font-size: 13px; color: var(--on); background: var(--sc); }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-tick { width: 15px; height: 15px; border: 1.5px solid var(--on); border-radius: 0; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part > .part-meta { position: relative; grid-area: 3 / 1 / 4 / 3; margin-right: 1px; gap: 0; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-meta > :first-child { flex: none; max-width: 100%; box-sizing: border-box; padding: 0 7px 0 5px; background: var(--on); color: var(--sc); border: 0; border-radius: 0; box-shadow: none; font-size: 12px; line-height: 19px; font-weight: 400; letter-spacing: -.02em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-time { min-width: 0; padding: 0 5px; font-size: 12px; line-height: 19px; font-weight: 400; letter-spacing: -.02em; color: var(--on); background: var(--sc); }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .imp { position: relative; grid-area: 4 / 1; align-self: end; align-items: flex-end; height: 11px; gap: 1.5px; margin: 0; padding: 0; background: none; color: var(--on); }
+body[data-theme="situ"] .imp i { border-radius: 0; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part > .part-steps { grid-area: 4 / 2; align-self: end; margin: 0 38% 0 0; }
+body[data-theme="situ"] :is(.part-steps, .prow-steps) { display: flex; gap: 3px; padding: 0; min-width: 0; height: 9px; }
+body[data-theme="situ"] :is(.part-steps, .prow-steps) > i, body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-steps > :is(i, i.on) { flex: 0 1 9px; width: auto; max-width: none; height: 9px; min-width: 0; margin: 0; background: none; border: 1.5px solid var(--on); border-radius: 0; box-sizing: border-box; }
+body[data-theme="situ"] .prow-steps > i.on, body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-steps > i.on { background: var(--on); }
+@container (min-height: 104px) { body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-name { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } }
+@container (max-height: 83px) { body[data-theme="situ"] :is(#dashGrid, .wf-list) .part > .part-steps, body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .imp { display: none; } }
+@container (max-height: 60px) { body[data-theme="situ"] :is(#dashGrid, .wf-list) .part > .part-line { display: none; } body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-time { display: block; } }
+@container (max-height: 40px) { body[data-theme="situ"] :is(#dashGrid, .wf-list) .part { padding: 3px 0 3px 9px; } body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-name { font-size: 13px; line-height: 1; } body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-meta > :first-child { line-height: 16px; } }
+@container (max-width: 160px) {
+  body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-name { margin-right: 31%; }
+  body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-time { padding: 0 3px 0 5px; }
+  body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-meta > :first-child { padding: 0 5px; }
+  .si-dz { width: 28%; }
+}
+@container (max-width: 125px) {
+  body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-time, body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .imp { display: none; }
+  .si-dz { width: 17%; }
+  body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-name { margin-right: 20%; }
+  body[data-theme="situ"] :is(#dashGrid, .wf-list) .part > .part-steps { grid-area: 4 / 1 / 5 / 3; margin-right: 22%; }
+}
+@container (min-width: 300px) { body[data-theme="situ"] :is(#dashGrid, .wf-list) .part .part-name { font-size: calc(var(--part-title, 14px) + 4px); font-weight: 400; } }
+/* untouched: the print fades */
+body[data-theme="situ"] .nw-dust { display: none; }
+.nw-o1 .si-dz > i { opacity: .72; }
+.nw-o2 .si-dz > i { opacity: .5; }
+.nw-o3 .si-dz > i { opacity: .32; }
+body[data-theme="situ"] .nw-unt { flex: none; justify-self: start; background: #fbf6ea; color: #1b1917; border: 1.5px solid #1b1917; border-radius: 0; padding: 0 5px; font-weight: 400; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part.nw-dusty > .part-meta { margin-right: 3px; gap: 2px 0; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part.nw-dusty .part-time { flex: 0 1 auto; }
+body[data-theme="situ"] #dashGrid .pbox-parts:has(.nw-unt) > .part { row-gap: 1px; padding-top: 4px; }
+body[data-theme="situ"] #dashGrid .part.nw-dusty .part-name { white-space: nowrap; display: block; }
+
+/* Days left and Blank */
+body[data-theme="situ"] .part[class*="view-"]:not(:hover, :focus-visible, .revealed) :is(.part-name, .imp) { opacity: 0; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part > .part-face { --text: var(--on); --text-soft: var(--on); --up: var(--on); z-index: 2; left: 0; right: 34%; color: var(--on); background: none; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part > .part-face > * { color: var(--on); }
+body[data-theme="situ"] .part-face :is(.face-big, .face-mark) { font-family: var(--si-face); text-transform: uppercase; letter-spacing: .01em; font-weight: 700; }
+body[data-theme="situ"] :is(.part-face .face-name, .face-small) { font-weight: 400; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part > .part-due { z-index: 3; background: #1b1917; color: #fbf6ea; font-weight: 400; }
+body[data-theme="situ"] :is(#dashGrid, .wf-list) .part > .part-due.overdue { color: #ffb3a6; }
+body.show-due[data-theme="situ"] .dash-grid .part > :not(.part-due) { opacity: 0 !important; filter: none; }
+
+/* ---------- Needs you now ---------- */
+body[data-theme="situ"] #dashGrid > [data-mod="needs"]:not(.tile-slot) { padding: 8px 11px 12px; }
+body[data-theme="situ"] .nw-head { margin: 0; padding: 4px 2px 6px 3px; min-height: 36px; box-sizing: border-box; gap: 12px; align-items: center; background: none; color: #1b1917; }
+body[data-theme="situ"] .nw-head > .nw-title { background: none; color: #1b1917; font: 700 18.5px / 1 var(--si-face); text-transform: uppercase; letter-spacing: .01em; }
+body[data-theme="situ"] .nw-head > :is(.nw-more, .nw-show, .nw-hidden) { padding: 4px 11px; }
+body[data-theme="situ"] .nw-grid { gap: 11px; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); }
+body[data-theme="situ"] .nw-grid.nw-n1 { grid-template-columns: minmax(0, 1fr); }
+body[data-theme="situ"] .nw-card, body[data-theme="situ"] .nw-card.stat-black { --text: var(--on); --text-soft: var(--on); --card: var(--sc); position: relative; isolation: isolate; padding: 0; color: var(--on); background: var(--sc); border: 0; border-radius: 0; box-shadow: none; }
+body[data-theme="situ"] .nw-card > .nw-main { position: relative; z-index: 2; }
+body[data-theme="situ"] .nw-pill { background: var(--on); color: var(--sc); border: 0; border-radius: 0; padding: 0 8px; font-size: 13px; line-height: 21px; font-weight: 400; }
+body[data-theme="situ"] .nw-reason { font-size: 13.5px; line-height: 1.15; font-weight: 400; color: var(--on); }
+body[data-theme="situ"] .nw-name { font-size: var(--fs, 17px); line-height: 1.08; font-weight: 700; letter-spacing: -.01em; color: var(--on); padding-right: 4px; overflow-wrap: break-word; }
+body[data-theme="situ"] .nw-of { color: var(--on); font-weight: 400; }
+body[data-theme="situ"] .nw-go { background: #fbf6ea; color: #1b1917; border: 0; border-radius: 0; box-shadow: none; font: 700 16px / 1.2 var(--si-face); text-transform: uppercase; letter-spacing: .01em; padding: 4px 18px; }
+body[data-theme="situ"] .nw-card.stat-black .nw-go { background: #c8120f; color: #fff; }
+body[data-theme="situ"] .nw-card:is(.stat-orange, .stat-yellow, .stat-none, .stat-green) .nw-go { background: #1b1917; color: #fbf6ea; }
+body[data-theme="situ"] .nw-go:hover, body[data-theme="situ"] .nw-card:is(.stat-black, .stat-orange, .stat-yellow, .stat-none, .stat-green) .nw-go:hover { background: #d3d93c; color: #1b1917; filter: none; }
+body[data-theme="situ"] .nw-card:is(.stat-orange, .stat-yellow) .nw-go:hover { background: #59398a; color: #fff; }
+body[data-theme="situ"] .nw-later { background: none; border: 0; box-shadow: none; color: var(--on); padding: 5px 9px; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+body[data-theme="situ"] .nw-later:hover { background: rgb(128 128 128 / .3); color: var(--on); }
+body[data-theme="situ"] .nw-hero { display: block; }
+body[data-theme="situ"] .nw-hero > .si-dz { width: 42%; }
+body[data-theme="situ"] .nw-hero > .nw-main { height: 100%; box-sizing: border-box; width: 57%; display: flex; flex-direction: column; align-items: flex-start; padding: 12px 6px 14px 16px; }
+body[data-theme="situ"] .nw-hero .nw-why { margin: 0; gap: 4px 8px; }
+body[data-theme="situ"] .nw-hero .nw-name { --fs: clamp(22px, 3cqw, 38px); margin: 9px 0 6px; font-family: var(--si-face); text-transform: uppercase; letter-spacing: .01em; font-weight: 700; line-height: .98; max-width: 100%; }
+body[data-theme="situ"] .nw-hero .nw-of { margin: 0; max-width: 100%; line-height: 1.15; }
+body[data-theme="situ"] .nw-hero .nw-acts { margin-top: auto; padding: 6px 0 0; gap: 8px; }
+body[data-theme="situ"] .nw-hero .nw-go { font-size: 20px; padding: 5px 30px; }
+body[data-theme="situ"] .nw-hero > .nw-steps { position: absolute; z-index: 2; left: 17px; bottom: 62px; width: 53%; margin: 0; padding: 0; border: 0; display: none; gap: 2px; font-size: 14px; line-height: 16px; }
+body[data-theme="situ"] .nw-hero > .nw-steps.si-list { display: grid; }
+body[data-theme="situ"] .nw-hero > .nw-steps li { position: relative; display: none; padding-left: 23px; color: var(--on); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+body[data-theme="situ"] .nw-hero > .nw-steps li:is(.nw-cur, .nw-cur + li) { display: block; }
+body[data-theme="situ"] .nw-hero > .nw-steps.si-three li:has(+ .nw-cur), body[data-theme="situ"] .nw-hero > .nw-steps.si-all li { display: block; }
+body[data-theme="situ"] .nw-hero > .nw-steps li::before { content: ""; position: absolute; left: 2px; top: 3px; width: 10px; height: 10px; box-sizing: border-box; border: 2px solid var(--on); border-radius: 50%; background: none; box-shadow: none; }
+body[data-theme="situ"] .nw-hero > .nw-steps .nw-done::before { background: var(--on); }
+body[data-theme="situ"] .nw-hero > .nw-steps .nw-cur::before { left: 0; top: 2px; width: 17px; height: 12px; border: 0; border-radius: 0; background: var(--on); clip-path: polygon(0 32%, 50% 32%, 50% 0, 100% 50%, 50% 100%, 50% 68%, 0 68%); }
+body[data-theme="situ"] .nw-hero.stat-black > .nw-steps .nw-cur::before { background: #f0523f; }
+body[data-theme="situ"] .nw-card:not(.nw-hero) > .nw-main { box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 2px; padding: 8px 0 9px 12px; }
+body[data-theme="situ"] .nw-card:not(.nw-hero) .nw-why { flex-wrap: nowrap; margin: 0 29% 0 0; }
+body[data-theme="situ"] .nw-card:not(.nw-hero) .nw-reason { min-width: 0; font-size: 13px; line-height: 1.1; }
+body[data-theme="situ"] .nw-card:not(.nw-hero) .nw-name { --fs: 17px; margin: 0 29% 0 0; }
+body[data-theme="situ"] .nw-card:not(.nw-hero) .nw-of { margin: 0 29% 0 0; line-height: 1.12; }
+body[data-theme="situ"] .nw-card:not(.nw-hero) .nw-acts { margin: 0; padding: 0; gap: 4px; }
+body[data-theme="situ"] .nw-card:not(.nw-hero) > .si-dz { width: 27%; }
+@container (max-width: 760px) {
+  body[data-theme="situ"] .nw-card:not(.nw-hero) > .si-dz { width: 20%; }
+  body[data-theme="situ"] .nw-card:not(.nw-hero) .nw-why { gap: 7px; margin-right: 23%; }
+  body[data-theme="situ"] .nw-card:not(.nw-hero) .nw-pill { padding: 0 6px; font-size: 13px; }
+  body[data-theme="situ"] .nw-card:not(.nw-hero) :is(.nw-name, .nw-of) { margin-right: 23%; }
+  body[data-theme="situ"] .nw-card:not(.nw-hero) .nw-name { --fs: 16.5px; }
+  body[data-theme="situ"] .nw-card:not(.nw-hero) .nw-of { font-size: 12.5px; }
+  body[data-theme="situ"] .nw-card:not(.nw-hero) .nw-go { font-size: 14px; padding: 3px 14px; }
+}
+@container (max-width: 480px) {
+  body[data-theme="situ"] .nw-grid { grid-template-columns: minmax(0, 1fr); }
+  body[data-theme="situ"] .nw-hero > .nw-main { width: 68%; min-height: 200px; }
+  body[data-theme="situ"] .nw-hero > .si-dz { width: 32%; }
+  body[data-theme="situ"] .nw-hero > .nw-steps { width: 60%; }
+  body[data-theme="situ"] .nw-hero .nw-name { --fs: 21px; }
+}
+/* nothing to do: the whole map, and nowhere to be */
+body[data-theme="situ"] .nw-calm { position: relative; isolation: isolate; overflow: hidden; color: #1b1917; border: 0; border-radius: 0; background: #fbf6ea; }
+body[data-theme="situ"] .nw-calm > .si-dz { inset: 0; width: 100%; }
+body[data-theme="situ"] .nw-calm > * { position: relative; color: #1b1917; font-weight: 400; }
+body[data-theme="situ"] .nw-calm > .si-dz { position: absolute; }
+body[data-theme="situ"] .nw-calm > b { font: 700 25px / 1.1 var(--si-face); text-transform: uppercase; letter-spacing: .01em; padding: 13px 24px; background: #fbf6ea; box-shadow: inset 0 0 0 3px #fbf6ea, inset 0 0 0 4px #1b1917; }
+
+/* ---------- Master caution: a rubber stamp, red for danger and violet for all clear ---------- */
+body[data-theme="situ"] #dashGrid > [data-mod="caution"]:not(.tile-slot) { padding: 10px 8px 9px; gap: 8px; }
+body[data-theme="situ"] .nw-mb { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1 1 auto; min-height: 0; gap: 3px; margin: 0 2px; padding: 12px 14px; text-align: center; border: 0; border-radius: 0; box-shadow: none; }
+body[data-theme="situ"] .nw-mb::before { content: "" / ""; position: absolute; inset: 5px; border: 3px solid var(--stamp); border-radius: 9px; box-shadow: inset 0 0 0 3px var(--sheet), inset 0 0 0 4px var(--stamp); }
+body[data-theme="situ"] .nw-mc .nw-mb b { position: relative; font: 700 clamp(14px, 7.4cqw, 25px) / 1 var(--si-stamp); text-transform: uppercase; letter-spacing: .02em; }
+body[data-theme="situ"] .nw-mb > span { position: relative; font-size: 13px; line-height: 1.15; font-weight: 400; }
+body[data-theme="situ"] :is(.nw-mb.nw-new, .nw-testing .nw-mb) { --sheet: #c8120f; --stamp: #fbf6ea; color: #fff; background: #c8120f; }
+body[data-theme="situ"] .nw-mb.nw-seen { --sheet: #d3d93c; --stamp: #1b1917; color: #1b1917; background: #d3d93c; }
+body[data-theme="situ"] .nw-mb.nw-off { --sheet: #fbf6ea; --stamp: #59398a; color: #59398a; background: #fbf6ea; }
+body[data-theme="situ"] .nw-dark .nw-mb.nw-new { --sheet: #1b1917; --stamp: #f0523f; color: #fbf6ea; background: #1b1917; }
+body[data-theme="situ"] .nw-lamps, body[data-theme="situ"] .nw-mc .nw-lamps { flex: none; gap: 4px; padding: 0 2px; }
+body[data-theme="situ"] .nw-mc .nw-lp { position: relative; min-height: 0; padding: 21px 2px 5px; place-items: end center; text-align: center; font-size: 11.5px; line-height: 1.05; font-weight: 400; letter-spacing: -.01em; text-transform: inherit; color: #3d3830; background: none; border: 0; border-radius: 0; box-shadow: inset 0 0 0 1px #bcb29c; outline: 0; }
+body[data-theme="situ"] .nw-mc .nw-lp:hover { background: #e6eaa0; color: #1b1917; }
+body[data-theme="situ"] .nw-mc .nw-lp.nw-lit, body[data-theme="situ"] .nw-testing .nw-lp { background: var(--b, #1b1917); color: var(--n, #fbf6ea); box-shadow: none; }
+body[data-theme="situ"] .nw-l-behind { --b: #1b1917; --n: #fbf6ea; }
+body[data-theme="situ"] .nw-l-now { --b: #c8120f; --n: #fff; }
+body[data-theme="situ"] .nw-l-tight { --b: #d3d93c; --n: #1b1917; }
+body[data-theme="situ"] .nw-l-stale { --b: #bcb29c; --n: #1b1917; }
+body[data-theme="situ"] .nw-l-log { --b: #59398a; --n: #fff; }
+body[data-theme="situ"] .nw-l-sync { --b: #d5dfc4; --n: #1b1917; }
+body[data-theme="situ"] .nw-lp > em { left: 0; right: 0; top: 3px; text-align: center; font: 700 18px / 1 var(--si-face); text-transform: uppercase; letter-spacing: .01em; }
+body[data-theme="situ"] .nw-new::after { content: none; }
+body[data-theme="situ"] .nw-dark .nw-lp.nw-new { background: #ffffff; color: #1b1917; box-shadow: inset 0 0 0 1px #1b1917; }
+body[data-theme="situ"] .nw-test { align-self: stretch; margin: -2px 8px 0; padding: 2px 0; background: none; color: #1b1917; font: 400 13px / 1.2 var(--si-face); }
+body[data-theme="situ"] .nw-test:hover { background: #e3dac6; color: #1b1917; }
+
+/* ---------- project screen and Workflow ---------- */
+body[data-theme="situ"] .proj-bar { height: 18px; border: 0; border-radius: 0; background: linear-gradient(90deg, #5c5546 60%, transparent 0) 0 50% / 9px 2px repeat-x; box-shadow: none; }
+body[data-theme="situ"] .proj-bar-fill { background: #c8120f; border-radius: 0; box-shadow: none; clip-path: var(--si-arrow); }
+body[data-theme="situ"] .proj-head > :is(.proj-sub, .proj-count, .proj-meta, p) { color: #1b1917; font-weight: 400; }
+body[data-theme="situ"] .wm { background: none; padding: 0; gap: 6px; }
+body[data-theme="situ"] .plist { background: none; color: #1b1917; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin-top: 10px; display: flex; flex-direction: column; gap: 9px; }
+body[data-theme="situ"] .plist-group { padding: 0; gap: 9px; }
+body[data-theme="situ"] .plist > .plist-head { width: fit-content; margin: 5px 0 0; padding: 0; background: none; color: #1b1917; font: 700 20px / 1.2 var(--si-face); text-transform: uppercase; letter-spacing: .01em; }
+body[data-theme="situ"] .prow, body[data-theme="situ"] .prow[class*="stat-"] { --text: #1b1917; --text-soft: #1b1917; --text-faint: #1b1917; position: relative; isolation: isolate; min-height: 54px; margin: 0; padding-left: 126px; background: linear-gradient(var(--sc) 0 0) 0 0 / 108px 100% no-repeat, #fbf6ea; color: #1b1917; border: 0; border-radius: 0; box-shadow: none; }
+body[data-theme="situ"] .prow[class*="stat-"]:hover { background: linear-gradient(var(--sc) 0 0) 0 0 / 108px 100% no-repeat, #ffffff; }
+body[data-theme="situ"] .prow.is-open, body[data-theme="situ"] .prow[class*="stat-"].is-open:hover { background: linear-gradient(var(--sc) 0 0) 0 0 / 108px 100% no-repeat, #e6eaa0; box-shadow: none; }
+body[data-theme="situ"] .prow > .si-dz { inset: 0 auto 0 0; width: 108px; background: var(--sc); }
+
+
+body[data-theme="situ"] .prow .prow-name { color: #1b1917; font-size: calc(var(--part-title, 14px) + 2px); line-height: 1.2; font-weight: 600; }
+body[data-theme="situ"] .prow :is(.prow-next, .prow-time) { color: #1b1917; }
+body[data-theme="situ"] .prow .prow-time { font-weight: 400; }
+body[data-theme="situ"] .prow .stat-pill { padding: 0 8px; line-height: 22px; font-size: 13px; box-sizing: border-box; }
+@container (min-width: 701px) { body[data-theme="situ"] .prow .stat-pill { width: 132px; } }
+body[data-theme="situ"] .prow.is-done .prow-name { text-decoration: line-through; }
+body[data-theme="situ"] .prow > .prow-more { color: #1b1917; }
+body[data-theme="situ"] .prow .prow-steps { --on: #1b1917; }
+@container (max-width: 480px) { body[data-theme="situ"] .prow, body[data-theme="situ"] .prow[class*="stat-"], body[data-theme="situ"] .prow[class*="stat-"]:hover { padding-left: 68px; background-size: 58px 100%, auto; } body[data-theme="situ"] .prow > .si-dz { width: 58px; } }
+body[data-theme="situ"] .wf-board { gap: 16px; }
+body[data-theme="situ"] .wf-column { background: rgb(251 246 234 / .6); border: 0; border-radius: 0; box-shadow: inset 0 0 0 1px #1b1917; }
+body[data-theme="situ"].si-lime .wf-column { background: #fbf6ea; }
+body[data-theme="situ"] .wf-head { background: none; color: #1b1917; border: 0; border-radius: 0; margin: 0; padding: 11px 13px 6px; font: 700 24px / 1.1 var(--si-face); text-transform: uppercase; letter-spacing: .01em; }
+body[data-theme="situ"] .wf-count { color: inherit; font: inherit; }
+body[data-theme="situ"] .wf-list { padding: 0 11px; gap: 0; }
+body[data-theme="situ"] .wf-card { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0 0 13px; gap: 0; }
+body[data-theme="situ"] .wf-card > .wf-top { justify-content: flex-start; margin: 0; padding: 0; }
+body[data-theme="situ"] .wf-card > .wf-top > .wf-project { flex: 0 1 auto; background: none; color: #1b1917; padding: 1px 2px 2px; font: 400 12.5px / 1.3 var(--si-face); opacity: 1; text-align: left; }
+body[data-theme="situ"] .wf-card > .part { container-type: inline-size; min-height: 96px; }
+
+/* ---------- side panel ---------- */
+body[data-theme="situ"] .part-panel { position: relative; background: #fbf6ea; color: #1b1917; border: 0; border-left: 1px solid #1b1917; border-radius: 0; box-shadow: none; }
+body[data-theme="situ"] .part-panel.si-has { padding-top: 130px; }
+body[data-theme="situ"] .part-panel > .si-top { position: absolute; left: 0; right: 0; top: 0; height: 118px; box-sizing: border-box; overflow: hidden; isolation: isolate; background: var(--sc); border-bottom: 1px solid #1b1917; }
+body[data-theme="situ"] .si-top > b { position: absolute; z-index: 1; left: 0; bottom: 0; max-width: 80%; padding: 4px 16px 5px; background: var(--sc); color: var(--on); font: 700 22px / 1.1 var(--si-face); text-transform: uppercase; letter-spacing: .01em; }
+body[data-theme="situ"] .si-top > .si-dz { inset: 0; width: 100%; border: 0; }
+body[data-theme="situ"] .panel-name { font: 700 20px / 1.15 var(--si-face); text-transform: uppercase; letter-spacing: .01em; }
+body[data-theme="situ"] .panel-head { font: 700 17px / 1.2 var(--si-face); text-transform: uppercase; letter-spacing: .01em; color: #1b1917; }
+body[data-theme="situ"] .panel-project { color: #1b1917; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- ratings as blocks of a street, anchors as places been to ---------- */
+body[data-theme="situ"] .si-barred > :is(.ch-plot, .ch-legend) { display: none; }
+body[data-theme="situ"] .si-barred { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+body[data-theme="situ"] .si-week { flex: 1; min-height: 0; max-height: 240px; width: 100%; max-width: 560px; align-self: center; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 7px 12px; }
+body[data-theme="situ"] .si-week > :nth-last-child(-n+2) { align-self: start; height: 13px; }
+body[data-theme="situ"] .si-week-name { align-self: end; max-width: 90px; font-size: 13.5px; line-height: 13px; font-weight: 400; overflow-wrap: anywhere; }
+body[data-theme="situ"] :is(.si-week-row, .si-week-days) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0 5px; min-height: 0; }
+body[data-theme="situ"] .si-week-row { border-bottom: 1px solid #1b1917; }
+body[data-theme="situ"] .si-week-days { text-align: center; font: 400 12.5px / 13px var(--si-face); }
+body[data-theme="situ"] .si-slot { display: flex; align-items: flex-end; justify-content: center; min-height: 0; height: 100%; }
+body[data-theme="situ"] .si-slot > i { width: 100%; max-width: 38px; background: #1b1917; }
+body[data-theme="situ"] .si-slot:nth-child(3n + 2) > i { background: repeating-linear-gradient(-45deg, #1b1917 0 1.5px, transparent 1.5px 5px); box-shadow: inset 0 0 0 1.5px #1b1917; }
+body[data-theme="situ"] .si-slot:nth-child(3n) > i { background: #c8120f; }
+body[data-theme="situ"] #dashHabits:has(> .si-anchors) > :not(.si-anchors) { display: none; }
+body[data-theme="situ"] .si-anchors { display: grid; grid-template-columns: minmax(0, auto) repeat(7, minmax(0, 1fr)); gap: 8px 3px; align-items: center; }
+body[data-theme="situ"] .si-anchor-name { overflow-wrap: anywhere; max-width: 100px; font-weight: 400; font-size: 14.5px; line-height: 1.15; }
+body[data-theme="situ"] .si-square { justify-self: center; width: 21px; height: 21px; padding: 0; border: 1.5px solid #1b1917; border-radius: 50%; background: transparent; font-size: 0; cursor: pointer; box-sizing: border-box; }
+body[data-theme="situ"] .si-square.on { background: radial-gradient(circle, #c8120f 5.4px, transparent 6px); }
+
+/* finishing a part: scraps of the map */
+body[data-theme="situ"] .spark-bit { width: 12px; height: 10px; border-radius: 0; background: #1b1917; clip-path: polygon(10% 0, 100% 20%, 85% 100%, 0 75%); }
+body[data-theme="situ"] .spark-bit.spark-1 { background: #c8120f; }
+body[data-theme="situ"] .spark-bit.spark-2 { background: #d3d93c; }

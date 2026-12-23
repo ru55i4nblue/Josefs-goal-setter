@@ -1877,7 +1877,8 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
   border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: 13px; font-family: inherit; cursor: pointer;
 }
 .day-action b { font-size: 15px; }
-.day-action .ring { border-color: #fff; cursor: inherit; }
+/* a ring has no colour of its own, so a theme that asks for currentColor would get none */
+.day-action .ring { border-color: #fff; color: inherit; cursor: inherit; }
 .day-action .ring-done { background: #fff; color: var(--accent-solid); }
 .day-action.is-done { background: var(--track); color: var(--text-soft); }
 .day-action.is-done .ring-done { background: var(--ok-text); color: var(--bg); border-color: var(--ok-text); }
@@ -2265,6 +2266,10 @@ body > .load-warning {
 .dock .account-row { flex-direction: row; align-items: center; gap: 6px; margin: 0; }
 .dock .account-email { font-size: 10px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
 .dock .account-actions { display: flex; gap: 4px; }
+/* the hand-made themes draw these two as buttons, so the words need room at the sides. It comes out of the
+   box around them: a wider bar would wrap to a second row in the default window */
+body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="vorticism"], [data-theme="futurism"], [data-theme="op"], [data-theme="destijl"], [data-theme="glass"], [data-theme="dada"], [data-theme="zero"], [data-theme="bauhaus"], [data-theme="concrete"], [data-theme="situ"]) .dock .account-row { padding-left: 0; padding-right: 0; }
+body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="vorticism"], [data-theme="futurism"], [data-theme="op"], [data-theme="destijl"], [data-theme="glass"], [data-theme="dada"], [data-theme="zero"], [data-theme="bauhaus"], [data-theme="concrete"], [data-theme="situ"]) .dock .account-signout { padding: 4px 5px !important; }
 .dock .nav-bar { border: 0; background: transparent; padding: 0; width: auto; flex: 1; }
 .dock .theme-gallery { bottom: 44px; left: auto; right: 10px; }
 /* a small window: give up the extras first, and wrap before anything is cut off */

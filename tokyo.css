@@ -61,6 +61,7 @@ body[data-theme="tokyo"] :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .a
   background: #f5e7cb; color: #1f1d1c; border: 3px solid #1f1d1c; border-radius: 30px; box-shadow: none; }
 body[data-theme="tokyo"] :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .archive-tab, .log-step, .log-chip, .log-pill, .log-stp, .wm-btn, .w-btn, .day-pick button, button[id="logNewMetric"]):hover:not(:disabled) { background: #fff; color: #1f1d1c; }
 body[data-theme="tokyo"] .od-toggle { color: #8f150a; }
+body[data-theme="tokyo"] .day-action:not(.is-done) .ring { border-color: currentColor; }
 body[data-theme="tokyo"] :is(.btn-primary, .wm-btn.on, .w-btn.active, .day-pick button.active, .log-pill.on, .archive-tab.active, .log-chip.active) { background: #f3a712; color: #1f1d1c; border: 3px solid #1f1d1c; border-radius: 30px; box-shadow: none; }
 body[data-theme="tokyo"] .btn-primary:hover { background: #fff; color: #1f1d1c; filter: none; }
 body[data-theme="tokyo"] .btn-danger { background: #c4260f; color: #fff; border: 3px solid #1f1d1c; border-radius: 30px; box-shadow: none; }

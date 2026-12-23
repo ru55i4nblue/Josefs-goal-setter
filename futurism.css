@@ -191,7 +191,11 @@ body[data-theme="futurism"] :is(.part-steps, .prow-steps, .fu-trk) > i:last-chil
   body[data-theme="futurism"] :is(#dashGrid, .wf-list) .part .part-meta > :first-child { padding: 0 7px 0 5px; }
   .fu-dz { width: 32%; }
 }
-@container (max-width: 125px) { body[data-theme="futurism"] :is(#dashGrid, .wf-list) .part .part-time { display: none; } }
+@container (max-width: 125px) {
+  body[data-theme="futurism"] :is(#dashGrid, .wf-list) .part .part-time { display: none; }
+  .fu-dz { width: 17%; }
+  body[data-theme="futurism"] :is(#dashGrid, .wf-list) .part .part-name { margin-right: 15%; }
+}
 @container (min-width: 300px) { body[data-theme="futurism"] :is(#dashGrid, .wf-list) .part .part-name { font-size: round((var(--part-title, 14px) + 5px) * var(--sh, 1), 1px); } }
 /* untouched: the colour cools and the tyre goes flat */
 body[data-theme="futurism"] .nw-dust { display: none; }

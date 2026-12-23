@@ -4108,14 +4108,14 @@ const measureBars = (root) => new Map([
 ]);
 
 // a copy that can leave, or fly, while the real thing has already changed
-function ghost(node, r, frames, ms) {
+function ghost(node, r, frames, ms, easing = EASE) {
   if (!r.width) return null;
   const g = node.cloneNode(true);
   [g, ...g.querySelectorAll('*')].forEach((n) => ['id', 'data-part', 'data-key', 'data-mod'].forEach((a) => n.removeAttribute(a)));
   g.classList.add('ghost');
   Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
   document.body.appendChild(g);
-  const anim = g.animate(frames, { duration: ms, easing: EASE });
+  const anim = g.animate(frames, { duration: ms, easing });
   anim.finished.then(() => g.remove(), () => g.remove());
   return anim;
 }
@@ -4935,6 +4935,20 @@ function moveInGroup(projectId, ids) {
 }
 
 /* ---- the side panel ---- */
+const GLIDE = 'cubic-bezier(.32,.72,0,1)';
+// Beside a page the panel takes a column. The page gives way, or comes back, in
+// step with the panel's edge and not in one jump. (Over a page nothing moves.)
+function giveWay(from, ms) {
+  const page = document.querySelector('.app-body > .page:not(.hidden)');
+  return page && page.animate([{ marginRight: from + 'px' }, { marginRight: getComputedStyle(page).marginRight }], { duration: ms, easing: GLIDE });
+}
+// Drawing a panel for the first time takes longer than a frame: they set off together once it is on the screen.
+function setOff(...slides) {
+  const own = slides.filter(Boolean);
+  own.forEach((a) => a.pause());
+  requestAnimationFrame(() => requestAnimationFrame(() => own.forEach((a) => { if (a.playState === 'paused') a.play(); })));
+}
+const liesOver = (panel) => getComputedStyle(panel).gridColumnStart === '2';
 function openPart(id, { selectName = false } = {}) {
   if (!findTask(id)) return;
   const was = panelPart;
@@ -4942,24 +4956,29 @@ function openPart(id, { selectName = false } = {}) {
   renderPanel();
   if (moving()) {
     const panel = $('#partPanel');
-    if (!was) panel.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], { duration: 220, easing: EASE });
-    else if (was !== id) [...panel.children].forEach((n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease' }));
+    if (!was) {
+      setOff(panel.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], { duration: 320, easing: GLIDE }),
+        !liesOver(panel) && giveWay(-panel.offsetWidth, 320));
+    } else if (was !== id) [...panel.children].forEach((n) => n.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 200, easing: 'ease' }));
   }
   document.querySelectorAll('.prow').forEach((n) => n.classList.toggle('is-open', n.dataset.part === id));
   const name = $('#partPanel').querySelector('.panel-name');
-  if (selectName) { name.focus(); name.select(); }
-  else $('#partPanel').querySelector('[data-key="panel:close"]').focus();
+  // it is still outside the window here, and the page must not scroll to it
+  if (selectName) { name.focus({ preventScroll: true }); name.select(); }
+  else $('#partPanel').querySelector('[data-key="panel:close"]').focus({ preventScroll: true });
 }
 function closePart({ refocus = true } = {}) {
   if (!panelPart) return;
   const id = panelPart;
   panelPart = null;
   const panel = $('#partPanel');
-  if (moving()) ghost(panel, panel.getBoundingClientRect(), [{ transform: 'none', opacity: 1 }, { transform: 'translateX(100%)', opacity: .4 }], 200);
+  const leaves = moving() && panel.getBoundingClientRect(), beside = leaves && refocus && !liesOver(panel);
+  if (leaves) ghost(panel, leaves, [{ transform: 'none' }, { transform: 'translateX(100%)' }], 260, GLIDE);
   drawingProject = true;
   panel.innerHTML = '';
   drawingProject = false;
   panel.classList.add('hidden');
+  if (beside) giveWay(leaves.width, 260);
   closeTileMenus();
   document.querySelectorAll('.prow.is-open').forEach((n) => n.classList.remove('is-open'));
   const back = refocus && document.querySelector(`.page:not(.hidden) [data-part="${CSS.escape(id)}"]`);
@@ -4995,7 +5014,7 @@ function renderPanel() {
   drawingProject = false;
   host.classList.remove('hidden');
   const cat = getCat(project.categoryId);
-  host.className = 'part-panel tint-' + (cat ? cat.color : 'gray');
+  host.className = 'part-panel tint-' + (cat ? cat.color : 'gray') + (currentPage === 'dashboard' ? ' is-over' : '');
 
   const top = host.appendChild(el('div', 'panel-top'));
   const name = liveField(el('input', 'text-input panel-name'), id + ':title', part.title, (v) => { patchPart(id, { title: v }); queuePanel(); });

@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- The side panel glides in and out. On the dashboard it lies over the page, so the tiles keep their size; on a project's screen and in Workflow the page gives way in step with it.
+- Zero: the steps stay on the card and Master caution's words on their plate when only one thing is urgent.
 - Hardware theme: a hidden opening made from your own projects and tasks. Any key or press ends it, and with reduced motion each picture is held still.
 - The bottom bar stays on one row at the usual window size in every theme, and today's date is clear in the small calendar.
 - Tide, Clay, Fern, Saffron, Bloom and Pond are easy to tell apart: each has its own page colour, solid bars at the top and the foot, and a coloured heading on every tile. Light stays plain white.

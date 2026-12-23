@@ -39,6 +39,8 @@
       "theme-kit.js",
       "bitmap.js", "desk.js", "now.js",
       "bitmap.css", "desk.css", "now.css",
+      "poster.js", "poster.css",
+      "poster/**",
       "widget.html",
       "widget.js",
       "widget.css",

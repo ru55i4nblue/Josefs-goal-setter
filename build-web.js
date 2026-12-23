@@ -19,6 +19,7 @@ const files = [
   'theme-kit.js',
   'bitmap.js', 'desk.js', 'now.js',
   'bitmap.css', 'desk.css', 'now.css',
+  'poster.js', 'poster.css',
   'store.js',
   'supabase-config.js',
   'supabase-backend.js',
@@ -29,6 +30,9 @@ for (const f of files) fs.copyFileSync(path.join(root, f), path.join(out, f));
 
 // vendor dir (supabase client)
 fs.cpSync(path.join(root, 'vendor'), path.join(out, 'vendor'), { recursive: true });
+
+// the Poster theme's font, licence, pictures and words
+fs.cpSync(path.join(root, 'poster'), path.join(out, 'poster'), { recursive: true });
 
 // icons (used by the manifest + apple-touch-icon)
 fs.mkdirSync(path.join(out, 'build'), { recursive: true });

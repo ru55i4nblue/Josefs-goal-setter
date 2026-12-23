@@ -123,9 +123,9 @@ function dueLabel(key) {
 /* ---------- themes ---------- */
 const THEMES = [['light', 'Light'], ['dark', 'Dark'], ['pond', 'Pond'], ['space', 'Outer space'],
   ['ember', 'Ember'], ['tide', 'Tide'], ['moss', 'Moss'], ['clay', 'Clay'], ['dusk', 'Dusk'],
-  ['fern', 'Fern'], ['cherry', 'Cherry'], ['saffron', 'Saffron'], ['abyss', 'Abyss'], ['bloom', 'Bloom'], ['hardware', 'Hardware'], ['bitmap', 'Bitmap'], ['desk', 'Desk']];
+  ['fern', 'Fern'], ['cherry', 'Cherry'], ['saffron', 'Saffron'], ['abyss', 'Abyss'], ['bloom', 'Bloom'], ['hardware', 'Hardware'], ['bitmap', 'Bitmap'], ['desk', 'Desk'], ['poster', 'Poster']];
 const THEME_ICONS = { light: '☀️', dark: '🌙', pond: '🪷', space: '✦',
-  ember: '🔥', tide: '🌊', moss: '🌿', clay: '🏺', dusk: '🌆', fern: '🍃', cherry: '🍒', saffron: '🌼', abyss: '🕳️', bloom: '🌸', hardware: '🕹️', bitmap: '👾', desk: '🗄️' };
+  ember: '🔥', tide: '🌊', moss: '🌿', clay: '🏺', dusk: '🌆', fern: '🍃', cherry: '🍒', saffron: '🌼', abyss: '🕳️', bloom: '🌸', hardware: '🕹️', bitmap: '👾', desk: '🗄️', poster: '📣' };
 // Themes in the dark family wear `dark` as well as their own class, so every
 // existing body.dark rule applies and they only override what differs.
 /* Gallery previews: [background, surface, primary, accent].
@@ -140,7 +140,7 @@ const THEME_SWATCH_BUILTIN = {
   pond:  ['#eef5f5', '#f8fbfa', '#2f6b5f', '#5f9e46'],
   space: ['#000000', '#08080b', '#a78bfa', '#67e8f9'],
   hardware: ['#b7b28a', '#fbfbe9', '#ff9a1f', '#0b0b09'],
-  bitmap: ['#ffffff', '#ffffff', '#1400ff', '#000000'], desk: ['#75492a', '#fbf4e2', '#c9a04a', '#2a2017'],
+  bitmap: ['#ffffff', '#ffffff', '#1400ff', '#000000'], desk: ['#75492a', '#fbf4e2', '#c9a04a', '#2a2017'], poster: ['#958f82', '#ece2cd', '#ee3f28', '#15120f'],
 };
 /* GEN:themes-start (scripts/gen-themes.js) */
 const THEME_SWATCH_GEN = {
@@ -161,7 +161,7 @@ const themeSwatch = (id) =>
 
 const DARK_FAMILY = ['dark', 'space', 'ember', 'moss', 'dusk', 'cherry', 'abyss'];
 /* How the pickers sort them: the hand-made themes apart, then by ground. */
-const SPECIAL_THEMES = ['hardware', 'bitmap', 'desk'];
+const SPECIAL_THEMES = ['hardware', 'bitmap', 'desk', 'poster'];
 const THEME_GROUPS = [['light', 'Light'], ['dark', 'Dark'], ['special', 'Special']];
 const themeGroup = (id) => (SPECIAL_THEMES.includes(id) ? 'special' : DARK_FAMILY.includes(id) ? 'dark' : 'light');
 const themesIn = (group) => THEMES.filter(([id]) => themeGroup(id) === group);

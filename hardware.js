@@ -564,7 +564,7 @@ const Hardware = (() => {
     const today = todayKey(), words = (t) => {
       const { key, label } = statusOf(t), steps = stepsOf(t), at = steps.find((s) => !s.done), left = timeLeft(t).replace('Starts tomorrow', 'Starts in 1 day'), n = /\d+(?= days?)/.exec(left);
       return { name: t.title || 'Untitled', project: getProject(t.parentId)?.name || '', key, label, done: !!t.done, steps: steps.length, stepsDone: steps.filter((s) => s.done).length, step: at ? at.title : '',
-        kanji: ThemeKit.japanese[label] || '', n: n ? n[0] : left ? '0' : steps.length ? steps.filter((s) => s.done).length + '/' + steps.length : '?', unit: n ? left.replace(/^Starts in \d+ (days?)$/, '$1 to start').replace(/^\d+ /, '') : left || (steps.length ? 'steps done' : 'no dates'), end: t.startedOn && !t.done && endOf(t) };
+        quiet: quietDays(t, today), kanji: ThemeKit.japanese[label] || '', n: n ? n[0] : left ? '0' : steps.length ? steps.filter((s) => s.done).length + '/' + steps.length : '?', unit: n ? left.replace(/^Starts in \d+ (days?)$/, '$1 to start').replace(/^\d+ /, '') : left || (steps.length ? 'steps done' : 'no dates'), end: t.startedOn && !t.done && endOf(t) };
     };
     const projects = (state.projects || []).map((p) => ({ name: p.name || 'Untitled', parts: subtasksOf(p.id).map(words) })), all = projects.flatMap((p) => p.parts);
     const first = needsNow(today)[0], pressing = byColour(allParts().filter((t) => !t.done)), open = [...pressing.filter((t) => t.id === first?.id), ...pressing.filter((t) => t.id !== first?.id)].map(words), next = open.filter((t) => t.end).sort((a, b) => a.end.localeCompare(b.end))[0], days = next && daysBetween(today, next.end);

@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- New Dada theme: every card is a collage of cut paper, and each finished step pastes one more cutting on. Titles are cut from different typefaces, late work is torn across, and the words of your own parts make a poem at the top of the page. Display has Ground (brown paper or black) and Cut-ups (on or off) while it is on.
 - New Stained glass theme: every card has a leaded window with a pane for each step, and a finished step has light behind it. What comes first is a rose window, late work is cracked, and what you finish throws coloured light on the wall. Display has Light (day, night or by the clock) while it is on.
 - New De Stijl theme: red, blue and yellow planes between black lines. Every card has a small painting that gets a colour for each step you finish, and a card that is behind hangs on the diagonal. Display has Ground (white or black) while it is on.
 - New Op art theme: the page is straight black lines, and they bend around whatever needs you now. Finish it and they go flat again. Display has Ground (white or black) and Lines (bending, straight or off) while it is on.

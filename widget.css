@@ -398,3 +398,8 @@ body[data-theme="glass"] {
   --border: #c9bfa6; --border-strong: #1b1a1f; --track: #cfc6b0;
   --purple: #1b429f; --neon: #a50d28; --chip-text: #1f1a24; --accent-text: #1f1a24; --accent-tint: #f3d27f;
 }
+body[data-theme="dada"] {
+  --bg: #f3efe4; --text: #12100c; --text-soft: #3b372f; --text-faint: #57524a;
+  --border: #cfc7b4; --border-strong: #12100c; --track: #d9d2c1;
+  --purple: #2c5878; --neon: #c23a2a; --chip-text: #12100c; --accent-text: #12100c; --accent-tint: #eccbc0;
+}

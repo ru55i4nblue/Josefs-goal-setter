@@ -41,6 +41,7 @@
       "now.css",
       "poster.js", "poster.css",
       "tokyo-art.js", "tokyo.js", "tokyo.css",
+      "vorticism-art.js", "vorticism.js", "vorticism.css",
       "station-flaps.js", "station.js", "station.css",
       "poster/**",
       "widget.html",

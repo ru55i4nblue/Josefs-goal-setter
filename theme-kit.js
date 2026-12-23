@@ -28,6 +28,8 @@ const ThemeKit = (() => {
   }
 
   /* ---- the page watcher: one draw for each batch of changes ---- */
+  // the warning panel's flash is a class on its tile, twice in a bit over a second: nothing to draw
+  const onlyFlash = (r) => r.type === 'attributes' && r.target.classList.contains('nw-mc');
   function watcher(draw) {
     let observer = null, queued = false, live = false;
     const run = () => {
@@ -47,7 +49,7 @@ const ThemeKit = (() => {
       settle() { if (observer) observer.takeRecords(); },
       start() {
         live = true;
-        observer = observer || new MutationObserver(later);
+        observer = observer || new MutationObserver((list) => { if (!list.every(onlyFlash)) later(); });
         observer.observe(document.querySelector('.app-body'),
           { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
       },
@@ -145,6 +147,39 @@ const ThemeKit = (() => {
     return { rated, keys, series, lo, hi };
   }
 
+  /* ---- ratings as bars: a row a rating, a bar a day, only where they fit ----
+     Classes are <prefix>-week, -week-name, -week-row, -slot and -week-days, with
+     <prefix>-barred on the box while the bars stand in for the app's chart. */
+  function weekBars(prefix) {
+    const host = document.getElementById('dashRatings');
+    if (!host) return;
+    const { rated, keys, series, lo, hi } = weekRatings();
+    const fits = rated.length > 0 && rated.length <= 3 && host.closest('[data-mod]').clientHeight - 62 >= rated.length * 44;
+    let box = host.querySelector(`:scope > .${prefix}-week`);
+    host.classList.toggle(prefix + '-barred', fits);
+    if (!fits) { box?.remove(); return; }
+    const sign = JSON.stringify([keys, series.map((s) => [s.metric.name, s.points.map((p) => p.value)])]);
+    if (box && box.dataset.sign === sign) return;
+    box?.remove();
+    box = make('div', prefix + '-week', host);
+    box.dataset.sign = sign;
+    series.forEach((s) => {
+      make('span', prefix + '-week-name', box).textContent = s.metric.name;
+      const row = make('div', prefix + '-week-row', box);
+      s.points.forEach((p, i) => {
+        const slot = make('span', prefix + '-slot', row), none = p.value === null;
+        slot.title = `${s.metric.name}: ${none ? 'not logged' : niceNum(p.value)}, ${prettyDate(keys[i])}`;
+        if (none) return;
+        slot.setAttribute('role', 'img');
+        slot.setAttribute('aria-label', slot.title);
+        make('i', '', slot).style.height = 22 + 78 * ((p.value - lo) / Math.max(1e-6, hi - lo)) + '%';
+      });
+    });
+    make('span', '', box);
+    const days = make('div', prefix + '-week-days', box);
+    keys.forEach((key) => { const d = make('span', '', days); d.textContent = dayNum(key); d.title = prettyDate(key); });
+  }
+
   /* ---- the registry ---- */
   function register(id, theme) { themes.set(id, theme); }
   // the others clear away before the chosen one builds
@@ -170,5 +205,5 @@ const ThemeKit = (() => {
     set: (v) => localStorage.setItem(key, v)
   });
 
-  return { make, still, rng, hash, watcher, lettering, anchors, weekRatings, register, apply, listDrawn, tilesPlaced, japanese, groups, choice };
+  return { make, still, rng, hash, watcher, lettering, anchors, weekRatings, weekBars, register, apply, listDrawn, tilesPlaced, japanese, groups, choice };
 })();

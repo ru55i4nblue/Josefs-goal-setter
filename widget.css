@@ -373,3 +373,8 @@ body[data-theme="poster"] {
   --border: #b7b1a5; --border-strong: #6d675b; --track: #b7b1a5;
   --purple: #15120f; --neon: #c4260f; --chip-text: #15120f; --accent-text: #15120f; --accent-tint: #ddd1b7;
 }
+body[data-theme="vorticism"] {
+  --bg: #f1ead8; --text: #111111; --text-soft: #35302a; --text-faint: #5e574b;
+  --border: #cbbfa5; --border-strong: #111111; --track: #cbbfa5;
+  --purple: #111111; --neon: #a02a48; --chip-text: #111111; --accent-text: #111111; --accent-tint: #f3b9c6;
+}

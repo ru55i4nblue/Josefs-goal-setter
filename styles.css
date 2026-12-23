@@ -2997,5 +2997,9 @@ body[data-theme="bloom"] {
 .theme-prev-station i { left: 8%; right: 8%; width: auto; top: 14%; bottom: 14%; height: auto; border-radius: 4px; background: repeating-linear-gradient(90deg, #26282b 0 9px, #101113 9px 11px) 4px 5px / calc(100% - 8px) 14px no-repeat, #2d3033; }
 .theme-prev-station b:nth-of-type(1) { left: 14%; right: auto; bottom: 22%; width: 34%; height: 8px; border-radius: 1px; background: #f4c51c; }
 .theme-prev-station b:nth-of-type(2) { left: 52%; right: auto; bottom: 22%; top: auto; width: 32%; height: 8px; border-radius: 1px; background: #1f5fb8; }
+.theme-prev-vorticism { background: repeating-conic-gradient(from 4deg at 64% 46%, #111 0 11deg, #e76b88 11deg 30deg); border-color: #111; }
+.theme-prev-vorticism i { left: 8%; right: auto; width: 40%; top: auto; bottom: 16%; height: 12px; border-radius: 0; background: #f1ead8; transform: skewX(-11deg); }
+.theme-prev-vorticism b:nth-of-type(1) { left: 64%; right: auto; top: 46%; bottom: auto; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: repeating-conic-gradient(from 10deg, #111 0 16deg, #f1ead8 16deg 45deg); box-shadow: 0 0 0 4px #f0c23b; }
+.theme-prev-vorticism b:nth-of-type(2) { left: 8%; right: auto; top: 16%; bottom: auto; width: 28%; height: 9px; border-radius: 0; background: #e2503a; transform: skewX(-11deg); }
 .theme-name { font-size: 12px; font-weight: 600; }
 @media (max-width: 700px) { .theme-gallery { left: 12px; right: 12px; width: auto; } }

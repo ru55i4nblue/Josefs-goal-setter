@@ -11,16 +11,17 @@ function weightCap() {
 }
 
 /* ---------- state ---------- */
+// Set when load() couldn't understand the saved data. While it's true we refuse
+// to persist anything, because the in-memory state is a blank default and saving
+// it would overwrite the real save — and then sync would push the blank upward.
+// Declared before load() runs: it sets these, and `let` can't be set any earlier.
+let loadFailed = false;
+let loadFailure = null;
+
 let state = load();
 let lastLocalEditAt = 0;
 // the projects and parts as the history log last saw them: starting logs nothing
 let historySeen = historyPicture(state);
-
-// Set when load() couldn't understand the saved data. While it's true we refuse
-// to persist anything, because the in-memory state is a blank default and saving
-// it would overwrite the real save — and then sync would push the blank upward.
-let loadFailed = false;
-let loadFailure = null;
 
 function load() {
   let raw = null;

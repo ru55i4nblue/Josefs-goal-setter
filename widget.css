@@ -383,3 +383,8 @@ body[data-theme="futurism"] {
   --border: #2a2d55; --border-strong: #6c6f95; --track: #2a2d55;
   --purple: #ee8a1c; --neon: #f0c05a; --chip-text: #f5e6c6; --accent-text: #f0c05a; --accent-tint: #2a2d55;
 }
+body[data-theme="op"] {
+  --bg: #f3f3f0; --text: #16161f; --text-soft: #3c3c49; --text-faint: #5f5f6d;
+  --border: #c9c9cf; --border-strong: #16161f; --track: #cfcfd5;
+  --purple: #16161f; --neon: #3d55c8; --chip-text: #16161f; --accent-text: #16161f; --accent-tint: #f0e45a;
+}

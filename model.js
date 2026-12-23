@@ -123,9 +123,9 @@ function dueLabel(key) {
 /* ---------- themes ---------- */
 const THEMES = [['light', 'Light'], ['dark', 'Dark'], ['pond', 'Pond'], ['space', 'Outer space'],
   ['ember', 'Ember'], ['tide', 'Tide'], ['moss', 'Moss'], ['clay', 'Clay'], ['dusk', 'Dusk'],
-  ['fern', 'Fern'], ['cherry', 'Cherry'], ['saffron', 'Saffron'], ['abyss', 'Abyss'], ['bloom', 'Bloom'], ['hardware', 'Hardware'], ['poster', 'Poster'], ['tokyo', 'Tokyo Underground'], ['station', 'Station board'], ['vorticism', 'Vorticism'], ['futurism', 'Futurism']];
+  ['fern', 'Fern'], ['cherry', 'Cherry'], ['saffron', 'Saffron'], ['abyss', 'Abyss'], ['bloom', 'Bloom'], ['hardware', 'Hardware'], ['poster', 'Poster'], ['tokyo', 'Tokyo Underground'], ['station', 'Station board'], ['vorticism', 'Vorticism'], ['futurism', 'Futurism'], ['op', 'Op art']];
 const THEME_ICONS = { light: '☀️', dark: '🌙', pond: '🪷', space: '✦',
-  ember: '🔥', tide: '🌊', moss: '🌿', clay: '🏺', dusk: '🌆', fern: '🍃', cherry: '🍒', saffron: '🌼', abyss: '🕳️', bloom: '🌸', hardware: '🕹️', poster: '📣', tokyo: '⛩️', station: '🚉', vorticism: '🌀', futurism: '💥' };
+  ember: '🔥', tide: '🌊', moss: '🌿', clay: '🏺', dusk: '🌆', fern: '🍃', cherry: '🍒', saffron: '🌼', abyss: '🕳️', bloom: '🌸', hardware: '🕹️', poster: '📣', tokyo: '⛩️', station: '🚉', vorticism: '🌀', futurism: '💥', op: '🏁' };
 // Themes in the dark family wear `dark` as well as their own class, so every
 // existing body.dark rule applies and they only override what differs.
 /* Gallery previews: [background, surface, primary, accent].
@@ -140,7 +140,7 @@ const THEME_SWATCH_BUILTIN = {
   pond:  ['#eef5f5', '#f8fbfa', '#2f6b5f', '#5f9e46'],
   space: ['#000000', '#08080b', '#a78bfa', '#67e8f9'],
   hardware: ['#b7b28a', '#fbfbe9', '#ff9a1f', '#0b0b09'],
-  poster: ['#958f82', '#ece2cd', '#ee3f28', '#15120f'], futurism: ['#0f1128', '#f5e6c6', '#ee8a1c', '#ea5226'], vorticism: ['#e76b88', '#f1ead8', '#111111', '#e2503a'], station: ['#ece9df', '#2d3033', '#f4c51c', '#111214'], tokyo: ['#e9d6b9', '#f5e7cb', '#f44b57', '#1f1d1c'],
+  poster: ['#958f82', '#ece2cd', '#ee3f28', '#15120f'], op: ['#f3f3f0', '#16161f', '#c4304f', '#3d55c8'], futurism: ['#0f1128', '#f5e6c6', '#ee8a1c', '#ea5226'], vorticism: ['#e76b88', '#f1ead8', '#111111', '#e2503a'], station: ['#ece9df', '#2d3033', '#f4c51c', '#111214'], tokyo: ['#e9d6b9', '#f5e7cb', '#f44b57', '#1f1d1c'],
 };
 /* GEN:themes-start (scripts/gen-themes.js) */
 const THEME_SWATCH_GEN = {
@@ -161,7 +161,7 @@ const themeSwatch = (id) =>
 
 const DARK_FAMILY = ['dark', 'space', 'ember', 'moss', 'dusk', 'cherry', 'abyss'];
 /* How the pickers sort them: the hand-made themes apart, then by ground. */
-const SPECIAL_THEMES = ['hardware', 'poster', 'tokyo', 'station', 'vorticism', 'futurism'];
+const SPECIAL_THEMES = ['hardware', 'poster', 'tokyo', 'station', 'vorticism', 'futurism', 'op'];
 const THEME_GROUPS = [['light', 'Light'], ['dark', 'Dark'], ['special', 'Special']];
 const themeGroup = (id) => (SPECIAL_THEMES.includes(id) ? 'special' : DARK_FAMILY.includes(id) ? 'dark' : 'light');
 const themesIn = (group) => THEMES.filter(([id]) => themeGroup(id) === group);

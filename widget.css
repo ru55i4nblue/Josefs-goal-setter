@@ -413,3 +413,8 @@ body[data-theme="bauhaus"] {
   --border: #d3c7b1; --border-strong: #14100f; --track: #e0d5c1;
   --purple: #1f4f91; --neon: #cf3a26; --chip-text: #14100f; --accent-text: #14100f; --accent-tint: #f7d999;
 }
+body[data-theme="concrete"] {
+  --bg: #fbfaf5; --text: #1a1917; --text-soft: #3b3934; --text-faint: #5b5850;
+  --border: #cfcabb; --border-strong: #1a1917; --track: #dedacd;
+  --purple: #4456c0; --neon: #bb3e33; --chip-text: #1a1917; --accent-text: #1a1917; --accent-tint: #fae3a6;
+}

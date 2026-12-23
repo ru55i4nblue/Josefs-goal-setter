@@ -368,8 +368,3 @@ body[data-theme="poster"] {
   --border: #b7b1a5; --border-strong: #6d675b; --track: #b7b1a5;
   --purple: #15120f; --neon: #c4260f; --chip-text: #15120f; --accent-text: #15120f; --accent-tint: #ddd1b7;
 }
-body[data-theme="bitmap"] {
-  --bg: #fff; --text: #000; --text-soft: #000; --text-faint: #555;
-  --border: #000; --border-strong: #000; --track: #fff;
-  --purple: #1400ff; --neon: #1400ff; --chip-text: #000; --accent-text: #1400ff; --accent-tint: #fff;
-}

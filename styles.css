@@ -2985,10 +2985,6 @@ body[data-theme="bloom"] {
 .theme-prev-hardware i { width: 62%; left: 6px; top: 7px; bottom: 7px; background: #fbfbe9; border: 2px solid #0b0b09; border-radius: 7px; }
 .theme-prev-hardware b:nth-of-type(1) { left: auto; right: 12px; bottom: 11px; width: 18px; height: 18px; border-radius: 50%; background: #ff9a1f; border: 2px solid #0b0b09; }
 .theme-prev-hardware b:nth-of-type(2) { left: 14px; bottom: 15px; width: 34%; height: 6px; background: #0b0b09; }
-.theme-prev-bitmap { background: conic-gradient(at 2px 2px, #fff 75%, #1400ff 0) 0 0 / 5px 5px; border-color: #000; border-radius: 0; }
-.theme-prev-bitmap i { width: 45%; background: conic-gradient(#1400ff 25%, #fff 0 50%, #1400ff 0 75%, #fff 0) 0 0 / 4px 4px; border-right: 1px solid #000; }
-.theme-prev-bitmap b:nth-of-type(1) { left: 52%; width: 40%; height: 18px; bottom: 12px; border-radius: 0; background: #1400ff; box-shadow: 3px 3px 0 #000; }
-.theme-prev-bitmap b:nth-of-type(2) { display: none; }
 .theme-prev-desk { background: repeating-linear-gradient(177deg, #75492a 0 5px, #6a4025 5px 7px, #7f5231 7px 11px); border-color: #4c2d18; }
 .theme-prev-desk i { left: 14%; width: 46%; top: 8px; bottom: -4px; background: linear-gradient(transparent 11px, rgb(150 40 30 / .55) 11px 12px, transparent 12px), #fbf4e2; transform: rotate(-4deg); box-shadow: 0 2px 4px rgb(0 0 0 / .5); }
 .theme-prev-desk b:nth-of-type(1) { left: auto; right: 14px; bottom: 15px; width: 26px; height: 13px; border-radius: 2px 2px 13px 13px; background: linear-gradient(#f3d98d, #a87a2a); box-shadow: 0 2px 3px rgb(0 0 0 / .5); }

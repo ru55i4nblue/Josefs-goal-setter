@@ -230,10 +230,10 @@ function nwStopFlash() {
 function nwStopWatch() { clearTimeout(mcTimer); mcTimer = null; nwStopFlash(); }
 
 // A little under once a second, only while something is new and on screen. Never with
-// motion reduced, and not in Bitmap, where a new lamp is inverted instead.
+// motion reduced.
 function mcFlashing() {
   const tile = document.querySelector('.nw-mc');
-  if (!tile || !tile.querySelector('.nw-new') || state.theme === 'bitmap' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!tile || !tile.querySelector('.nw-new') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   mcFlash = setInterval(() => tile.classList.toggle('nw-dark'), 650);
 }
 

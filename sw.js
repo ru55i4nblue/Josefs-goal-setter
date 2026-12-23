@@ -1,7 +1,7 @@
 /* Goal Setter service worker — offline app shell.
    Caches the static UI so the PWA opens offline; lets all cross-origin
    requests (e.g. Supabase API/realtime) pass straight through to the network. */
-const CACHE = 'goal-setter-v2';
+const CACHE = 'goal-setter-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -12,8 +12,8 @@ const ASSETS = [
   './hardware.js',
   './hardware.css',
   './theme-kit.js',
-  './bitmap.js', './desk.js', './now.js',
-  './bitmap.css', './desk.css', './now.css',
+  './desk.js', './now.js',
+  './desk.css', './now.css',
   './poster.js', './poster.css',
   './poster/Anton-Regular.ttf', './poster/ball.png', './poster/clock.png', './poster/edge.png', './poster/frame.png', './poster/grime.png', './poster/OFL.txt', './poster/wear.png', './poster/whistle.png', './poster/words.js',
   './store.js',

@@ -1576,6 +1576,9 @@ function openProject(id) {
 /* ============================================================
    Boot
    ============================================================ */
+// the choices a removed theme kept on this device
+localStorage.removeItem('bmGround');
+localStorage.removeItem('bmInks');
 rolloverIfNeeded();
 applyTheme();
 wire();

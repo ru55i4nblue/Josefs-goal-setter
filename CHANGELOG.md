@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- New Stained glass theme: every card has a leaded window with a pane for each step, and a finished step has light behind it. What comes first is a rose window, late work is cracked, and what you finish throws coloured light on the wall. Display has Light (day, night or by the clock) while it is on.
 - New De Stijl theme: red, blue and yellow planes between black lines. Every card has a small painting that gets a colour for each step you finish, and a card that is behind hangs on the diagonal. Display has Ground (white or black) while it is on.
 - New Op art theme: the page is straight black lines, and they bend around whatever needs you now. Finish it and they go flat again. Display has Ground (white or black) and Lines (bending, straight or off) while it is on.
 - New Futurism theme: a wheel rolls along each card as its steps get done, the names of late tasks swell, and the whole page leans harder the more pressing things are. Display has Ground (midnight or paper) and Speed lines (on or off) while it is on.

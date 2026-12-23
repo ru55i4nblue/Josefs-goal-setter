@@ -393,3 +393,8 @@ body[data-theme="destijl"] {
   --border: #c9cac6; --border-strong: #131313; --track: #d5d6d3;
   --purple: #1d3f94; --neon: #d8291c; --chip-text: #131313; --accent-text: #131313; --accent-tint: #f3c81b;
 }
+body[data-theme="glass"] {
+  --bg: #f1ecdd; --text: #1f1a24; --text-soft: #453e49; --text-faint: #5c5560;
+  --border: #c9bfa6; --border-strong: #1b1a1f; --track: #cfc6b0;
+  --purple: #1b429f; --neon: #a50d28; --chip-text: #1f1a24; --accent-text: #1f1a24; --accent-tint: #f3d27f;
+}

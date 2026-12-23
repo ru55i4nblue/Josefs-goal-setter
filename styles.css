@@ -3001,5 +3001,9 @@ body[data-theme="bloom"] {
 .theme-prev-vorticism i { left: 8%; right: auto; width: 40%; top: auto; bottom: 16%; height: 12px; border-radius: 0; background: #f1ead8; transform: skewX(-11deg); }
 .theme-prev-vorticism b:nth-of-type(1) { left: 64%; right: auto; top: 46%; bottom: auto; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: repeating-conic-gradient(from 10deg, #111 0 16deg, #f1ead8 16deg 45deg); box-shadow: 0 0 0 4px #f0c23b; }
 .theme-prev-vorticism b:nth-of-type(2) { left: 8%; right: auto; top: 16%; bottom: auto; width: 28%; height: 9px; border-radius: 0; background: #e2503a; transform: skewX(-11deg); }
+.theme-prev-futurism { background: repeating-conic-gradient(from 8deg at 100% 52%, #ea5226 0 6deg, transparent 6deg 17deg) 100% 0 / 46% 100% no-repeat, repeating-linear-gradient(170deg, transparent 0 9px, #7b5b34 9px 10px, transparent 10px 17px, #1d5a52 17px 18px), #0f1128; border-color: #0f1128; }
+.theme-prev-futurism i { left: 8%; right: auto; width: 50%; top: 18%; bottom: auto; height: 13px; border-radius: 0 9px 9px 0; background: #ee8a1c; }
+.theme-prev-futurism b:nth-of-type(1) { left: 8%; right: auto; bottom: 16%; top: auto; width: 42%; height: 11px; border-radius: 0; background: linear-gradient(#ea5226 0 0) 0 0 / 100% 3px no-repeat, linear-gradient(#f0c05a 0 0) 0 50% / 100% 2px no-repeat, linear-gradient(#f5e6c6 0 0) 0 100% / 100% 3px no-repeat; }
+.theme-prev-futurism b:nth-of-type(2) { left: 48%; right: auto; bottom: 14%; top: auto; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle, #ea5226 0 2px, #0f1128 2px 4.5px, #f5e6c6 4.5px); }
 .theme-name { font-size: 12px; font-weight: 600; }
 @media (max-width: 700px) { .theme-gallery { left: 12px; right: 12px; width: auto; } }

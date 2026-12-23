@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- New Futurism theme: a wheel rolls along each card as its steps get done, the names of late tasks swell, and the whole page leans harder the more pressing things are. Display has Ground (midnight or paper) and Speed lines (on or off) while it is on.
 - New Vorticism theme: a card cracks into more striped pieces the more trouble it is in, and every ray on the page points at what needs doing. Display has Ground (pink or black) and Rays (on or off) while it is on.
 - New Station board theme (replaces Desk): each task is a departure on a split-flap board, and only the flaps that change turn over. Display has Ground (day or night) and Flap sound while it is on.
 - A new theme, Tokyo Underground: every part is a woodblock scene whose sun rises as steps are done and whose sea rises as time runs out, Master Caution is a row of paper lanterns, and the dashboard can lay itself out as a shrine with Needs you now on the altar. Your saved layout is not changed. Display switches Shrine or Mine, Day or Night, and the Japanese labels.

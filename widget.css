@@ -378,3 +378,8 @@ body[data-theme="vorticism"] {
   --border: #cbbfa5; --border-strong: #111111; --track: #cbbfa5;
   --purple: #111111; --neon: #a02a48; --chip-text: #111111; --accent-text: #111111; --accent-tint: #f3b9c6;
 }
+body[data-theme="futurism"] {
+  --bg: #0f1128; --text: #f5e6c6; --text-soft: #dccfb4; --text-faint: #b3aa9b;
+  --border: #2a2d55; --border-strong: #6c6f95; --track: #2a2d55;
+  --purple: #ee8a1c; --neon: #f0c05a; --chip-text: #f5e6c6; --accent-text: #f0c05a; --accent-tint: #2a2d55;
+}

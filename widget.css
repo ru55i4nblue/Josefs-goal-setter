@@ -403,3 +403,8 @@ body[data-theme="dada"] {
   --border: #cfc7b4; --border-strong: #12100c; --track: #d9d2c1;
   --purple: #2c5878; --neon: #c23a2a; --chip-text: #12100c; --accent-text: #12100c; --accent-tint: #eccbc0;
 }
+body[data-theme="zero"] {
+  --bg: #f4f4f2; --text: #17181a; --text-soft: #3d4044; --text-faint: #55585d;
+  --border: #d0d2d5; --border-strong: #85888d; --track: #d9dadb;
+  --purple: #55585d; --neon: #c4141c; --chip-text: #17181a; --accent-text: #17181a; --accent-tint: #dfe0e0;
+}

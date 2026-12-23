@@ -408,3 +408,8 @@ body[data-theme="zero"] {
   --border: #d0d2d5; --border-strong: #85888d; --track: #d9dadb;
   --purple: #55585d; --neon: #c4141c; --chip-text: #17181a; --accent-text: #17181a; --accent-tint: #dfe0e0;
 }
+body[data-theme="bauhaus"] {
+  --bg: #faf4e8; --text: #14100f; --text-soft: #3d362f; --text-faint: #5c5348;
+  --border: #d3c7b1; --border-strong: #14100f; --track: #e0d5c1;
+  --purple: #1f4f91; --neon: #cf3a26; --chip-text: #14100f; --accent-text: #14100f; --accent-tint: #f7d999;
+}

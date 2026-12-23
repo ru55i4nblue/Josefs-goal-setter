@@ -20,6 +20,7 @@ const files = [
   'now.js',
   'now.css',
   'poster.js', 'poster.css',
+  'bauhaus-art.js', 'bauhaus.js', 'bauhaus.css',
   'zero-art.js', 'zero.js', 'zero.css',
   'dada-art.js', 'dada.js', 'dada.css',
   'glass-art.js', 'glass.js', 'glass.css',

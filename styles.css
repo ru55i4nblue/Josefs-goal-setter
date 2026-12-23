@@ -3021,6 +3021,10 @@ body[data-theme="bloom"] {
 .theme-prev-zero i { left: 10%; right: auto; top: 20%; bottom: auto; width: 42%; height: 58%; border-radius: 0; background: #fbfbfa; box-shadow: 4px 4px 6px rgb(0 0 0 / .32); }
 .theme-prev-zero b:nth-of-type(1) { left: auto; right: 10%; top: 20%; bottom: auto; width: 32%; height: 58%; border-radius: 0; background: #17181a; box-shadow: 5px 5px 7px rgb(0 0 0 / .4); }
 .theme-prev-zero b:nth-of-type(2) { left: 26%; right: auto; top: 34%; bottom: auto; width: 14px; height: 14px; border-radius: 50%; background: #c4141c; }
+.theme-prev-bauhaus { background: linear-gradient(#cf3a26 0 0) 0 0 / 9px 100% no-repeat, linear-gradient(#14100f 0 0) 0 100% / 100% 6px no-repeat, #f2e8d8; border-color: #14100f; }
+.theme-prev-bauhaus i { left: 17%; right: auto; top: 20%; bottom: auto; width: 34px; height: 30px; border-radius: 0; background: #14100f; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.theme-prev-bauhaus b:nth-of-type(1) { left: 44%; right: auto; top: 20%; bottom: auto; width: 30px; height: 30px; border-radius: 0; background: #1f4f91; }
+.theme-prev-bauhaus b:nth-of-type(2) { left: auto; right: 9%; top: 20%; bottom: auto; width: 30px; height: 30px; border-radius: 50%; background: #f0b13c; }
 .theme-prev-glass { background: radial-gradient(circle at 50% 50%, #ffe58a 0 5px, #1b1a1f 5.5px 7.5px, transparent 8px), repeating-conic-gradient(from 0deg at 50% 50%, #1b1a1f 0 4deg, transparent 4deg 45deg), conic-gradient(from 0deg at 50% 50%, #dd1434 0 45deg, #1f5be0 0 90deg, #f8ab14 0 135deg, #12a25c 0 180deg, #dd1434 0 225deg, #8c35cf 0 270deg, #f8ab14 0 315deg, #1f5be0 0); border-color: #1b1a1f; }
 .theme-prev-glass :is(i, b) { display: none; }
 .theme-name { font-size: 12px; font-weight: 600; }

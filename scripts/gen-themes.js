@@ -130,7 +130,10 @@ function widgetBlock(k) {
   --neon: ${T.ac};
   --chip-text: ${k.chipText};
   --accent-text: ${k.accText};
-  --accent-tint: ${a(T.pr, k.dark ? .22 : .14)};
+  --accent-tint: ${a(T.pr, k.dark ? .22 : .14)};${k.bar ? `
+  --bar: ${k.bar.bg};
+  --bar-text: ${k.bar.text};
+  --bar-fill: ${k.bar.fill};` : ''}
 }`;
 }
 function splice(file, body) {

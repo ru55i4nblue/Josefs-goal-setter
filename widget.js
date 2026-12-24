@@ -79,19 +79,20 @@ function buildSection(sec) {
   return wrap;
 }
 
+// the window hugs the card
+function fit() {
+  if (window.widgetAPI && window.widgetAPI.resize) {
+    window.widgetAPI.resize(document.querySelector('.card').offsetHeight + 12);
+  }
+}
+
 function applyData(d) {
-  // space is a dark-family theme — it wears `dark` too, then overrides
-  document.body.classList.toggle('dark', ['dark', 'space', 'ember', 'moss', 'dusk', 'cherry', 'abyss'].includes(d.theme));
-  document.body.classList.toggle('pond', d.theme === 'pond');
-  document.body.classList.toggle('space', d.theme === 'space');
-  document.body.dataset.theme = d.theme || 'light';
+  dressWidget(d.theme);
   const host = $('#sections');
   host.innerHTML = '';
   (d.sections || []).forEach((sec) => host.appendChild(buildSection(sec)));
-  if (window.widgetAPI && window.widgetAPI.resize) {
-    const h = document.querySelector('.card').offsetHeight + 12;
-    window.widgetAPI.resize(h);
-  }
+  fit();
+  document.fonts.ready.then(fit);   // Poster and Tokyo load their lettering
 }
 window.__applyWidgetData = applyData; // exposed for preview testing
 

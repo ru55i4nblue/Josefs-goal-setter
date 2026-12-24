@@ -242,6 +242,9 @@ body[data-theme="tide"] {
   --chip-text: #334354;
   --accent-text: #1e57cf;
   --accent-tint: rgba(31, 90, 216, 0.14);
+  --bar: #1746b0;
+  --bar-text: #ffffff;
+  --bar-fill: #5fe3d3;
 }
 body[data-theme="moss"] {
   --bg: #1a241c;
@@ -270,6 +273,9 @@ body[data-theme="clay"] {
   --chip-text: #483f35;
   --accent-text: #a2390f;
   --accent-tint: rgba(195, 65, 13, 0.14);
+  --bar: #a93a10;
+  --bar-text: #ffffff;
+  --bar-fill: #ffd27a;
 }
 body[data-theme="dusk"] {
   --bg: #221a3f;
@@ -298,6 +304,9 @@ body[data-theme="fern"] {
   --chip-text: #344836;
   --accent-text: #0b704c;
   --accent-tint: rgba(11, 121, 82, 0.14);
+  --bar: #0b6243;
+  --bar-text: #ffffff;
+  --bar-fill: #b9f27c;
 }
 body[data-theme="cherry"] {
   --bg: #27141a;
@@ -326,6 +335,9 @@ body[data-theme="saffron"] {
   --chip-text: #4f4227;
   --accent-text: #7d5908;
   --accent-tint: rgba(236, 164, 0, 0.14);
+  --bar: #f2ae00;
+  --bar-text: #231b0e;
+  --bar-fill: #2b3991;
 }
 body[data-theme="abyss"] {
   --bg: #0d1d2c;
@@ -354,10 +366,13 @@ body[data-theme="bloom"] {
   --chip-text: #553445;
   --accent-text: #ae235f;
   --accent-tint: rgba(217, 42, 117, 0.14);
+  --bar: #c91f68;
+  --bar-text: #ffffff;
+  --bar-fill: #ffc168;
 }
 /* GEN:themes-end */
 
-/* the hand-made themes: their plain colours only, no textures or drawing */
+/* the hand-made themes: their plain colours; frames, lettering and Hardware are in widget-themes.css */
 body[data-theme="station"] {
   --bg: #2d3033; --text: #f7f6f1; --text-soft: #d5d6d4; --text-faint: #b4b8ba;
   --border: #45494d; --border-strong: #6c7175; --track: #17181a;

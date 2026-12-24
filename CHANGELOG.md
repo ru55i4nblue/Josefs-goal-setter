@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- The floating widgets match the theme you are in: the six special themes have their own frame, lettering and marks there too, Hardware's follows the Screen setting, and the colour themes carry the app's bars and headings. A widget's window also shrinks with its card, so nothing invisible is left over what is under it.
 - The side panel glides in and out. On the dashboard it lies over the page, so the tiles keep their size; on a project's screen and in Workflow the page gives way in step with it.
 - Zero: the steps stay on the card and Master caution's words on their plate when only one thing is urgent, and a small project tile keeps its heading clear of its cards.
 - Hardware theme: a hidden opening made from your own projects and tasks, with a picture for each state they are in and their cards flashed in between. Any key or press ends it, and with reduced motion each picture is held still.

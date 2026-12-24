@@ -48,6 +48,8 @@
       "widget.html",
       "widget.js",
       "widget.css",
+      "widget-themes.css",
+      "widget-look.js",
       "widget-preload.js",
       "objective.html",
       "objective.js",

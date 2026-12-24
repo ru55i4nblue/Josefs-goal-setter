@@ -346,6 +346,11 @@ ipcMain.on('widget:resize', (_e, { id, height } = {}) => {
   // bound it by the screen it has to sit on rather than a flat 600
   const { workArea } = screen.getPrimaryDisplay();
   const h = Math.max(110, Math.min(Math.max(300, workArea.height - 60), Math.round(height)));
-  const [w] = win.getSize();
+  const [w, was] = win.getSize();
+  if (h === was) return;
+  // a fixed-size window grows on Windows but ignores a smaller size, which leaves
+  // an invisible strip under the card that swallows clicks
+  win.setResizable(true);
   win.setSize(w, h);
+  win.setResizable(false);
 });

@@ -92,7 +92,7 @@ const Needle = (() => {
         canvas.setAttribute('aria-hidden', 'true');
       }
       head.appendChild(canvas);
-      head.querySelectorAll(':scope > :is(.pbox-done, .nd-pct)').forEach((n) => moved.observe(n));
+      [head, ...head.querySelectorAll(':scope > :is(.pbox-name, .pbox-done, .nd-pct)')].forEach((n) => moved.observe(n));
     });
   }
   // where the words of a heading are, from its left edge

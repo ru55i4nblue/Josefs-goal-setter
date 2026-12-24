@@ -289,7 +289,7 @@ body[data-theme="needle"] :is(.nw-l-tight, .nw-l-stale) > em { font-weight: 500;
 body[data-theme="needle"] .nw-lp.nw-new { outline: 0; }
 body[data-theme="needle"] .nw-mc.nw-dark .nw-lp.nw-new::before { filter: brightness(.62); }
 body[data-theme="needle"] .nw-mb > * { position: relative; z-index: 1; }   /* the flash darkens the plate, not its words */
-body[data-theme="needle"] .nw-test { align-self: stretch; margin: 0; padding: 4px 0 2px; background: none; color: var(--nd-rose); font-size: 11px; font-weight: 500; border: 0; box-shadow: none; text-shadow: inherit; }
+body[data-theme="needle"] .nw-test { align-self: center; margin: 0; padding: 6px 8px 5px; background: none; color: var(--nd-rose); font-size: 11px; font-weight: 500; border: 0; box-shadow: none; text-shadow: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 body[data-theme="needle"] .nw-test:hover { background: rgb(20 0 0 / .4); color: #fff; }
 
 /* ---------- project screen and Workflow ---------- */

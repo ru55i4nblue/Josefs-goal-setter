@@ -71,6 +71,9 @@ const Needle = (() => {
 
   /* ---- a project's heading: how far in figures, and the needles that hold its plates ---- */
   const held = new Map();                  // each project's needles, kept between redraws
+  // the star stands between a heading's words, and those move when the letters load or the tile changes size
+  const resized = () => { if (on) watch.later(); };
+  const moved = new ResizeObserver(resized);
   function headings() {
     document.querySelectorAll('#dashGrid > .pbox').forEach((box) => {
       const project = getProject((box.dataset.mod || '').slice('project:'.length));
@@ -89,6 +92,7 @@ const Needle = (() => {
         canvas.setAttribute('aria-hidden', 'true');
       }
       head.appendChild(canvas);
+      head.querySelectorAll(':scope > :is(.pbox-done, .nd-pct)').forEach((n) => moved.observe(n));
     });
   }
   // where the words of a heading are, from its left edge
@@ -158,7 +162,6 @@ const Needle = (() => {
     paint();
     watch.settle();
   }
-  const resized = () => { if (on) watch.later(); };
 
   function set(want) {
     if (want === on) { if (on) watch.later(); return; }
@@ -168,6 +171,7 @@ const Needle = (() => {
       cancelAnimationFrame(measuring);
       measuring = 0;
       window.removeEventListener('resize', resized);
+      moved.disconnect();
       document.querySelectorAll('.nd-art, .nd-pct, .nd-wires, .nd-top, .nd-week, .nd-anchors').forEach((n) => n.remove());
       ['nd-has', 'nd-barred'].forEach((c) => document.querySelectorAll('.' + c).forEach((n) => n.classList.remove(c)));
       kept.clear();

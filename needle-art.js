@@ -240,7 +240,7 @@ const NeedleArt = (() => {
   }
 
   /* ---- needles on the felt: along the top of a project, and down between its cards ---- */
-  function wires(canvas, w, h, across, gaps) {
+  function wires(canvas, w, h, across, gaps, low) {
     const g = board(canvas, w, h, 0), y = 0;
     const needle = (x0, y0, x1, y1) => {
       const flat = y0 === y1, m = flat ? (x0 + x1) / 2 : (y0 + y1) / 2;
@@ -255,7 +255,7 @@ const NeedleArt = (() => {
     };
     needle(0, y, w, y);
     gaps.forEach((x) => needle(x, y - 9, x, h));
-    cross(g, 'star', across, y, 26, 34, 60, 60, .62);
+    cross(g, 'star', across, y, low ? 9 : 26, 34, 60, 60, low ? .42 : .62);
   }
 
   return { load, card, first, wires, EDGE };

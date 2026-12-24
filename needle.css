@@ -136,7 +136,7 @@ body[data-theme="needle"] .stat-pill { background: linear-gradient(100deg, rgb(2
 
 /* ---------- a project and its plates ---------- */
 body[data-theme="needle"] #dashGrid > .pbox[data-mod]:not(.tile-slot) { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: #fff; }
-body[data-theme="needle"] #dashGrid > .pbox > .pbox-head { position: relative; justify-content: flex-start; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 0 0 7px; padding: 2px 8px 3px 10px; min-height: 34px; box-sizing: border-box; background: none; color: #fff; border: 0; box-shadow: none; }
+body[data-theme="needle"] #dashGrid > .pbox > .pbox-head { position: relative; flex: none; justify-content: flex-start; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 0 0 7px; padding: 2px 8px 3px 10px; min-height: 34px; box-sizing: border-box; background: none; color: #fff; border: 0; box-shadow: none; }
 body[data-theme="needle"] .pbox-head > .pbox-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; text-align: left; color: inherit; background: none; font-size: 21.5px; font-weight: 300; line-height: 1.35; letter-spacing: .015em; text-transform: none; }
 body[data-theme="needle"] .pbox-head > .pbox-done { color: var(--nd-rose); font-size: 13px; font-weight: 500; }
 body[data-theme="needle"] .pbox-head .proj-ring { display: none; }
@@ -288,7 +288,8 @@ body[data-theme="needle"] .nw-lp > em { left: 0; right: 0; width: auto; top: 6px
 body[data-theme="needle"] :is(.nw-l-tight, .nw-l-stale) > em { font-weight: 500; }
 body[data-theme="needle"] .nw-lp.nw-new { outline: 0; }
 body[data-theme="needle"] .nw-mc.nw-dark .nw-lp.nw-new::before { filter: brightness(.62); }
-body[data-theme="needle"] .nw-test { align-self: stretch; margin: 0; padding: 1px 0 3px; background: none; color: var(--nd-rose); font-size: 11px; font-weight: 500; border: 0; box-shadow: none; text-shadow: inherit; }
+body[data-theme="needle"] .nw-mb > * { position: relative; z-index: 1; }   /* the flash darkens the plate, not its words */
+body[data-theme="needle"] .nw-test { align-self: stretch; margin: 0; padding: 4px 0 2px; background: none; color: var(--nd-rose); font-size: 11px; font-weight: 500; border: 0; box-shadow: none; text-shadow: inherit; }
 body[data-theme="needle"] .nw-test:hover { background: rgb(20 0 0 / .4); color: #fff; }
 
 /* ---------- project screen and Workflow ---------- */

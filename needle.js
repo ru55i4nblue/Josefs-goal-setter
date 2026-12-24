@@ -91,22 +91,34 @@ const Needle = (() => {
       head.appendChild(canvas);
     });
   }
+  // where the words of a heading are, from its left edge
+  function words(head) {
+    const box = head.getBoundingClientRect(), range = document.createRange();
+    return ['.pbox-name', '.pbox-done', '.nd-pct'].map((sel) => head.querySelector(sel)).filter(Boolean).map((n) => {
+      range.selectNodeContents(n);
+      const r = range.getBoundingClientRect();
+      return [r.left - box.left, r.right - box.left];
+    });
+  }
   function wires() {
     if (!ready) return;
     const jobs = [...document.querySelectorAll('#dashGrid .nd-wires')].map((canvas) => {
       const parts = canvas.closest('.pbox').querySelector(':scope > .pbox-parts');
       const cards = parts ? [...parts.querySelectorAll(':scope > .part')] : [], top = cards.length ? cards[0].offsetTop : 0;
       const row = cards.filter((c) => c.offsetTop === top).map((c) => [c.offsetLeft - parts.offsetLeft, c.offsetWidth]);
-      return [canvas, parts ? parts.offsetWidth : 0, parts ? parts.offsetHeight : 0, row, cards.length > row.length];
+      return [canvas, parts ? parts.offsetWidth : 0, parts ? parts.offsetHeight : 0, row, words(canvas.parentNode).map((x) => x.map(Math.round))];
     });
-    jobs.forEach(([canvas, w, h, row]) => {
-      const sign = [w, h, row, window.devicePixelRatio].join();
+    jobs.forEach(([canvas, w, h, row, text]) => {
+      const sign = [w, h, row, text, window.devicePixelRatio].join();
       if (canvas.dataset.sign === sign || !w) return;
       canvas.dataset.sign = sign;
       const gaps = row.slice(1).map(([x], i) => (row[i][0] + row[i][1] + x) / 2);
       canvas.style.width = w + 'px';
       canvas.style.height = h - 6 + NeedleArt.EDGE * 2 + 'px';
-      NeedleArt.wires(canvas, w, h - 6, gaps.length ? gaps[Math.floor((gaps.length - 1) / 2)] : w * .72, gaps);
+      // the star stands between two cards, or between the words of a narrow heading; under a word it is kept low
+      const free = text.length > 1 && text[1][0] > text[0][1] ? (text[0][1] + text[1][0]) / 2 : w * .72;
+      const across = gaps.length ? gaps[Math.floor((gaps.length - 1) / 2)] : free;
+      NeedleArt.wires(canvas, w, h - 6, across, gaps, text.some(([a, b]) => across > a - 3 && across < b + 3));
     });
   }
 

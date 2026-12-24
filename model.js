@@ -123,9 +123,9 @@ function dueLabel(key) {
 /* ---------- themes ---------- */
 const THEMES = [['light', 'Light'], ['dark', 'Dark'], ['pond', 'Pond'], ['space', 'Outer space'],
   ['ember', 'Ember'], ['tide', 'Tide'], ['moss', 'Moss'], ['clay', 'Clay'], ['dusk', 'Dusk'],
-  ['fern', 'Fern'], ['cherry', 'Cherry'], ['saffron', 'Saffron'], ['abyss', 'Abyss'], ['bloom', 'Bloom'], ['hardware', 'Hardware'], ['poster', 'Poster'], ['tokyo', 'Tokyo Underground'], ['station', 'Station board'], ['glass', 'Stained glass'], ['zero', 'Zero']];
+  ['fern', 'Fern'], ['cherry', 'Cherry'], ['saffron', 'Saffron'], ['abyss', 'Abyss'], ['bloom', 'Bloom'], ['hardware', 'Hardware'], ['poster', 'Poster'], ['tokyo', 'Tokyo Underground'], ['station', 'Station board'], ['glass', 'Stained glass'], ['zero', 'Zero'], ['isfahan', 'Isfahan']];
 const THEME_ICONS = { light: '☀️', dark: '🌙', pond: '🪷', space: '✦',
-  ember: '🔥', tide: '🌊', moss: '🌿', clay: '🏺', dusk: '🌆', fern: '🍃', cherry: '🍒', saffron: '🌼', abyss: '🕳️', bloom: '🌸', hardware: '🕹️', poster: '📣', tokyo: '⛩️', station: '🚉', glass: '🪟', zero: '⚪' };
+  ember: '🔥', tide: '🌊', moss: '🌿', clay: '🏺', dusk: '🌆', fern: '🍃', cherry: '🍒', saffron: '🌼', abyss: '🕳️', bloom: '🌸', hardware: '🕹️', poster: '📣', tokyo: '⛩️', station: '🚉', glass: '🪟', zero: '⚪', isfahan: '💠' };
 // Themes in the dark family wear `dark` as well as their own class, so every
 // existing body.dark rule applies and they only override what differs.
 /* Gallery previews: [background, surface, primary, accent].
@@ -140,7 +140,7 @@ const THEME_SWATCH_BUILTIN = {
   pond:  ['#b5d9d9', '#f1f9f8', '#2f6b5f', '#ffb3cb'],
   space: ['#000000', '#08080b', '#a78bfa', '#67e8f9'],
   hardware: ['#b7b28a', '#fbfbe9', '#ff9a1f', '#0b0b09'],
-  poster: ['#958f82', '#ece2cd', '#ee3f28', '#15120f'], zero: ['#e6e6e5', '#fbfbfa', '#c4141c', '#17181a'], glass: ['#37333a', '#a50d28', '#1b429f', '#f2ae22'], station: ['#ece9df', '#2d3033', '#f4c51c', '#111214'], tokyo: ['#e9d6b9', '#f5e7cb', '#f44b57', '#1f1d1c'],
+  poster: ['#958f82', '#ece2cd', '#ee3f28', '#15120f'], zero: ['#e6e6e5', '#fbfbfa', '#c4141c', '#17181a'], glass: ['#37333a', '#a50d28', '#1b429f', '#f2ae22'], isfahan: ['#141f66', '#1c2d7e', '#e6b754', '#3fb2bf'], station: ['#ece9df', '#2d3033', '#f4c51c', '#111214'], tokyo: ['#e9d6b9', '#f5e7cb', '#f44b57', '#1f1d1c'],
 };
 /* GEN:themes-start (scripts/gen-themes.js) */
 const THEME_SWATCH_GEN = {
@@ -159,9 +159,9 @@ const THEME_SWATCH_GEN = {
 const themeSwatch = (id) =>
   THEME_SWATCH_BUILTIN[id] || THEME_SWATCH_GEN[id] || null;
 
-const DARK_FAMILY = ['dark', 'space', 'ember', 'moss', 'dusk', 'cherry', 'abyss'];
+const DARK_FAMILY = ['dark', 'space', 'ember', 'moss', 'dusk', 'cherry', 'abyss', 'isfahan'];
 /* How the pickers sort them: the hand-made themes apart, then by ground. */
-const SPECIAL_THEMES = ['hardware', 'poster', 'tokyo', 'station', 'glass', 'zero'];
+const SPECIAL_THEMES = ['hardware', 'poster', 'tokyo', 'station', 'glass', 'zero', 'isfahan'];
 const THEME_GROUPS = [['light', 'Light'], ['dark', 'Dark'], ['special', 'Special']];
 const themeGroup = (id) => (SPECIAL_THEMES.includes(id) ? 'special' : DARK_FAMILY.includes(id) ? 'dark' : 'light');
 const themesIn = (group) => THEMES.filter(([id]) => themeGroup(id) === group);

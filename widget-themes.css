@@ -29,26 +29,26 @@ body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [d
 body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) :is(.obj-pct, .obj-name.switchable:hover) { color: var(--text); }
 
 /* the dark ones: the raised tile, under the darker bar with its lamp */
-body.dark:not([data-theme="station"], [data-theme="glass"]) .card { border-color: var(--border-strong); box-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 2px 4px rgb(0 0 0 / .4);
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .card { border-color: var(--border-strong); box-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 2px 4px rgb(0 0 0 / .4);
   background: linear-gradient(158deg, color-mix(in oklab, var(--text) 7%, var(--bg)), color-mix(in oklab, var(--text) 1%, var(--bg))); }
-body.dark:not([data-theme="station"], [data-theme="glass"]) .obj-card { border-left-color: var(--c, var(--border-strong)); }
-body.dark:not([data-theme="station"], [data-theme="glass"]) .card-header { background: color-mix(in oklab, #000 32%, var(--bg)); }
-body.dark:not([data-theme="station"], [data-theme="glass"]) .title { color: var(--text); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .obj-card { border-left-color: var(--c, var(--border-strong)); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .card-header { background: color-mix(in oklab, #000 32%, var(--bg)); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .title { color: var(--text); }
 /* the tile is lighter than the old flat card, so these step up with it */
-body.dark:not([data-theme="station"], [data-theme="glass"]) :is(.wdue.today, .obj-due.today, .obj-pct, .pct) { color: color-mix(in oklab, var(--accent-text) 72%, var(--text)); }
-body.dark:not([data-theme="station"], [data-theme="glass"]) :is(.wbadge.w4, .wbadge.w5) { color: color-mix(in oklab, var(--accent-text) 45%, var(--text)); }
-body.dark:not([data-theme="station"], [data-theme="glass"]) :is(.wtask.done .wname, .empty) { color: var(--text-soft); }
-body.dark:not([data-theme="station"], [data-theme="glass"]) .hbtn { color: var(--text-soft); }
-body.dark:not([data-theme="station"], [data-theme="glass"]) .title::before { background: var(--neon); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) :is(.wdue.today, .obj-due.today, .obj-pct, .pct) { color: color-mix(in oklab, var(--accent-text) 72%, var(--text)); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) :is(.wbadge.w4, .wbadge.w5) { color: color-mix(in oklab, var(--accent-text) 45%, var(--text)); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) :is(.wtask.done .wname, .empty) { color: var(--text-soft); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .hbtn { color: var(--text-soft); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .title::before { background: var(--neon); }
 body[data-theme="space"] .card-header { background:
   radial-gradient(circle, #fff 0 .7px, transparent 1.2px) 118px 7px / 300px 60px no-repeat, radial-gradient(circle, #9fb4ff 0 .6px, transparent 1.1px) 20px 2px / 300px 30px no-repeat,
   radial-gradient(circle, #fff 0 .5px, transparent 1px) -42px -6px / 300px 40px no-repeat, radial-gradient(circle, #cfd8ff 0 .8px, transparent 1.3px) 44px -14px / 300px 60px no-repeat, #000; }
 
-body:is(.pond, .dark, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]):not([data-theme="station"], [data-theme="glass"]) .title::before {
+body:is(.pond, .dark, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]):not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .title::before {
   content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
 
 /* themes with a frame of their own show the project's category beside its name */
-body:is([data-theme="hardware"], [data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="glass"]) .obj-name::before {
+body:is([data-theme="hardware"], [data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .obj-name::before {
   content: ""; display: inline-block; width: 9px; height: 9px; margin: 0 8px 0 2px; vertical-align: 1px; border-radius: 50%; background: var(--c, transparent); }
 body[data-theme="hardware"] .obj-name::before { border-radius: 0; box-shadow: 0 0 0 1.5px #0b0b09; }
 body:is([data-theme="poster"], [data-theme="tokyo"]) .obj-name::before { width: 10px; height: 10px; vertical-align: 3px; }
@@ -284,3 +284,35 @@ body[data-theme="zero"] .obj-name { font-size: 19px; font-weight: 300; line-heig
 body[data-theme="zero"] .obj-pct { font-size: 25px; font-weight: 300; line-height: 28px; }
 body[data-theme="zero"] .obj-track { height: 10px; background: #dfe0e0; border-radius: 5px; box-shadow: var(--sunk); }
 body[data-theme="zero"] .obj-fill { background: #17181a; border-radius: 5px; }
+
+/* ============================================================
+   Isfahan: plain blue tile. A step done is a gold star, and the project's bar is
+   a row of small arches
+   ============================================================ */
+body[data-theme="isfahan"] { --danger-text: #ffb9b1; --face: Candara, Optima, "Gill Sans Nova", "Segoe UI", sans-serif;
+  --star-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 .8L15.2 4.3L19.9 4.1L19.7 8.8L23.2 12L19.7 15.2L19.9 19.9L15.2 19.7L12 23.2L8.8 19.7L4.1 19.9L4.3 15.2L.8 12L4.3 8.8L4.1 4.1L8.8 4.3Z' fill='%23e6b754' stroke='%23e6b754' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --star-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 .8L15.2 4.3L19.9 4.1L19.7 8.8L23.2 12L19.7 15.2L19.9 19.9L15.2 19.7L12 23.2L8.8 19.7L4.1 19.9L4.3 15.2L.8 12L4.3 8.8L4.1 4.1L8.8 4.3Z' fill='none' stroke='%237488cf' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --arches: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='15'%3E%3Cpath d='M1 15V7.5C1 4.6 3.2 3.6 6.5 .5C9.8 3.6 12 4.6 12 7.5V15Z'/%3E%3C/svg%3E"); }
+body[data-theme="isfahan"] .card { background: #1c2d7e; border: 1px solid #3d53ad; border-radius: 6px; }
+body[data-theme="isfahan"] .card-header { background: #0f1849; border: 0; padding: 5px 8px 6px 11px; }
+body[data-theme="isfahan"] :is(.title, .sec-head, .sec-head .pct, .obj-name, .obj-pct) { font-family: var(--face); font-weight: 700; font-variant-numeric: lining-nums; letter-spacing: 0; text-transform: none; }
+body[data-theme="isfahan"] .title { font-size: 16px; line-height: 21px; color: #fbf6e6; }
+body[data-theme="isfahan"] .hbtn { color: #dbe2fd; border-radius: 3px; }
+body[data-theme="isfahan"] .hbtn:hover { background: #2b409d; color: #fff; }
+body[data-theme="isfahan"] .section + .section { border-top: 1px solid #3d53ad; }
+body[data-theme="isfahan"] .sec-head { font-size: 14.5px; line-height: 18px; color: #fff; }
+body[data-theme="isfahan"] .sec-note { font: 400 11.5px/16px "Segoe UI", system-ui, sans-serif; color: #b9c6f8; }
+body[data-theme="isfahan"] .sec-head .pct { color: #ffd978; }
+body[data-theme="isfahan"] .dot[class] { box-shadow: none; }
+body[data-theme="isfahan"] :is(.box, .obj-box, .obj-step-box) { border: 0; border-radius: 0; background: var(--star-off) center / contain no-repeat; box-shadow: none; }
+body[data-theme="isfahan"] :is(.box, .obj-box, .obj-step-box).done { background: var(--star-on) center / contain no-repeat; }
+body[data-theme="isfahan"] :is(.box, .obj-box, .obj-step-box).done::after { content: none; }
+body[data-theme="isfahan"] :is(.wdue, .obj-due):is(.overdue, .today) { border-radius: 3px; padding: 0 5px; line-height: 16px; }
+body[data-theme="isfahan"] :is(.wdue, .obj-due).overdue { background: #96303a; color: #fff; }
+body[data-theme="isfahan"] :is(.wdue, .obj-due).today { background: #dba545; color: #1b1404; }
+body[data-theme="isfahan"] :is(.wbadge.w4, .wbadge.w5) { border-radius: 3px; background: #55a9b3; color: #061038; }
+body[data-theme="isfahan"] .obj-project { align-items: center; }
+body[data-theme="isfahan"] .obj-name { font-size: 17px; line-height: 22px; color: #fff; }
+body[data-theme="isfahan"] .obj-pct { font-size: 17px; line-height: 22px; color: #ffd978; }
+body[data-theme="isfahan"] .obj-track { height: 15px; background: #3149ab; border-radius: 0; -webkit-mask: var(--arches) 0 0 / 13px 15px; mask: var(--arches) 0 0 / 13px 15px; }
+body[data-theme="isfahan"] .obj-fill { background: #e6b754; border-radius: 0; }

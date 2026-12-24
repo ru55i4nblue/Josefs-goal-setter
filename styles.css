@@ -2272,8 +2272,8 @@ body > .load-warning {
 .dock .account-actions { display: flex; gap: 4px; }
 /* the hand-made themes draw these two as buttons, so the words need room at the sides. It comes out of the
    box around them: a wider bar would wrap to a second row in the default window */
-body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="glass"], [data-theme="zero"]) .dock .account-row { padding-left: 0; padding-right: 0; }
-body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="glass"], [data-theme="zero"]) .dock .account-signout { padding: 4px 5px !important; }
+body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="glass"], [data-theme="zero"], [data-theme="isfahan"]) .dock .account-row { padding-left: 0; padding-right: 0; }
+body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="glass"], [data-theme="zero"], [data-theme="isfahan"]) .dock .account-signout { padding: 4px 5px !important; }
 .dock .nav-bar { border: 0; background: transparent; padding: 0; width: auto; flex: 1; }
 .dock .theme-gallery { bottom: 44px; left: auto; right: 10px; }
 /* a small window: give up the extras first, and wrap before anything is cut off */
@@ -3083,5 +3083,9 @@ body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [d
 .theme-prev-zero b:nth-of-type(2) { left: 26%; right: auto; top: 34%; bottom: auto; width: 14px; height: 14px; border-radius: 50%; background: #c4141c; }
 .theme-prev-glass { background: radial-gradient(circle at 50% 50%, #ffe58a 0 5px, #1b1a1f 5.5px 7.5px, transparent 8px), repeating-conic-gradient(from 0deg at 50% 50%, #1b1a1f 0 4deg, transparent 4deg 45deg), conic-gradient(from 0deg at 50% 50%, #dd1434 0 45deg, #1f5be0 0 90deg, #f8ab14 0 135deg, #12a25c 0 180deg, #dd1434 0 225deg, #8c35cf 0 270deg, #f8ab14 0 315deg, #1f5be0 0); border-color: #1b1a1f; }
 .theme-prev-glass :is(i, b) { display: none; }
+.theme-prev-isfahan { background: #141f66; border-color: #3d53ad; }
+.theme-prev-isfahan i, .theme-prev-isfahan b:nth-of-type(n) { left: 10%; top: 18%; bottom: 0; width: 22%; height: auto; border-radius: 0; background: #e6b754; clip-path: polygon(0 100%, 0 38%, 6% 27%, 22% 14%, 50% 0, 78% 14%, 94% 27%, 100% 38%, 100% 100%); }
+.theme-prev-isfahan b:nth-of-type(1) { left: 39%; background: linear-gradient(#2f4ba5 52%, #e6b754 0); }
+.theme-prev-isfahan b:nth-of-type(2) { left: 68%; background: #2f4ba5; }
 .theme-name { font-size: 12px; font-weight: 600; }
 @media (max-width: 700px) { .theme-gallery { left: 12px; right: 12px; width: auto; } }

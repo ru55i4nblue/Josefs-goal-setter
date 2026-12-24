@@ -23,6 +23,7 @@ const files = [
   'zero.js', 'zero.css',
   'glass-art.js', 'glass.js', 'glass.css',
   'isfahan-art.js', 'isfahan.js', 'isfahan.css',
+  'needle-art.js', 'needle.js', 'needle.css',
   'tokyo-art.js', 'tokyo.js', 'tokyo.css',
   'station-flaps.js', 'station.js', 'station.css',
   'store.js',
@@ -38,6 +39,8 @@ fs.cpSync(path.join(root, 'vendor'), path.join(out, 'vendor'), { recursive: true
 
 // the Poster theme's font, licence, pictures and words
 fs.cpSync(path.join(root, 'poster'), path.join(out, 'poster'), { recursive: true });
+// the Needle theme's font, licence, felt and metal
+fs.cpSync(path.join(root, 'needle'), path.join(out, 'needle'), { recursive: true });
 
 // icons (used by the manifest + apple-touch-icon)
 fs.mkdirSync(path.join(out, 'build'), { recursive: true });

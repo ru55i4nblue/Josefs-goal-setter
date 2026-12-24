@@ -29,26 +29,26 @@ body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [d
 body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) :is(.obj-pct, .obj-name.switchable:hover) { color: var(--text); }
 
 /* the dark ones: the raised tile, under the darker bar with its lamp */
-body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .card { border-color: var(--border-strong); box-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 2px 4px rgb(0 0 0 / .4);
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"], [data-theme="needle"]) .card { border-color: var(--border-strong); box-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 2px 4px rgb(0 0 0 / .4);
   background: linear-gradient(158deg, color-mix(in oklab, var(--text) 7%, var(--bg)), color-mix(in oklab, var(--text) 1%, var(--bg))); }
-body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .obj-card { border-left-color: var(--c, var(--border-strong)); }
-body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .card-header { background: color-mix(in oklab, #000 32%, var(--bg)); }
-body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .title { color: var(--text); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"], [data-theme="needle"]) .obj-card { border-left-color: var(--c, var(--border-strong)); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"], [data-theme="needle"]) .card-header { background: color-mix(in oklab, #000 32%, var(--bg)); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"], [data-theme="needle"]) .title { color: var(--text); }
 /* the tile is lighter than the old flat card, so these step up with it */
-body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) :is(.wdue.today, .obj-due.today, .obj-pct, .pct) { color: color-mix(in oklab, var(--accent-text) 72%, var(--text)); }
-body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) :is(.wbadge.w4, .wbadge.w5) { color: color-mix(in oklab, var(--accent-text) 45%, var(--text)); }
-body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) :is(.wtask.done .wname, .empty) { color: var(--text-soft); }
-body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .hbtn { color: var(--text-soft); }
-body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .title::before { background: var(--neon); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"], [data-theme="needle"]) :is(.wdue.today, .obj-due.today, .obj-pct, .pct) { color: color-mix(in oklab, var(--accent-text) 72%, var(--text)); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"], [data-theme="needle"]) :is(.wbadge.w4, .wbadge.w5) { color: color-mix(in oklab, var(--accent-text) 45%, var(--text)); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"], [data-theme="needle"]) :is(.wtask.done .wname, .empty) { color: var(--text-soft); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"], [data-theme="needle"]) .hbtn { color: var(--text-soft); }
+body.dark:not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"], [data-theme="needle"]) .title::before { background: var(--neon); }
 body[data-theme="space"] .card-header { background:
   radial-gradient(circle, #fff 0 .7px, transparent 1.2px) 118px 7px / 300px 60px no-repeat, radial-gradient(circle, #9fb4ff 0 .6px, transparent 1.1px) 20px 2px / 300px 30px no-repeat,
   radial-gradient(circle, #fff 0 .5px, transparent 1px) -42px -6px / 300px 40px no-repeat, radial-gradient(circle, #cfd8ff 0 .8px, transparent 1.3px) 44px -14px / 300px 60px no-repeat, #000; }
 
-body:is(.pond, .dark, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]):not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .title::before {
+body:is(.pond, .dark, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]):not([data-theme="station"], [data-theme="glass"], [data-theme="isfahan"], [data-theme="needle"]) .title::before {
   content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
 
 /* themes with a frame of their own show the project's category beside its name */
-body:is([data-theme="hardware"], [data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="glass"], [data-theme="isfahan"]) .obj-name::before {
+body:is([data-theme="hardware"], [data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="glass"], [data-theme="isfahan"], [data-theme="needle"]) .obj-name::before {
   content: ""; display: inline-block; width: 9px; height: 9px; margin: 0 8px 0 2px; vertical-align: 1px; border-radius: 50%; background: var(--c, transparent); }
 body[data-theme="hardware"] .obj-name::before { border-radius: 0; box-shadow: 0 0 0 1.5px #0b0b09; }
 body:is([data-theme="poster"], [data-theme="tokyo"]) .obj-name::before { width: 10px; height: 10px; vertical-align: 3px; }
@@ -316,3 +316,41 @@ body[data-theme="isfahan"] .obj-name { font-size: 17px; line-height: 22px; color
 body[data-theme="isfahan"] .obj-pct { font-size: 17px; line-height: 22px; color: #ffd978; }
 body[data-theme="isfahan"] .obj-track { height: 15px; background: #3149ab; border-radius: 0; -webkit-mask: var(--arches) 0 0 / 13px 15px; mask: var(--arches) 0 0 / 13px 15px; }
 body[data-theme="isfahan"] .obj-fill { background: #e6b754; border-radius: 0; }
+
+/* ============================================================
+   Needle: a dark brushed plate under a strip of red felt, held by one needle.
+   The project's bar is a needle that grows along a slot
+   ============================================================ */
+@font-face { font-family: NeedleShoulders; src: url("needle/BigShouldersDisplay.ttf") format("truetype"); font-weight: 100 900; font-display: block; size-adjust: 125%; }
+body[data-theme="needle"] { --danger-text: #ffaca9; font-family: NeedleShoulders, "Arial Narrow", sans-serif; font-weight: 500; letter-spacing: .02em; }
+body[data-theme="needle"] .card { border: 1px solid; border-color: #c9cad1 #60626a #0b0a0c #9d9fa8; border-radius: 0; box-shadow: -1px 2px 4px rgb(12 0 0 / .6);
+  background: url("needle/plain.jpg") 0 0 / 256px 128px, #3a3b41; background-blend-mode: multiply; padding-bottom: 5px; }
+body[data-theme="needle"] .card-header { position: relative; padding: 5px 8px 7px 10px; border: 0; background: url("needle/felt.jpg") 0 0 / 256px 256px, #5e0508; margin-bottom: 5px; }
+body[data-theme="needle"] .card-header::before { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, transparent, #fbf8f8 10% 90%, transparent) 0 0 / 100% 1px no-repeat, linear-gradient(90deg, transparent, rgb(10 0 0 / .8) 10% 90%, transparent) 0 1px / 100% 1px no-repeat; }
+body[data-theme="needle"] .card-header::after { content: ""; position: absolute; right: 62px; bottom: -12px; width: 60px; height: 30px; background: url("needle/nav.webp") center / contain no-repeat; pointer-events: none; }
+body[data-theme="needle"] .title { font-size: 17px; font-weight: 300; line-height: 22px; color: #fff; text-shadow: 0 1px 2px rgb(20 0 0 / .85); }
+body[data-theme="needle"] .hbtn { color: #fff; border-radius: 0; }
+body[data-theme="needle"] .hbtn:hover { background: #e4e5ea; color: #120a0b; }
+body[data-theme="needle"] .section + .section { border-top: 1px solid rgb(255 255 255 / .17); }
+body[data-theme="needle"] .sec-head { font-size: 15px; font-weight: 500; line-height: 19px; letter-spacing: .02em; text-transform: none; color: #fff; margin-bottom: 4px; }
+body[data-theme="needle"] .sec-note { font-size: 11.5px; font-weight: 500; color: #e6e3e7; }
+body[data-theme="needle"] .sec-head .pct { font-size: 15px; color: #fff; }
+body[data-theme="needle"] .dot[class] { width: 4px; height: 13px; border-radius: 0; box-shadow: none; }
+body[data-theme="needle"] .obj-name::before { width: 4px; height: 15px; border-radius: 0; vertical-align: -1px; }
+body[data-theme="needle"] :is(.wname, .obj-task, .obj-pick) { font-size: 13px; }
+body[data-theme="needle"] :is(.wtask, .obj-row, .obj-pick) { border-radius: 0; }
+body[data-theme="needle"] :is(.box, .obj-box, .obj-step-box) { border: 1.5px solid #fff; border-radius: 0; background: none; box-shadow: none; }
+body[data-theme="needle"] :is(.box, .obj-box, .obj-step-box).done { border-color: #cbc7cd; background: linear-gradient(#e4e5ea 0 0) center / 50% 50% no-repeat; }
+body[data-theme="needle"] :is(.box, .obj-box, .obj-step-box).done::after { content: none; }
+/* what is late or due today sits on a blade-cut plate */
+body[data-theme="needle"] :is(.wdue, .obj-due):is(.overdue, .today), body[data-theme="needle"] :is(.wbadge.w4, .wbadge.w5) { border-radius: 0; padding: 0 9px; line-height: 17px; font-weight: 700; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+body[data-theme="needle"] :is(.wdue, .obj-due).overdue { background: linear-gradient(90deg, #a40d15, #c8161f); color: #fff; }
+body[data-theme="needle"] :is(.wdue, .obj-due).today { background: linear-gradient(90deg, #e0a052, #f4b469); color: #120a05; }
+body[data-theme="needle"] :is(.wbadge.w4, .wbadge.w5) { background: linear-gradient(90deg, #c4c6ce, #eceef2); color: #120a0b; }
+body[data-theme="needle"] .obj-card { border-left-color: #9d9fa8; border-left-width: 1px; }
+body[data-theme="needle"] .obj-project { align-items: center; padding: 6px 10px 4px; }
+body[data-theme="needle"] .obj-name { font-size: 18px; font-weight: 400; line-height: 23px; color: #fff; }
+body[data-theme="needle"] .obj-pct { font-size: 18px; font-weight: 600; line-height: 23px; color: #fff; }
+body[data-theme="needle"] .obj-track { height: 11px; border-radius: 0; background: linear-gradient(#5d5f67 0 0) 0 50% / 100% 1px no-repeat, #09090b; box-shadow: inset 0 2px 3px #000, 0 1px 0 rgb(255 255 255 / .22); }
+body[data-theme="needle"] .obj-fill { border-radius: 0; background: linear-gradient(#fff 0 46%, #8f919a 54%, #d6d8de 88%); clip-path: polygon(0 12%, calc(100% - min(38px, 70%)) 24%, 100% 50%, calc(100% - min(38px, 70%)) 76%, 0 88%); }
+body[data-theme="needle"] .obj-steps { border-left: 1px solid #c9cad1; }

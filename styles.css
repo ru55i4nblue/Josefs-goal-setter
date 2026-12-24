@@ -2272,8 +2272,8 @@ body > .load-warning {
 .dock .account-actions { display: flex; gap: 4px; }
 /* the hand-made themes draw these two as buttons, so the words need room at the sides. It comes out of the
    box around them: a wider bar would wrap to a second row in the default window */
-body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="glass"], [data-theme="zero"], [data-theme="isfahan"]) .dock .account-row { padding-left: 0; padding-right: 0; }
-body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="glass"], [data-theme="zero"], [data-theme="isfahan"]) .dock .account-signout { padding: 4px 5px !important; }
+body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="glass"], [data-theme="zero"], [data-theme="isfahan"], [data-theme="needle"]) .dock .account-row { padding-left: 0; padding-right: 0; }
+body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="glass"], [data-theme="zero"], [data-theme="isfahan"], [data-theme="needle"]) .dock .account-signout { padding: 4px 5px !important; }
 .dock .nav-bar { border: 0; background: transparent; padding: 0; width: auto; flex: 1; }
 .dock .theme-gallery { bottom: 44px; left: auto; right: 10px; }
 /* a small window: give up the extras first, and wrap before anything is cut off */
@@ -3087,5 +3087,9 @@ body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [d
 .theme-prev-isfahan i, .theme-prev-isfahan b:nth-of-type(n) { left: 10%; top: 18%; bottom: 0; width: 22%; height: auto; border-radius: 0; background: #e6b754; clip-path: polygon(0 100%, 0 38%, 6% 27%, 22% 14%, 50% 0, 78% 14%, 94% 27%, 100% 38%, 100% 100%); }
 .theme-prev-isfahan b:nth-of-type(1) { left: 39%; background: linear-gradient(#2f4ba5 52%, #e6b754 0); }
 .theme-prev-isfahan b:nth-of-type(2) { left: 68%; background: #2f4ba5; }
+.theme-prev-needle { background: linear-gradient(90deg, transparent, #f6f0f1 20% 80%, transparent) 0 50% / 100% 1px no-repeat, linear-gradient(transparent, #f6f0f1 20% 80%, transparent) 62% 0 / 1px 100% no-repeat, #7a070c; border-color: #2a0204; }
+.theme-prev-needle i, .theme-prev-needle b:nth-of-type(n) { left: 8%; right: auto; top: 16%; bottom: auto; width: 48%; height: 26%; border-radius: 0; background: linear-gradient(100deg, #6d707a 60%, #d5d7df 84%, #6d707a); clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); }
+.theme-prev-needle b:nth-of-type(1) { left: 68%; width: 24%; background: linear-gradient(100deg, #2f62b8 50%, #a9c6ff 78%, #2f62b8); clip-path: none; }
+.theme-prev-needle b:nth-of-type(2) { top: 60%; background: linear-gradient(100deg, #ec9f4c 60%, #ffe3c2 84%, #ec9f4c); }
 .theme-name { font-size: 12px; font-weight: 600; }
 @media (max-width: 700px) { .theme-gallery { left: 12px; right: 12px; width: auto; } }

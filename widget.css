@@ -403,3 +403,8 @@ body[data-theme="isfahan"] {
   --border: #3d53ad; --border-strong: #6277cd; --track: #131f5e;
   --purple: #8ce8ea; --neon: #e6b754; --chip-text: #fbf6e6; --accent-text: #ffd978; --accent-tint: #24378f;
 }
+body[data-theme="needle"] {
+  --bg: #292a30; --text: #ffffff; --text-soft: #e6e3e7; --text-faint: #cbc7cd;
+  --border: #55575f; --border-strong: #8d8f99; --track: #17181b;
+  --purple: #d5d7df; --neon: #f0a65a; --chip-text: #ffffff; --accent-text: #f7c48e; --accent-tint: #45464d;
+}

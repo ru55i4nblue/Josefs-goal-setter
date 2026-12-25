@@ -198,6 +198,8 @@ body[data-theme="needle"] .part-face .face-big { font-weight: 300; font-size: mi
 body[data-theme="needle"] .part-face .face-mark { font-weight: 300; font-size: min(52cqh, 32cqw, 72px); }
 body[data-theme="needle"] .part-face .face-small { font-size: clamp(10px, 17cqh, 14.5px); line-height: 1.22; font-weight: 600; }
 body[data-theme="needle"] .part-face .face-name { font-size: clamp(11px, 19cqh, 19px); line-height: 1.24; font-weight: 500; }
+/* the groove leaves room for one line of the title */
+body[data-theme="needle"] #page-workflow .wf-board.is-focus .wf-card > .part > .part-face .face-name { display: block; white-space: nowrap; line-height: 1.42; }
 body[data-theme="needle"] .part:is(.stat-orange, .stat-yellow, .stat-none, .stat-done) > .part-face > :is(.face-big, .face-mark, .face-name) { font-weight: 600; }
 body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-due { z-index: 3; inset: 0 5px; background: #0d0d10; color: #fff; font-size: 13px; font-weight: 600; text-shadow: none; }
 body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-due.overdue { color: #ffaca9; }

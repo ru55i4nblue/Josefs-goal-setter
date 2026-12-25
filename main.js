@@ -68,16 +68,7 @@ function lockAspectRatio(win) {
   win.on('moved', apply);
 }
 
-// Fullscreen is remembered here, per device, and never in the synced save: a
-// phone must not inherit it from a desktop.
-const windowPrefsFile = () => path.join(app.getPath('userData'), 'window.json');
-function readWindowPrefs() {
-  try { return JSON.parse(fs.readFileSync(windowPrefsFile(), 'utf8')) || {}; }
-  catch (e) { return {}; }
-}
-function rememberFullscreen(win, on) {
-  try { fs.writeFileSync(windowPrefsFile(), JSON.stringify({ ...readWindowPrefs(), fullscreen: on })); }
-  catch (e) { console.error('could not save window preferences', e); }
+function tellFullscreen(win, on) {
   if (!win.isDestroyed()) win.webContents.send('window:fullscreen-changed', on);
 }
 
@@ -98,11 +89,13 @@ function createWindow() {
   mainWindow.setMenuBarVisibility(false);
   lockAspectRatio(mainWindow);
   const win = mainWindow;
-  win.on('enter-full-screen', () => rememberFullscreen(win, true));
-  win.on('leave-full-screen', () => rememberFullscreen(win, false));
-  // after the lock has shaped the window, so leaving fullscreen returns to that shape
+  win.on('enter-full-screen', () => tellFullscreen(win, true));
+  win.on('leave-full-screen', () => tellFullscreen(win, false));
+  // It always opens over the whole screen. Maximised first, so leaving fullscreen
+  // still fills the screen instead of dropping to a small window
   // (once the page is up: asked for any earlier, Windows leaves it a pixel short)
-  if (readWindowPrefs().fullscreen) win.webContents.once('did-finish-load', () => win.setFullScreen(true));
+  win.maximize();
+  win.webContents.once('did-finish-load', () => win.setFullScreen(true));
   mainWindow.loadFile('index.html');
   // Closing the main window doesn't quit while a widget is still open, and the
   // variable would otherwise keep pointing at a destroyed window — every later

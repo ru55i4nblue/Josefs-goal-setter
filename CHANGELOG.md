@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Coming back to JAID with Alt+Tab or from the taskbar no longer shows a blank screen: it keeps its picture while other windows are in front.
 - Opening JAID again while a widget is still up brings its window back at once. Before, a second copy started, showed a white screen for several seconds and then opened empty.
 - While JAID opens, an outline of your dashboard as you left it shows right away, in the colours of your theme.
 - JAID appears once its page is drawn, on the colour of your theme, with no white flash.

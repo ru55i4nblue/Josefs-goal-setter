@@ -12,6 +12,13 @@ let mainWindow;
 app.setName('Goal Setter');
 if (process.platform === 'win32') app.setAppUserModelId('com.goalsetter.app');
 
+// Chromium guesses whether other windows cover this one, and stops drawing when it
+// thinks so. On Windows it guesses wrong for a window over the whole screen: after
+// Alt+Tab the page stayed "hidden" with the window in front, so there was nothing
+// on it but plain colour, for seconds. It keeps its picture instead.
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+
 // One copy at a time. A widget keeps the app running after its window is closed,
 // and a second copy cannot read the saved data while the first one holds it: it
 // waited six seconds on a white screen and then opened empty. So opening JAID
@@ -148,7 +155,8 @@ function createWindow() {
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      backgroundThrottling: false          // keep the picture while minimised
     }
   });
 

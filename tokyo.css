@@ -419,3 +419,9 @@ body[data-theme="tokyo"] .counts > li { padding: 0 5px; align-items: center; col
 body[data-theme="tokyo"] .counts > .k-red { --tk-sc: #ff6f78; }
 body[data-theme="tokyo"] .counts b { font-size: 16px; font-weight: 400; line-height: 1.05; }
 body[data-theme="tokyo"] .counts span { font-size: 11.5px; font-weight: 400; line-height: 1.2; }
+@media (min-width: 1800px) and (min-height: 960px) {
+  /* the heading and the cards start on the same edge as the blocks above them */
+  body[data-theme="tokyo"] .dash-grid > .pbox[data-mod^="project:"]:not(.tile-slot) { padding: 0; }
+  body[data-theme="tokyo"] .dash-grid > .pbox[data-mod^="project:"] > .pbox-head { padding-left: 16px; padding-right: 16px; }
+  body[data-theme="tokyo"] .wf-board.is-focus .wf-list { padding: 16px 0; }
+}

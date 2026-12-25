@@ -518,3 +518,9 @@ body[data-theme="poster"] .counts { --counts-h: 46px; gap: 0; }
 body[data-theme="poster"] .counts > li { padding: 0 8px; background: var(--po-sc); color: var(--po-on); border: 0; font-family: var(--po-big); text-transform: uppercase; letter-spacing: .02em; }
 body[data-theme="poster"] .counts b { font-size: 21px; font-weight: 400; line-height: 1.1; }
 body[data-theme="poster"] .counts span { font-size: 12px; font-weight: 400; line-height: 1.25; }
+@media (min-width: 1800px) and (min-height: 960px) {
+  /* the heading and the cards start on the same edge as the blocks above them */
+  body[data-theme="poster"] .dash-grid > .pbox[data-mod^="project:"]:not(.tile-slot) { padding: 0; }
+  body[data-theme="poster"] .dash-grid > .pbox[data-mod^="project:"] > .pbox-head { padding-left: 16px; padding-right: 16px; }
+  body[data-theme="poster"] .wf-board.is-focus .wf-list { padding: 16px 0; }
+}

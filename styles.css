@@ -2601,3 +2601,44 @@ body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [d
 .theme-prev-needle b:nth-of-type(2) { top: 60%; background: linear-gradient(100deg, #ec9f4c 60%, #ffe3c2 84%, #ec9f4c); }
 .theme-name { font-size: 12px; font-weight: 600; }
 @media (max-width: 700px) { .theme-gallery { left: 12px; right: 12px; width: auto; } }
+
+/* ---------- one grid for the wide window ----------
+   Gaps come from one scale (4 8 12 16 24 32 40): 24 at the page's sides, 16
+   above and below, 16 between blocks and inside them, 8 between cards. The sixty columns stay, since only
+   they hold a fifth, but halves, thirds and quarters land where twenty-four
+   would put them. The rail keeps its width and the blocks take the rest.
+   A smaller window keeps the tighter gaps above: there the room is worth more. */
+@media (min-width: 1800px) and (min-height: 960px) {
+  .page-dashboard, .page-workflow { padding: 16px 24px; }
+  #page-dashboard .dash-top { min-height: 40px; margin-bottom: 16px; gap: 16px; }
+  .dash-body, .dash-rail, .dash-grid { gap: 16px; }
+  .dash-body { --rail: 336px; grid-template-columns: minmax(0, 1fr) var(--rail); }
+  .dash-body[data-rail-size="sm"] { --rail: 208px; grid-template-columns: minmax(0, 1fr) var(--rail); }
+  .dash-body[data-rail-size="lg"] { --rail: 440px; grid-template-columns: minmax(0, 1fr) var(--rail); }
+  .dash-body[data-rail-pos="left"][data-rail-size] { grid-template-columns: var(--rail) minmax(0, 1fr); }
+  .dash-body[data-rail-pos="top"][data-rail-size],
+  .dash-body[data-rail-pos="bottom"][data-rail-size] { grid-template-columns: minmax(0, 1fr); }
+  .dash-grid > .dash-panel, .dash-rail > .dash-panel { padding: 16px; }
+  .dash-grid > .dash-cal { padding: 12px 16px; }
+  .dash-grid > .dash-panel > .pbox-head { min-height: 24px; margin-bottom: 8px; }
+  .dash-grid > [data-mod^="project:"] > .pbox-parts { gap: 8px; padding: 0; }
+  .dash-grid .part { padding: 8px 12px; }
+  .dock { min-height: 40px; box-sizing: border-box; padding: 4px 24px; }
+  /* the coloured headings run to the block's edges, so they follow its padding */
+  body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) :is(.dash-grid, .dash-rail) > .dash-panel > :is(.dash-h, .ch-head, .nw-head) { margin: -16px -16px 8px; padding: 8px 16px; }
+  body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) :is(.dash-grid, .dash-rail) > .dash-panel > .pbox-head { margin: -16px -16px 8px; padding: 8px 16px; }
+  body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) :is(.dash-grid, .dash-rail) > .dash-panel > .cal-top { margin: -12px -16px 4px; padding: 4px 16px; }
+  .page-workflow { gap: 16px; }
+  .wf-bar { min-height: 40px; gap: 16px; }
+  #page-workflow .wf-board { gap: 16px; }
+  .wf-list, .wf-board.is-focus .wf-list { gap: 16px; }
+  .wf-list { padding: 16px; }
+  .wf-block { padding: 8px 16px 12px; }
+  .wf-block-cards { gap: 8px; }
+}
+/* on a very large screen the rail grows with the window again */
+@media (min-width: 2200px) and (min-height: 960px) {
+  .dash-body { --rail: 20%; }
+  .dash-body[data-rail-size="sm"] { --rail: 14%; }
+  .dash-body[data-rail-size="lg"] { --rail: 25%; }
+}

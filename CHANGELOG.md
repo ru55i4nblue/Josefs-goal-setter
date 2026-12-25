@@ -7,6 +7,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 - **Focus**: a solid button on the dashboard, and one in Workflow, that shows only what you need to start this week and what is in progress, each project's cards together in a block. Buttons at the top show everything, only what is not started or only what is, and turn the cards to their details, the days left with the date, or a cycle between the two. Everything that starts later, is done or has no dates is left out.
+- In a large window the dashboard, Workflow and Focus sit on one grid: the same gaps between all blocks, wider margins, and straight edges in every theme.
 - The Days left and Cycle views on the dashboard say the date too, and count to the start of what has not been started.
 - Bringing JAID back after minimising it no longer starts with a white flash, and opening it from its icon while it is minimised brings it back.
 - Coming back to JAID with Alt+Tab or from the taskbar no longer shows a blank screen: it keeps its picture while other windows are in front.

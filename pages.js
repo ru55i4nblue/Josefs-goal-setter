@@ -3553,7 +3553,9 @@ function sizeRows() {
   const rail = $('#dashRail');
   const below = state.settings.railPos === 'bottom' && rail && rail.offsetHeight ? rail.offsetHeight + gap : 0;
   const free = page.clientHeight - above - below - (parseFloat(getComputedStyle(page).paddingBottom) || 0);
-  grid.style.setProperty('--row-h', Math.max(120, (free - 2 * gap) / 3) + 'px');
+  // on the wide grid (16 between blocks) a row is a whole number of eights too
+  const row = (free - 2 * gap) / 3;
+  grid.style.setProperty('--row-h', Math.max(120, gap === 16 ? Math.floor(row / 8) * 8 : row) + 'px');
   nwFit();
 }
 

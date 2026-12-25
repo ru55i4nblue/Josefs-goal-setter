@@ -59,6 +59,7 @@ const Isfahan = (() => {
 
   function cards() {
     const flow = currentPage === 'workflow';
+    document.querySelectorAll('.part-when > .when-words').forEach((n) => words.observe(n));
     document.querySelectorAll(flow ? '.wf-list .wf-card > .part' : '#dashGrid .pbox-parts > .part').forEach((card) => {
       const part = findTask(card.dataset.part || card.parentNode.dataset.part);
       if (part) { picture(card, flow ? 'w' : 'c', 'card', part); IsfahanWear.ask(card, flow ? 'w' : 'c', part); }
@@ -141,6 +142,8 @@ const Isfahan = (() => {
     IsfahanWear.draw(watch.settle);
     watch.settle();
   }
+  // Cycle's large words find their size later on: the wear is then drawn clear of them
+  const words = new ResizeObserver(() => { if (on) watch.later(); });
   const resized = () => { if (on) watch.later(); };
 
   function set(want) {
@@ -150,6 +153,7 @@ const Isfahan = (() => {
       watch.stop();
       cancelAnimationFrame(measuring);
       measuring = 0;
+      words.disconnect();
       window.removeEventListener('resize', resized);
       document.querySelectorAll('.if-art, .if-pct, .if-top, .if-week, .if-anchors').forEach((n) => n.remove());
       ['if-has', 'if-barred', 'if-list', 'if-three', 'if-all'].forEach((c) => document.querySelectorAll('.' + c).forEach((n) => n.classList.remove(c)));

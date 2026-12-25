@@ -176,7 +176,7 @@ body[data-theme="isfahan"] #dashGrid .pbox-parts:has(.nw-unt) > .part { row-gap:
 body[data-theme="isfahan"] #dashGrid .part.nw-dusty .part-name { white-space: nowrap; display: block; }
 
 /* Days left and Blank */
-body[data-theme="isfahan"] .part[class*="view-"] > .if-art { opacity: 1; }
+body[data-theme="isfahan"] .part[class*="view-"] > :is(.if-art, .if-wear) { opacity: 1; }
 body[data-theme="isfahan"] .part[class*="view-"]:not(:hover, :focus-visible, .revealed) :is(.part-name, .imp) { opacity: 0; }
 body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part > .part-face { --text: var(--on); --text-soft: var(--on); --up: var(--on); z-index: 2; left: 0; right: var(--room); color: var(--on); background: none; }
 body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part > .part-face > * { color: var(--on); }

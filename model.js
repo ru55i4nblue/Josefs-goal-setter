@@ -181,6 +181,12 @@ const WIDGET_TOP_MAX = 12;
 // how many sub-tasks the Current objective widget shows at once
 const OBJECTIVE_MIN = 1;
 const OBJECTIVE_MAX = 10;
+// it can follow every project at once instead: whatever is behind, due to start
+// or out of time. A flag of its own, so an older copy of the app that only knows
+// project ids leaves it alone.
+const OBJECTIVE_URGENT = '__urgent';
+const OBJECTIVE_URGENT_NAME = 'All urgent tasks';
+const OBJECTIVE_URGENT_MAX = 12;
 // how the Big Picture orders its project cards. Declared up here with the other
 // constants because migrate() reads it — a const sitting below its reader is
 // what caused the v4 data-loss incident.
@@ -339,7 +345,7 @@ function defaultState() {
       dateFormat: DEFAULT_DATE_FORMAT, dueDisplay: 'both',
       widgetMode: 'categories', widgetCategory: 'daily', widgetTop: 5,
       weekStart: 1, milestones: [],
-      objectiveProject: null, objectiveCount: 4,
+      objectiveProject: null, objectiveUrgent: false, objectiveCount: 4,
       projectSort: 'manual', calendarFilter: 'all',
       dashCharts: [],     // saved dashboard charts; see CHART_TYPES
       sidebarCollapsed: false,
@@ -537,13 +543,16 @@ const openParts = () => (state.tasks || []).filter((t) => t.parentId && !t.done 
 const hiddenToday = (today = todayKey()) => (state.notToday || [])
   .filter((x) => x.d === today && openParts().some((t) => t.id === x.id));
 
+// behind, due to start, or no time to spare
+const isUrgent = (part, today = todayKey()) => ['black', 'red', 'orange'].includes(statusOf(part, today).key);
+
 // every part that wants attention, most pressing first
 function needsNow(today = todayKey()) {
   const hidden = new Set(hiddenToday(today).map((x) => x.id));
   const open = openParts().filter((t) => !hidden.has(t.id));
   const tie = (a, b) => (b.weight || 1) - (a.weight || 1)
     || String(endOf(a) || '9999').localeCompare(String(endOf(b) || '9999')) || String(a.id).localeCompare(String(b.id));
-  const urgent = open.filter((t) => ['black', 'red', 'orange'].includes(statusOf(t, today).key))
+  const urgent = open.filter((t) => isUrgent(t, today))
     .sort((a, b) => colourRank(a, today) - colourRank(b, today) || tie(a, b));
   const stale = open.filter((t) => !urgent.includes(t) && staleLevel(t, today) >= 2)
     .sort((a, b) => quietDays(b, today) - quietDays(a, today) || tie(a, b));
@@ -702,6 +711,7 @@ function migrate(s) {
   if (!s.projects.some((p) => p.id === s.settings.objectiveProject)) {
     s.settings.objectiveProject = s.projects.length ? s.projects[0].id : null;
   }
+  s.settings.objectiveUrgent = s.settings.objectiveUrgent === true;
   s.settings.objectiveCount = Math.max(OBJECTIVE_MIN,
     Math.min(OBJECTIVE_MAX, Math.round(Number(s.settings.objectiveCount)) || 4));
   if (!PROJECT_SORTS.includes(s.settings.projectSort)) s.settings.projectSort = 'manual';

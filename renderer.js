@@ -698,9 +698,32 @@ function pushWidget() {
   pushObjective();
 }
 
-// The Current objective widget: one project, its next few outstanding sub-tasks.
+// The Current objective widget: one project, its next few outstanding sub-tasks,
+// or what is urgent in all of them.
 // Finished ones are dropped rather than shown struck through — the point is what
 // to do next, not what's been done.
+function followObjective(id) {
+  state.settings.objectiveUrgent = id === OBJECTIVE_URGENT;
+  if (id !== OBJECTIVE_URGENT) state.settings.objectiveProject = id;
+}
+
+// Every project at once: the urgent part of "Needs you now", in the same order.
+function urgentPayload(projects) {
+  const today = todayKey();
+  const urgent = needsNow(today).filter((t) => isUrgent(t, today));
+  const shown = urgent.slice(0, OBJECTIVE_URGENT_MAX);
+  return {
+    theme: state.theme, urgent: true, projects,
+    project: OBJECTIVE_URGENT_NAME, projectId: OBJECTIVE_URGENT,
+    count: urgent.length, remaining: urgent.length - shown.length,
+    tasks: shown.map((t) => {
+      const status = statusOf(t, today);
+      return { id: t.id, kind: t.categoryId, title: t.title, done: t.done,
+        project: getProject(t.parentId).name, status: status.label, late: status.key === 'black' };
+    })
+  };
+}
+
 function objectivePayload() {
   // the chosen project may since have been deleted, or never have been chosen at all
   // if Settings was never opened — fall back rather than blank out, as widget mode
@@ -710,6 +733,8 @@ function objectivePayload() {
   // without a round trip; each carries its own colour for the picker's dots
   const catColor = (x) => ((getCat(x.categoryId) || {}).color || 'gray');
   const projects = sortedProjects().map((x) => ({ id: x.id, name: x.name, color: catColor(x) }));
+  if (projects.length) projects.unshift({ id: OBJECTIVE_URGENT, name: OBJECTIVE_URGENT_NAME, color: 'red' });
+  if (p && state.settings.objectiveUrgent) return urgentPayload(projects);
   if (!p) return { theme: state.theme, project: null, projects, tasks: [], remaining: 0 };
   const n = Math.max(OBJECTIVE_MIN,
     Math.min(OBJECTIVE_MAX, Math.round(Number(state.settings.objectiveCount)) || 4));

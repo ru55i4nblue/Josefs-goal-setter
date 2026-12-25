@@ -298,6 +298,8 @@ function renderWidgetSettings() {
     op.disabled = true;
   } else {
     op.disabled = false;
+    const all = op.appendChild(document.createElement('option'));
+    all.value = OBJECTIVE_URGENT; all.textContent = OBJECTIVE_URGENT_NAME;
     sortedProjects().forEach((p) => {
       const o = document.createElement('option');
       o.value = p.id; o.textContent = p.name;
@@ -312,7 +314,7 @@ function renderWidgetSettings() {
       save();
       pushObjective();
     }
-    op.value = state.settings.objectiveProject;
+    op.value = state.settings.objectiveUrgent ? OBJECTIVE_URGENT : state.settings.objectiveProject;
   }
   $('#setObjectiveCount').value = state.settings.objectiveCount || 4;
 
@@ -997,7 +999,7 @@ function wire() {
 
   /* ---- current objective ---- */
   $('#setObjectiveProject').onchange = (e) => {
-    state.settings.objectiveProject = e.target.value || null;
+    followObjective(e.target.value || null);
     save(); pushObjective();
   };
   $('#setObjectiveCount').oninput = (e) => {
@@ -1042,8 +1044,8 @@ function wire() {
   // the objective widget's own project picker
   if (window.goalAPI && window.goalAPI.onObjectiveProject) {
     window.goalAPI.onObjectiveProject(({ id }) => {
-      if (!getProject(id)) return;
-      state.settings.objectiveProject = id;
+      if (id !== OBJECTIVE_URGENT && !getProject(id)) return;
+      followObjective(id);
       save(); pushObjective(); renderSettings();
     });
   }
@@ -2799,7 +2801,7 @@ async function takeInbox(announce) {
       skipped: [...edits.skipped, ...res.skipped.map((s) => ({ edit: s.name, why: s.why }))]
     });
   }
-  if (wrote || madeMetrics || madeCharts || madeOther || undo.count) { quiet(); save(); renderLog(); renderDashboard(); }
+  if (wrote || madeMetrics || madeCharts || madeOther || undo.count) { quiet(); save(); renderLog(); renderDashboard(); pushWidget(); renderWidgetSettings(); }
   // one toast for all the edits, shown even at launch so they can be undone
   if (undo.count) {
     const ids = [...undo.projects.keys()];

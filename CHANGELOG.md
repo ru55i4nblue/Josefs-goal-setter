@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- The Current objective widget can show every urgent task from all your projects: press its title and choose All urgent tasks. Its menu now also lists projects that another tool has just added.
 - Goal Setter is now called JAID. Your saved data stays where it is.
 - Rearranging the dashboard is easier: in Edit, press anywhere on a card and drag it (on a phone, hold it for a moment first), and the button for its size is much larger. A project's tasks move by the handle in their corner.
 - Goal Setter opens over the whole screen. F11, Esc or the button brings the window back.

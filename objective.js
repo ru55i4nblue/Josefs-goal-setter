@@ -6,7 +6,11 @@ let lastData = null;
 // to ask for a resize — opening the project picker included.
 function fit() {
   if (window.widgetAPI && window.widgetAPI.resize) {
-    window.widgetAPI.resize(document.querySelector('.card').offsetHeight + 12);
+    const card = document.querySelector('.card');
+    // main.js stops the window 60px short of the screen: past that the menu and
+    // the list scroll instead of being cut off
+    card.style.maxHeight = Math.max(288, screen.availHeight - 72) + 'px';
+    window.widgetAPI.resize(card.offsetHeight + 12);
   }
 }
 
@@ -77,8 +81,25 @@ function row(t) {
   };
 
   el.appendChild(box);
-  el.appendChild(name);
-  if (due.textContent) el.appendChild(due);
+  if (!t.status) {
+    el.appendChild(name);
+    if (due.textContent) el.appendChild(due);
+    return el;
+  }
+
+  // from any project: its status and where it belongs go under the title
+  const text = document.createElement('div');
+  text.className = 'obj-two';
+  const under = document.createElement('div');
+  under.className = 'obj-under';
+  due.className = 'obj-due ' + (t.late ? 'overdue' : 'today');
+  due.textContent = t.status;
+  const from = document.createElement('span');
+  from.className = 'obj-from';
+  from.textContent = t.project;
+  under.append(due, from);
+  text.append(name, under);
+  el.appendChild(text);
   return el;
 }
 
@@ -119,7 +140,8 @@ function applyData(d) {
 
   lastData = d;
   $('#objName').textContent = d.project || 'No project chosen';
-  $('#objPct').textContent = typeof d.pct === 'number' ? d.pct + '%' : '';
+  $('#objPct').textContent = d.urgent ? d.count || '' : typeof d.pct === 'number' ? d.pct + '%' : '';
+  document.querySelector('.obj-track').classList.toggle('hidden', !!d.urgent);   // no one bar covers them all
   $('#objFill').style.width = (typeof d.pct === 'number' ? d.pct : 0) + '%';
   buildPicker(d);
 
@@ -129,7 +151,7 @@ function applyData(d) {
   if (!tasks.length) {
     const e = document.createElement('div');
     e.className = 'obj-empty';
-    e.textContent = d.project ? 'Nothing left in this project.' : 'Choose a project in Settings.';
+    e.textContent = d.urgent ? 'Nothing urgent right now.' : d.project ? 'Nothing left in this project.' : 'Choose a project in Settings.';
     host.appendChild(e);
   } else {
     tasks.forEach((t) => {

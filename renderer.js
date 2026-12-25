@@ -954,10 +954,14 @@ function toast(msg, actionLabel, actionFn) {
 /* ============================================================
    Theme / platform / nav
    ============================================================ */
-// the page's own colour, kept by the desktop app for its first moment next time
+// Whatever is not drawn yet shows the root's colour, so that is the page's own. The
+// desktop app keeps it too, for its first moment next time.
 function tellGround() {
+  const ground = getComputedStyle(document.body).backgroundColor;
+  document.documentElement.style.transition = 'none';
+  document.documentElement.style.backgroundColor = ground;
   if (!window.goalAPI || !window.goalAPI.setGround) return;
-  const rgb = getComputedStyle(document.body).backgroundColor.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+  const rgb = ground.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
   if (rgb) window.goalAPI.setGround('#' + rgb.slice(1).map((n) => Number(n).toString(16).padStart(2, '0')).join(''));
 }
 
@@ -1070,7 +1074,10 @@ localStorage.removeItem('bmGround');
 localStorage.removeItem('bmInks');
 localStorage.removeItem('dkGround');
 rolloverIfNeeded();
+document.body.style.transition = 'none';      // nothing to fade from on the first page
 applyTheme();
+tellGround();
+document.body.style.transition = '';
 wire();
 wireLog();
 wireMetricModal();

@@ -91,9 +91,11 @@ ipcMain.on('window:ground', (_e, color) => {
 });
 
 function createWindow() {
+  // Hidden, but already as large as the screen: the page is drawn once at the size
+  // it is shown at. Drawn small and then enlarged, it left white for a second.
+  const { bounds } = screen.getPrimaryDisplay();
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
+    ...bounds,
     minWidth: MIN_WIDTH,
     show: false,
     backgroundColor: lastGround(),
@@ -106,22 +108,36 @@ function createWindow() {
   });
 
   mainWindow.setMenuBarVisibility(false);
-  lockAspectRatio(mainWindow);
   const win = mainWindow;
   win.on('enter-full-screen', () => tellFullscreen(win, true));
   win.on('leave-full-screen', () => tellFullscreen(win, false));
-  // It shows once the page is drawn, over the whole screen. Maximised first, so
-  // leaving fullscreen still fills the screen instead of dropping to a small window
-  // (once the page is up: asked for any earlier, Windows leaves it a pixel short)
+  // It shows over the whole screen once the page is drawn. Leaving fullscreen the
+  // first time gives it an ordinary size to go back to, and still fills the screen.
+  win.once('leave-full-screen', () => setTimeout(() => {   // Windows is still putting the old size back
+    if (win.isDestroyed() || win.isFullScreen()) return;
+    win.setBounds({ width: 1200, height: 800 });
+    lockAspectRatio(win);
+    win.center();
+    win.maximize();
+  }, 100));
   let opened = false;
   const open = () => {
     if (opened || win.isDestroyed()) return;
     opened = true;
-    win.maximize();
+    // Windows shows a new window's empty white surface before its first picture, so
+    // it stays see-through until the page has drawn on it
+    let seen = false;
+    const reveal = () => { if (!seen && !win.isDestroyed()) { seen = true; win.setOpacity(1); } };
+    win.setOpacity(0);
     win.setFullScreen(true);
+    win.show();
+    win.focus();
+    win.webContents.executeJavaScript('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60))))')
+      .then(reveal, reveal);
+    setTimeout(reveal, 8000);
   };
-  win.webContents.once('did-finish-load', open);
-  setTimeout(open, 5000);                    // a page that never finishes must not stay invisible
+  win.once('ready-to-show', open);
+  setTimeout(open, 10000);                   // a page that never finishes must not stay invisible
   mainWindow.loadFile('index.html');
   // Closing the main window doesn't quit while a widget is still open, and the
   // variable would otherwise keep pointing at a destroyed window — every later
@@ -140,6 +156,7 @@ function liveMain() {
 function showMain() {
   const win = liveMain();
   if (!win) { createWindow(); return; }
+  if (!win.isVisible()) return;              // still being drawn: it shows by itself
   if (win.isMinimized()) win.restore();
   win.show();
   win.focus();

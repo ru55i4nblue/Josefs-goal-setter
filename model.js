@@ -169,13 +169,17 @@ const themeId = (t) => (THEMES.some(([id]) => id === t) ? t : 'light');
 const themeLabel = (t) => (THEMES.find(([id]) => id === themeId(t)) || THEMES[0])[1];
 
 /* ---------- how the sticky widget condenses itself ---------- */
-// A stack of category boxes gets unwieldy once there are more than two or three,
-// so the widget can also show one category, or a single merged shortlist.
+// A stack of projects gets unwieldy once there are more than two or three, so the
+// widget can also show one project, or a single list of what is urgent.
 const WIDGET_MODES = [
-  ['categories', 'A section per category'],
-  ['single', 'One category only'],
-  ['top', 'Top tasks across categories']
+  ['top', 'Urgent tasks from my projects'],
+  ['categories', 'A section for each project'],
+  ['single', 'One project']
 ];
+// how close the end of a task in progress must be for the widgets to list it
+// beside the urgent ones: days, 0 for never, 999 for whatever its end is
+const ENDING_SOON = [[0, 'None'], [3, 'Ending within 3 days'], [7, 'Ending within a week'],
+  [14, 'Ending within 2 weeks'], [30, 'Ending within a month'], [999, 'All of them']];
 const WIDGET_TOP_MIN = 1;
 const WIDGET_TOP_MAX = 12;
 // how many sub-tasks the Current objective widget shows at once
@@ -343,7 +347,7 @@ function defaultState() {
     settings: {
       showImport: true, showWeightNotes: true,
       dateFormat: DEFAULT_DATE_FORMAT, dueDisplay: 'both',
-      widgetMode: 'categories', widgetCategory: 'daily', widgetTop: 5,
+      widgetMode: 'top', widgetProject: null, widgetHide: [], widgetTop: 5, endingSoon: 7,
       weekStart: 1, milestones: [],
       objectiveProject: null, objectiveUrgent: false, objectiveCount: 4,
       projectSort: 'manual', calendarFilter: 'all',
@@ -559,6 +563,18 @@ function needsNow(today = todayKey()) {
   return urgent.concat(stale);
 }
 
+// what the widgets list: the urgent parts, then those in progress whose end is near
+function urgentAndEnding(today = todayKey()) {
+  const urgent = needsNow(today).filter((t) => isUrgent(t, today));
+  const near = state.settings.endingSoon;
+  if (!near) return urgent;
+  const skip = new Set(hiddenToday(today).map((x) => x.id));
+  const ending = openParts().filter((t) => t.startedOn && !skip.has(t.id) && !isUrgent(t, today)
+      && (near === 999 || (endOf(t) && daysBetween(today, endOf(t)) <= near)))
+    .sort((a, b) => String(endOf(a) || '9999').localeCompare(String(endOf(b) || '9999')) || (b.weight || 1) - (a.weight || 1));
+  return urgent.concat(ending);
+}
+
 // why it is on the list, in one line
 function needReason(part, today = todayKey()) {
   const days = (n) => n + (n === 1 ? ' day' : ' days');
@@ -695,8 +711,12 @@ function migrate(s) {
   if (!DATE_FORMATS.some((f) => f.id === s.settings.dateFormat)) s.settings.dateFormat = DEFAULT_DATE_FORMAT;
   if (!DUE_DISPLAYS.some(([id]) => id === s.settings.dueDisplay)) s.settings.dueDisplay = 'both';
   // existing saves keep the stacked layout they already have
-  if (!WIDGET_MODES.some(([id]) => id === s.settings.widgetMode)) s.settings.widgetMode = 'categories';
-  if (typeof s.settings.widgetCategory !== 'string') s.settings.widgetCategory = 'daily';
+  if (!WIDGET_MODES.some(([id]) => id === s.settings.widgetMode)) s.settings.widgetMode = 'top';
+  // projects kept off the widget, not the ones on it, so a new one shows by itself
+  s.settings.widgetHide = (Array.isArray(s.settings.widgetHide) ? s.settings.widgetHide : [])
+    .filter((id) => s.projects.some((p) => p.id === id));
+  if (!s.projects.some((p) => p.id === s.settings.widgetProject)) s.settings.widgetProject = null;
+  if (!ENDING_SOON.some(([n]) => n === s.settings.endingSoon)) s.settings.endingSoon = 7;
   s.settings.widgetTop = Math.max(WIDGET_TOP_MIN,
     Math.min(WIDGET_TOP_MAX, Math.round(Number(s.settings.widgetTop)) || 5));
   if (!WEEK_STARTS.some(([d]) => d === s.settings.weekStart)) s.settings.weekStart = 1;

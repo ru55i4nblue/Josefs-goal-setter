@@ -863,7 +863,6 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .widget-cat-list { display: flex; flex-direction: column; gap: 2px; }
 /* a 1–12 count doesn't need the full field width */
 .widget-top-input { width: 92px; font-variant-numeric: tabular-nums; }
-#widgetTopRow .modal-hint { margin-top: 8px; }
 .settings-card .text-input + .modal-hint { margin: 8px 0 0; }
 .date-preview {
   margin-top: 8px; font-size: 12px; color: var(--text-faint);

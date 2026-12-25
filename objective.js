@@ -81,7 +81,7 @@ function row(t) {
   };
 
   el.appendChild(box);
-  if (!t.status) {
+  if (!t.project) {
     el.appendChild(name);
     if (due.textContent) el.appendChild(due);
     return el;
@@ -89,13 +89,12 @@ function row(t) {
 
   // from any project: its status and where it belongs go under the title
   const text = document.createElement('div');
-  text.className = 'obj-two';
+  text.className = 'two';
   const under = document.createElement('div');
-  under.className = 'obj-under';
-  due.className = 'obj-due ' + (t.late ? 'overdue' : 'today');
-  due.textContent = t.status;
+  under.className = 'under';
+  due.className = 'obj-due' + (t.overdue ? ' overdue' : t.now ? ' today' : '');
   const from = document.createElement('span');
-  from.className = 'obj-from';
+  from.className = 'from';
   from.textContent = t.project;
   under.append(due, from);
   text.append(name, under);

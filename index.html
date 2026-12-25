@@ -160,6 +160,9 @@
         <label class="field-label" for="setObjectiveCount">Sub-tasks shown</label>
         <input id="setObjectiveCount" class="text-input widget-top-input"
                type="number" min="1" max="10" step="1" />
+
+        <label class="field-label" for="setObjectiveEnding">With All urgent tasks, also show tasks in progress</label>
+        <select id="setObjectiveEnding" class="text-input set-ending"></select>
       </section>
 
       <section id="widgetCard" class="create-card settings-card">
@@ -173,21 +176,22 @@
         <select id="setWidgetMode" class="text-input"></select>
 
         <div id="widgetSingleRow" class="hidden">
-          <label class="field-label" for="setWidgetCategory">Category</label>
-          <select id="setWidgetCategory" class="text-input"></select>
+          <label class="field-label" for="setWidgetProject">Project</label>
+          <select id="setWidgetProject" class="text-input"></select>
         </div>
 
-        <div id="widgetTopRow" class="hidden">
-          <label class="field-label" for="setWidgetTop">How many tasks</label>
-          <input id="setWidgetTop" class="text-input widget-top-input"
-                 type="number" min="1" max="12" step="1" />
-          <p class="modal-hint">Ranked unfinished first, then overdue, then due today,
-            then heaviest. Routine carries no weight, so it sits last.</p>
+        <label id="setWidgetTopLabel" class="field-label" for="setWidgetTop">How many tasks</label>
+        <input id="setWidgetTop" class="text-input widget-top-input"
+               type="number" min="1" max="12" step="1" />
+
+        <div id="widgetEndingRow">
+          <label class="field-label" for="setWidgetEnding">Also show tasks in progress</label>
+          <select id="setWidgetEnding" class="text-input set-ending"></select>
         </div>
 
-        <div id="widgetCatWrap">
-          <p class="modal-hint" id="widgetCatHint"></p>
-          <div id="widgetCatList" class="widget-cat-list"></div>
+        <div id="widgetProjectWrap">
+          <span class="field-label">Projects</span>
+          <div id="widgetProjectList" class="widget-cat-list"></div>
         </div>
       </section>
     </main>

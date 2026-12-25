@@ -480,40 +480,6 @@ function render() {
   pushWidget();
 }
 
-// Tasks a category box should show: everything still relevant, plus today's
-// completions so ticking one off doesn't make it vanish mid-glance.
-function catBoxTasks(cat) {
-  const tk = todayKey();
-  // Sub-tasks belong to their project's card, not to the category list — the
-  // project is pinned at the top of the box and stands in for them.
-  return topLevelTasks(tasksOf(cat.id)).filter((t) => {
-    if (cat.type === 'routine') return true;             // standing list, always shown
-    if (t.recurring) return activeOn(t, tk) || dueDateOf(t) > tk;
-    // A ticked task stays put until rollover clears it — including one that was
-    // overdue when completed, which would otherwise vanish the instant you tick it.
-    if (t.done) return !t.deliverBy || t.deliverBy <= tk;
-    return true;
-  });
-}
-
-// The single ordering used by BOTH the category box and the widget, so the two
-// can never drift: due today first (in the category's own order), then upcoming
-// by deliver-by date.
-function catOrderedTasks(cat, dateKey = todayKey()) {
-  const pool = catBoxTasks(cat);
-  // Undated tasks are neither due nor upcoming — they trail the list in the
-  // category's own manual order, so a someday pile can't jump the queue.
-  const dated = pool.filter(hasDate);
-  const undated = sortInCat(pool.filter((t) => !hasDate(t)), cat, dateKey);
-  // Overdue is split out from due-today now that unfinished work carries forward
-  // instead of being swept — otherwise a week of misses would quietly pile up
-  // inside a box labelled "Due today".
-  const overdue = sortInCat(dated.filter((t) => dueDateOf(t) < dateKey), cat, dateKey);
-  const dueToday = sortInCat(dated.filter((t) => dueDateOf(t) === dateKey), cat, dateKey);
-  const later = dated.filter((t) => dueDateOf(t) > dateKey)
-    .sort((a, b) => compareDue(a, b) || orderOf(a, dateKey) - orderOf(b, dateKey));
-  return { overdue, dueToday, later, undated, all: overdue.concat(dueToday, later, undated) };
-}
 
 function taskRow(t, container, dateKey, cat) {
   const row = el('div', 'task-row' + (t.done ? ' done' : '') + (cat.type === 'routine' ? ' routine' : ''));
@@ -621,78 +587,65 @@ function renderBars() {
 /* ============================================================
    Widget
    ============================================================ */
-function widgetTask(t, cat, dateKey) {
+// A part as a widget row: its status, or the time it has left while all is well.
+function widgetTask(t, today, named) {
+  const status = statusOf(t, today), urgent = isUrgent(t, today), project = getProject(t.parentId);
   return {
-    id: t.id, kind: cat.id, title: t.title, done: t.done,
-    color: cat.color, cat: cat.name,              // so a merged list still shows origin
-    weight: catHasWeight(cat.id) ? t.weight : null,
-    due: relativeDueShort(dueDateOf(t)),          // widget is tiny — compact form ('' when undated)
-    overdue: hasDate(t) && dueDateOf(t) < dateKey
+    id: t.id, kind: t.categoryId, title: t.title, done: t.done,
+    color: (getCat(project.categoryId) || {}).color || 'gray',
+    project: named ? project.name : null,
+    due: (urgent ? '' : timeLeft(t, today)) || status.label,
+    now: urgent, overdue: status.key === 'black'
   };
 }
 
-function widgetSection(cat, dateKey) {
-  // same ordering the app shows, so the widget never disagrees with the list
-  const tasks = catOrderedTasks(cat, dateKey).all.slice(0, Math.max(1, cat.limit || 2));
-  const sec = {
-    key: cat.id, label: cat.name, color: cat.color,
-    tasks: tasks.map((t) => widgetTask(t, cat, dateKey))
+function widgetSection(p, today) {
+  const open = subtasksOf(p.id).filter((t) => !t.done);
+  return {
+    key: p.id, label: p.name, color: (getCat(p.categoryId) || {}).color || 'gray',
+    pct: Math.round(projectProgress(p).pct),
+    tasks: byColour(open).slice(0, state.settings.widgetTop).map((t) => widgetTask(t, today))
   };
-  if (cat.type === 'weekly') sec.pct = Math.round(weeklyProgress().pct);
-  if (cat.type === 'daily') sec.pct = Math.round(dailyProgress().pct);
-  return sec;
 }
 
-// One merged shortlist instead of a stack of boxes. Ranked the way the app
-// thinks: unfinished first, then overdue, then due today, then heaviest — weight
-// is the whole premise, so a 5 outranks three 1s. Routine carries no weight and
-// sinks accordingly, which is the point of it being weightless.
-function widgetTopSection(cats, dateKey) {
-  const n = Math.max(WIDGET_TOP_MIN,
-    Math.min(WIDGET_TOP_MAX, Math.round(Number(state.settings.widgetTop)) || 5));
-  const pool = [];
-  cats.forEach((c) => catOrderedTasks(c, dateKey).all.forEach((t) => pool.push({ t, c })));
-
-  // undated work ranks last — it's a someday pile, not something due
-  const bucket = ({ t }) => {
-    const d = dueDateOf(t);
-    if (!d) return 3;
-    return d < dateKey ? 0 : d === dateKey ? 1 : 2;
-  };
-  const weightOf = ({ t, c }) => (catHasWeight(c.id) ? t.weight : 0);
-
-  pool.sort((a, b) =>
-    (a.t.done ? 1 : 0) - (b.t.done ? 1 : 0)
-    || bucket(a) - bucket(b)
-    || weightOf(b) - weightOf(a)
-    || compareDue(a.t, b.t)
-    || a.t.title.localeCompare(b.t.title));
-
-  const shown = pool.slice(0, n);
-  return {
-    key: '__top', label: 'Top tasks', color: 'purple', dot: false,
-    showTaskCats: true,     // no section header here, so each row names its own category
-    // a percentage would be lying here — these span categories, so show the cut instead
-    note: pool.length > shown.length ? `${shown.length} of ${pool.length}` : `${pool.length}`,
-    tasks: shown.map(({ t, c }) => widgetTask(t, c, dateKey))
+// a task that belongs to no project is its own small pile, only when there is one
+function looseSection(today) {
+  const open = topLevelTasks().filter((t) => !t.done && (!hasDate(t) || dueDateOf(t) <= addDays(today, 7)))
+    .sort(compareDue);
+  return open.length && {
+    key: '__loose', label: 'Not in a project', color: 'gray',
+    tasks: open.slice(0, state.settings.widgetTop).map((t) => ({
+      id: t.id, kind: t.categoryId, title: t.title, done: t.done, color: 'gray',
+      due: relativeDueShort(dueDateOf(t)),
+      now: hasDate(t) && dueDateOf(t) === today, overdue: hasDate(t) && dueDateOf(t) < today
+    }))
   };
 }
 
 function pushWidget() {
   if (!window.goalAPI || !window.goalAPI.pushWidget) return;
-  const dateKey = todayKey();
-  const mode = (state.settings && state.settings.widgetMode) || 'categories';
-  const chosen = state.categories.filter((c) => c.widget);
+  const today = todayKey(), { widgetMode, widgetProject, widgetHide, widgetTop } = state.settings;
+  const chosen = sortedProjects().filter((p) => !widgetHide.includes(p.id));
 
   let sections;
-  if (mode === 'single') {
-    // the chosen category may since have been deleted — fall back rather than blank out
-    const cat = getCat(state.settings.widgetCategory) || chosen[0] || state.categories[0];
-    sections = cat ? [widgetSection(cat, dateKey)] : [];
-  } else if (mode === 'top') {
-    sections = [widgetTopSection(chosen, dateKey)];
+  if (widgetMode === 'single') {
+    // the chosen project may since have been deleted: fall back rather than blank out
+    const p = getProject(widgetProject) || sortedProjects()[0];
+    sections = p ? [widgetSection(p, today)] : [];
   } else {
-    sections = chosen.map((c) => widgetSection(c, dateKey));
+    if (widgetMode === 'top') {
+      const all = urgentAndEnding(today).filter((t) => !widgetHide.includes(t.parentId));
+      const shown = all.slice(0, widgetTop);
+      sections = [{
+        key: '__top', label: 'Urgent tasks', color: 'purple', dot: false, empty: 'Nothing urgent right now.',
+        note: all.length > shown.length ? `${shown.length} of ${all.length}` : `${all.length}`,
+        tasks: shown.map((t) => widgetTask(t, today, true))
+      }];
+    } else {
+      sections = chosen.map((p) => widgetSection(p, today));
+    }
+    const loose = looseSection(today);
+    if (loose) sections.push(loose);
   }
   window.goalAPI.pushWidget('all', { theme: state.theme, sections });
   pushObjective();
@@ -707,20 +660,17 @@ function followObjective(id) {
   if (id !== OBJECTIVE_URGENT) state.settings.objectiveProject = id;
 }
 
-// Every project at once: the urgent part of "Needs you now", in the same order.
+// Every project at once: the urgent part of "Needs you now", in the same order,
+// then what is in progress and ends soon.
 function urgentPayload(projects) {
   const today = todayKey();
-  const urgent = needsNow(today).filter((t) => isUrgent(t, today));
+  const urgent = urgentAndEnding(today);
   const shown = urgent.slice(0, OBJECTIVE_URGENT_MAX);
   return {
     theme: state.theme, urgent: true, projects,
     project: OBJECTIVE_URGENT_NAME, projectId: OBJECTIVE_URGENT,
     count: urgent.length, remaining: urgent.length - shown.length,
-    tasks: shown.map((t) => {
-      const status = statusOf(t, today);
-      return { id: t.id, kind: t.categoryId, title: t.title, done: t.done,
-        project: getProject(t.parentId).name, status: status.label, late: status.key === 'black' };
-    })
+    tasks: shown.map((t) => widgetTask(t, today, true))
   };
 }
 

@@ -120,28 +120,6 @@ function renderCatManager() {
     type.textContent = cat.type === 'custom' ? 'persistent' : cat.type;
     row.appendChild(type);
 
-    const widget = el('button', 'rec-routine' + (cat.widget ? ' active' : ''));
-    widget.textContent = cat.widget ? '✓ Widget' : 'Widget';
-    widget.title = 'Show this category on the floating widget';
-    widget.onclick = () => {
-      cat.widget = !cat.widget;
-      widget.classList.toggle('active', cat.widget);
-      widget.textContent = cat.widget ? '✓ Widget' : 'Widget';
-      save(); pushWidget(); renderSettings();
-    };
-    row.appendChild(widget);
-
-    const limitWrap = el('label', 'cat-limit');
-    limitWrap.innerHTML = '<span>show</span>';
-    const limit = el('input');
-    limit.type = 'number'; limit.min = '1'; limit.max = '20'; limit.value = cat.limit || 3;
-    limit.onchange = () => {
-      cat.limit = Math.max(1, Math.min(20, Number(limit.value) || 3));
-      limit.value = cat.limit; save(); render();
-    };
-    limitWrap.appendChild(limit);
-    row.appendChild(limitWrap);
-
     // Every category is deletable now that progress is driven by dates rather
     // than category type — except the last one, which would leave tasks homeless.
     const isLast = state.categories.length <= 1;
@@ -267,26 +245,33 @@ function renderWidgetSettings() {
   });
   ms.value = mode;
 
-  // "single" picks one category outright; the others draw from the ticked list
   $('#widgetSingleRow').classList.toggle('hidden', mode !== 'single');
-  $('#widgetTopRow').classList.toggle('hidden', mode !== 'top');
-  $('#widgetCatWrap').classList.toggle('hidden', mode === 'single');
-  $('#widgetCatHint').textContent = mode === 'top'
-    ? 'The shortlist is drawn from these categories (also set per category on the Create page).'
-    : 'Each ticked category gets its own section on the widget (also set per category on the Create page).';
+  $('#widgetProjectWrap').classList.toggle('hidden', mode === 'single');
+  $('#widgetEndingRow').classList.toggle('hidden', mode !== 'top');
+  $('#setWidgetTopLabel').textContent = mode === 'categories' ? 'How many tasks from each' : 'How many tasks';
 
-  const cs = $('#setWidgetCategory');
-  cs.innerHTML = '';
-  state.categories.forEach((c) => {
+  const ps = $('#setWidgetProject');
+  ps.innerHTML = '';
+  sortedProjects().forEach((p) => {
     const o = document.createElement('option');
-    o.value = c.id; o.textContent = c.name;
-    cs.appendChild(o);
+    o.value = p.id; o.textContent = p.name;
+    ps.appendChild(o);
   });
-  // the saved category can have been deleted since; show what pushWidget will fall back to
-  cs.value = getCat(state.settings.widgetCategory) ? state.settings.widgetCategory
-    : (state.categories[0] ? state.categories[0].id : '');
+  // the saved project can have been deleted since; show what pushWidget will fall back to
+  ps.value = (getProject(state.settings.widgetProject) || sortedProjects()[0] || {}).id || '';
 
   $('#setWidgetTop').value = state.settings.widgetTop || 5;
+
+  // the same choice for both widgets, so it is offered beside each
+  document.querySelectorAll('.set-ending').forEach((sel) => {
+    sel.innerHTML = '';
+    ENDING_SOON.forEach(([n, label]) => {
+      const o = document.createElement('option');
+      o.value = n; o.textContent = label;
+      sel.appendChild(o);
+    });
+    sel.value = state.settings.endingSoon;
+  });
 
   // current objective widget
   const op = $('#setObjectiveProject');
@@ -318,18 +303,23 @@ function renderWidgetSettings() {
   }
   $('#setObjectiveCount').value = state.settings.objectiveCount || 4;
 
-  const host = $('#widgetCatList');
+  const host = $('#widgetProjectList');
   host.innerHTML = '';
-  state.categories.forEach((c) => {
+  sortedProjects().forEach((p) => {
     const l = el('label', 'check-row');
     const cb = el('input');
-    cb.type = 'checkbox'; cb.checked = !!c.widget;
-    cb.onchange = () => { c.widget = cb.checked; save(); pushWidget(); renderCatManager(); };
+    cb.type = 'checkbox'; cb.checked = !state.settings.widgetHide.includes(p.id);
+    cb.onchange = () => {
+      const rest = state.settings.widgetHide.filter((id) => id !== p.id);
+      state.settings.widgetHide = cb.checked ? rest : rest.concat(p.id);
+      save(); pushWidget();
+    };
     const s = el('span');
-    s.textContent = c.name;
+    s.textContent = p.name;
     l.appendChild(cb); l.appendChild(s);
     host.appendChild(l);
   });
+  if (!host.children.length) host.appendChild(el('p', 'modal-hint')).textContent = 'No projects yet';
 }
 
 // live sample of the chosen format, using today so it reads naturally
@@ -984,10 +974,16 @@ function wire() {
     state.settings.widgetMode = e.target.value;
     save(); renderWidgetSettings(); pushWidget();
   };
-  $('#setWidgetCategory').onchange = (e) => {
-    state.settings.widgetCategory = e.target.value;
+  $('#setWidgetProject').onchange = (e) => {
+    state.settings.widgetProject = e.target.value;
     save(); pushWidget();
   };
+  document.querySelectorAll('.set-ending').forEach((sel) => {
+    sel.onchange = () => {
+      state.settings.endingSoon = Number(sel.value);
+      save(); renderWidgetSettings(); pushWidget();
+    };
+  });
   $('#setWidgetTop').oninput = (e) => {
     const n = Math.round(Number(e.target.value));
     if (!n) return;                                   // mid-edit empty field — wait for a number

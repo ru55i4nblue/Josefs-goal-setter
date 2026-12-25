@@ -1,34 +1,20 @@
 const $ = (s) => document.querySelector(s);
 
-function taskRow(t, color, showCat) {
+function taskRow(t, color) {
   const row = document.createElement('div');
   row.className = 'wtask clickable' + (t.done ? ' done' : '');
-  // two categories can share a palette colour, so name it on hover as well
-  row.title = (showCat && t.cat ? t.cat + ' · ' : '') + 'Click to check off';
+  row.title = 'Click to check off';
 
   const box = document.createElement('span');
-  // in a merged list each row carries its own category colour
   box.className = `box ${t.color || color}` + (t.done ? ' done' : '');
-
-  // the checkbox only shows its colour once ticked, so an unticked row needs
-  // its own marker — solid fill reads far better than a hairline border would
-  let dot = null;
-  if (showCat) {
-    dot = document.createElement('span');
-    dot.className = `wdot dot ${t.color || color}`;
-  }
 
   const name = document.createElement('span');
   name.className = 'wname';
   name.textContent = t.title;
 
   const due = document.createElement('span');
-  due.className = 'wdue' + (t.due === 'today' ? ' today' : '') + (t.overdue ? ' overdue' : '');
+  due.className = 'wdue' + (t.overdue ? ' overdue' : t.now ? ' today' : '');
   due.textContent = t.due || '';
-
-  const badge = document.createElement('span');
-  badge.className = 'wbadge' + (t.weight == null ? '' : ' w' + t.weight);
-  badge.textContent = t.weight == null ? '' : '×' + t.weight;
 
   row.onclick = () => {
     if (!window.widgetAPI || !window.widgetAPI.toggle) return;
@@ -38,10 +24,19 @@ function taskRow(t, color, showCat) {
   };
 
   row.appendChild(box);
-  if (dot) row.appendChild(dot);
-  row.appendChild(name);
-  row.appendChild(due);
-  if (badge.textContent) row.appendChild(badge);
+  if (!t.project) { row.append(name, due); return row; }
+
+  // from any project: its status and where it belongs go under the title
+  const text = document.createElement('div');
+  text.className = 'two';
+  const under = document.createElement('div');
+  under.className = 'under';
+  const from = document.createElement('span');
+  from.className = 'from';
+  from.textContent = t.project;
+  under.append(due, from);
+  text.append(name, under);
+  row.appendChild(text);
   return row;
 }
 
@@ -75,19 +70,22 @@ function buildSection(sec) {
   if (!sec.tasks.length) {
     const e = document.createElement('div');
     e.className = 'empty';
-    e.textContent = '—';
+    e.textContent = sec.empty || 'Nothing left';
     tasks.appendChild(e);
   } else {
-    sec.tasks.forEach((t) => tasks.appendChild(taskRow(t, sec.color, !!sec.showTaskCats)));
+    sec.tasks.forEach((t) => tasks.appendChild(taskRow(t, sec.color)));
   }
   wrap.appendChild(tasks);
   return wrap;
 }
 
-// the window hugs the card
+// the window hugs the card, and stops 60px short of the screen (main.js): past
+// that the list scrolls
 function fit() {
   if (window.widgetAPI && window.widgetAPI.resize) {
-    window.widgetAPI.resize(document.querySelector('.card').offsetHeight + 12);
+    const card = document.querySelector('.card');
+    card.style.maxHeight = Math.max(288, screen.availHeight - 72) + 'px';
+    window.widgetAPI.resize(card.offsetHeight + 12);
   }
 }
 

@@ -1664,6 +1664,8 @@ body > .load-warning {
 }
 .tile-more:hover { background: var(--hover); }
 .tile-more.tile-remove { width: 32px; font-size: 15px; }
+/* the tile's buttons lie over its count, which would show half cut */
+.pbox:has(> .tile-bar) > .pbox-head > :not(.pbox-name) { visibility: hidden; }
 .dash-grid > .tile-away { display: none !important; }
 .tile-menu {
   position: fixed; z-index: 70; min-width: 148px; padding: 4px;

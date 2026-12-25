@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- A theme picked on one device shows on the others as soon as they sync. Before, they kept the old look until JAID was restarted.
 - A project's page is a list with the details of one part beside it, together in the middle of the window, so there is no reading from one edge of the screen to the other.
 - Any module can be taken off the dashboard: in Edit, press the cross in its corner. Undo puts it back, and so does an empty space's menu later. Removing a project's tile keeps the project and all its parts.
 - New project: Enter adds it, the dialog says what is missing, its buttons stay in reach in a low window, and the new project's tile sits next to your other projects instead of at the bottom.

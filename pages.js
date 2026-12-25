@@ -549,6 +549,8 @@ let cloudSettle;
 const cloudSettled = new Promise((resolve) => { cloudSettle = resolve; });
 
 function refreshFullUI() {
+  // the copy just taken may wear a theme picked on another device
+  if (document.body.dataset.theme !== themeId(state.theme)) applyTheme();
   rolloverIfNeeded();
   render();
   if (currentPage === 'archives') renderArchive();

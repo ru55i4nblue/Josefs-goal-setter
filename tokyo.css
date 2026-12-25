@@ -9,7 +9,7 @@
 body[data-theme="tokyo"] {
   --tk-ink: #1f1d1c; --tk-cream: #f5e7cb; --tk-paper: #fbf3e0; --tk-gold: #f3a712; --tk-red: #f44b57; --tk-sea: #4f8fb4;
   --tk-big: TokyoAnton, Impact, "Arial Narrow", sans-serif;
-  --r1: #f44b57; --r2: #e9d6b9; --r3: #f3a712;
+  --r1: #ecd8ba; --r2: #f0e1c6; --r3: #f3e7cf;
   --bg: #f5e7cb; --bg-elev: #f5e7cb; --bg-sidebar: #f5e7cb;
   --text: #1f1d1c; --text-soft: #3b342e; --text-faint: #554b40;
   --border: rgb(31 29 28 / .28); --border-strong: #1f1d1c; --hover: #ecd9b4; --track: #d6c193;
@@ -25,13 +25,13 @@ body[data-theme="tokyo"] {
   --st-blue: #1a4f7a; --st-red: #8f150a; --st-orange: #7a3200; --st-orange-text: #7a3200;
   --shadow: none;
   color-scheme: light;
-  background: #e9d6b9; isolation: isolate;
+  background: #f0e1c6; isolation: isolate;
 }
-body[data-theme="tokyo"].tk-night { --r1: #7e1f2c; --r2: #3a3533; --r3: #5a4417; background: #3a3533; }
+body[data-theme="tokyo"].tk-night { --r1: #35302e; --r2: #3a3533; --r3: #403a36; background: #3a3533; }
 #tkRays { position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: repeating-conic-gradient(from 3deg at var(--ox, 50%) var(--oy, 40%), var(--r1) 0 6deg, var(--r2) 6deg 12deg, var(--r3) 12deg 18deg, var(--r2) 18deg 24deg); }
-body[data-theme="tokyo"] #tkRays.tk-quiet { --r1: #a9d3da; --r3: #f5e7cb; }
-body[data-theme="tokyo"].tk-night #tkRays.tk-quiet { --r1: #1f4a5c; --r3: #3a3533; }
+body[data-theme="tokyo"] #tkRays.tk-quiet { --r1: #dcdfca; --r3: #f3e7cf; }
+body[data-theme="tokyo"].tk-night #tkRays.tk-quiet { --r1: #334046; --r3: #3a3533; }
 body[data-theme="tokyo"] :is(.app-body, .page-dashboard, .page-project, .page-workflow, .wf-board) { background: transparent; }
 body[data-theme="tokyo"] :focus-visible { outline: 3px solid #1f1d1c; outline-offset: 1px; box-shadow: 0 0 0 6px #f5e7cb !important; }
 
@@ -45,6 +45,7 @@ body[data-theme="tokyo"] :is(.archive-title, .proj-title) { color: #f3a712; back
 body[data-theme="tokyo"] .page:not(.page-project) > .archive-title { margin: 8px auto 16px; }
 body[data-theme="tokyo"] .archive-title { font-size: 38px; }
 body[data-theme="tokyo"] .proj-title { font-size: 34px; margin-block: 8px 12px; }
+body[data-theme="tokyo"] .page:not(.page-dashboard) :is(.archive-title, .proj-title) { margin-inline: 7px; }
 body[data-theme="tokyo"] .dash-top { padding-top: 7px; }
 body[data-theme="tokyo"] .dash-top > .archive-title { order: 0; }
 body[data-theme="tokyo"] .dash-top { container: tktop / inline-size; min-height: 62px; }
@@ -109,10 +110,12 @@ body[data-theme="tokyo"] :is(.stat-pill, .nw-pill) { background: #1f1d1c; color:
 body[data-theme="tokyo"] :is(.stat-black .stat-pill, .stat-black .nw-pill) { background: #f5e7cb; color: #1f1d1c; }
 
 /* ---------- the scene ---------- */
-.tk-sc { display: block; position: relative; overflow: hidden; pointer-events: none; }
+.tk-sc { --wave: .5; --wave-r: -999px; --fuji: 32%; --sun: 18%; display: block; position: relative; overflow: hidden; pointer-events: none; }
 .tk-sc > i { position: absolute; left: 0; top: 0; width: 100%; }
 .tk-sc > .tk-r { height: 300%; transform: translateY(calc(-18.33% - 20% * var(--f, 0))); }
 .tk-sc > .tk-w { height: 100%; }
+/* a wide picture has room for a wave at either side */
+:is(.nw-card, .tk-ptop, .nw-calm) > .tk-sc, .part:is(.view-days, .view-blank) > .tk-sc { --wave: .82; --wave-r: 0px; --fuji: 48%; --sun: 24%; }
 /* a tall card keeps the picture's shape: it stands at the foot, under open sky */
 .part > .tk-sc:not(.tk-full) > .tk-w { top: auto; bottom: 0; height: min(100%, 170px); }
 .part > .tk-sc:not(.tk-full) > .tk-r { top: max(0px, calc(100% - 170px)); height: min(300%, 510px); }
@@ -147,7 +150,10 @@ body[data-theme="tokyo"] .part .part-steps.tk-bar i.on { background: var(--tk-on
 body[data-theme="tokyo"] .part:is(.view-days, .view-blank) > .tk-sc { display: block; width: 100%; border-right: 0; opacity: 1; }
 body[data-theme="tokyo"] .part:is(.view-days, .view-blank) > .part-face { z-index: 1; background: transparent; }
 body[data-theme="tokyo"] .part.view-blank.tk-has > .part-face { display: none; }
-body[data-theme="tokyo"] .part.view-days.tk-has > .part-face > * { background: #f5e7cb; color: #1f1d1c; padding: 0 8px; max-width: calc(100% - 8px); box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
+/* one sheet of paper behind the number and its words: the same width all the way down */
+body[data-theme="tokyo"] .part.view-days.tk-has > .part-face > * { align-self: center; flex: none; width: min(max(calc(100% - 62px), min(calc(100% - 20px), 150px)), 190px); text-align: center; background: #f5e7cb; color: #1f1d1c; padding: 0 10px; border: solid #1f1d1c; border-width: 0 3px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
+body[data-theme="tokyo"] .part.view-days.tk-has > .part-face > :first-child { border-top-width: 3px; padding-top: 1px; }
+body[data-theme="tokyo"] .part.view-days.tk-has > .part-face > :last-child { border-bottom-width: 3px; padding-bottom: 5px; }
 body[data-theme="tokyo"] .part > .part-face .face-big { font-family: var(--tk-big); font-weight: 400; }
 body[data-theme="tokyo"] .part[class*="view-"]:is(:hover, :focus-visible, .revealed) > .part-face { visibility: hidden; }
 body[data-theme="tokyo"] .part[class*="view-"]:is(:hover, :focus-visible, .revealed) > .tk-sc { opacity: 0; }
@@ -168,6 +174,10 @@ body[data-theme="tokyo"] .part[class*="view-"]:is(:hover, :focus-visible, .revea
   body[data-theme="tokyo"] .part > .part-meta .stat-pill { line-height: 1.35; }
   body[data-theme="tokyo"] .part > .part-steps { margin-top: 0; }
 }
+@container (max-width: 250px) {
+  body[data-theme="tokyo"] .part > .part-meta .stat-pill { font-size: 10.5px; padding-inline: 5px; }
+  body[data-theme="tokyo"] .part > .part-meta { gap: 5px; }
+}
 @container (max-width: 189px) {
   body[data-theme="tokyo"] .part > .part-meta .part-time { font-size: 10px; }
 }
@@ -178,10 +188,17 @@ body[data-theme="tokyo"] .dash-grid .pbox-parts:has(.nw-unt) > .part { min-heigh
   body[data-theme="tokyo"] .dash-grid .pbox-parts:has(.nw-unt) > .part.tk-has > :is(.part-top, .part-line, .part-meta, .part-steps) { margin-left: 84px; }
   body[data-theme="tokyo"] .dash-grid .pbox-parts:has(.nw-unt) > .part .tk-jp { display: block; }
 }
-body[data-theme="tokyo"] .wf-card > .part { container-type: inline-size; min-height: 96px; }
-@container (min-width: 230px) {
-  body[data-theme="tokyo"] .wf-card > .part.tk-has:not(.view-days, .view-blank) > .tk-sc { display: block; width: 84px; }
-  body[data-theme="tokyo"] .wf-card > .part.tk-has > :is(.part-top, .part-line, .part-meta, .part-steps) { margin-left: 76px; }
+body[data-theme="tokyo"] .wf-card > .part { container-type: inline-size; min-height: 96px; padding: 7px 10px 7px 8px; }
+body[data-theme="tokyo"] .wf-board:not(.is-focus) .wf-list { padding-inline: 0; }
+body[data-theme="tokyo"] .wf-card > .wf-top { justify-content: flex-start; }
+/* in Focus a long step is shown whole, and the time goes under its status when it has to */
+body[data-theme="tokyo"] #page-workflow .is-focus .wf-card > .part .part-next { white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
+body[data-theme="tokyo"] #page-workflow .is-focus .wf-card > .part > .part-line { align-items: flex-start; }
+body[data-theme="tokyo"] #page-workflow .is-focus .wf-card > .part .part-tick { flex: none; margin-top: 2px; }
+body[data-theme="tokyo"] #page-workflow .is-focus .wf-card > .part > .part-meta { margin-top: 5px; flex-wrap: wrap; gap: 2px 6px; }
+@container (min-width: 200px) {
+  body[data-theme="tokyo"] .wf-card > .part.tk-has:not(.view-days, .view-blank) > .tk-sc { display: block; width: 78px; }
+  body[data-theme="tokyo"] .wf-card > .part.tk-has > :is(.part-top, .part-line, .part-meta, .part-steps) { margin-left: 82px; }
   body[data-theme="tokyo"] .wf-card > .part .tk-jp { display: block; }
 }
 
@@ -190,7 +207,7 @@ body[data-theme="tokyo"] .nw-dust { display: none; }
 
 /* ---------- project tiles ---------- */
 body[data-theme="tokyo"] .dash-grid > .pbox[data-mod^="project:"] { background: transparent; border: 0; box-shadow: none; }
-body[data-theme="tokyo"] .dash-grid > .pbox[data-mod^="project:"] > .pbox-head { --text: #f5e7cb; --text-soft: #f5e7cb; --text-faint: #f5e7cb; color: #f5e7cb; background: #1f1d1c; border-radius: 30px; box-shadow: inset 0 0 0 2px #f5e7cb; margin: 0; padding: 4px 18px 5px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; flex: none; position: relative; }
+body[data-theme="tokyo"] .dash-grid > .pbox[data-mod^="project:"] > .pbox-head { --text: #f5e7cb; --text-soft: #f5e7cb; --text-faint: #f5e7cb; color: #f5e7cb; background: #1f1d1c; border-radius: 30px; box-shadow: inset 0 0 0 2px #f5e7cb; margin: 0; padding: 5px 20px 6px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; align-content: center; gap: 0 10px; flex: none; position: relative; }
 body[data-theme="tokyo"] .dash-grid > .pbox > .pbox-head > .pbox-name { grid-column: 1; grid-row: 1 / 3; min-width: 0; text-align: left; font-size: 19px; line-height: 1.12; white-space: normal; overflow-wrap: anywhere; color: #f3a712; background: none; }
 body[data-theme="tokyo"] .dash-grid > .pbox > .pbox-head > .tk-pct { grid-column: 2; grid-row: 1; justify-self: end; font-size: 19px; line-height: 1.05; color: #f5e7cb; }
 body[data-theme="tokyo"] .dash-grid > .pbox > .pbox-head > .pbox-done { grid-column: 2; grid-row: 2; justify-self: end; color: #f5e7cb; font-size: 11px; line-height: 1.15; }
@@ -203,6 +220,8 @@ body[data-theme="tokyo"] :is(.proj-count, .proj-note, .proj-due, .empty-hint, .p
 body[data-theme="tokyo"] .plist { background: #f5e7cb; border: 5px solid #1f1d1c; border-radius: 0; padding: 4px 8px 8px; color: #1f1d1c; }
 body[data-theme="tokyo"] .plist-head { font-size: 21px; color: #1f1d1c; text-align: center; }
 body[data-theme="tokyo"] .prow, body[data-theme="tokyo"] .prow[class*="stat-"] { --text: var(--tk-on); --text-soft: var(--tk-on); --text-faint: var(--tk-on); position: relative; background: var(--tk-sc); color: var(--tk-on); border: 3px solid #1f1d1c; border-radius: 0; box-shadow: none; min-height: 62px; padding-left: 108px; }
+/* in the side panel nothing round the tag carries its colour, so Behind keeps its light words */
+body[data-theme="tokyo"] .part-panel .stat-pill.k-black { color: #f5e7cb; }
 body[data-theme="tokyo"] .prow.stat-black { border-color: #f44b57; }
 body[data-theme="tokyo"] .prow[class*="stat-"]:hover { box-shadow: inset 0 0 0 3px var(--tk-on); }
 body[data-theme="tokyo"] .prow.is-open { outline: 3px dashed var(--tk-on); outline-offset: -8px; }
@@ -219,7 +238,7 @@ body[data-theme="tokyo"] .wf-head { gap: 10px; }
 body[data-theme="tokyo"] .wf-head * { color: #f5e7cb; opacity: 1; }
 body[data-theme="tokyo"] .wf-column { background: transparent; border: 0; }
 body[data-theme="tokyo"] .wf-card { background: none; border: 0; box-shadow: none; padding: 0; }
-body[data-theme="tokyo"] .wf-card > .wf-top > .wf-project { background: #f5e7cb; color: #1f1d1c; padding: 0 8px; border: 2px solid #1f1d1c; }
+body[data-theme="tokyo"] .wf-card > .wf-top > .wf-project { background: #f5e7cb; color: #1f1d1c; padding: 1px 12px 2px; border: 2px solid #1f1d1c; }
 
 /* ---------- Needs you now: the altar in the middle, an offering either side ---------- */
 body[data-theme="tokyo"] #dashGrid > [data-mod="needs"] { background: transparent; border: 0; box-shadow: none; --text: inherit; }
@@ -235,7 +254,7 @@ body[data-theme="tokyo"] .nw-grid.nw-n2 { grid-template-columns: minmax(0, 1.7fr
 body[data-theme="tokyo"] .nw-grid.nw-n1 { grid-template-columns: minmax(0, 980px); justify-content: center; }
 body[data-theme="tokyo"] .nw-card, body[data-theme="tokyo"] .nw-card[class*="stat-"] {
   --text: var(--tk-on); --text-soft: var(--tk-on); --text-faint: var(--tk-on); --card: var(--tk-sc);
-  position: relative; display: grid; padding: 0; border: 4px solid #1f1d1c; border-radius: 0; box-shadow: none; color: var(--tk-on); background: var(--tk-sc); min-width: 0; }
+  position: relative; display: grid; row-gap: 3px; padding: 0; border: 4px solid #1f1d1c; border-radius: 0; box-shadow: none; color: var(--tk-on); background: var(--tk-sc); min-width: 0; }
 body[data-theme="tokyo"] .nw-card.stat-black { border-color: #f44b57; }
 body[data-theme="tokyo"] .nw-main { display: contents; }
 /* the two beside: picture on top, words on the card's colour */
@@ -247,8 +266,8 @@ body[data-theme="tokyo"] .nw-card:not(.nw-hero) .nw-of { grid-row: 4; margin: 0 
 body[data-theme="tokyo"] .nw-card:not(.nw-hero) .nw-acts { grid-row: 5; justify-content: center; margin: 4px 6px 7px; padding: 0; }
 body[data-theme="tokyo"] .nw-reason { font-weight: 700; }
 /* the altar */
-body[data-theme="tokyo"] .nw-card.nw-hero { grid-template-columns: minmax(12px, 1fr) minmax(0, 3.4fr) minmax(12px, 1fr); grid-template-rows: minmax(58px, 1fr) repeat(5, auto) minmax(14px, .5fr); justify-items: center; text-align: center; border-color: #f44b57; }
-body[data-theme="tokyo"] .nw-hero > .tk-sc { position: absolute; inset: 0; }
+body[data-theme="tokyo"] .nw-card.nw-hero { grid-template-columns: minmax(12px, 1fr) minmax(0, 3.4fr) minmax(12px, 1fr); grid-template-rows: minmax(40px, 1fr) repeat(5, auto) minmax(14px, .5fr); justify-items: center; text-align: center; border-color: #f44b57; }
+body[data-theme="tokyo"] .nw-hero > .tk-sc { --wave: .72; position: absolute; inset: 0; }
 /* the altar's sun stands above the tablet, and still rises with the steps */
 body[data-theme="tokyo"] .nw-hero > .tk-sc > .tk-r { transform: translateY(calc(-33% - 6% * var(--f, 0))); }
 body[data-theme="tokyo"] .nw-hero > .tk-tablet { grid-column: 2; grid-row: 2 / 7; justify-self: stretch; align-self: stretch; background: #f5e7cb; border: 4px solid #1f1d1c; box-shadow: inset 0 0 0 3px #f5e7cb, inset 0 0 0 4.5px #1f1d1c; position: relative; }
@@ -283,6 +302,22 @@ body[data-theme="tokyo"] .nw-calm { border: 4px solid #f44b57; color: #1f1d1c; a
 body[data-theme="tokyo"] .nw-calm :is(b, span) { background: #f5e7cb; color: #1f1d1c; border: 3px solid #1f1d1c; padding: 1px 16px 3px; max-width: calc(100% - 24px); box-sizing: border-box; }
 body[data-theme="tokyo"] .nw-calm b { font-size: 26px; }
 
+/* wide enough: a low altar, and beside it each picture stands at the left of its words */
+@container (min-width: 1200px) {
+  body[data-theme="tokyo"] .nw-grid:not(.nw-n1):not(.nw-n2) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); }
+  body[data-theme="tokyo"] .nw-card.nw-hero.nw-hero { grid-template-rows: minmax(12px, 1fr) repeat(5, auto) minmax(12px, 1fr); row-gap: 2px; }
+  body[data-theme="tokyo"] .nw-hero > .tk-tablet::before { display: none; }
+  body[data-theme="tokyo"] .nw-hero .nw-name { font-size: clamp(24px, 2.2cqi, 38px); margin: 4px 0 1px; }
+  body[data-theme="tokyo"] .nw-hero > .nw-steps { margin-top: 7px; }
+  body[data-theme="tokyo"] .nw-hero .nw-acts { margin: 6px 0 12px; }
+  body[data-theme="tokyo"] .nw-hero .nw-go { font-size: 18px; padding: 2px 28px 4px; }
+  body[data-theme="tokyo"] .nw-grid:not(.nw-n1) > .nw-card:not(.nw-hero) { grid-template-columns: 36% minmax(0, 1fr); grid-template-rows: 1fr auto auto auto auto 1fr; justify-items: start; text-align: left; gap: 2px 14px; padding-right: 12px; }
+  body[data-theme="tokyo"] .nw-grid:not(.nw-n1) > .nw-card:not(.nw-hero) > .tk-sc { --wave: .5; --wave-r: -999px; --fuji: 34%; --sun: 18%; grid-column: 1; grid-row: 1 / -1; border-bottom: 0; border-right: 3px solid #1f1d1c; }
+  body[data-theme="tokyo"] .nw-grid:not(.nw-n1) > .nw-card:not(.nw-hero) :is(.nw-why, .nw-name, .nw-of, .nw-acts) { grid-column: 2; margin-inline: 0; text-align: left; justify-content: flex-start; }
+  body[data-theme="tokyo"] .nw-grid:not(.nw-n1) > .nw-card:not(.nw-hero) .nw-name { font-size: 23px; margin-block: 8px 3px; }
+  body[data-theme="tokyo"] .nw-grid:not(.nw-n1) > .nw-card:not(.nw-hero) .nw-acts { margin-block: 12px 0; }
+  body[data-theme="tokyo"] .nw-grid > .nw-card:nth-child(2) .tk-jp { left: auto; right: 5px; }
+}
 @container (max-width: 1090px) {
   body[data-theme="tokyo"] .nw-grid.nw-grid:not(.nw-n1) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   body[data-theme="tokyo"] .nw-grid.nw-grid:not(.nw-n1) > .nw-hero { grid-column: 1 / 3; grid-row: 1; }
@@ -352,9 +387,12 @@ body[data-theme="tokyo"] .nw-mc button:focus-visible { outline: 3px solid #1f1d1
   body[data-theme="tokyo"].tk-shrine #dashGrid.tk-beam .nw-lp:nth-child(6) { grid-column: 7; }
 
   /* ---------- the shrine's own two rows, and number tiles along the bottom ---------- */
-  body[data-theme="tokyo"].tk-shrine #dashGrid.tk-top2 { grid-template-rows: auto minmax(calc(var(--row-h, 200px) * 1.45), auto) !important; }
-  body[data-theme="tokyo"].tk-shrine #dashGrid.tk-top1:has(> [data-mod="needs"]) { grid-template-rows: minmax(calc(var(--row-h, 200px) * 1.45), auto) !important; }
+  body[data-theme="tokyo"].tk-shrine #dashGrid.tk-top2 { grid-template-rows: auto minmax(min(calc(var(--row-h, 200px) * 1.45), 230px), auto) !important; }
+  body[data-theme="tokyo"].tk-shrine #dashGrid.tk-top1:has(> [data-mod="needs"]) { grid-template-rows: minmax(min(calc(var(--row-h, 200px) * 1.45), 230px), auto) !important; }
   body[data-theme="tokyo"].tk-shrine #dashGrid.tk-top1:has(> [data-mod="caution"]) { grid-template-rows: auto !important; }
+  /* every block starts and ends on the beam's own edges */
+  body[data-theme="tokyo"].tk-shrine #dashGrid > [data-mod="needs"] { padding-inline: 0; }
+  body[data-theme="tokyo"].tk-shrine #dashGrid > .pbox[data-mod^="project:"] { padding-inline: 0; }
   body[data-theme="tokyo"].tk-shrine #page-dashboard .dash-body { grid-template-columns: minmax(0, 1fr); align-content: start; }
   body[data-theme="tokyo"].tk-shrine #page-dashboard .dash-rail { order: 2; flex-direction: row; }
   body[data-theme="tokyo"].tk-shrine #page-dashboard .ch-rail { flex: 1 1 0; min-width: 0; height: 128px; min-height: 0; overflow: hidden; }
@@ -415,13 +453,13 @@ body[data-theme="tokyo"] .dash-top:has(> .dash-editbar:not(.hidden)) > .archive-
 
 /* the counts in the header: small paper lanterns, between the buttons and the name board */
 body[data-theme="tokyo"] .counts { --counts-h: 44px; margin-inline: auto; gap: 7px; }
-body[data-theme="tokyo"] .counts > li { padding: 0 5px; align-items: center; color: var(--tk-on); background: repeating-linear-gradient(#0000 0 7px, rgb(31 29 28 / .1) 7px 8.5px), var(--tk-sc); border: 2px solid #1f1d1c; border-block-width: 4px; border-radius: 12px / 40%; box-shadow: 0 0 0 2px #f5e7cb; font-family: var(--tk-big); letter-spacing: .015em; }
+body[data-theme="tokyo"] .counts > li { padding: 0 10px; align-items: center; color: var(--tk-on); background: repeating-linear-gradient(#0000 0 7px, rgb(31 29 28 / .1) 7px 8.5px), var(--tk-sc); border: 2px solid #1f1d1c; border-block-width: 4px; border-radius: 12px / 40%; box-shadow: 0 0 0 2px #f5e7cb; font-family: var(--tk-big); letter-spacing: .015em; }
 body[data-theme="tokyo"] .counts > .k-red { --tk-sc: #ff6f78; }
 body[data-theme="tokyo"] .counts b { font-size: 16px; font-weight: 400; line-height: 1.05; }
 body[data-theme="tokyo"] .counts span { font-size: 11.5px; font-weight: 400; line-height: 1.2; }
 @media (min-width: 1800px) and (min-height: 960px) {
   /* the heading and the cards start on the same edge as the blocks above them */
-  body[data-theme="tokyo"] .dash-grid > .pbox[data-mod^="project:"]:not(.tile-slot) { padding: 0; }
-  body[data-theme="tokyo"] .dash-grid > .pbox[data-mod^="project:"] > .pbox-head { padding-left: 16px; padding-right: 16px; }
+  body[data-theme="tokyo"] .dash-grid > .pbox[data-mod^="project:"]:is(:not(.tile-slot)) { padding: 0; }
+  body[data-theme="tokyo"] .dash-grid > .pbox[data-mod^="project:"] > .pbox-head { padding-left: 20px; padding-right: 20px; }
   body[data-theme="tokyo"] .wf-board.is-focus .wf-list { padding: 16px 0; }
 }

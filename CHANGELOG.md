@@ -8,7 +8,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 - The app's icon is now the JAID badge from the Hardware theme, drawn separately for every size so it stays sharp in the taskbar. On Android it has its own shape-proof version.
 - Hardware: the screen starts on Light CRT, and the buttons at the right of the bottom bar match the theme: dark keys in its lettering, with a lamp for what is on.
-- Needle: words keep clear of the edges of their plates, on the dashboard, in Workflow and in Focus, and the calendar's bars stay inside its frame.
+- Needle: words keep clear of the edges of their plates, on the dashboard, in Workflow and in Focus, and the calendar's bars stay inside its frame. In Focus a long step is shown whole.
+- Tokyo Underground: a plain, quiet background; a smaller altar, so the projects show at once; waves, sun and Fuji that keep their shape at any size; straight edges down the page and more room round the words. In Focus a long step is shown whole.
 - **Focus**: a solid button on the dashboard, and one in Workflow, that shows only what you need to start this week and what is in progress, each project's cards together in a block. Buttons at the top show everything, only what is not started or only what is, and turn the cards to their details, the days left with the date, or a cycle between the two. Everything that starts later, is done or has no dates is left out.
 - In a large window the dashboard, Workflow and Focus sit on one grid: the same gaps between all blocks, wider margins, and straight edges in every theme.
 - The Days left and Cycle views on the dashboard say the date too, and count to the start of what has not been started.

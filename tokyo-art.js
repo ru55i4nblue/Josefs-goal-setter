@@ -65,14 +65,15 @@ const TokyoArt = (() => {
     // translateY(calc(-18.33% - 20% * steps done, 0 to 1))
     rise: (label) => once('r' + label, () => {
       const [, sky, ray, sun] = STATUS[label];
-      return `${url(100, 100, `<circle cx="50" cy="50" r="47" fill="${sun}" stroke="${INK}" stroke-width="5"/>`)} center / auto 24% no-repeat, ${url(1000, 1000, rays(ray))} center / cover no-repeat, ${sky}`;
+      return `${url(100, 100, `<circle cx="50" cy="50" r="47" fill="${sun}" stroke="${INK}" stroke-width="5"/>`)} center / auto var(--sun) no-repeat, ${url(1000, 1000, rays(ray))} center / cover no-repeat, ${sky}`;
     }),
     // for an element that fills the picture
     water: (label) => once('w' + label, () => {
       const sea = STATUS[label][0], tall = Math.round(sea * 100), rows = sea >= .5 ? 3 : sea >= .3 ? 4 : sea >= .15 ? 3 : 2;
-      const parts = sea >= .5 ? [`${waveL()} left bottom / min(38%, 96px) ${tall}% no-repeat`, `${waveR()} right bottom / min(38%, 96px) ${tall}% no-repeat`] : [];
+      // waves, Fuji and the sun keep their shape in any picture; tokyo.css says how large (--wave, --fuji, --sun) and whether a second wave has room
+      const parts = sea >= .5 ? [`${waveL()} left bottom / auto calc(var(--wave) * ${tall}%) no-repeat`, `${waveR()} right var(--wave-r) bottom / auto calc(var(--wave) * ${tall}%) no-repeat`] : [];
       parts.push(`${scales(rows)} center bottom / 20px ${rows * 5 + 2}px repeat-x`);
-      if (label !== 'Done') parts.push(`${fuji(label === 'Starts later' ? DB : BL)} center bottom 5px / auto 48% no-repeat`);
+      if (label !== 'Done') parts.push(`${fuji(label === 'Starts later' ? DB : BL)} center bottom 5px / auto var(--fuji) no-repeat`);
       return parts.join(', ');
     }),
     flowers: (level) => once('b' + level, () => url(120, 44, (level > 1 ? leaf(22, 24, 12, 200) + leaf(98, 24, 12, -20) : '')

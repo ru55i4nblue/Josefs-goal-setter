@@ -55,6 +55,18 @@ const Needle = (() => {
     });
   }
 
+  // in Focus a long step takes the lines it needs, and its plate grows to keep them off the slot
+  // (the slot's top is at .58 of the height + 17px: slotHeight in needle-art.js and the edge under it)
+  function grow() {
+    if (currentPage !== 'workflow') return;
+    const tall = [...document.querySelectorAll('.wf-board.is-focus .wf-card > .part')].map((card) => {
+      const last = card.matches('[class*="view-"]') ? null : card.querySelector(':scope > .part-meta');
+      const foot = last ? last.offsetTop + last.offsetHeight + 6 : 0;
+      return [card, foot > 88 ? Math.ceil((foot - 17) / .58) + 'px' : ''];
+    });
+    tall.forEach(([card, h]) => { if (card.style.minHeight !== h) card.style.minHeight = h; });
+  }
+
   function cards() {
     const flow = currentPage === 'workflow';
     document.querySelectorAll(flow ? '.wf-list .wf-card > .part' : '#dashGrid .pbox-parts > .part').forEach((card) => {
@@ -159,6 +171,7 @@ const Needle = (() => {
     measuring = 0;
     if (!on) return;
     if (currentPage === 'dashboard') { ThemeKit.weekBars('nd'); wires(); }
+    grow();
     paint();
     watch.settle();
   }
@@ -174,6 +187,7 @@ const Needle = (() => {
       moved.disconnect();
       document.querySelectorAll('.nd-art, .nd-pct, .nd-wires, .nd-top, .nd-week, .nd-anchors').forEach((n) => n.remove());
       ['nd-has', 'nd-barred'].forEach((c) => document.querySelectorAll('.' + c).forEach((n) => n.classList.remove(c)));
+      document.querySelectorAll('.wf-board.is-focus .wf-card > .part').forEach((n) => { n.style.minHeight = ''; });
       kept.clear();
       held.clear();
       waiting.clear();
@@ -184,6 +198,6 @@ const Needle = (() => {
     watch.later();
     NeedleArt.load().then(() => { ready = true; watch.later(); });
   }
-  return { set, listDrawn: () => { if (on) { panel(); paint(); } } };
+  return { set, listDrawn: () => { if (on) { panel(); grow(); paint(); } } };
 })();
 ThemeKit.register('needle', Needle);

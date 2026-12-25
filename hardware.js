@@ -16,7 +16,7 @@ const Hardware = (() => {
   const { make, still, rng, hash } = ThemeKit;
   const screen = () => {
     const s = localStorage.getItem('hwScreen');
-    return SCREENS.includes(s) ? s : 'full';
+    return SCREENS.includes(s) ? s : 'light';
   };
   const { pixels, letter, unletter } = ThemeKit.lettering('hw', 'Verdana, "DejaVu Sans", sans-serif');
 
@@ -88,6 +88,7 @@ const Hardware = (() => {
     ['hwHead', 'hwGround', 'hwState', 'hwNeeds', 'hwScreen', 'hwCrt'].forEach((id) => document.getElementById(id)?.remove());
     unletter();
     document.querySelectorAll('.hw-lk, .hw-lamp, .hw-conn, .hw-tear, .hw-radar, .hw-anchors, .hw-info, .hw-mapbox, .hw-stamp').forEach((n) => n.remove());
+    document.querySelectorAll('[data-hw-lamp]').forEach((n) => delete n.dataset.hwLamp);
     document.querySelectorAll('[data-hw-stamp]').forEach((n) => delete n.dataset.hwStamp);
     document.body.classList.remove('hw-screen-full', 'hw-screen-light', 'hw-screen-clean');
     shownPage = '';
@@ -101,9 +102,22 @@ const Hardware = (() => {
     SCREENS.forEach((x) => document.body.classList.toggle('hw-screen-' + x, x === s));
     const b = document.getElementById('hwScreen');
     if (!b) return;
-    b.textContent = 'SCREEN: ' + SCREEN_LABEL[s];
+    b.textContent = 'Screen: ' + SCREEN_LABEL[s];
+    b.title = 'Screen: full CRT, light CRT or clean';
     delete b.dataset.hwMark;
-    letter(b, INK, 11);
+    key(b, SCREEN_LABEL[s]);
+  }
+  /* The keys at the right of the strip are lettered like its left end. A symbol
+     would be the one drawn thing in the row, so it goes, and what is on or off
+     says so with a lamp. The full words stay for whoever reads the page. */
+  function key(b, text) {
+    const words = (b.querySelector('.hw-words') || b).textContent.trim();
+    const lamp = /: (on|off)$/.exec(words);
+    if (lamp) b.dataset.hwLamp = lamp[1];
+    letter(b, CREAM, 11, text || words.replace(/^[^\p{L}]+/u, '').replace(/: (on|off)$/, '').replace(/^(Current|Theme:) /, ''));
+  }
+  function keys() {
+    document.querySelectorAll('.dock-right .sidebar-btn').forEach((b) => key(b));
   }
 
   /* ---- the grounds: drawn to half resolution, redrawn on page change and resize ---- */
@@ -643,6 +657,7 @@ const Hardware = (() => {
     if (currentPage === 'dashboard') { radar(); ThemeKit.anchors('hw'); connectors(); information(); }
     if (currentPage === 'project') projectMap();
     titleAndStrip();
+    keys();
   }
   const watch = ThemeKit.watcher(decorate);
   let resizing = 0;

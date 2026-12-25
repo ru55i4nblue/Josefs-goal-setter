@@ -97,7 +97,7 @@ body[data-theme="needle"] .dock .sidebar-btn.on { background: var(--nd-steel); c
 body[data-theme="needle"] :is(#dashGrid > [data-mod]:not(.tile-slot, [data-mod="needs"], [data-mod="caution"], .pbox), .dash-rail > *, .create-card, .archive-card, .box, .page-log .dash-panel) { color: #fff; background: url("needle/plain.jpg") 0 0 / 256px 128px padding-box, #3a3b41 padding-box; background-blend-mode: multiply; border: 2px solid transparent; border-width: 2px 7px; border-image: var(--nd-frame) 18 / 18px stretch; border-radius: 0; box-shadow: none; filter: drop-shadow(-3px 5px 5px rgb(12 0 0 / .6)); }
 body[data-theme="needle"] :is(#dashGrid > [data-mod] .dash-h:not(.nw-title), .dash-rail .dash-h, .page-log .dash-panel > .dash-h) { align-self: stretch; text-align: left; }
 body[data-theme="needle"] .ch-head > .dash-h { flex: 1; }
-body[data-theme="needle"] #dashGrid > .dash-cal { padding: 3px 6px; }
+body[data-theme="needle"] #dashGrid > .dash-cal { padding: 3px 13px; }
 body[data-theme="needle"] .dash-h, body[data-theme="needle"] .dash-cal > .cal-top { font-size: 17px; font-weight: 400; line-height: 1.38; letter-spacing: .015em; color: #fff; text-transform: none; }
 body[data-theme="needle"] .dash-cal > .cal-top { white-space: nowrap; font-size: 15px; line-height: 17px; }
 body[data-theme="needle"] .dash-cal > .cal-top > .cal-nav:not(:first-of-type, :last-of-type) { font: inherit; }
@@ -146,7 +146,7 @@ body[data-theme="needle"] #dashGrid > .pbox > .pbox-parts { gap: 8px 9px; paddin
 /* the plate, with room round it for its shadow. The words keep clear of the star's side: --room is what it takes, the same sum as in needle-art.js */
 .nd-art { position: absolute; z-index: 0; inset: -9px; pointer-events: none; }
 .nd-art > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-body[data-theme="needle"] :is(#dashGrid, .wf-list) .part { --room: calc(clamp(24px, 36% - 20px, 104px) + 6px); --text: var(--on); --text-soft: var(--on); --text-faint: var(--on); position: relative; isolation: isolate; overflow: visible; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; align-content: start; gap: 0; padding: 0; color: var(--on); border: 0; border-radius: 0; box-shadow: none; }
+body[data-theme="needle"] :is(#dashGrid, .wf-list) .part { --room: calc(clamp(24px, 36% - 20px, 104px) + 12px); --text: var(--on); --text-soft: var(--on); --text-faint: var(--on); position: relative; isolation: isolate; overflow: visible; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; align-content: start; gap: 0; padding: 0; color: var(--on); border: 0; border-radius: 0; box-shadow: none; }
 body[data-theme="needle"] :is(#dashGrid, .wf-list) .part, body[data-theme="needle"] :is(#dashGrid, .wf-list) .part:hover { background: none; }
 body[data-theme="needle"] :is(#dashGrid, .wf-list) .part:is(.stat-black, .stat-red, .stat-blue, .stat-green) { text-shadow: 0 1px 1px rgb(0 0 0 / .65); }
 body[data-theme="needle"] :is(#dashGrid, .wf-list) .part:is(.stat-orange, .stat-yellow, .stat-none, .stat-done) { text-shadow: 0 1px 0 rgb(255 255 255 / .34); }
@@ -154,9 +154,9 @@ body[data-theme="needle"] :is(#dashGrid, .wf-list) .part.is-done { opacity: 1; }
 /* dark letters are cut heavier than light ones, to look the same */
 body[data-theme="needle"] :is(#dashGrid, .wf-list) .part:is(.stat-orange, .stat-yellow, .stat-none, .stat-done) :is(.part-name, .part-next, .part-meta > .part-time) { font-weight: 650; }
 body[data-theme="needle"] .nw-card:not(.nw-hero):is(.stat-orange, .stat-yellow, .stat-none, .stat-done) :is(.nw-name, .nw-of, .nw-reason) { font-weight: 650; }
-body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > :not(.nd-art, .part-face, .part-due, .part-grip) { position: relative; z-index: 1; margin-left: clamp(9px, 6%, 18px); margin-right: var(--room); }
+body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > :not(.nd-art, .part-face, .part-due, .part-grip) { position: relative; z-index: 1; margin-left: clamp(14px, 7.5%, 22px); margin-right: var(--room); }
 body[data-theme="needle"] .part > .part-grip { top: 3px; right: 10px; border-radius: 0; }
-body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-top { grid-row: 1; display: block; padding-top: 1px; }
+body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-top { grid-row: 1; display: block; padding-top: clamp(1px, 10cqh - 4px, 5px); }
 body[data-theme="needle"] :is(#dashGrid, .wf-list) .part .part-name { display: block; color: var(--on); font-size: calc(var(--part-title, 14px) - 1px); font-weight: 500; line-height: 1.24; letter-spacing: .01em; }
 body[data-theme="needle"] :is(#dashGrid, .wf-list) .part.is-done .part-name { text-decoration: none; }
 body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-line { grid-row: 2; min-width: 0; gap: 6px; justify-content: flex-start; }
@@ -171,13 +171,13 @@ body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-steps { display
 @container (max-width: 190px) { body[data-theme="needle"] :is(#dashGrid, .wf-list) .part :is(.part-name, .part-next, .stat-pill, .part-time) { letter-spacing: 0; } }
 /* taller plates have room for larger words */
 @container (min-height: 95px) {
-  body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-top { padding-top: 4px; }
+  body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-top { padding-top: 9px; }
   body[data-theme="needle"] :is(#dashGrid, .wf-list) .part .part-name { font-size: calc(var(--part-title, 14px) + 1.5px); line-height: 1.3; }
   body[data-theme="needle"] :is(#dashGrid, .wf-list) .part .part-next { font-size: calc(var(--part-sub, 12.5px) - .5px); line-height: 1.36; }
   body[data-theme="needle"] :is(#dashGrid, .wf-list) .part .part-meta > * { font-size: 12px; line-height: 1.34; }
 }
 @container (min-height: 140px) {
-  body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-top { padding-top: 7px; }
+  body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-top { padding-top: 13px; }
   body[data-theme="needle"] :is(#dashGrid, .wf-list) .part .part-name { font-size: calc(var(--part-title, 14px) + 6px); }
   body[data-theme="needle"] :is(#dashGrid, .wf-list) .part :is(.part-next, .part-meta > *) { font-size: 14px; }
 }
@@ -192,7 +192,7 @@ body[data-theme="needle"] .nw-unt { background: none; color: inherit; border: 0;
 
 /* Days left and Blank */
 body[data-theme="needle"] .part[class*="view-"] > .nd-art { opacity: 1; }
-body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-face { --text: var(--on); --text-soft: var(--on); --up: var(--on); z-index: 2; inset: 0 var(--room) calc(clamp(14px, 34cqh - 14px, 50px) + max(3px, 8cqh - 3px)) 8px; color: var(--on); background: none; }
+body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-face { --text: var(--on); --text-soft: var(--on); --up: var(--on); z-index: 2; inset: 0 var(--room) calc(clamp(14px, 34cqh - 14px, 50px) + max(3px, 8cqh - 3px)) 14px; color: var(--on); background: none; }
 body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-face > * { color: var(--on); }
 body[data-theme="needle"] .part-face .face-big { font-weight: 300; font-size: min(37cqh, 32cqw, 64px); line-height: 1.16; }
 body[data-theme="needle"] .part-face .face-mark { font-weight: 300; font-size: min(52cqh, 32cqw, 72px); }
@@ -217,7 +217,7 @@ body[data-theme="needle"] .nw-pill { background: none; color: inherit; border: 0
 body[data-theme="needle"] .nw-reason { font-size: 13px; line-height: 1.4; font-weight: 500; color: inherit; }
 body[data-theme="needle"] .nw-name { font-size: var(--fs, 17px); font-weight: 500; line-height: 1.33; letter-spacing: .01em; color: inherit; padding-right: 4px; overflow-wrap: break-word; text-shadow: inherit; }
 body[data-theme="needle"] .nw-of { color: inherit; font-size: 13px; line-height: 1.4; font-weight: 500; }
-body[data-theme="needle"] .nw-go { padding: 4px 18px; margin: 0; font-size: 14.5px; line-height: 20px; font-weight: 700; }
+body[data-theme="needle"] .nw-go { padding: 3px 18px; margin: 0; font-size: 14.5px; line-height: 20px; font-weight: 700; }
 body[data-theme="needle"] .nw-later { background: none; border: 0; border-radius: 0; box-shadow: none; color: inherit; padding: 4px 6px; font-size: 13px; font-weight: 600; text-shadow: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 body[data-theme="needle"] .nw-later:hover { background: rgb(0 0 0 / .25); color: inherit; }
 /* first: its words on the felt, its steps and the great star on metal beside them */
@@ -234,12 +234,12 @@ body[data-theme="needle"] .nw-hero .nw-later { font-size: 14.5px; }
 body[data-theme="needle"] .nw-hero > .nw-steps { display: none; }   /* the quills count them */
 body[data-theme="needle"] .nw-card:not(.nw-hero):is(.stat-black, .stat-red, .stat-blue, .stat-green) { text-shadow: 0 1px 1px rgb(0 0 0 / .65); }
 body[data-theme="needle"] .nw-card:not(.nw-hero):is(.stat-orange, .stat-yellow, .stat-none, .stat-done) { text-shadow: 0 1px 0 rgb(255 255 255 / .34); }
-body[data-theme="needle"] .nw-card:not(.nw-hero) > .nw-main { box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 1px; padding: 5px 31% 7px 14px; }
+body[data-theme="needle"] .nw-card:not(.nw-hero) > .nw-main { box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 0; padding: 8px 28% 9px 20px; }
 body[data-theme="needle"] .nw-card:not(.nw-hero) :is(.nw-why, .nw-name, .nw-of) { margin: 0; max-width: 100%; }
 body[data-theme="needle"] .nw-card:not(.nw-hero) .nw-why { gap: 0 7px; }
 body[data-theme="needle"] .nw-card:not(.nw-hero) .nw-pill { white-space: nowrap; }
 body[data-theme="needle"] .nw-card:not(.nw-hero) .nw-reason { min-width: 0; }
-body[data-theme="needle"] .nw-card:not(.nw-hero) .nw-acts { margin: 0; padding: 0 0 0 3px; gap: 8px; }
+body[data-theme="needle"] .nw-card:not(.nw-hero) .nw-acts { margin: 0; padding: 0 0 0 2px; gap: 8px; }
 @container (max-width: 760px) {
   body[data-theme="needle"] .nw-card:not(.nw-hero) .nw-name { --fs: 15.2px; }
   body[data-theme="needle"] .nw-card:not(.nw-hero) .nw-why { display: block; line-height: 15px; }

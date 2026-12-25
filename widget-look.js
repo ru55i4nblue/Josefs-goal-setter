@@ -18,7 +18,7 @@ function dressWidget(theme) {
   on('space', is('space'));
   on('w-night', glassNight || (is('tokyo') && kept('tkGround') === 'night'));
   on('w-crt', is('hardware') && kept('hwScreen') !== 'clean');
-  on('w-crt-soft', is('hardware') && kept('hwScreen') === 'light');
+  on('w-crt-soft', is('hardware') && kept('hwScreen') !== 'full');   // light unless told otherwise
 }
 
 window.addEventListener('storage', () => dressWidget(widgetTheme));

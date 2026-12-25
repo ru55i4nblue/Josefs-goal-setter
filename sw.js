@@ -31,7 +31,8 @@ const ASSETS = [
   './manifest.webmanifest',
   './build/icon-180.png',
   './build/icon-192.png',
-  './build/icon-512.png'
+  './build/icon-512.png',
+  './build/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (e) => {

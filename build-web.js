@@ -23,7 +23,7 @@ const files = [
   'poster.js', 'poster.css',
   'zero.js', 'zero.css',
   'glass-art.js', 'glass.js', 'glass.css',
-  'isfahan-art.js', 'isfahan.js', 'isfahan.css',
+  'isfahan-art.js', 'isfahan-rug.js', 'isfahan-wear.js', 'isfahan.js', 'isfahan.css',
   'needle-art.js', 'needle.js', 'needle.css',
   'dune.js', 'dune.css',
   'tokyo-art.js', 'tokyo.js', 'tokyo.css',

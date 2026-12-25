@@ -342,3 +342,34 @@ body[data-theme="isfahan"] .spark-bit.spark-2 { background: #f4ead0; }
 body[data-theme="isfahan"] .counts { --counts-h: 42px; gap: 4px; }
 body[data-theme="isfahan"] .counts > li { padding: 0 9px; background: var(--sc); color: var(--on); border: 0; border-radius: 4px; }
 body[data-theme="isfahan"] .counts b { font: 700 17px / 1.05 var(--if-face); font-variant-numeric: lining-nums; }
+
+/* ---------- the rug: woven by isfahan-rug.js ---------- */
+body[data-theme="isfahan"] .app-body { position: relative; background: var(--if-wool, none) #151e5c; }
+.if-side, .if-corner, .if-medal, .if-wear { pointer-events: none; }
+.if-side { display: none; position: absolute; z-index: 5; top: 0; bottom: 0; left: 0; width: var(--if-edge); background: var(--if-side, none) 0 0 / 100% 100% no-repeat; box-shadow: 3px 0 9px rgb(3 6 30 / .55); }
+.if-side.is-right { left: auto; right: 0; transform: scaleX(-1); }
+@media (min-width: 1400px) {
+  body[data-theme="isfahan"] .app-body { --if-edge: 48px; box-sizing: border-box; padding-inline: var(--if-edge); }
+  body[data-theme="isfahan"] .if-side { display: block; }
+  body[data-theme="isfahan"] .app-body > .page { padding-inline: 14px; }
+}
+@media (min-width: 1500px) { body[data-theme="isfahan"] .app-body { --if-edge: 74px; } body[data-theme="isfahan"] .app-body > .page { padding-inline: 10px; } }
+/* a stripe over each project */
+body[data-theme="isfahan"] #dashGrid > .pbox[data-mod]:not(.tile-slot) { position: relative; padding-top: 15px; }
+body[data-theme="isfahan"] #dashGrid > .pbox::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px; border-radius: 5px 5px 0 0; background: var(--if-stripe, none) 50% 0 repeat-x; pointer-events: none; }
+/* quarter medallions, and the whole one */
+body[data-theme="isfahan"] .if-laid { position: relative; }
+.if-corner { position: absolute; z-index: 0; left: 0; bottom: 0; width: calc(104px * var(--if-size, 1)); height: calc(104px * var(--if-size, 1)); background: var(--if-corner, none) 0 0 / 100% 100% no-repeat; border-bottom-left-radius: 5px; }
+.if-corner.is-right { left: auto; right: 0; transform: scaleX(-1); }
+.if-medal { position: absolute; z-index: 0; left: 50%; top: var(--if-top, auto); width: calc(274px * var(--if-size, 1)); height: calc(522px * var(--if-size, 1)); translate: -50% 0; background: var(--if-medal, none) 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 2px 3px rgb(3 6 30 / .6)); }
+@container (min-width: 161px) and (max-width: 299px) { body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part > .if-art { width: 19%; right: 5px; } }   /* the arch keeps off the words */
+body.is-editing .if-corner { opacity: .35; }
+
+/* ---------- wear: the card's own glaze, drawn by isfahan-wear.js ---------- */
+.if-wear { position: absolute; z-index: 0; inset: 0; background: 0 0 / 100% 100% no-repeat; }
+body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part.if-worn > .if-wear { z-index: 0; position: absolute; }
+body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part.if-worn, body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part.if-worn:hover, body[data-theme="isfahan"] #dashGrid .nw-card.if-worn { background: none; }
+body[data-theme="isfahan"] .if-worn > .if-art { z-index: 1; }
+.if-worn-3 > .if-art { filter: saturate(.85) brightness(.95); }
+.if-worn-4 > .if-art { filter: saturate(.7) brightness(.9); }
+body.show-due[data-theme="isfahan"] .dash-grid .part.if-worn > .if-wear { opacity: 1 !important; }

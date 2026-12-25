@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Isfahan has more of a Persian rug in it: a woven border with a fringe down both sides of a large window, a stripe over each project, and medallions where there is room. A card ages as its date comes near: fine cracks, then chips, then flaking, and what is behind crumbles to the brick. No wear touches a word.
 - **Dune**, a new special theme: sandstone halls lit by one low sun, a block of mineral colour for each status, a stair for the steps of a part, and Master caution as a disc with the wall carved around it. The floating widgets have it too.
 - Station board is redrawn: amber lettering on near-black, no tiles behind it, and flaps only where they say something. The Day and Night grounds are gone.
 - Tokyo Underground: Master caution is a sheet of paper with a seal for each thing that is wrong, in place of the stretched lanterns.

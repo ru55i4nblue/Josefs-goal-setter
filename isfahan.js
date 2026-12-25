@@ -2,7 +2,8 @@
 /* ============================================================
    The Isfahan theme: plain blue tile, and one arch of pattern on each part that
    turns gold as its steps are done. What comes first has a dome. A part that is
-   behind has lost its tiles.
+   behind has lost its tiles. The rug round it all is in isfahan-rug.js, and the
+   wear of a card whose date is near in isfahan-wear.js.
 
    Nothing here runs unless the theme is on. It adds to what the app has already
    drawn and takes all of it away again when another theme is chosen. The
@@ -60,7 +61,7 @@ const Isfahan = (() => {
     const flow = currentPage === 'workflow';
     document.querySelectorAll(flow ? '.wf-list .wf-card > .part' : '#dashGrid .pbox-parts > .part').forEach((card) => {
       const part = findTask(card.dataset.part || card.parentNode.dataset.part);
-      if (part) picture(card, flow ? 'w' : 'c', 'card', part);
+      if (part) { picture(card, flow ? 'w' : 'c', 'card', part); IsfahanWear.ask(card, flow ? 'w' : 'c', part); }
     });
   }
   function rows() {
@@ -86,7 +87,7 @@ const Isfahan = (() => {
   function needs() {
     document.querySelectorAll('#dashGrid > [data-mod="needs"] .nw-card').forEach((card) => {
       const part = findTask(card.dataset.nw), first = card.classList.contains('nw-hero');
-      if (part) picture(card, first ? 'h' : 'n', first ? 'hero' : 'need', part);
+      if (part) { picture(card, first ? 'h' : 'n', first ? 'hero' : 'need', part); IsfahanWear.ask(card, first ? 'h' : 'n', part); }
     });
   }
 
@@ -136,6 +137,8 @@ const Isfahan = (() => {
     if (!on) return;
     paint();
     if (currentPage === 'dashboard') { steps(); ThemeKit.weekBars('if'); }
+    IsfahanRug.draw();
+    IsfahanWear.draw(watch.settle);
     watch.settle();
   }
   const resized = () => { if (on) watch.later(); };
@@ -150,6 +153,8 @@ const Isfahan = (() => {
       window.removeEventListener('resize', resized);
       document.querySelectorAll('.if-art, .if-pct, .if-top, .if-week, .if-anchors').forEach((n) => n.remove());
       ['if-has', 'if-barred', 'if-list', 'if-three', 'if-all'].forEach((c) => document.querySelectorAll('.' + c).forEach((n) => n.classList.remove(c)));
+      IsfahanRug.clear();
+      IsfahanWear.clear();
       kept.clear();
       waiting.clear();
       return;

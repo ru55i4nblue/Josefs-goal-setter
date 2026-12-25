@@ -322,6 +322,7 @@ body[data-theme="needle"] .prow .prow-name { color: #fff; font-size: max(16px, c
 body[data-theme="needle"] .prow :is(.prow-next, .prow-time) { color: #fff; font-size: max(13px, calc(var(--part-sub, 12.5px) + .5px)); line-height: 1.44; }
 body[data-theme="needle"] .prow .stat-pill { padding: 0 14px 0 11px; line-height: 24px; font-size: 13px; box-sizing: border-box; clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
 @container (min-width: 701px) { body[data-theme="needle"] .prow .stat-pill { width: 124px; } }
+@container (max-width: 640px) { body[data-theme="needle"] .prow, body[data-theme="needle"] .prow[class*="stat-"] { grid-template-columns: 18px 18px minmax(0, 1fr) auto 30px; } }
 @container (max-width: 420px) {
   body[data-theme="needle"] .prow, body[data-theme="needle"] .prow[class*="stat-"] { grid-template-columns: 18px 18px minmax(0, 1fr) 30px; }
   body[data-theme="needle"] .prow > .stat-pill { display: block; grid-area: 2 / 3; justify-self: start; line-height: 20px; font-size: 12px; }

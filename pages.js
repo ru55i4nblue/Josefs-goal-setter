@@ -4357,8 +4357,9 @@ function drawProject() {
     top.appendChild(due);
   }
   top.appendChild(displayButton(DISPLAY_PROJECT, () => { applyPartText(); renderProject(); }));
-  top.appendChild(btn('btn-ghost proj-edit', 'Edit project', 'edit', () => openProjectModal(p.id)));
-  top.appendChild(btn('btn-primary', '\uff0b Add part', 'add', () => {
+  const acts = top.appendChild(el('div', 'proj-acts'));   // the two keep together when the row wraps
+  acts.appendChild(btn('btn-ghost', 'Edit project', 'edit', () => openProjectModal(p.id)));
+  acts.appendChild(btn('btn-primary', '\uff0b Add part', 'add', () => {
     const made = addTask({ title: 'New part', parentId: p.id, categoryId: p.categoryId, weight: 1 });
     if (!made) return;
     setTimeout(() => openPart(made.id, { selectName: true }), 0);   // to be named straight away
@@ -4395,6 +4396,7 @@ function drawProject() {
   }
   if (projectFade) fadeIn(host.querySelector(`.prow[data-part="${CSS.escape(projectFade)}"] .prow-next`));
   projectFade = null;
+  keepPartOpen(parts);
 }
 
 
@@ -4417,7 +4419,7 @@ function wireProject() {
     // the panel first, and only then the screen
     if (!panelPart && currentPage !== 'project') return;
     e.preventDefault();
-    if (panelPart) closePart(); else leaveProject();
+    if (panelPart && !inTwoPane()) closePart(); else leaveProject();
   }, true);
 }
 
@@ -4714,6 +4716,26 @@ function setOff(...slides) {
   own.forEach((a) => a.pause());
   requestAnimationFrame(() => requestAnimationFrame(() => own.forEach((a) => { if (a.playState === 'paused') a.play(); })));
 }
+// A wide window shows a project as a list with one part's details beside it, so
+// a part is always open there: the one picked, or else the first in progress or to do.
+const twoPane = window.matchMedia('(min-width: 1001px)');
+const inTwoPane = () => currentPage === 'project' && twoPane.matches;
+function keepPartOpen(parts) {
+  const open = panelPart && findTask(panelPart);
+  if (!inTwoPane() || !parts.length || (open && open.parentId === currentProjectId)) return;
+  const first = parts.find((t) => columnOf(t) === GROUPS[0][0]) || parts.find((t) => !t.done) || parts[0];
+  panelPart = first.id;
+  renderPanel();
+  markOpenRow();
+}
+function markOpenRow() {
+  document.querySelectorAll('.prow').forEach((n) => n.classList.toggle('is-open', n.dataset.part === panelPart));
+}
+// made narrow, the panel would lie over the list; made wide again, it is back
+twoPane.addEventListener('change', () => {
+  if (currentPage !== 'project') return;
+  if (twoPane.matches) renderProject(); else closePart({ refocus: false });
+});
 const liesOver = (panel) => getComputedStyle(panel).gridColumnStart === '2';
 function openPart(id, { selectName = false } = {}) {
   if (!findTask(id)) return;
@@ -4727,11 +4749,11 @@ function openPart(id, { selectName = false } = {}) {
         !liesOver(panel) && giveWay(-panel.offsetWidth, 320));
     } else if (was !== id) [...panel.children].forEach((n) => n.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 200, easing: 'ease' }));
   }
-  document.querySelectorAll('.prow').forEach((n) => n.classList.toggle('is-open', n.dataset.part === id));
+  markOpenRow();
   const name = $('#partPanel').querySelector('.panel-name');
   // it is still outside the window here, and the page must not scroll to it
   if (selectName) { name.focus({ preventScroll: true }); name.select(); }
-  else $('#partPanel').querySelector('[data-key="panel:close"]').focus({ preventScroll: true });
+  else if (!inTwoPane()) $('#partPanel').querySelector('[data-key="panel:close"]').focus({ preventScroll: true });
 }
 function closePart({ refocus = true } = {}) {
   if (!panelPart) return;

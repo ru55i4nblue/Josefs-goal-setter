@@ -125,20 +125,20 @@ function showSkeleton(bounds) {
 
 // Windows shows a new window's empty white surface before its first picture, so
 // it stays see-through until the page has drawn on it.
-function revealWhenDrawn(win, then) {
+function revealWhenDrawn(win, then, atMost = 8000) {
   let seen = false;
   const reveal = () => {
     if (seen || win.isDestroyed()) return;
     seen = true;
-    win.setOpacity(1);
+    if (!win.isMinimized()) win.setOpacity(1);   // minimised again: it waits for the next time
     if (then) then();
   };
   win.setOpacity(0);
-  win.show();
+  if (!win.isVisible()) win.show();
   win.focus();
   win.webContents.executeJavaScript('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60))))')
     .then(reveal, reveal);
-  setTimeout(reveal, 8000);
+  setTimeout(reveal, atMost);
 }
 
 function createWindow() {
@@ -173,6 +173,17 @@ function createWindow() {
     win.center();
     win.maximize();
   }, 100));
+  // Brought back from the taskbar, Windows shows that empty surface again for a
+  // moment. "restore" does not come for a full screen window, so this looks itself.
+  win.on('minimize', () => {
+    win.setOpacity(0);
+    const back = setInterval(() => {
+      if (win.isDestroyed()) { clearInterval(back); return; }
+      if (win.isMinimized()) return;
+      clearInterval(back);
+      revealWhenDrawn(win, null, 600);
+    }, 30);
+  });
   let opened = false;
   const open = () => {
     if (opened || win.isDestroyed()) return;
@@ -204,7 +215,7 @@ function liveMain() {
 function showMain() {
   const win = liveMain();
   if (!win) { createWindow(); return; }
-  if (!win.isVisible()) return;              // still being drawn: it shows by itself
+  if (!win.isVisible() && !win.isMinimized()) return;   // still being drawn: it shows by itself
   if (win.isMinimized()) win.restore();
   win.show();
   win.focus();

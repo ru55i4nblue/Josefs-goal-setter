@@ -392,9 +392,17 @@ const Platform = (() => {
     const end = columns[columns.length - 1];
     return d + `V${(columns.length - 1) % 2 ? end[end.length - 1].y + 14 : end[0].y - 14}`;
   }
-  // measures only: every line is drawn after the last one is measured
-  function route(holder, colour) {
-    const cards = $$(CARDS, holder).filter((c) => c.offsetWidth && !c.closest('.is-lifted'));
+  // across the top of a project's cards and down the left of each column, clear of every word
+  function comb(columns) {
+    if (!columns.length) return '';
+    const B = 11, end = (c) => Math.max(...c.map((s) => s.bottom)) - 8;
+    const first = columns[0], last = columns[columns.length - 1];
+    if (first === last) return `M${first[0].x} ${first[0].y - 14}V${end(first)}`;
+    const top = Math.min(...columns.map((c) => c[0].top)) - 10;
+    return `M${first[0].x} ${end(first)}V${top + B}L${first[0].x + B} ${top}H${last[0].x - B}L${last[0].x} ${top + B}V${end(last)}`
+      + columns.slice(1, -1).map((c) => `M${c[0].x} ${top}V${end(c)}`).join('');
+  }
+  function inColumns(cards, holder) {
     const columns = [];
     cards.map((c) => place(c, holder)).sort((a, b) => a.x - b.x || a.y - b.y).forEach((spot) => {
       const column = columns[columns.length - 1];
@@ -402,7 +410,16 @@ const Platform = (() => {
       else columns.push([spot]);
     });
     columns.forEach((c) => c.sort((a, b) => a.y - b.y));
-    const d = columns.length ? path(columns) : '';
+    return columns;
+  }
+  // measures only: every line is drawn after the last one is measured
+  function route(holder, colour) {
+    const cards = $$(CARDS, holder).filter((c) => c.offsetWidth && !c.closest('.is-lifted'));
+    const columns = inColumns(cards, holder), blocks = $$(':scope .wf-block', holder);
+    /* Focus sets its projects side by side, in columns that do not line up from one
+       row to the next: there each project has a line of its own. */
+    const d = !columns.length ? '' : columns.length === 1 || !blocks.length ? path(columns)
+      : blocks.map((block) => comb(inColumns(cards.filter((c) => block.contains(c)), holder))).join('');
     const w = holder.scrollWidth, h = holder.scrollHeight, sign = [d, colour, w, h].join('|');
     return holder.dataset.pfRoute === sign ? null : { holder, colour, d, w, h, sign };
   }

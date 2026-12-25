@@ -978,6 +978,7 @@ function applyTheme() {
   document.querySelectorAll('link[data-only]').forEach((l) => { if (l.sheet) l.sheet.disabled = l.dataset.only !== t; });
   if (typeof ThemeKit !== 'undefined') ThemeKit.apply(t);
   queueCounts();                             // each theme's plates are another size
+  queueSkeleton();
   setTimeout(tellGround, 600);               // once any fade between two themes is over
   const btn = $('#themeToggle');
   if (btn) {

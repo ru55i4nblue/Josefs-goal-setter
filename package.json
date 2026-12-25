@@ -38,6 +38,8 @@
       "hardware.css",
       "theme-kit.js",
       "now.js",
+      "skeleton.js",
+      "skeleton.html",
       "now.css",
       "poster.js", "poster.css",
       "tokyo-art.js", "tokyo.js", "tokyo.css",

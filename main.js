@@ -90,10 +90,55 @@ ipcMain.on('window:ground', (_e, color) => {
   if (liveMain()) liveMain().setBackgroundColor(color);
 });
 
+// An outline of the dashboard as it was last time, up while the real page is
+// being drawn. It is a page of plain boxes in a window of its own, so it is there
+// long before the app is.
+const skeletonFile = () => path.join(app.getPath('userData'), 'skeleton.json');
+ipcMain.on('window:skeleton', (_e, json) => {
+  if (typeof json !== 'string' || json.length > 300000) return;
+  try { fs.writeFileSync(skeletonFile(), json, 'utf8'); } catch (e) { /* the older one will do */ }
+});
+
+function showSkeleton(bounds) {
+  let kept;
+  try { kept = JSON.stringify(JSON.parse(fs.readFileSync(skeletonFile(), 'utf8'))); } catch (e) { return null; }
+  const win = new BrowserWindow({
+    ...bounds, show: false, frame: false, resizable: false, skipTaskbar: true,
+    backgroundColor: lastGround(), title: 'JAID',
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
+  });
+  win.once('ready-to-show', () => {
+    if (win.isDestroyed()) return;
+    win.setFullScreen(true);
+    revealWhenDrawn(win);
+  });
+  win.loadFile('skeleton.html', { hash: encodeURIComponent(kept) });
+  return win;
+}
+
+// Windows shows a new window's empty white surface before its first picture, so
+// it stays see-through until the page has drawn on it.
+function revealWhenDrawn(win, then) {
+  let seen = false;
+  const reveal = () => {
+    if (seen || win.isDestroyed()) return;
+    seen = true;
+    win.setOpacity(1);
+    if (then) then();
+  };
+  win.setOpacity(0);
+  win.show();
+  win.focus();
+  win.webContents.executeJavaScript('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60))))')
+    .then(reveal, reveal);
+  setTimeout(reveal, 8000);
+}
+
 function createWindow() {
   // Hidden, but already as large as the screen: the page is drawn once at the size
   // it is shown at. Drawn small and then enlarged, it left white for a second.
   const { bounds } = screen.getPrimaryDisplay();
+  const skeleton = showSkeleton(bounds);
   mainWindow = new BrowserWindow({
     ...bounds,
     minWidth: MIN_WIDTH,
@@ -124,17 +169,9 @@ function createWindow() {
   const open = () => {
     if (opened || win.isDestroyed()) return;
     opened = true;
-    // Windows shows a new window's empty white surface before its first picture, so
-    // it stays see-through until the page has drawn on it
-    let seen = false;
-    const reveal = () => { if (!seen && !win.isDestroyed()) { seen = true; win.setOpacity(1); } };
-    win.setOpacity(0);
     win.setFullScreen(true);
-    win.show();
-    win.focus();
-    win.webContents.executeJavaScript('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60))))')
-      .then(reveal, reveal);
-    setTimeout(reveal, 8000);
+    // the outline goes once the real page is over it
+    revealWhenDrawn(win, () => setTimeout(() => { if (skeleton && !skeleton.isDestroyed()) skeleton.destroy(); }, 150));
   };
   win.once('ready-to-show', open);
   setTimeout(open, 10000);                   // a page that never finishes must not stay invisible
@@ -143,7 +180,10 @@ function createWindow() {
   // variable would otherwise keep pointing at a destroyed window — every later
   // .webContents on it throws "Object has been destroyed" out of an IPC handler,
   // which Electron reports as an uncaught main-process exception.
-  mainWindow.on('closed', () => { mainWindow = null; });
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+    if (skeleton && !skeleton.isDestroyed()) skeleton.destroy();
+  });
 }
 
 // The main window may be gone while the widgets live on, so nothing may touch

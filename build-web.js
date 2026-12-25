@@ -18,6 +18,7 @@ const files = [
   'hardware.css',
   'theme-kit.js',
   'now.js',
+  'skeleton.js',
   'now.css',
   'poster.js', 'poster.css',
   'zero.js', 'zero.css',

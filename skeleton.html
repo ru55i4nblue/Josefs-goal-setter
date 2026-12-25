@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
+  <title>JAID</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; cursor: progress; }
+    #all { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+    #all i { position: absolute; box-sizing: border-box; }
+    #lines { animation: wait 1.5s ease-in-out infinite alternate; }
+    #lines i { border-radius: 4px; opacity: .2; }
+    @keyframes wait { from { opacity: 1; } to { opacity: .45; } }
+    @media (prefers-reduced-motion: reduce) { #lines { animation: none; } }
+  </style>
+</head>
+<body aria-busy="true" aria-label="JAID is opening">
+  <div id="all"><div id="boxes"></div><div id="lines"></div></div>
+  <script>
+    // the outline kept from last time (skeleton.js), handed over by main.js
+    try {
+      const s = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+      document.documentElement.style.background = s.ground;
+      document.getElementById('all').style.transform = `scale(${innerWidth / s.w}, ${innerHeight / s.h})`;
+      s.boxes.forEach((b) => {
+        const i = document.createElement('i');
+        i.style.cssText = `left:${+b.x}px;top:${+b.y}px;width:${+b.w}px;height:${+b.h}px`;
+        i.style.background = b.t || b.c;
+        if (b.e) i.style.border = b.e;
+        if (b.r) i.style.borderRadius = b.r;
+        document.getElementById(b.t ? 'lines' : 'boxes').appendChild(i);
+      });
+    } catch (e) { /* nothing kept yet: the plain colour of the theme */ }
+  </script>
+</body>
+</html>

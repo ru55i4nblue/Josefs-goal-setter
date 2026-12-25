@@ -7,6 +7,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 - Opening JAID again while a widget is still up brings its window back at once. Before, a second copy started, showed a white screen for several seconds and then opened empty.
+- While JAID opens, an outline of your dashboard as you left it shows right away, in the colours of your theme.
 - JAID appears once its page is drawn, on the colour of your theme, with no white flash.
 - The floating widget works from your projects: every project is listed in its settings to tick on or off, and it shows what is urgent in them, a section for each, or one project. Before, it left out every task that belonged to a project.
 - Both widgets can also list tasks in progress whose end is near: within 3 days, a week, 2 weeks, a month, or all of them.

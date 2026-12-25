@@ -33,6 +33,7 @@ function renderDashboard() {
   const host = $('#page-dashboard');
   if (!host || host.classList.contains('hidden')) return;
   animated($('#dashGrid'), '.part[data-part]', drawDashboard);
+  queueSkeleton();
 }
 function drawDashboard() {
 

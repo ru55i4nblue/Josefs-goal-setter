@@ -2421,6 +2421,28 @@ body.show-due .dash-grid .part > :not(.part-due) { opacity: .35 !important; }
 body.show-due .part-face { visibility: visible !important; }
 body.show-due .dash-grid .part[class*="view-"] > :not(.part-face, .part-due) { opacity: 0 !important; }
 
+/* the Cycle view: the card and its days left take turns, with or without the title */
+.part > .part-when { position: absolute !important; margin: 0 !important; padding: 0 !important; z-index: 3 !important;
+  display: flex; align-items: center; opacity: 0; pointer-events: none; }
+.when-words { display: flex; align-items: baseline; gap: .28em; font-size: 20px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.when-words > b { font-weight: inherit; }
+.when-words > span { font-size: min(1em, max(.62em, 11px)); }
+.part-when[data-lines="2"] > .when-words { flex-direction: column; gap: .08em; }
+.dash-grid[data-alone] .part-when { justify-content: center; }
+.dash-grid[data-alone] .part-when[data-lines="2"] > .when-words { align-items: center; }
+.part-when[data-lines="cut"] > .when-words > span:first-child { display: none; }
+.dash-grid[data-when] .part.has-when:not(:hover, :focus-within, .revealed) > .part-when { opacity: 1; }
+.dash-grid[data-when] .part.has-when:not(:hover, :focus-within, .revealed) > :is(.part-line, .part-meta) { opacity: 0; pointer-events: none; }
+.dash-grid[data-when][data-alone] .part.has-when:not(:hover, :focus-within, .revealed) :is(.part-top > *, .part-steps) { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  /* one goes before the other comes, so the two are never read through each other */
+  .dash-grid .part.has-when > :is(.part-line, .part-meta, .part-when), .dash-grid[data-alone] .part.has-when :is(.part-top > *, .part-steps) { transition: opacity .9s ease .7s; }
+  .dash-grid[data-when] .part.has-when > :is(.part-line, .part-meta), .dash-grid[data-when][data-alone] .part.has-when :is(.part-top > *, .part-steps), .dash-grid:not([data-when]) .part.has-when > .part-when { transition-delay: 0s; }
+  .dash-grid[data-cycle] .part.has-when:is(:hover, :focus-within) :is(.part-line, .part-meta, .part-when, .part-top > *, .part-steps) { transition: opacity .2s ease; }
+}
+.display-menu > [hidden] { display: none; }
+body.show-due .dash-grid .part > .part-when { opacity: 0 !important; transition: opacity .12s ease !important; }
+
 /* ---------- rearranging parts ---------- */
 .part, .part .part-name { cursor: pointer; }
 .dash-grid .part, .wf-card > .part { justify-content: space-between; gap: 2px; text-align: left; }

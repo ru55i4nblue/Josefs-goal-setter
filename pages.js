@@ -188,6 +188,7 @@ function drawDashboard() {
   wireContextMenus();
   wireRows();
   sizeRows();
+  cycleCards();
 }
 
 /* ============================================================
@@ -2310,7 +2311,9 @@ const SIZE_CHOICES = () => PART_SIZES.map((v) => [v, v.toUpperCase()]);
 const TEXT_GROUPS = () => [['Title size', 'partTitleSize', SIZE_CHOICES()], ['Subtitle size', 'partSubSize', SIZE_CHOICES()]];
 const DUST_GROUP = () => ['Dust on untouched cards', 'showDust', [['on', 'On'], ['off', 'Off']],
   { get: () => (nwDustOn() ? 'on' : 'off'), set: (v) => { state.settings.showDust = v === 'on'; save(); } }];
-const DISPLAY_DASH = () => [['Card order', 'partSort', PART_SORTS], ['Card view', 'cardView', CARD_VIEWS], ...TEXT_GROUPS(),
+const DISPLAY_DASH = () => [['Card order', 'partSort', PART_SORTS], ['Card view', 'cardView', CARD_VIEWS],
+  ['When it cycles', 'cycleTitle', [['off', 'Days only'], ['on', 'Title and days']],
+    { when: () => state.settings.cardView === 'cycle', get: () => (cycleTitle() ? 'on' : 'off'), set: (v) => { state.settings.cycleTitle = v === 'on'; save(); } }], ...TEXT_GROUPS(),
   ['Stats rail position', 'railPos', [['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']]],
   ['Rail size', 'railSize', [['sm', 'S'], ['md', 'M'], ['lg', 'L']]],
   ['Needs you now', 'showNeeds', [['on', 'On'], ['off', 'Off']],
@@ -2328,10 +2331,14 @@ function openDisplayMenu(anchor, groups, redraw) {
   menu.setAttribute('role', 'menu');
   // a theme may add groups of its own, which say where their value lives
   const extra = typeof ThemeKit !== 'undefined' ? ThemeKit.groups() : [];
+  const asked = [];                            // groups that only count while another choice is on
+  const settle = () => { asked.forEach((ask) => ask()); place(); };
   [...groups(), ...extra].forEach(([name, key, choices, store]) => {
     const read = () => (store ? store.get() : state.settings[key]);
-    menu.appendChild(el('div', 'tile-menu-h')).textContent = name;
+    const heading = menu.appendChild(el('div', 'tile-menu-h'));
+    heading.textContent = name;
     const row = menu.appendChild(el('div', 'wm'));
+    if (store && store.when) asked.push(() => { heading.hidden = row.hidden = !store.when(); });
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', name);
     choices.forEach(([value, label]) => {
@@ -2348,7 +2355,7 @@ function openDisplayMenu(anchor, groups, redraw) {
       b.onclick = () => {
         if (store) store.set(value);
         else { state.settings[key] = value; save(); }
-        redraw(); mark();
+        redraw(); mark(); settle();
       };
       if (choices[choices.length - 1][0] === value) mark();
     });
@@ -2357,9 +2364,12 @@ function openDisplayMenu(anchor, groups, redraw) {
   tileMenu = menu;
   tileMenuAnchor = anchor;
   menuReturn = returnPoint(anchor);
-  const a = anchor.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight, pad = 8;
-  menu.style.top = Math.max(pad, Math.min(a.bottom + 4, window.innerHeight - h - pad)) + 'px';
-  menu.style.left = Math.max(pad, Math.min(a.left, window.innerWidth - w - pad)) + 'px';
+  const a = anchor.getBoundingClientRect(), pad = 8;
+  function place() {
+    menu.style.top = Math.max(pad, Math.min(a.bottom + 4, window.innerHeight - menu.offsetHeight - pad)) + 'px';
+    menu.style.left = Math.max(pad, Math.min(a.left, window.innerWidth - menu.offsetWidth - pad)) + 'px';
+  }
+  settle();
   growFrom(menu, (a.left + a.right) / 2, a.top);
   menu.querySelector('button.on, button').focus({ preventScroll: true });
 }
@@ -2439,6 +2449,125 @@ function showAs(box, part, view) {
     openPart(part.id);
   };
 }
+
+/* ---- the Cycle view ----
+   A card fades from its checklist into the days it has left, and back again; its
+   title goes too, or stays above them if the owner says so. One slow timer turns every card together, and the
+   words are measured as they are about to show, so they fit whatever a theme drew.
+   The state is a data attribute: themes redraw on a class, and nothing here needs it. */
+const CYCLE_FIRST = 2500, CYCLE_STEPS = 7000, CYCLE_DAYS = 4500;
+let cycleTimer = 0;
+
+// the words before the count, the count, the words after; null when no date says
+function countdown(part) {
+  const start = startOf(part), end = endOf(part), today = todayKey();
+  const days = (n) => n + (n === 1 ? ' day' : ' days');
+  if (part.done) return null;
+  if (start && !part.startedOn) {
+    const away = daysBetween(today, start);
+    return away > 1 ? ['Starts in', days(away), ''] : away === 1 ? ['Starts', 'tomorrow', '']
+      : away === 0 ? ['Starts', 'today', ''] : ['Start', days(-away), 'late'];
+  }
+  if (!end) return null;
+  const left = daysBetween(today, end);
+  return left > 0 ? ['', days(left), 'left'] : left === 0 ? ['Ends', 'today', ''] : ['', days(-left), 'over'];
+}
+
+function addCountdown(box, part) {
+  const words = countdown(part);
+  if (!words) return;
+  const host = el('div', 'part-when');
+  host.setAttribute('aria-hidden', 'true');      // the card's own words say it already
+  const line = host.appendChild(el('div', 'when-words'));
+  words.forEach((text, i) => { if (text) line.appendChild(el(i === 1 ? 'b' : 'span')).textContent = text; });
+  box.classList.add('has-when');
+  box.appendChild(host);
+}
+
+// The title goes with the rest unless the owner keeps it.
+const cycleTitle = () => state.settings.cycleTitle === true;
+
+// In the name's own lettering, over the whole card, or between the name and the row
+// of steps when the title stays. One size across a project, on one line or stacked.
+function placeCountdowns() {
+  const alone = !cycleTitle();
+  const jobs = [...document.querySelectorAll('#dashGrid .part.has-when')].map((box) => {
+    const host = box.querySelector(':scope > .part-when'), name = box.querySelector('.part-name');
+    return { box, host, line: host.firstChild, name, css: getComputedStyle(name) };
+  });
+  jobs.forEach(({ host, line, css }) => {
+    host.style.color = css.color;
+    host.dataset.lines = 1;
+    Object.assign(line.style, { fontSize: '20px', fontFamily: css.fontFamily, fontWeight: css.fontWeight, letterSpacing: css.letterSpacing,
+      textTransform: css.textTransform, textShadow: css.textShadow });
+  });
+  jobs.forEach((job) => {
+    const { box, line, name, css } = job, card = box.getBoundingClientRect(), k = card.width / box.offsetWidth || 1;
+    const px = (v) => parseFloat(v) || 0, at = (sel) => { const n = box.querySelector(':scope > ' + sel); return n && n.offsetHeight ? n : null; };
+    // where a piece starts inside the card, whatever a theme has positioned in between
+    const from = (n, side) => { let sum = 0; for (; n && n !== box; n = n.offsetParent) sum += n[side]; return sum; };
+    const top = at('.part-top') || name, steps = at('.part-steps'), meta = at('.part-meta');   // some themes unwrap the top row
+    const own = getComputedStyle(box), edge = (v) => own.getPropertyValue(v).trim();   // a theme may give the words more of the card
+    job.x = from(name, 'offsetLeft') + px(css.paddingLeft);
+    const above = from(name, 'offsetTop');
+    job.y = alone ? 5 : above + name.offsetHeight;
+    job.w = top.offsetLeft + top.offsetWidth - (top === name ? 0 : px(getComputedStyle(top).paddingRight)) - job.x;
+    if (edge('--when-right')) job.w = box.clientWidth - px(edge('--when-right')) - job.x;
+    const floor = steps && steps.offsetTop > job.y ? steps.offsetTop : 0;
+    const kept = px(getComputedStyle(job.host).paddingBottom);        // room a theme keeps for what it draws along the foot
+    if (kept || alone) job.h = box.clientHeight - (kept || 5) - job.y;
+    else if (edge('--when-bottom')) job.h = box.clientHeight - px(edge('--when-bottom')) - job.y;
+    else job.h = (floor || Math.max(meta ? meta.offsetTop + meta.offsetHeight : 0, box.clientHeight - Math.max(3, above))) - job.y;
+    // widths for each pixel of lettering; the side words never drop under 11px, as in the style sheet
+    const words = [...line.children].map((n) => ({ wide: n.getBoundingClientRect().width / k / px(getComputedStyle(n).fontSize), side: n.tagName !== 'B' }));
+    const width = ({ wide, side }, size) => wide * (side ? Math.min(size, Math.max(size * .62, 11)) : size);
+    const most = alone ? 56 : Math.max(20, px(css.fontSize) * 1.7);
+    const largest = (fits) => { for (let size = most; size >= 11; size -= .5) if (fits(size)) return size; return 0; };
+    const row = (set) => largest((size) => size <= job.h + 1 && set.reduce((sum, word) => sum + width(word, size), .28 * size * (set.length - 1)) <= job.w - 1);
+    job.one = row(words);
+    job.two = largest((size) => size * 1.08 + Math.max(size * .62, 11) * (words.length - 1) <= job.h && words.every((word) => width(word, size) <= job.w - 1));
+    job.last = row(words.filter((word, i) => i || !word.side)) || 11;    // no room at all: the first word goes, and the count still says it
+  });
+  new Set(jobs.map((job) => job.box.parentNode)).forEach((tile) => {
+    const mine = jobs.filter((job) => job.box.parentNode === tile);
+    // a card with unusually long words keeps its own smaller size
+    const even = (key) => { const all = mine.map((job) => job[key]).sort((a, b) => a - b), usual = all[all.length >> 1] * .7; return all.find((size) => size >= usual); };
+    const one = even('one'), two = even('two'), stack = alone && two > one * 1.15;
+    mine.forEach((job) => {
+      let lines = stack || (job.one < 14 && job.two > job.one + 1.5) ? 2 : 1;
+      if (!(lines === 2 ? job.two : job.one)) lines = job.two ? 2 : job.one ? 1 : 'cut';
+      const size = lines === 'cut' ? job.last : lines === 2 ? Math.min(job.two, stack ? two : job.two) : Math.min(job.one, one || job.one);
+      Object.assign(job.host.style, { left: job.x + 'px', top: job.y + 'px', width: job.w + 'px', height: job.h + 'px' });
+      job.line.style.fontSize = size + 'px';
+      job.host.dataset.lines = lines;
+    });
+  });
+}
+
+function turnCards() {
+  const grid = $('#dashGrid');
+  if (!document.hidden && grid.offsetParent) {
+    if (grid.dataset.when) delete grid.dataset.when;
+    else { placeCountdowns(); grid.dataset.when = 'days'; }
+  }
+  cycleTimer = setTimeout(turnCards, grid.dataset.when ? CYCLE_DAYS : CYCLE_STEPS);
+}
+
+// after every draw of the dashboard
+function cycleCards() {
+  const grid = $('#dashGrid');
+  if (state.settings.cardView !== 'cycle' || dashEditing || !grid.querySelector('.has-when')) {
+    clearTimeout(cycleTimer);
+    cycleTimer = 0;
+    ['when', 'cycle', 'alone'].forEach((key) => delete grid.dataset[key]);
+    return;
+  }
+  grid.dataset.cycle = '';
+  grid.toggleAttribute('data-alone', !cycleTitle());
+  if (grid.dataset.when) requestAnimationFrame(placeCountdowns);   // redrawn while the days are up
+  if (!cycleTimer) cycleTimer = setTimeout(turnCards, CYCLE_FIRST);
+}
+window.addEventListener('resize', () => { if ($('#dashGrid').dataset.when) requestAnimationFrame(placeCountdowns); });
 document.addEventListener('pointerdown', (e) => {
   if (!revealedPart || (e.target.closest && e.target.closest(`.part[data-part="${CSS.escape(revealedPart)}"]`))) return;
   revealedPart = null;
@@ -3446,8 +3575,10 @@ function partBox(part, { board = false } = {}) {
   }
   if (board) { nwDust(box, part, meta); return box; }
   const view = dashEditing ? 'details' : state.settings.cardView;
-  if (view !== 'details') showAs(box, part, view);
-  nwDust(box, part, view === 'details' ? meta : null);
+  const covered = view === 'days' || view === 'blank';
+  if (covered) showAs(box, part, view);
+  nwDust(box, part, covered ? null : meta);
+  if (view === 'cycle') addCountdown(box, part);
   box.appendChild(partDue(part));
   box.dataset.part = part.id;
   box.dataset.project = part.parentId;

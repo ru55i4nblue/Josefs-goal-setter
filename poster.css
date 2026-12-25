@@ -504,3 +504,8 @@ body[data-theme="poster"] .po-letters { width: 100%; max-width: 520px; align-sel
 }
 /* the two words stay giant in a short window too */
 body[data-theme="poster"] #dashGrid > [data-mod="caution"] .nw-mb b { font-size: min(34cqh, 17cqw, 56px); line-height: 1.05; }
+/* the Cycle view: the strip the dots stand on goes with the checklist */
+body[data-theme="poster"] .part.has-when { --when-bottom: 2px; }
+body[data-theme="poster"] .part > .part-when { translate: 0 1px; }
+body[data-theme="poster"] .part.has-when > .part-steps { transition: opacity .9s ease; }
+body[data-theme="poster"] .dash-grid[data-when] .part.has-when:not(:hover, :focus-within, .revealed) > .part-steps { opacity: 0; }

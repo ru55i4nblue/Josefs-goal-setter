@@ -418,7 +418,8 @@ function defaultState() {
       railSize: 'md',     // see RAIL_SIZES
       showNeeds: true,     // the "Needs you now" tile
       showCaution: true,   // the "Master caution" tile
-      showDust: true       // dust on cards nobody has touched
+      showDust: true,      // dust on cards nobody has touched
+      cycleTitle: false    // the title stays while a card cycles to its days left
     },
     taskmasterView: 'categories',   // 'categories' (per-category boxes) | 'grouped' (one due-today box)
     lastDay: todayKey(),
@@ -1068,6 +1069,7 @@ function migrate(s) {
   if (typeof s.settings.showNeeds !== 'boolean') s.settings.showNeeds = true;
   if (typeof s.settings.showCaution !== 'boolean') s.settings.showCaution = true;
   if (typeof s.settings.showDust !== 'boolean') s.settings.showDust = true;
+  if (typeof s.settings.cycleTitle !== 'boolean') s.settings.cycleTitle = false;
   s.cautionSeen = [...new Set((Array.isArray(s.cautionSeen) ? s.cautionSeen : [])
     .filter((k) => typeof k === 'string' && k))].slice(-CAUTION_SEEN_MAX);
 
@@ -1270,7 +1272,7 @@ function projectDatesProblem(projectId, startBy, deliverBy) {
 }
 
 // how a part's box looks on the dashboard
-const CARD_VIEWS = [['details', 'Details'], ['days', 'Days left'], ['blank', 'Blank']];
+const CARD_VIEWS = [['details', 'Details'], ['days', 'Days left'], ['cycle', 'Cycle'], ['blank', 'Blank']];
 
 const PART_SORTS = [['manual', 'Manual'], ['colour', 'Colour']];
 const BOARD_SORTS = [['colour', 'Colour'], ['date', 'Date'], ['project', 'Project']];

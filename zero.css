@@ -418,3 +418,7 @@ body[data-theme="zero"] .nw-l-tight { --b: #f0a020; --n: #17181a; }
 body[data-theme="zero"] .part-panel.zr-has { padding-top: 76px; }
 body[data-theme="zero"] .part-panel > .zr-top { height: 62px; background: var(--st); }
 body[data-theme="zero"] .zr-top > b { bottom: auto; top: 0; height: 62px; max-width: 100%; display: flex; align-items: center; padding: 0 18px; background: none; color: var(--sn); font-size: 30px; }
+/* the Cycle view says the days in words, so the numeral steps aside meanwhile */
+body[data-theme="zero"] .part.has-when { --when-right: 10px; }
+body[data-theme="zero"] .part.has-when > .zr-day { transition: opacity .9s ease; }
+body[data-theme="zero"] .dash-grid[data-when] .part.has-when:not(:hover, :focus-within, .revealed) > .zr-day { opacity: 0; }

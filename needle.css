@@ -367,3 +367,5 @@ body[data-theme="needle"] .nd-square.on { background: url("needle/on.webp") cent
 body[data-theme="needle"] .spark-bit { width: 4px; height: 22px; border-radius: 0; background: linear-gradient(90deg, #fff 50%, #8d8f99 50%); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 body[data-theme="needle"] .spark-bit.spark-1 { background: linear-gradient(90deg, #ffd9b0 50%, #b4651f 50%); }
 body[data-theme="needle"] .spark-bit.spark-2 { background: linear-gradient(90deg, #e8e9ee 50%, #55565d 50%); }
+/* the Cycle view: the words stand clear of the needles, which are always there */
+body[data-theme="needle"] .part > .part-when { box-sizing: content-box; padding-bottom: calc(clamp(14px, 34cqh - 14px, 50px) + max(3px, 8cqh - 3px)) !important; }

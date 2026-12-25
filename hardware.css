@@ -345,3 +345,6 @@ body[data-theme="hardware"] .hw-boot-b canvas { width: min(100%, 300px); height:
 }
 body[data-theme="hardware"] :is(.cat-row, .rec-row) span { color: var(--hw-ink); }
 body[data-theme="hardware"] .cat-row { background: var(--hw-cream); border-radius: 0; }
+/* the Cycle view: the stamp behind the words waits with the checklist */
+body[data-theme="hardware"] .part.has-when::after { transition: opacity .9s ease; }
+body[data-theme="hardware"] .dash-grid[data-when] .part.has-when:not(:hover, :focus-within, .revealed)::after { opacity: 0; }

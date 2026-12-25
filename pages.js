@@ -4967,6 +4967,12 @@ function drawWorkflow() {
   const parts = focusFrom ? all.filter((t) => inFocus(t)) : all;
   const leftOut = focusFrom && focusLeftOut(all);
   const board = el('div', 'wf-board' + (focusFrom ? ' is-focus' : ''));
+  if (focusFrom) {
+    // the fuller column is the wider one, up to three times, so all of it is in view
+    const doing = parts.filter((t) => t.startedOn).length, share = Math.min(.75, Math.max(.25, parts.length ? doing / parts.length : .5));
+    board.style.setProperty('--start', 1 - share + 'fr');
+    board.style.setProperty('--doing', share + 'fr');
+  }
   const recent = addDays(todayKey(), -13);
   (focusFrom ? FOCUS_COLUMNS : COLUMNS).forEach(([col, name, empty]) => {
     let list = sortColumn(col, parts.filter((t) => columnOf(t) === col));
@@ -4984,7 +4990,7 @@ function drawWorkflow() {
     }
     let group = null;
     list.forEach((t) => {
-      if (col !== 'done' && state.settings.workflowSort === 'project' && t.parentId !== group) {
+      if (!focusFrom && col !== 'done' && state.settings.workflowSort === 'project' && t.parentId !== group) {
         group = t.parentId;
         body.appendChild(el('h3', 'wf-group')).textContent = getProject(group).name;
       }

@@ -2069,6 +2069,12 @@ body.dark :is(.stat-black, .k-black, .stat-green, .stat-yellow, .stat-red, .stat
 .wf-top { display: flex; justify-content: center; touch-action: none; }
 .wf-project { background: none; border: 0; padding: 0 6px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; color: var(--c, var(--text-soft)); }
 .wf-project:hover { text-decoration: underline; }
+/* Focus: two columns, their cards side by side */
+.wf-board.is-focus { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wf-board.is-focus .wf-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); align-content: start; column-gap: 12px; }
+.wf-board.is-focus .wf-card { min-width: 0; }
+.wf-board.is-focus .wf-card > .part { flex: 1 0 auto; }
+.wf-board.is-focus .wf-list > :is(.wf-group, .empty-hint) { grid-column: 1 / -1; }
 .wf-empty { text-align: center; }
 .wf-group { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-soft); }
 /* ---------- motion ----------
@@ -2131,6 +2137,7 @@ button:not(:disabled):active { scale: .97; }
 .dash-grid .part-name, .dash-grid .part-due, .page-workflow .part-name { font-size: var(--part-title, 14px); }
 @media (max-width: 1040px) {
   .wf-board { grid-template-columns: repeat(3, minmax(260px, 80%)); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .wf-board.is-focus { grid-template-columns: repeat(2, minmax(260px, 80%)); }
   .wf-column { scroll-snap-align: start; }
 }
 

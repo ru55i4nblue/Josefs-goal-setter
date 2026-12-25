@@ -1050,6 +1050,7 @@ const PAGES = ['dashboard', 'log', 'archives', 'settings', 'project', 'workflow'
 function showPage(page) {
   currentPage = page;
   if (page !== 'dashboard') nwStopWatch();
+  if (page !== 'workflow' && page !== 'project') focusFrom = null;
   closeTileMenus();
   // the panel follows only to its own project's screen
   if (panelPart && !(page === 'project' && (findTask(panelPart) || {}).parentId === currentProjectId)) closePart({ refocus: false });

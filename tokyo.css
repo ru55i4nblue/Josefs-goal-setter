@@ -50,7 +50,7 @@ body[data-theme="tokyo"] .dash-top > .archive-title { order: 0; }
 body[data-theme="tokyo"] .dash-top { container: tktop / inline-size; min-height: 62px; }
 @container tktop (min-width: 1000px) {
   body[data-theme="tokyo"] .dash-top > .archive-title { position: absolute; left: 50%; top: 9px; transform: translateX(-50%); margin: 0; white-space: nowrap; }
-  body[data-theme="tokyo"] .dash-top > :is(#overdueToggle) { order: 1; }
+  body[data-theme="tokyo"] .dash-top > :is(#overdueToggle, #dashFocus) { order: 1; }
   body[data-theme="tokyo"] .dash-top > #dueToggle { order: 2; margin-right: auto; }
   body[data-theme="tokyo"] .dash-top > #dashNewProject { order: 3; }
   body[data-theme="tokyo"] .dash-top > #dashDisplay { order: 4; }

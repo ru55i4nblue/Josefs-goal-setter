@@ -846,7 +846,7 @@ async function setupSync() {
    ============================================================ */
 function wire() {
   document.querySelectorAll('.nav-item').forEach((b) => {
-    b.onclick = () => showPage(b.dataset.page);
+    b.onclick = () => { focusFrom = null; showPage(b.dataset.page); };
   });
 
   /* theme gallery: a popover of previews instead of cycling one button */
@@ -924,6 +924,7 @@ function wire() {
 
   /* ---- projects ---- */
   $('#dashNewProject').onclick = () => openProjectModal(null);
+  $('#dashFocus').onclick = openFocus;
   $('#projectCancel').onclick = closeProjectModal;
   $('#projectSave').onclick = saveProjectModal;
   $('#projectDate').addEventListener('input', syncProjectModal);
@@ -2060,6 +2061,7 @@ function drawCounts() {
   const { from, to, y, others } = gap, n = {};
   openParts().forEach((t) => {
     if (currentPage === 'project' && t.parentId !== currentProjectId) return;
+    if (currentPage === 'workflow' && focusFrom && !inFocus(t)) return;
     const { key } = statusOf(t);
     n[key] = (n[key] || 0) + 1;
   });
@@ -4266,7 +4268,7 @@ function drawProject() {
   const head = el('div', 'proj-head tint-' + (cat ? cat.color : 'gray'));
   head.id = 'projHead';
   const top = el('div', 'proj-top');
-  top.appendChild(btn('btn-ghost', projectFrom === 'workflow' ? '\u2039 Workflow' : '\u2039 Dashboard', 'back', leaveProject));
+  top.appendChild(btn('btn-ghost', projectFrom === 'workflow' ? (focusFrom ? '\u2039 Focus' : '\u2039 Workflow') : '\u2039 Dashboard', 'back', leaveProject));
   const title = el('h1', 'proj-title');
   title.textContent = p.name;
   top.appendChild(title);
@@ -4897,6 +4899,26 @@ function resort() {
   if (focused) { const again = document.querySelector(`#dashGrid .part[data-part="${CSS.escape(focused.dataset.part)}"]`); if (again) again.focus(); }
 }
 
+/* ---- Focus ----
+   The board with only what needs starting and what is under way, from every
+   project. `focusFrom` is the page it was opened from, and null when it is off. */
+let focusFrom = null;
+const FOCUS_COLUMNS = [['todo', 'To start', 'Nothing to start this week'], ['doing', 'In progress', 'Nothing on the go']];
+function openFocus() {
+  focusFrom = currentPage;
+  showPage('workflow');
+}
+function closeFocus() {
+  const back = focusFrom;
+  focusFrom = null;
+  showPage(back);
+}
+// what Focus leaves out, so nothing seems to have gone missing
+function focusLeftOut(parts) {
+  const out = parts.filter((t) => !t.done && !inFocus(t)), later = out.filter((t) => statusOf(t).key === 'green').length, undated = out.length - later;
+  return [later && `${later} ${later === 1 ? 'starts' : 'start'} later`, undated && `${undated} without dates`].filter(Boolean).join(', ');
+}
+
 function renderWorkflow() {
   const host = $('#page-workflow');
   if (!host || currentPage !== 'workflow') return;
@@ -4912,11 +4934,12 @@ function drawWorkflow() {
   host.innerHTML = '';
 
   const projects = orderedProjects();
-  let chosen = state.settings.workflowProject;
+  let chosen = focusFrom ? 'all' : state.settings.workflowProject;
   if (!projects.some((p) => p.id === chosen)) chosen = 'all';
 
   const bar = el('div', 'wf-bar');
-  bar.appendChild(el('h1', 'archive-title')).textContent = 'Workflow';
+  if (focusFrom) bar.appendChild(uiButton('btn-ghost', focusFrom === 'workflow' ? '\u2039 Workflow' : '\u2039 Dashboard', 'back', closeFocus));
+  bar.appendChild(el('h1', 'archive-title')).textContent = focusFrom ? 'Focus' : 'Workflow';
   const filter = el('select', 'text-input wf-filter');
   filter.setAttribute('aria-label', 'Project');
   filter.dataset.key = 'filter';
@@ -4928,7 +4951,10 @@ function drawWorkflow() {
   });
   filter.value = chosen;
   filter.onchange = () => { state.settings.workflowProject = filter.value; save(); renderWorkflow(); };
-  bar.appendChild(filter);
+  if (!focusFrom) {
+    bar.appendChild(filter);
+    bar.appendChild(uiButton('due-toggle', 'Focus', 'focus', openFocus)).title = 'Only what to start and what is in progress';
+  }
   const add = bar.appendChild(el('button', 'due-toggle'));
   add.type = 'button';
   add.dataset.key = 'newproject';
@@ -4937,10 +4963,12 @@ function drawWorkflow() {
   bar.appendChild(displayButton(DISPLAY_BOARD, renderWorkflow));
   host.appendChild(bar);
 
-  const parts = projects.filter((p) => chosen === 'all' || p.id === chosen).flatMap((p) => subtasksOf(p.id));
-  const board = el('div', 'wf-board');
+  const all = projects.filter((p) => chosen === 'all' || p.id === chosen).flatMap((p) => subtasksOf(p.id));
+  const parts = focusFrom ? all.filter((t) => inFocus(t)) : all;
+  const leftOut = focusFrom && focusLeftOut(all);
+  const board = el('div', 'wf-board' + (focusFrom ? ' is-focus' : ''));
   const recent = addDays(todayKey(), -13);
-  COLUMNS.forEach(([col, name, empty]) => {
+  (focusFrom ? FOCUS_COLUMNS : COLUMNS).forEach(([col, name, empty]) => {
     let list = sortColumn(col, parts.filter((t) => columnOf(t) === col));
     const column = el('section', 'wf-column');
     column.dataset.col = col;
@@ -4963,6 +4991,7 @@ function drawWorkflow() {
       body.appendChild(boardCard(t));
     });
     if (!list.length) body.appendChild(el('p', 'empty-hint wf-empty')).textContent = empty;
+    if (col === 'todo' && leftOut) body.appendChild(el('p', 'empty-hint wf-empty')).textContent = 'Left out: ' + leftOut;
     if (older) {
       const more = body.appendChild(el('button', 'btn-ghost wf-older'));
       more.type = 'button';

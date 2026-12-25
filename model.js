@@ -575,6 +575,11 @@ function urgentAndEnding(today = todayKey()) {
   return urgent.concat(ending);
 }
 
+// the Focus view: what is under way, and what has to be started within the week.
+// Not what starts later, nor what has no date and no colour chosen by hand.
+const inFocus = (part, today = todayKey()) => !part.done
+  && (!!part.startedOn || ['black', 'red', 'orange', 'yellow'].includes(statusOf(part, today).key));
+
 // why it is on the list, in one line
 function needReason(part, today = todayKey()) {
   const days = (n) => n + (n === 1 ? ' day' : ' days');

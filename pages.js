@@ -49,7 +49,10 @@ function drawDashboard() {
   renderSlots();
   renderNeeds();
   renderCaution();
-  $('#dashGrid').querySelectorAll('[data-mod]').forEach((n) => tileChrome(n, n.dataset.mod));
+  $('#dashGrid').querySelectorAll('[data-mod]').forEach((n) => {
+    n.classList.toggle('tile-away', isAway(n.dataset.mod));
+    tileChrome(n, n.dataset.mod);
+  });
   applyDashLayout();
   nwRefocus();
   wirePointerDrag();
@@ -927,6 +930,12 @@ function wire() {
   $('#dashFocus').onclick = openFocus;
   $('#projectCancel').onclick = closeProjectModal;
   $('#projectSave').onclick = saveProjectModal;
+  // Enter in the name or a date adds it; in the note it starts a new line
+  $('#projectModal').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing || !e.target.matches('input')) return;
+    e.preventDefault();
+    saveProjectModal();
+  });
   $('#projectDate').addEventListener('input', syncProjectModal);
   $('#projectClearDate').onclick = () => { $('#projectDate').value = ''; syncProjectModal(); };
   $('#projectStart').addEventListener('input', syncProjectModal);
@@ -1728,7 +1737,7 @@ function renderDashCharts() {
   const charts = (state.settings.dashCharts || []).slice().sort((a, b) => a.order - b.order);
   // A single figure reads better in a column down the side than as another
   // box in the grid, where it is mostly empty space around one number.
-  charts.forEach((c) => {
+  charts.filter((c) => !isAway('chart:' + c.id)).forEach((c) => {
     // In the rail one figure is one card, so three figures divide the column
     // in three. A number chart over several metrics would otherwise be a
     // single card holding them all, and the column would not divide evenly.
@@ -1775,6 +1784,7 @@ function statCard(chart, metric) {
   if (dashEditing) {
     const bar = el('div', 'tile-bar');
     bar.appendChild(tileMoreButton({ chart }));
+    bar.appendChild(tileRemoveButton('chart:' + chart.id));
     card.appendChild(bar);
   }
   return card;
@@ -3044,7 +3054,7 @@ function renderProjectBoxes() {
   const grid = $('#dashGrid');
   if (!grid) return;
   grid.querySelectorAll('[data-mod^="project:"]').forEach((n) => n.remove());
-  sortedProjects().forEach((p) => {
+  sortedProjects().filter((p) => !isAway('project:' + p.id)).forEach((p) => {
     const colour = (getCat(p.categoryId) || {}).color || 'gray';
     const tile = el('section', 'dash-panel pbox tint-' + colour);
     tile.dataset.mod = 'project:' + p.id;
@@ -3248,12 +3258,49 @@ function tileLayout() {
     const c = (state.settings.dashCharts || []).find((x) => 'chart:' + x.id === id);
     layout.push({ id, size: c && GRAPH_CHART_TYPES.includes(c.type) ? 'sm' : PLAIN_TILE_SIZE, rows: defaultRows(id) });
   });
-  projIds.forEach((id) => { if (!known.has(id)) layout.push({ id, size: PROJECT_TILE_SIZE, rows: defaultRows(id) }); });
+  // a new project goes next to the others, not under every chart and blank
+  projIds.forEach((id) => {
+    if (known.has(id)) return;
+    const last = layout.reduce((at, t, i) => (t.id.startsWith('project:') ? i : at), layout.length - 1);
+    layout.splice(last + 1, 0, { id, size: PROJECT_TILE_SIZE, rows: defaultRows(id) });
+  });
   // And anything deleted has to stop taking up a slot.
   state.settings.dashLayout = layout.filter((t) =>
     (BUILTIN_TILES.includes(t.id) || chartIds.includes(t.id) || projIds.includes(t.id) || isSlot(t.id))
-    && !railIds.includes(t.id));
+    && !railIds.includes(t.id) && !isAway(t.id));
   return state.settings.dashLayout;
+}
+
+/* ---- taking a module off the dashboard ----
+   Only its place goes: a project keeps its parts and stays in Workflow, a chart
+   its readings. A blank's menu brings any of them back. */
+const isAway = (id) => (state.settings.dashHidden || []).includes(id);
+const TILE_SWITCH = { needs: 'showNeeds', caution: 'showCaution' };   // these two have a switch under Display already
+const isOffDash = (id) => (TILE_SWITCH[id] ? state.settings[TILE_SWITCH[id]] === false : isAway(id));
+function showModule(id) {
+  if (TILE_SWITCH[id]) state.settings[TILE_SWITCH[id]] = true;
+  else state.settings.dashHidden = (state.settings.dashHidden || []).filter((x) => x !== id);
+}
+function removeModule(id) {
+  closeTileMenus();
+  const layout = tileLayout(), at = layout.findIndex((t) => t.id === id), entry = layout[at];
+  const label = isSlot(id) ? 'Blank' : (moduleChoices().find((m) => m.id === id) || {}).name || 'Module';
+  if (isSlot(id)) layout.splice(at, 1);
+  else if (TILE_SWITCH[id]) state.settings[TILE_SWITCH[id]] = false;
+  else state.settings.dashHidden = [...(state.settings.dashHidden || []), id];
+  save();
+  renderDashboard();
+  toast(`${label} removed from the dashboard`, 'Undo', () => {
+    if (!isSlot(id)) showModule(id);
+    const now = tileLayout();
+    if (entry && !TILE_SWITCH[id]) {
+      const back = now.findIndex((t) => t.id === id);
+      if (back >= 0) now.splice(back, 1);
+      now.splice(Math.min(at, now.length), 0, entry);
+    }
+    save();
+    renderDashboard();
+  });
 }
 
 function applyDashLayout() {
@@ -3471,12 +3518,6 @@ function addSlot() {
   setTimeout(() => node.querySelector('.tile-more').click(), 60);
 }
 
-function removeSlot(id) {
-  state.settings.dashLayout = tileLayout().filter((t) => t.id !== id);
-  save();
-  renderDashboard();
-}
-
 // The blank takes this module's place and size; the module moves to the end.
 function leaveBlank(id) {
   const layout = tileLayout();
@@ -3495,12 +3536,14 @@ function fillSlot(slotId, modId) {
   // a number chart lives in the rail, so it has to become a graph to sit here
   const chart = (state.settings.dashCharts || []).find((c) => 'chart:' + c.id === modId);
   if (chart && chart.type === 'number') chart.type = 'line';
+  const wasOff = isOffDash(modId);
+  showModule(modId);
   const layout = tileLayout();
   const slot = layout.find((t) => t.id === slotId);
   if (!slot) return;
   const from = layout.findIndex((t) => t.id === modId);
   const entry = from < 0 ? { id: modId, weekMode: null } : layout[from];
-  if (from >= 0 && from < layout.indexOf(slot)) layout.splice(from, 1, newSlot(entry.size, entry.rows));
+  if (from >= 0 && !wasOff && from < layout.indexOf(slot)) layout.splice(from, 1, newSlot(entry.size, entry.rows));
   else if (from >= 0) layout.splice(from, 1);
   layout.splice(layout.indexOf(slot), 1, { ...entry, size: slot.size, rows: slot.rows });
   save();
@@ -3509,14 +3552,15 @@ function fillSlot(slotId, modId) {
 
 // Every module by the name it shows on the dashboard.
 function moduleChoices() {
-  const out = [{ id: 'ratings', label: 'Ratings' }, { id: 'habits', label: 'Habits' }, { id: 'calendar', label: 'Calendar' }];
+  const out = [{ id: 'ratings', label: 'Ratings' }, { id: 'habits', label: 'Habits' }, { id: 'calendar', label: 'Calendar' },
+    { id: 'needs', label: 'Needs you now' }, { id: 'caution', label: 'Master caution' }];
   (state.settings.dashCharts || []).forEach((c) => {
     const names = c.metricIds.map((m) => (getMetric(m) || {}).name).filter(Boolean).join(', ');
     const kind = c.type === 'number' ? '(as line)' : '\u00b7 ' + CHART_TYPE_LABEL[c.type].toLowerCase();
-    out.push({ id: 'chart:' + c.id, label: (c.title || names || 'Chart') + ' ' + kind });
+    out.push({ id: 'chart:' + c.id, name: c.title || names || 'Chart', label: (c.title || names || 'Chart') + ' ' + kind });
   });
   (state.projects || []).forEach((p) => out.push({ id: 'project:' + p.id, label: p.name }));
-  return out;
+  return out.map((m) => ({ name: m.label, ...m }));
 }
 
 function setTileSize(id, size) {
@@ -3593,7 +3637,18 @@ function tileChrome(node, id) {
       ? (state.settings.dashCharts || []).find((c) => 'chart:' + c.id === id) : null,
     projectId: id.startsWith('project:') ? id.slice('project:'.length) : null
   }));
+  bar.appendChild(tileRemoveButton(id));
   node.appendChild(bar);
+}
+
+function tileRemoveButton(id) {
+  const b = el('button', 'tile-more tile-remove');
+  b.type = 'button';
+  b.title = 'Remove from the dashboard';
+  b.setAttribute('aria-label', 'Remove from the dashboard');
+  b.textContent = '\u2715';
+  b.onclick = (e) => { e.stopPropagation(); removeModule(id); };
+  return b;
 }
 
 function tileMoreButton(target) {
@@ -3643,14 +3698,17 @@ function openTileMenu(anchor, { id, chart, projectId }) {
     TILE_ROWS.forEach((n) => item(n === 1 ? '1 row' : n + ' rows', n === t.rows, () => setTileRows(id, n)));
   }
   if (id && isSlot(id)) {
+    const off = moduleChoices().filter((m) => isOffDash(m.id));
+    if (off.length) section('Bring back');
+    off.forEach((m) => item(m.label, false, () => fillSlot(id, m.id)));
     section('Fill with\u2026');
-    moduleChoices().forEach((m) => item(m.label, false, () => fillSlot(id, m.id)));
+    moduleChoices().filter((m) => !isOffDash(m.id) && !TILE_SWITCH[m.id]).forEach((m) => item(m.label, false, () => fillSlot(id, m.id)));
     section('');
     if (activeMetrics().length) {
       item('New chart here\u2026', false, () => { openChartModal(); pendingSlot = id; });
     }
     item('New project\u2026', false, () => { openProjectModal(null); pendingSlot = id; });
-    item('Remove blank', false, () => removeSlot(id));
+    item('Remove blank', false, () => removeModule(id));
   }
   // Only the week graphs have a week to choose.
   if (id === 'ratings' || id === 'habits' || id === 'next') {
@@ -3677,6 +3735,7 @@ function openTileMenu(anchor, { id, chart, projectId }) {
   if (id && !isSlot(id)) {
     section('');
     item('Leave a blank here', false, () => leaveBlank(id));
+    item('Remove from dashboard', false, () => removeModule(id));
   }
   document.body.appendChild(menu);
   tileMenu = menu;
@@ -4162,7 +4221,7 @@ function commitDrag(d) {
     movePart(d.item.dataset.part, ids.indexOf(d.item.dataset.part));
     return;
   }
-  const ids = [...$('#dashGrid').querySelectorAll(':scope > [data-mod]')].map((n) => n.dataset.mod);
+  const ids = [...$('#dashGrid').querySelectorAll(':scope > [data-mod]:not(.tile-away)')].map((n) => n.dataset.mod);
   const i = ids.indexOf(d.item.dataset.mod);
   const layout = tileLayout().map((t) => t.id).filter((id) => ids.includes(id));
   if (ids.join() === layout.join()) return;

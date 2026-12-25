@@ -916,13 +916,19 @@ function saveProjectModal() {
     deliverBy: $('#projectDate').value || null,
     startBy: $('#projectStart').value || null
   };
-  if (!payload.name.trim()) { toast('Give the project a name first'); return; }
+  if (!payload.name.trim()) {
+    $('#projectDateError').textContent = 'Give the project a name first.';
+    $('#projectName').focus();
+    return;
+  }
   const problem = projectEditId ? projectDatesProblem(projectEditId, payload.startBy, payload.deliverBy)
     : partDatesProblem(null, payload.startBy, payload.deliverBy);
   if (problem) { $('#projectDateError').textContent = problem; return; }
   if (projectEditId) updateProject(projectEditId, payload);
   const slot = pendingSlot;
   const made = projectEditId ? null : addProject(payload);
+  // the dialog stays open with what was typed rather than closing on nothing
+  if (!projectEditId && !made) { $('#projectDateError').textContent = 'Not added: make a category on Settings first.'; return; }
   closeProjectModal();
   if (!made) return;
   if (slot) fillSlot(slot, 'project:' + made.id);

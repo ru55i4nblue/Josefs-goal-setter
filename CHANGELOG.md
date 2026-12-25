@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Any module can be taken off the dashboard: in Edit, press the cross in its corner. Undo puts it back, and so does an empty space's menu later. Removing a project's tile keeps the project and all its parts.
+- New project: Enter adds it, the dialog says what is missing, its buttons stay in reach in a low window, and the new project's tile sits next to your other projects instead of at the bottom.
+- Today's log and Settings keep their content in the middle of a wide window.
 - Isfahan has more of a Persian rug in it: a woven border with a fringe down both sides of a large window, a stripe over each project, and medallions where there is room. A card ages as its date comes near: fine cracks, then chips, then flaking, and what is behind crumbles to the brick. No wear touches a word.
 - **Dune**, a new special theme: sandstone halls lit by one low sun, a block of mineral colour for each status, a stair for the steps of a part, and Master caution as a disc with the wall carved around it. The floating widgets have it too.
 - **Station board** is now an old subway platform: riveted green columns, enamel signs, page names in mosaic tile, a train along the week's rail, and each project a piece of the subway map with its cards as stops on one line.

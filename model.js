@@ -369,6 +369,7 @@ function defaultState() {
       showNeeds: true,     // the "Needs you now" tile
       showCaution: true,   // the "Master caution" tile
       showDust: true,      // dust on cards nobody has touched
+      dashHidden: [],      // ids of modules taken off the dashboard; what they show is kept
       cycleTitle: false    // the title stays while a card cycles to its days left
     },
     taskmasterView: 'categories',   // 'categories' (per-category boxes) | 'grouped' (one due-today box)
@@ -846,8 +847,9 @@ function migrate(s) {
     if (!WEEK_MODES.includes(t.weekMode)) t.weekMode = null;
     return t;
   });
+  s.settings.dashHidden = [...new Set((Array.isArray(s.settings.dashHidden) ? s.settings.dashHidden : []).filter((id) => typeof id === 'string' && id))];
   BUILTIN_TILES.forEach((id) => {
-    if (seenTile.has(id)) return;
+    if (seenTile.has(id) || s.settings.dashHidden.includes(id)) return;
     const tile = { id, size: DEFAULT_TILE_SIZE[id] || 'sm', rows: 1, weekMode: null };
     // what needs doing goes first, the calendar at the right-hand end of the
     // first row, the rest last

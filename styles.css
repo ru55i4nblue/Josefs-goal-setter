@@ -787,6 +787,9 @@ body.dark .checkbox.neon.checked::after { color: #08130c; }
   padding: 18px 20px; background: var(--bg-elev);
 }
 .settings-card { max-width: 640px; margin-bottom: 20px; }
+/* both pages keep their content in one column in the middle of a wide window */
+#page-settings > * { margin-inline: max(0px, (100% - 640px) / 2) !important; }
+#page-log > * { margin-inline: max(0px, (100% - 1240px) / 2) !important; }
 .create-h2 { font-size: 15px; margin: 0 0 10px; }
 .desktop-only-tag {
   font-size: 10px; text-transform: uppercase; letter-spacing: .05em;
@@ -917,6 +920,10 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .day-pick button:hover { border-color: var(--purple); }
 .day-pick button.active { background: var(--purple); color: #fff; border-color: var(--purple); }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+/* in a low window the project's own buttons stay in reach while the rest scrolls */
+@media (max-height: 680px) {
+  #projectModal .modal-actions { position: sticky; bottom: -22px; margin-bottom: -22px; padding: 10px 0 22px; background: inherit; }
+}
 /* The task and project dialogs carry four buttons, which need a little more room. */
 :is(#modal, #projectModal) .modal { width: 440px; }
 :is(#modal, #projectModal) .modal-actions button { white-space: nowrap; padding-left: 12px; padding-right: 12px; }
@@ -1656,6 +1663,8 @@ body > .load-warning {
   background: transparent; color: var(--text); font-size: 24px; line-height: 1;
 }
 .tile-more:hover { background: var(--hover); }
+.tile-more.tile-remove { width: 32px; font-size: 15px; }
+.dash-grid > .tile-away { display: none !important; }
 .tile-menu {
   position: fixed; z-index: 70; min-width: 148px; padding: 4px;
   max-height: calc(100vh - 16px); overflow-y: auto;

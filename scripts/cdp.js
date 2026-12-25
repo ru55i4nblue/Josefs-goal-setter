@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Drive a running Goal Setter over the Chrome DevTools Protocol.
+/* Drive a running JAID over the Chrome DevTools Protocol.
  *
  * Start the app with debugging on. To exercise the REAL profile (their data,
  * their theme) point --user-data-dir at it; drop that flag for a throwaway run:

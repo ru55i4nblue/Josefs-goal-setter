@@ -1,6 +1,6 @@
 name: Build macOS app
 
-# Builds a Goal Setter .dmg on a cloud Mac for testing, WITHOUT publishing a
+# Builds a JAID .dmg on a cloud Mac for testing, WITHOUT publishing a
 # release. Run it from the repo's "Actions" tab -> "Build macOS app" ->
 # "Run workflow", then download the .dmg from the run's "Artifacts" section.
 #

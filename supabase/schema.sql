@@ -1,4 +1,4 @@
--- Goal Setter — Supabase schema
+-- JAID — Supabase schema
 -- Run once in your project's SQL Editor (Supabase dashboard → SQL Editor → Run).
 
 -- One JSON blob of app state per user.

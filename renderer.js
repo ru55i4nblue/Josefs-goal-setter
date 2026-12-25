@@ -1,5 +1,5 @@
 /* ============================================================
-   Goal Setter — renderer core
+   JAID — renderer core
    (data model lives in model.js, secondary pages in pages.js)
    ============================================================ */
 const $ = (sel) => document.querySelector(sel);
@@ -38,7 +38,7 @@ function load() {
     raw = GoalStore.read();
   } catch (e) {
     loadFailed = true; loadFailure = e;
-    console.error('Goal Setter: could not read saved data', e);
+    console.error('JAID: could not read saved data', e);
     return defaultState();
   }
   if (!raw) return defaultState();          // genuinely a first run
@@ -50,14 +50,14 @@ function load() {
     // the raw payload and refuse to write until it's understood.
     loadFailed = true; loadFailure = e;
     window.__goalRawBackup = raw;
-    console.error('Goal Setter: saved data could not be migrated — refusing to overwrite it', e);
+    console.error('JAID: saved data could not be migrated — refusing to overwrite it', e);
     return defaultState();
   }
 }
 
 function save() {
   if (loadFailed) {
-    console.error('Goal Setter: save blocked; saved data was not loaded cleanly', loadFailure);
+    console.error('JAID: save blocked; saved data was not loaded cleanly', loadFailure);
     return;
   }
   if (!window.__goalApplyingRemote) lastLocalEditAt = Date.now();
@@ -75,7 +75,7 @@ function logHistory() {
     recordHistory(state, historyDiff(historySeen, now));
     historySeen = now;
   } catch (e) {
-    console.error('Goal Setter: history not recorded', e);
+    console.error('JAID: history not recorded', e);
     try { historySeen = historyPicture(state); } catch (again) { console.error(again); }
   }
 }
@@ -86,7 +86,7 @@ function adoptRemote(remote) {
   keepNewTiles(remote, local);
   state = migrate(Object.assign(defaultState(), remote));
   try { adoptHistory(state, local); historySeen = historyPicture(state); }
-  catch (e) { console.error('Goal Setter: history not merged', e); }
+  catch (e) { console.error('JAID: history not merged', e); }
 }
 
 /* ============================================================
@@ -1498,7 +1498,7 @@ function applyTheme() {
 function showAppVersion() {
   const el = $('#appVersion');
   if (!el) return;
-  const paint = (v) => { if (!v) return; el.textContent = 'v' + v; el.title = 'Goal Setter ' + v; };
+  const paint = (v) => { if (!v) return; el.textContent = 'v' + v; el.title = 'JAID ' + v; };
   if (window.goalAPI && window.goalAPI.getVersion) {
     window.goalAPI.getVersion().then(paint).catch(() => paint(window.__APP_VERSION));
   } else {

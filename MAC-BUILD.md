@@ -1,4 +1,4 @@
-# Building Goal Setter for macOS
+# Building JAID for macOS
 
 The app already runs on macOS (Electron is cross-platform, and the always-on-top
 widget uses Mac-compatible APIs). The only thing that can't be done on Windows is
@@ -23,10 +23,10 @@ npm run dist:mac
 ```
 
 The installer appears in `dist/`:
-- `Goal Setter-1.0.0-arm64.dmg`  → Apple Silicon Macs (M1/M2/M3/M4)
-- `Goal Setter-1.0.0-x64.dmg`    → Intel Macs
+- `JAID-1.0.0-arm64.dmg`  → Apple Silicon Macs (M1/M2/M3/M4)
+- `JAID-1.0.0-x64.dmg`    → Intel Macs
 
-Double-click the right one, drag **Goal Setter** into **Applications**, done.
+Double-click the right one, drag **JAID** into **Applications**, done.
 
 ---
 
@@ -64,8 +64,8 @@ signing needs no certificate and costs nothing.
 If a build ever slips through unsigned, fix a local copy with:
 
 ```bash
-xattr -cr "/Applications/Goal Setter.app"
-codesign --force --deep --sign - "/Applications/Goal Setter.app"
+xattr -cr "/Applications/JAID.app"
+codesign --force --deep --sign - "/Applications/JAID.app"
 ```
 
 To make it launch on login, use the **"Launch at startup"** toggle inside the app —

@@ -1,4 +1,4 @@
-# Goal Setter — session handoff
+# JAID — session handoff
 
 Paste this into a new chat to pick up where we left off.
 
@@ -6,7 +6,7 @@ Paste this into a new chat to pick up where we left off.
 
 ## What this is
 
-**Goal Setter** — a weighted goal/checklist tracker. Electron desktop app (Windows +
+**JAID** (called Goal Setter until 2026-12-25; folders and data paths keep the old name) — a weighted goal/checklist tracker. Electron desktop app (Windows +
 macOS) that is also a PWA for phones, with optional live sync via Supabase.
 
 - **Project folder:** `C:\Users\ru55i\Documents\Claude Files\Goal Setter`

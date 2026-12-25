@@ -45,7 +45,7 @@ body[data-theme="hardware"] .app-body { position: relative; z-index: 1; }
 .hw-head { position: relative; flex: 0 0 104px; z-index: 3; }
 .hw-band { position: absolute; left: 0; top: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .hw-badge { position: absolute; left: 16px; top: 12px; width: 60px; height: 42px; border: 3px solid var(--hw-cream); border-radius: 9px; background: var(--hw-ink); display: grid; place-items: center; box-shadow: 0 0 0 3px var(--hw-ink); }
-body[data-theme="hardware"] .hw-badge canvas { width: 36px; }
+body[data-theme="hardware"] .hw-badge canvas { width: 46px; }
 .hw-badge { padding: 0; z-index: 1; }
 .hw-title { position: absolute; right: 0; top: 9px; width: calc(100% - 640px); min-width: 220px; height: 36px; padding: 0 30px 0 18px; box-sizing: border-box;
   background: var(--hw-cream); color: var(--hw-ink); border: 3px solid var(--hw-ink); border-right: 0; border-radius: 20px 0 0 20px; box-shadow: 0 0 0 3px var(--hw-cream);

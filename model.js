@@ -1,5 +1,5 @@
 /* ============================================================
-   Goal Setter — data model
+   JAID — data model
    ------------------------------------------------------------
    One flat `tasks` array + a `categories` list. Every task carries a
    categoryId, a weight (1-5), an optional note and an OPTIONAL deliverBy date.

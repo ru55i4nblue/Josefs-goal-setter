@@ -31,7 +31,7 @@ const Hardware = (() => {
     badge.setAttribute('aria-label', 'Replay the start screen');
     badge.title = 'Replay the start screen';
     badge.onclick = () => { if (!thrice()) startScreen(); };
-    badge.appendChild(pixels('GS', CREAM, 18));
+    badge.appendChild(pixels('JAID', CREAM, 18));
     make('div', 'hw-title', head).id = 'hwTitle';
     head.appendChild(document.querySelector('.nav-bar'));
     head.appendChild(document.querySelector('.weekly-bar-wrap'));
@@ -520,9 +520,9 @@ const Hardware = (() => {
       line.appendChild(pixels(text.toUpperCase(), CREAM, 12));
       line.style.animationDelay = 180 + i * 190 + 'ms';
     });
-    make('span', 'hw-boot-mark', right).textContent = 'GS';
+    make('span', 'hw-boot-mark', right).textContent = 'JAID';
     make('i', 'hw-boot-bar', make('span', 'hw-boot-track', right));
-    right.appendChild(pixels('GOAL SETTER STARTING UP. CLICK TO SKIP.', INK, 10));
+    right.appendChild(pixels('JAID STARTING UP. CLICK TO SKIP.', INK, 10));
 
     const before = document.activeElement;
     const key = (e) => { e.preventDefault(); e.stopImmediatePropagation(); end(); };

@@ -1,5 +1,5 @@
 /* ============================================================
-   Goal Setter — secondary pages, modals, exports, sync, wiring
+   JAID — secondary pages, modals, exports, sync, wiring
    ============================================================ */
 
 /* ============================================================
@@ -887,7 +887,7 @@ const ICS_BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 const icsEsc = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 function buildIcs() {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Goal Setter//EN', 'CALSCALE:GREGORIAN'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JAID//EN', 'CALSCALE:GREGORIAN'];
   let count = 0;
   // An undated task has no day to sit on in a calendar, so it can't be exported.
   topLevelTasks().filter((t) => t.weight >= 2 && hasDate(t)).forEach((t) => {
@@ -912,7 +912,7 @@ async function exportToGoogleCalendar() {
   const { ics, count } = buildIcs();
   if (!count) { toast('No weight ≥ 2 tasks to export'); return; }
   try {
-    await window.goalAPI.writeIcs(`goal-setter-${todayKey()}.ics`, ics);
+    await window.goalAPI.writeIcs(`jaid-${todayKey()}.ics`, ics);
     toast(`Exported ${count} task${count > 1 ? 's' : ''} → .ics`);
   } catch (e) { toast('Export failed: ' + e.message); }
 }
@@ -943,7 +943,7 @@ function refreshFullUI() {
 // that would replace good cloud data with nothing, on every device.
 function cloudPush(what) {
   if (loadFailed) {
-    console.error('Goal Setter: cloud push blocked; local data was not loaded cleanly');
+    console.error('JAID: cloud push blocked; local data was not loaded cleanly');
     return;
   }
   if (window.GoalCloud && window.GoalCloud.push) window.GoalCloud.push(what);
@@ -1427,7 +1427,7 @@ function wire() {
       try {
         const next = await window.goalAPI.setAutostart(!(await window.goalAPI.getAutostart()));
         setStartupLabel(next);
-        toast(next ? 'Goal Setter will launch at startup' : 'Startup launch disabled');
+        toast(next ? 'JAID will launch at startup' : 'Startup launch disabled');
       } catch { toast('Startup setting unavailable'); }
     };
   }
@@ -2863,7 +2863,7 @@ function scheduleProjectsWrite() {
     projectsTimer = null;
     if (loadFailed) return;                    // a blank default is not the owner's data
     try { goalAPI.writeProjects(JSON.stringify(projectsSnapshot(), null, 2)).catch(() => {}); }
-    catch (e) { console.error('Goal Setter: projects.json not written', e); }
+    catch (e) { console.error('JAID: projects.json not written', e); }
   }, 1000);
 }
 

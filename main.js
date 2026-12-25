@@ -6,7 +6,9 @@ const isMac = process.platform === 'darwin';
 
 let mainWindow;
 
-// Keep the runtime name consistent with the installed exe + startup registry entry.
+// The app is called JAID. This is its old name, and it stays: Electron keeps the
+// owner's saved data in %APPDATA%\<this name>, so changing it opens an empty app.
+// The Documents folder, the exe and the startup entry keep the old name as well.
 app.setName('Goal Setter');
 if (process.platform === 'win32') app.setAppUserModelId('com.goalsetter.app');
 
@@ -15,10 +17,10 @@ if (process.platform === 'win32') app.setAppUserModelId('com.goalsetter.app');
 function buildAppMenu() {
   if (!isMac) { Menu.setApplicationMenu(null); return; }
   const template = [
-    { label: 'Goal Setter', submenu: [
-      { role: 'about' }, { type: 'separator' },
-      { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' },
-      { type: 'separator' }, { role: 'quit' }
+    { label: 'JAID', submenu: [
+      { role: 'about', label: 'About JAID' }, { type: 'separator' },
+      { role: 'hide', label: 'Hide JAID' }, { role: 'hideOthers' }, { role: 'unhide' },
+      { type: 'separator' }, { role: 'quit', label: 'Quit JAID' }
     ] },
     { label: 'Edit', submenu: [
       { role: 'undo' }, { role: 'redo' }, { type: 'separator' },
@@ -78,7 +80,7 @@ function createWindow() {
     height: 800,
     minWidth: MIN_WIDTH,
     backgroundColor: '#ffffff',
-    title: 'Goal Setter',
+    title: 'JAID',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

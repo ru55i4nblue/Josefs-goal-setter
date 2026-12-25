@@ -1,14 +1,14 @@
 @echo off
 REM ============================================================
-REM  Goal Setter - rebuild from source and update the installed app.
+REM  JAID - rebuild from source and update the installed app.
 REM  Double-click this file after making code changes.
 REM ============================================================
 setlocal
 cd /d "%~dp0"
-title Updating Goal Setter
+title Updating JAID
 
 echo.
-echo  [1/4] Closing Goal Setter if it is running...
+echo  [1/4] Closing JAID if it is running...
 taskkill /im "Goal Setter.exe" /f >nul 2>&1
 
 echo  [2/4] Building app from source...
@@ -29,9 +29,9 @@ if %errorlevel% geq 8 (
   exit /b 1
 )
 
-echo  [4/4] Done. Goal Setter is updated.
+echo  [4/4] Done. JAID is updated.
 echo.
-choice /c YN /m "Launch Goal Setter now"
+choice /c YN /m "Launch JAID now"
 if errorlevel 2 goto end
 start "" "%LOCALAPPDATA%\Programs\Goal Setter\Goal Setter.exe"
 

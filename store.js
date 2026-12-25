@@ -1,5 +1,5 @@
 /* ============================================================
-   Goal Setter — storage abstraction (swappable backend)
+   JAID — storage abstraction (swappable backend)
    ------------------------------------------------------------
    The renderer only ever talks to window.GoalStore. Today that's
    backed by localStorage; later it can be backed by Supabase

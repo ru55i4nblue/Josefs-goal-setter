@@ -1,5 +1,5 @@
 /* ============================================================
-   Goal Setter — Supabase cloud sync backend
+   JAID — Supabase cloud sync backend
    ------------------------------------------------------------
    Provides window.GoalCloud, a thin layer over supabase-js that:
      - authenticates the user (email + password)

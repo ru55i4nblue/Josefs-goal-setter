@@ -1,6 +1,11 @@
 # Maintainer notes
 
-Day-to-day workflow for developing and shipping Goal Setter from this machine.
+Day-to-day workflow for developing and shipping JAID from this machine.
+
+JAID was called Goal Setter. The project folder, the installed folder and exe, the
+saved data (`%APPDATA%\Goal Setter`) and `Documents\Goal Setter` keep the old name on
+purpose: other tools and the startup entry point at them, and moving the data folder
+would open an empty app.
 
 ## Local update loop (Windows dev box)
 

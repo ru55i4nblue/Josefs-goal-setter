@@ -1,10 +1,12 @@
-# Goal Setter
+# JAID
 
 A weighted goal & checklist tracker for **Windows and macOS**, with satisfying
 progress bars, your own task categories, a floating always-on-top widget, and
 **live sync across your devices**. Notion-inspired UI with light and dark mode.
 
-Instead of counting tasks, Goal Setter counts **weight** — every task is rated 1–5,
+JAID was called Goal Setter up to version 2.19.0.
+
+Instead of counting tasks, JAID counts **weight** — every task is rated 1–5,
 so finishing one big thing moves your day more than five trivial ones. Your day
 fills a purple bar; your week fills a neon-green one. Filling them feels good.
 
@@ -15,9 +17,9 @@ Grab the installer from the **latest** entry on the
 
 | Platform | File | Notes |
 | --- | --- | --- |
-| **Windows** | `Goal Setter Setup <version>.exe` | Run the installer. SmartScreen may warn (the build is unsigned) — click **More info → Run anyway**. |
-| **macOS (Apple Silicon)** | `Goal Setter-<version>-arm64.dmg` | Open the DMG, drag **Goal Setter** into **Applications**. |
-| **macOS (Intel)** | `Goal Setter-<version>-mac.zip` | Unzip it, drag **Goal Setter** into **Applications**. |
+| **Windows** | `JAID Setup <version>.exe` | Run the installer. SmartScreen may warn (the build is unsigned) — click **More info → Run anyway**. |
+| **macOS (Apple Silicon)** | `JAID-<version>-arm64.dmg` | Open the DMG, drag **JAID** into **Applications**. |
+| **macOS (Intel)** | `JAID-<version>-mac.zip` | Unzip it, drag **JAID** into **Applications**. |
 
 **First launch on macOS.** The app is ad-hoc signed but not notarised (that needs a
 paid Apple Developer account), so macOS asks once:
@@ -31,8 +33,8 @@ paid Apple Developer account), so macOS asks once:
 If it still refuses, clear the download quarantine flag and re-sign it locally:
 
 ```bash
-xattr -cr "/Applications/Goal Setter.app"
-codesign --force --deep --sign - "/Applications/Goal Setter.app"
+xattr -cr "/Applications/JAID.app"
+codesign --force --deep --sign - "/Applications/JAID.app"
 ```
 
 Want it to start with your computer? Turn on **Launch at startup** in **Settings**.
@@ -141,7 +143,7 @@ What's new in each version is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Phone (PWA)
 
-Goal Setter's UI is responsive and installs as a Progressive Web App: host the
+JAID's UI is responsive and installs as a Progressive Web App: host the
 `www/` folder on any HTTPS static host (Netlify, Cloudflare Pages, GitHub Pages),
 open it in Safari/Chrome on your phone → **Add to Home Screen**, and sign in.
 It runs full-screen, caches itself for offline use, and syncs with your desktops.

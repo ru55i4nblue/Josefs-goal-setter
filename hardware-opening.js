@@ -261,7 +261,7 @@ const HwOpening = (() => {
   // one name on a card
   function named(i) {
     const up = tall(), m = up ? 5 * U : 9 * U, a = D.projects.map((x) => x.name), b = D.urgent.map((x) => x.name), list = i % 2 && b.length ? b : a.length ? a : b, [back, ink] = [[BLK, SAND], [RED, BLK], [BLK, FIRE], [TEAL, SAND], ['#1f1236', ACID]][i % 5];
-    ground(back); card(list[(i >> 1) % list.length] || 'Goal Setter', m, H * .1, W - m * 2, H * .8, ink); return RUST;
+    ground(back); card(list[(i >> 1) % list.length] || 'JAID', m, H * .1, W - m * 2, H * .8, ink); return RUST;
   }
   // the very next step, and the door it is behind
   function next(k, t) {

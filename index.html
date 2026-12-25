@@ -26,7 +26,6 @@
 <body>
   <!-- TOP WEEKLY INDICATOR: separate, horizontal, always present -->
   <header class="weekly-bar-wrap">
-    <button id="menuToggle" class="menu-toggle" aria-label="Menu">☰</button>
     <div class="weekly-bar-label">
       <span class="dot weekly-dot"></span>
       <span>Weekly</span>
@@ -38,9 +37,6 @@
   </header>
 
   <div class="app-body">
-    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
-    <!-- SIDEBAR -->
-
     <!-- ===================== DASHBOARD (home) =====================
          Read-only overview; every panel is filled from model helpers by
          renderDashboard(). Detail and editing stay on the other pages. -->
@@ -74,94 +70,12 @@
       </div>
     </main>
 
-    <!-- ===================== TASKMASTER ===================== -->
-    <main id="page-taskmaster" class="page page-today hidden">
-      <section class="lists-col">
-        <div class="tm-toolbar">
-          <div class="view-switch">
-            <button id="viewCategories" class="view-btn active" data-view="categories">Categories</button>
-            <button id="viewGrouped" class="view-btn" data-view="grouped">Due date</button>
-          </div>
-          <button id="tmAddBtn" class="btn-primary btn-small">＋ New task</button>
-        </div>
-        <div id="categoryCols"></div>
-      </section>
-
-      <!-- PROGRESS BARS: right third, vertical. The main (tall) bar is the week,
-           including anything still overdue; the small one is just today. -->
-      <section class="bars-col">
-        <!-- Are we straight? One glance, before any percentage. -->
-        <div id="clearIndicator" class="clear-indicator">
-          <span id="clearIcon" class="clear-icon">✓</span>
-          <span id="clearText" class="clear-text">Up to date</span>
-        </div>
-        <div id="projectBars" class="milestone-bars"></div>
-        <div class="bars-stack">
-          <div class="vbar-group">
-            <div id="mainTrack" class="vbar-track">
-              <div id="mainBarFill" class="vbar-fill weekly"></div>
-              <div class="vticks">
-                <span class="vtick" style="bottom:25%"></span>
-                <span class="vtick" style="bottom:50%"></span>
-                <span class="vtick" style="bottom:75%"></span>
-              </div>
-              <div id="mainBurst" class="burst"></div>
-            </div>
-            <div class="vbar-readout">
-              <span id="mainPct" class="vpct neon">0%</span>
-              <span class="vlabel"><span class="dot weekly-dot"></span>this week</span>
-              <span id="weekRangeLabel" class="week-range"></span>
-              <span id="mainMeta" class="daily-meta"></span>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
     <!-- ===================== PROJECT SCREEN (opened from a tile) ===================== -->
     <main id="page-project" class="page page-project hidden"></main>
 
     <aside id="partPanel" class="part-panel hidden" aria-label="Part"></aside>
 
     <main id="page-workflow" class="page page-workflow hidden"></main>
-
-    <!-- ===================== CALENDAR PAGE ===================== -->
-    <main id="page-calendar" class="page page-calendar hidden">
-      <div class="cal-header">
-        <h1 class="archive-title">Calendar</h1>
-        <button id="exportGcalBtn" class="btn-primary" title="Export weight ≥ 2 tasks as an .ics file for Google Calendar">
-          ⤓ Export to Google Calendar
-        </button>
-      </div>
-      <div class="week-nav">
-        <button id="weekPrev" class="week-btn" title="Previous month">‹</button>
-        <button id="weekToday" class="week-btn week-today">Today</button>
-        <button id="weekNext" class="week-btn" title="Next month">›</button>
-        <span id="weekLabel" class="week-label"></span>
-        <div class="view-switch cal-filter" title="What the calendar lists">
-          <button class="calfilter-btn active" data-calfilter="all">All</button>
-          <button class="calfilter-btn" data-calfilter="oneoffs">One-offs</button>
-        </div>
-      </div>
-      <div id="calDows" class="cal-grid cal-dows"></div>
-      <div id="calMonth" class="cal-grid cal-cells"></div>
-    </main>
-
-    <!-- ===================== BIG PICTURE PAGE ===================== -->
-    <main id="page-bigpicture" class="page page-bigpicture hidden">
-      <div class="bp-header">
-        <h1 class="archive-title">Big Picture</h1>
-        <div class="bp-header-actions">
-          <div id="bpSortSwitch" class="view-switch" title="Order the project cards">
-            <button class="sort-btn active" data-sort="manual">Manual</button>
-            <button class="sort-btn" data-sort="date">Date</button>
-            <button class="sort-btn" data-sort="category">Category</button>
-          </div>
-          <button id="bpNewBtn" class="btn-primary btn-small">＋ New project</button>
-        </div>
-      </div>
-      <div id="bigPictureBody" class="bp-body"></div>
-    </main>
 
     <!-- ===================== ARCHIVES PAGE ===================== -->
     <main id="page-log" class="page page-log hidden">
@@ -320,10 +234,10 @@
     </div>
   </div>
 
-  <!-- ADD / EDIT TASK MODAL -->
+  <!-- EDIT TASK MODAL -->
   <div id="modal" class="modal-overlay hidden">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <h3 id="modalTitle">New task</h3>
+      <h3 id="modalTitle">Edit task</h3>
       <div id="modalDateNote" class="modal-date-note hidden"></div>
       <label class="field-label" for="taskTitle">Task</label>
       <input id="taskTitle" class="text-input" type="text" placeholder="What needs doing?" />
@@ -408,7 +322,7 @@
         <button id="modalDelete" class="btn-danger hidden">Delete</button>
         <button id="modalDone" class="btn-ghost hidden">✓ Mark done</button>
         <button id="modalCancel" class="btn-ghost">Cancel</button>
-        <button id="modalSave" class="btn-primary">Add task</button>
+        <button id="modalSave" class="btn-primary">Save changes</button>
       </div>
     </div>
   </div>
@@ -556,18 +470,6 @@
         <button id="metricDelete" class="btn-danger hidden">Delete</button>
         <button id="metricCancel" class="btn-ghost">Cancel</button>
         <button id="metricSave" class="btn-primary">Add metric</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- DAY VIEW MODAL: every task on a date, all editable -->
-  <div id="dayModal" class="modal-overlay hidden">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle">
-      <h3 id="dayModalTitle">Day</h3>
-      <div id="dayModalBody" class="day-modal-body"></div>
-      <div class="modal-actions">
-        <button id="dayModalAdd" class="btn-primary">＋ Add task</button>
-        <button id="dayModalClose" class="btn-ghost">Close</button>
       </div>
     </div>
   </div>

@@ -169,14 +169,10 @@ body.pond .app-body, body.pond .weekly-bar-wrap { position: relative; z-index: 1
 }
 
 /* Damp surfaces: a faint vertical wash, like light through shallow water. */
-body.pond .cat-box,
-body.pond .create-card,
-body.pond .milestone,
-body.pond .tm-section {
+body.pond .create-card {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(210, 233, 228, .30));
 }
-body.pond .weekly-bar-wrap,
-body.pond .sidebar {
+body.pond .weekly-bar-wrap {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(198, 224, 219, .35));
 }
 /* Lily-pad category colours: pad green and pond-adjacent hues stay legible on a
@@ -229,10 +225,7 @@ body.space {
 }
 /* On true black a solid panel reads as a floating slab, so surfaces get the
    faintest lift and a hairline instead. */
-body.space .cat-box,
-body.space .create-card,
-body.space .milestone,
-body.space .tm-section {
+body.space .create-card {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .012));
 }
 body.space .checkbox { background: #05050a; }
@@ -258,14 +251,6 @@ body.space::before {
 /* the dust tiles; the sparkles don't */
 body.space::before { background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat; }
 body.space .app-body, body.space .weekly-bar-wrap { position: relative; z-index: 1; }
-
-@media (prefers-reduced-motion: no-preference) {
-  body.space::before { animation: twinkle 7s ease-in-out infinite; }
-  @keyframes twinkle {
-    0%, 100% { opacity: .85; }
-    50%      { opacity: 1; }
-  }
-}
 
 * { box-sizing: border-box; }
 
@@ -306,35 +291,12 @@ html, body {
   transition: width .9s cubic-bezier(.22,1,.36,1);
 }
 
-.menu-toggle {
-  display: none;
-  background: none; border: none; cursor: pointer;
-  font-size: 19px; line-height: 1; color: var(--text);
-  padding: 2px 10px 2px 0; font-family: inherit;
-}
-.sidebar-backdrop { display: none; }
-
 /* ===================== LAYOUT ===================== */
 /* Derive the height instead of subtracting a guessed 30px for the weekly bar:
    the bar is taller than that, so the foot of the page hung 6px past the
    window and clipped the nav bar sitting there. */
 .app-body { display: flex; height: auto; min-height: 0; flex: 1 1 auto; }
 
-.sidebar {
-  width: 220px;
-  flex-shrink: 0;
-  background: var(--bg-sidebar);
-  border-right: 1px solid var(--border);
-  padding: 16px 10px;
-  display: flex;
-  flex-direction: column;
-}
-.sidebar-title {
-  font-weight: 700;
-  font-size: 15px;
-  padding: 4px 10px 14px;
-  color: var(--text);
-}
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .nav-item {
   display: flex; align-items: center; gap: 9px;
@@ -346,7 +308,6 @@ html, body {
 .nav-item:hover { background: var(--hover); }
 .nav-item.active { background: var(--hover); color: var(--text); font-weight: 600; }
 .nav-ico { font-size: 13px; opacity: .8; }
-.sidebar-spacer { flex: 1; }
 .sidebar-btn {
   background: none; border: none; cursor: pointer;
   font-size: 13px; color: var(--chip-text);
@@ -358,39 +319,10 @@ html, body {
 .hidden { display: none !important; }
 
 /* ===================== TODAY PAGE ===================== */
-.page-today { display: flex; }
-.lists-col {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 26px 30px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
-}
-.list-section { display: flex; flex-direction: column; }
-.section-head {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 10px;
-}
-.section-head h2 {
-  font-size: 13px; text-transform: uppercase; letter-spacing: .06em;
-  color: var(--text-faint); font-weight: 600; margin: 0;
-}
 .neon-text { color: var(--neon); font-size: 9px; }
 .purple-text { color: var(--purple); font-size: 9px; }
-.head-actions { display: flex; gap: 4px; }
-.add-mini {
-  background: none; border: none; cursor: pointer;
-  color: var(--text-faint); font-size: 16px; line-height: 1;
-  width: 26px; height: 26px; border-radius: 6px;
-}
-.add-mini:hover { background: var(--hover); color: var(--text); }
-
-.task-list { display: flex; flex-direction: column; gap: 4px; }
 
 /* weekly list stays compact; scrolls internally if it gets long */
-.weekly-sec .task-list { max-height: 30vh; overflow-y: auto; }
 
 /* daily section fills the remaining column height; its list scrolls */
 .daily-sec { flex: 1; min-height: 0; }
@@ -467,7 +399,6 @@ body.dark .checkbox.weekly.checked::after { color: #08130c; }
   100% { transform: scale(1);   filter: blur(0);  opacity: 1; }
 }
 
-.due-today-box .task-row { border-radius: calc(var(--box-r) - var(--box-pad)); }
 .task-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .weight-badge {
   flex-shrink: 0;
@@ -500,73 +431,12 @@ body.dark .checkbox.weekly.checked::after { color: #08130c; }
 .row-del:hover { color: #e0584b; }
 
 .empty-hint { color: var(--chip-text); font-size: 13px; padding: 8px 10px; }
-.subgroup-empty { font-size: 12px; padding: 4px 10px 6px; font-style: italic; }
-
-.task-subgroup {
-  font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em;
-  color: var(--chip-text); font-weight: 600;
-  padding: 10px 10px 3px; user-select: none;
-}
-.task-subgroup:first-child { padding-top: 2px; }
-
-.add-mini.active { background: var(--purple); color: #fff; }
-.add-mini.active:hover { background: var(--purple); color: #fff; }
 
 /* ===================== BIG PICTURE ===================== */
-.page-bigpicture { padding: 26px 36px; overflow-y: auto; }
-.bp-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.bp-header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.bp-body { margin-top: 4px; }
-.bp-grid {
-  display: grid; gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-}
 /* a project card wears its category's colour, like the category boxes do */
-.bp-card {
-  display: flex; flex-direction: column; gap: 8px;
-  text-align: left; cursor: pointer; font-family: inherit;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--c, var(--border-strong));
-  border-radius: 10px; padding: 14px 16px 15px;
-  box-shadow: var(--shadow);
-  transition: transform .12s ease, border-color .15s ease;
-}
-.bp-card:hover { transform: translateY(-2px); border-color: var(--c, var(--border-strong)); }
-.bp-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.bp-card-name {
-  font-size: 15px; font-weight: 600; color: var(--text);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.bp-card-pct {
-  font-size: 14px; font-weight: 700; color: var(--accent-text);
-  font-variant-numeric: tabular-nums; flex-shrink: 0;
-}
-.bp-card-cat { font-size: 12px; color: var(--chip-text); display: flex; align-items: center; gap: 6px; }
-.bp-card-meta { font-size: 11.5px; color: var(--chip-text); font-variant-numeric: tabular-nums; }
 .proj-bar { width: 100%; }
 
 /* expanded: fills the pane */
-.bp-detail {
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--c, var(--border-strong));
-  border-radius: 12px; background: var(--bg-elev);
-  padding: 16px 20px 20px; box-shadow: var(--shadow);
-}
-.bp-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.bp-detail-actions { display: flex; gap: 8px; }
-.bp-detail-title { font-size: 22px; margin: 14px 0 6px; font-weight: 600; }
-.bp-detail-sub { font-size: 12.5px; color: var(--chip-text); display: flex; align-items: center; gap: 6px; }
-.bp-detail-pct {
-  font-size: 13px; font-weight: 600; color: var(--accent-text);
-  margin: 14px 0 6px; font-variant-numeric: tabular-nums;
-}
-.bp-detail-note {
-  font-size: 13px; color: var(--chip-text); line-height: 1.55;
-  margin: 12px 0 4px; padding: 10px 12px;
-  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-}
-.bp-subtasks { margin-top: 14px; }
 
 /* ===================== STEPS (third level) =====================
    A checklist inside a task. No weight, no date — the task above carries both,
@@ -580,20 +450,6 @@ body.dark .checkbox.weekly.checked::after { color: #08130c; }
 .step-count.complete { color: var(--ok-text); background: var(--ok-tint); }
 
 /* rendered under their task in a project */
-.step-checklist {
-  display: flex; flex-direction: column; gap: 1px;
-  margin: -1px 0 6px 44px;
-  border-left: 2px solid var(--border-strong);
-  padding-left: 12px;
-}
-.step-item {
-  display: flex; align-items: center; gap: 8px;
-  padding: 4px 6px; border-radius: 5px; cursor: pointer;
-  font-size: 12.5px; color: var(--text-soft);
-}
-.step-item:hover { background: var(--hover); }
-.step-item.done .step-item-name { color: var(--chip-text); text-decoration: line-through; }
-.step-item-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .step-box {
   width: 13px; height: 13px; flex-shrink: 0; border-radius: 3px;
@@ -630,168 +486,35 @@ body.dark .checkbox.weekly.checked::after { color: #08130c; }
 
 /* ===================== PINNED PROJECT (TASKMASTER) ===================== */
 /* A project stands in for its sub-tasks at the top of its category box. */
-.pinned-project {
-  display: flex; flex-direction: column; gap: 6px; width: 100%;
-  text-align: left; cursor: pointer; font-family: inherit;
-  background: var(--accent-tint);
-  border: 1px solid var(--accent-line);
-  border-radius: 9px; padding: 9px 11px 10px; margin-bottom: 8px;
-  transition: background .15s ease;
-}
-.pinned-project:hover { background: var(--hover); }
-.pp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.pp-name {
-  font-size: 13.5px; font-weight: 700; color: var(--text);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.pp-pct {
-  font-size: 12.5px; font-weight: 700; color: var(--accent-text);
-  font-variant-numeric: tabular-nums; flex-shrink: 0;
-}
-.pp-meta { font-size: 11.5px; color: var(--chip-text); font-variant-numeric: tabular-nums; }
 
 /* ===================== UP-TO-DATE INDICATOR ===================== */
 /* Answers "am I behind?" before any percentage does. */
-.clear-indicator {
-  display: flex; align-items: center; gap: 8px;
-  padding: 8px 12px; border-radius: 999px;
-  border: 1px solid var(--ok-line); background: var(--ok-tint);
-  color: var(--ok-text); font-size: 13px; font-weight: 600;
-  white-space: nowrap; align-self: center;
-}
-.clear-indicator.behind {
-  border-color: var(--danger-line); background: var(--danger-tint); color: var(--danger-text);
-}
-.clear-icon {
-  width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--ok-text); color: var(--bg); font-size: 12px; font-weight: 700;
-}
-.clear-indicator.behind .clear-icon { background: var(--danger-text); }
 
 /* ===================== MILESTONE BARS ===================== */
-.milestone-bars { display: flex; flex-direction: column; gap: 10px; width: 100%; }
-.milestone {
-  border: 1px solid var(--border); border-radius: 9px;
-  background: var(--bg-elev); padding: 8px 10px 9px;
-}
-.milestone.past { opacity: .68; }
-.milestone-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.milestone-name {
-  font-size: 12.5px; font-weight: 600; color: var(--text);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.milestone-pct {
-  font-size: 12.5px; font-weight: 700; color: var(--accent-text);
-  font-variant-numeric: tabular-nums; flex-shrink: 0;
-}
-.milestone-track {
-  height: 7px; border-radius: 999px; background: var(--track);
-  overflow: hidden; margin: 6px 0 5px;
-}
-.milestone-fill {
-  height: 100%; border-radius: 999px;
-  background: linear-gradient(90deg in oklch, var(--accent-solid), var(--purple));
-  transition: width .45s cubic-bezier(.22,1,.36,1);
-}
-.milestone-sub {
-  font-size: 11px; color: var(--chip-text); font-variant-numeric: tabular-nums;
-}
 
 /* A project bar is a milestone card that clicks through to its project, and
    wears the project's category colour on its edge. */
-.project-bar {
-  width: 100%; text-align: left; cursor: pointer; font-family: inherit;
-  border-left: 3px solid var(--c, var(--border-strong));
-}
-.project-bar:hover { border-color: var(--c, var(--border-strong)); background: var(--hover); }
-.project-bar .milestone-fill {
-  background: linear-gradient(90deg in oklch, var(--c, var(--accent-solid)), var(--accent-solid));
-}
 
 /* ===================== VERTICAL BARS (RIGHT THIRD) ===================== */
 /* The column stacks: indicator, then any project bars, then the vertical bars.
    It was a single centred row, which pushed the indicator and project bars to sit
    beside the bars instead of above them. */
-.bars-col {
-  flex: 0 0 33%;
-  border-left: 1px solid var(--border);
-  display: flex; flex-direction: column; align-items: center;
-  gap: 16px;
-  padding: 20px;
-  overflow-y: auto;
-  /* "safe" matters: a plain `center` on a scrollable flex column pushes the
-     content's start above the scroll origin once it's taller than the column,
-     and scrollTop can't go below 0 — so the topmost project was unreachable.
-     Safe centring falls back to flex-start exactly when that would happen.
-     Browsers without it simply drop the declaration and top-align, which is the
-     behaviour we want anyway. */
-  justify-content: safe center;
-}
-.bars-col > .milestone-bars { max-width: 240px; }
 /* weekly stacked on top of daily, same thickness */
-.bars-stack {
-  display: flex; flex-direction: column; align-items: center; gap: 18px;
-}
-.vbar-group { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
-.vbar-track {
-  position: relative;
-  width: 34px;               /* thickness — identical for both bars */
-  height: 190px;             /* weekly fixed; daily height set inline by JS */
-  background: var(--track);
-  border-radius: 999px;
-  overflow: hidden;
-  box-shadow: inset 0 0 0 1px var(--border);
-  transition: height .6s cubic-bezier(.22,1,.36,1);
-}
 /* fills grow from the bottom up */
-.vbar-fill {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 0%;
-  border-radius: 999px;
-  transition: height .85s cubic-bezier(.34,1.56,.64,1);
-}
-.vbar-fill.weekly {
-  background: linear-gradient(0deg in oklch, var(--neon-deep), var(--neon));
-}
-.vbar-fill.daily {
-  background: linear-gradient(0deg in oklch, var(--purple-deep), var(--purple));
-  box-shadow: 0 0 18px var(--purple-glow);
-}
-.vbar-fill.bump { animation: bump .55s ease; }
 @keyframes bump {
   0% { filter: brightness(1); }
   35% { filter: brightness(1.55); }
   100% { filter: brightness(1); }
 }
 
-.vticks { position: absolute; inset: 0; pointer-events: none; }
-.vtick { position: absolute; left: 0; right: 0; height: 2px; background: var(--bg); opacity: .55; }
-body.dark .vtick { background: #000; opacity: .35; }
-
-.burst { position: absolute; inset: 0; pointer-events: none; }
-.spark {
-  position: absolute; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--purple); box-shadow: 0 0 8px var(--purple-glow);
-  animation: spark .7s ease-out forwards;
-}
 @keyframes spark {
   0% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
   100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
 }
 
-.vbar-readout { display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.vpct { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
 /* The bar hues are fills, not text — as readouts they measured 4.2:1 and 1.3:1.
    These use the themed text variants of the same two colours instead. */
-.vpct.purple { color: var(--accent-text); }
-.vpct.neon { color: var(--ok-text); }
-.vlabel {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--chip-text);
-}
-.daily-meta { font-size: 11.5px; color: var(--chip-text); }
-.week-range { font-size: 11.5px; color: var(--chip-text); font-variant-numeric: tabular-nums; }
 
 /* ===================== ARCHIVES PAGE ===================== */
 .page-archives { padding: 16px 20px; overflow-y: auto; }
@@ -838,107 +561,35 @@ body.dark .archive-card[class*="tint-"] .arch-bar > .proj-fill {
 @media (max-width: 760px) { .arch-readd { opacity: .7; } } /* no hover on touch */
 
 /* ===================== CALENDAR PAGE ===================== */
-.page-calendar { padding: 26px 36px; overflow-y: auto; }
-.cal-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.cal-header .archive-title { margin: 0; }
 .cal-sub { color: var(--text-faint); font-size: 13px; margin: 6px 0 22px; }
 .cal-months { display: flex; flex-direction: column; gap: 30px; }
 .cal-month h2 {
   font-size: 16px; margin: 0 0 12px; font-weight: 600;
 }
-.cal-month.current h2 { color: var(--purple); }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.cal-dow {
-  font-size: 11px; text-transform: uppercase; letter-spacing: .05em;
-  /* --text-faint measured 2.81:1 here in light; these are labels, not decoration */
-  color: var(--chip-text); text-align: center; padding-bottom: 4px; font-weight: 600;
-}
 /* --cell-r / --cell-pad drive the nesting below: a pill inside this cell takes
    the outer radius minus the padding, so the two curves stay concentric. */
-.cal-cell {
-  --cell-r: 8px; --cell-pad: 6px;
-  min-height: 92px; border: 1px solid var(--border); border-radius: var(--cell-r);
-  padding: var(--cell-pad) 7px; background: var(--bg-elev); cursor: pointer;
-  display: flex; flex-direction: column; gap: 3px; overflow: hidden;
-  transition: border-color .15s, transform .1s;
-}
-.cal-cell:hover { border-color: var(--purple); transform: translateY(-1px); }
-.cal-cell.empty { background: transparent; border: none; cursor: default; }
-.cal-cell.empty:hover { transform: none; }
-.cal-cell.today { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple); }
 /* A month view is mostly past days, so they can't be faded into
    illegibility — .6 opacity put the date at 2.89:1. Drop the card surface
    instead and leave the text alone. */
-.cal-cell.past { background: transparent; }
-.cal-cell.past .cal-daynum { font-weight: 400; }
 /* Days either side of the month being shown: present for grid alignment, but
    clearly not part of this month. Marked by dropping the card surface rather
    than fading the text — at .38 opacity the date read 1.62:1. */
-.cal-cell.outside { background: transparent; border-color: transparent; }
-.cal-cell.outside .cal-daynum { font-weight: 400; }
-.cal-cell.outside:hover { border-color: var(--border); }
-.cal-items { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.cal-dows { margin-bottom: 2px; }
-.cal-cells { grid-auto-rows: 1fr; }
-.cal-daynum { font-size: 12px; font-weight: 600; color: var(--chip-text); }
 /* --accent-text, not raw --purple: the palette is for fills, and --purple
    measured 3.95:1 as text here */
-.cal-cell.today .cal-daynum { color: var(--accent-text); }
 /* Every pill wears its category's colour: a wash of --c behind, and the text in
    --c itself. The raw palette is a fill, not a text colour, so the light-family
    themes darken it the way .cat-dot does — measured across all eight colours in
    all four themes. Uncategorised work falls back to the neutral chip. */
-.cal-pill {
-  font-size: 11.5px; line-height: 1.35; padding: 1px 5px;
-  border-radius: calc(var(--cell-r, 8px) - var(--cell-pad, 6px));
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  background: var(--chip-bg); color: var(--chip-text);
-  border-left: 2px solid transparent;
-}
-.cal-pill[class*="tint-"] {
-  background: color-mix(in srgb, var(--c) 15%, var(--bg-elev));
-  /* the edge tracks the label rather than raw --c: as a 2px marker on the pill's
-     own wash the raw palette bottomed out at 2.75:1, under the 3:1 floor */
-  border-left-color: currentColor;
-  color: var(--c);
-}
 /* The palette is tuned as a fill. As text on the pill's own wash it needs
    pushing away from the background in both directions: down towards ink on the
    light themes, up towards white on the dark ones. Measured for all eight
    colours in all four themes — raw --c bottomed out at 3.27:1 on dark. */
-body:not(.dark) .cal-pill[class*="tint-"] {
-  color: color-mix(in srgb, var(--c) 64%, #0a1a17);
-}
-body.dark .cal-pill[class*="tint-"] {
-  color: color-mix(in srgb, var(--c) 62%, #ffffff);
-}
 /* A project is a deadline for a whole body of work, not a task — solid edge and
    a heavier label so it reads as the header of the day rather than an item in it. */
-.cal-project { font-weight: 700; border-left-width: 4px; }
-.cal-pill.editable { cursor: pointer; }
-.cal-pill.editable:hover { outline: 1px solid var(--purple); }
 /* weight is shown by emphasis now, so it can't fight the category colour */
-.cal-pill.w-hi { font-weight: 700; }
-.cal-pill:not([class*="tint-"]).w-hi { background: var(--accent-tint); color: var(--accent-text); }
-.cal-pill.done { text-decoration: line-through; opacity: .6; }
 .cal-more { font-size: 10px; color: var(--text-faint); }
 
 /* day view modal */
-.day-modal-body { max-height: 46vh; overflow-y: auto; margin-top: 4px; }
-.day-task {
-  display: flex; align-items: center; gap: 9px;
-  padding: 7px 8px; border-radius: 7px; font-size: 13.5px;
-}
-.day-task:hover { background: var(--hover); }
-.day-task .ok { color: var(--neon); }
-.day-task .no { color: var(--text-faint); }
-.day-task.done .day-task-name { color: var(--text-faint); text-decoration: line-through; }
-.day-task-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.day-task .row-edit, .day-task .row-del { opacity: 1; }
-.day-task[draggable="true"] { cursor: default; }
-.day-task.dragging { opacity: .45; background: var(--hover); }
-.day-task .drag-handle { opacity: 0; }
-.day-task:hover .drag-handle { opacity: .55; }
 
 .modal-date-note {
   font-size: 12.5px; color: var(--purple); font-weight: 600;
@@ -948,12 +599,6 @@ body.dark .cal-pill[class*="tint-"] {
 /* ===================== RECURRING MANAGEMENT PAGE ===================== */
 .page-recurring { padding: 26px 36px; overflow-y: auto; }
 .recurring-body { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-.rec-row {
-  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-  border: 1px solid var(--border); border-radius: 9px;
-  padding: 10px 14px; background: var(--bg-elev);
-}
-.rec-row.routine { opacity: .82; }
 .rec-title {
   flex: 1; min-width: 160px;
   font-family: inherit; font-size: 14px; color: var(--text);
@@ -995,7 +640,6 @@ body.dark .cal-pill[class*="tint-"] {
 
 @media (max-width: 760px) {
   .page-recurring { padding: 18px 16px; }
-  .rec-row { gap: 10px; }
   .rec-title { flex-basis: 100%; }
 }
 
@@ -1004,39 +648,12 @@ body.dark .cal-pill[class*="tint-"] {
    --text-faint heading measuring 2.8:1 — which is why they ran together. Each is
    now a card carrying its own colour: a solid left edge, a tinted header wash,
    and a heading in full-strength text. */
-.cat-box {
-  flex: 0 0 auto;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--c, var(--border-strong));
-  border-radius: 10px;
-  padding: 0 12px 12px;
-  box-shadow: var(--shadow);
-}
-.cat-box .section-head {
-  margin: 0 -12px 10px;
-  padding: 11px 14px 10px;
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--c, transparent) 12%, transparent);
-}
-.cat-box .section-head h2 {
-  font-size: 14px; text-transform: none; letter-spacing: 0;
-  color: var(--text); font-weight: 600;
-  display: flex; align-items: center; gap: 7px;
-}
-.cat-box .cat-dot { font-size: 11px; }
-.cat-count {
-  font-size: 12px; font-weight: 600; color: var(--chip-text);
-  margin-left: 8px; letter-spacing: 0;
-}
 /* The dot inherits --c from the box's tint-* class, so it's already the
    per-theme, contrast-checked value rather than the raw palette hue — the raw
    hues measured as low as 1.06:1 here. */
-.cat-dot { font-size: 11px; color: var(--c, var(--text-soft)); }
 /* The dot sits on the header's own colour wash, which lifts the background
    toward the dot and costs it roughly a point of contrast. Deepen it in the
    light-family themes; dark mode already clears 3:1 comfortably. */
-body:not(.dark) .cat-dot { color: color-mix(in srgb, var(--c, var(--text-soft)) 72%, #0a1a17); }
 
 .checkbox.neon.checked { background: var(--neon); border-color: var(--neon); box-shadow: 0 0 10px var(--neon-glow); }
 .checkbox.purple.checked { background: var(--purple); border-color: var(--purple); box-shadow: 0 0 10px var(--purple-glow); }
@@ -1062,55 +679,16 @@ body.dark .checkbox.neon.checked::after { color: #08130c; }
 .weight-pick-5 .w-btn { padding: 8px 0; }
 .note-area { min-height: 62px; font-size: 13px; }
 
-.cat-more-btn {
-  margin-top: 6px; align-self: flex-start;
-  background: none; border: none; cursor: pointer; font-family: inherit;
-  font-size: 12px; color: var(--text-faint); padding: 4px 10px; border-radius: 6px;
-}
-.cat-more-btn:hover { background: var(--hover); color: var(--purple); }
-
 /* ===================== TASKMASTER TOOLBAR / VIEW SWITCH ===================== */
-.tm-toolbar {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; margin-bottom: 4px;
-}
-.view-switch {
-  display: inline-flex; background: var(--track);
-  border-radius: 8px; padding: 2px;
-}
 /* .sort-btn is the Big Picture's project ordering; it wears the same segmented
    look but must stay a separate class — every .view-btn is wired to the
    taskmaster's view switch. */
-.view-btn, .sort-btn, .calfilter-btn {
-  background: none; border: none; cursor: pointer; font-family: inherit;
-  /* --chip-text, not --text-soft: the idle label sits on --track, where
-     --text-soft measured 3.68:1 in the light theme, under the 4.5 floor */
-  font-size: 12.5px; font-weight: 600; color: var(--chip-text);
-  padding: 5px 13px; border-radius: 6px;
-}
-.view-btn.active, .sort-btn.active, .calfilter-btn.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
 .btn-small { padding: 6px 12px !important; font-size: 12.5px !important; }
 
 /* due-today callout inside each category box */
 /* same relationship for the rows that sit inside the due-today / overdue callouts */
-.due-today-box {
-  --box-r: 8px; --box-pad: 6px;
-  border: 1px solid var(--purple); border-radius: var(--box-r);
-  background: rgba(139, 92, 246, .07);
-  padding: 6px 8px 8px; margin-bottom: 6px;
-}
-.due-today-head {
-  font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
-  font-weight: 700; color: var(--accent-text); padding: 2px 4px 5px;
-}
 /* Carried-forward misses, called out in the danger colour rather than the accent
    so overdue never reads as just another "due soon" group. */
-.overdue-box {
-  border-color: var(--danger-line);
-  background: var(--danger-tint);
-}
-.overdue-head { color: var(--danger-text); }
-.upcoming-list { opacity: .92; }
 
 .due-badge {
   flex-shrink: 0; font-size: 12px; font-weight: 600;
@@ -1135,7 +713,6 @@ body.dark .checkbox.neon.checked::after { color: #08130c; }
   background: none; border-style: dashed; border-color: var(--border-strong);
   color: var(--chip-text); font-weight: 600;
 }
-.tm-due.undated { color: var(--chip-text); font-weight: 600; font-style: italic; }
 
 .field-optional {
   font-weight: 400; text-transform: none; letter-spacing: 0;
@@ -1147,49 +724,14 @@ body.dark .checkbox.neon.checked::after { color: #08130c; }
 .date-error:empty { display: none; }
 
 /* ===================== TASKMASTER ===================== */
-.page-taskmaster { padding: 26px 36px; overflow-y: auto; }
-.taskmaster-body { display: flex; flex-direction: column; gap: 22px; }
-.tm-section { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-.tm-section.urgent { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple); }
-.tm-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 9px 14px; background: var(--bg-elev);
-  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
-  color: var(--text-soft); border-bottom: 1px solid var(--border);
-}
-.tm-section.urgent .tm-head { color: var(--purple); }
-.tm-count { color: var(--text-faint); }
-.tm-row { display: flex; align-items: center; gap: 11px; padding: 9px 14px; }
-.tm-row + .tm-row { border-top: 1px solid var(--border); }
-.tm-row:hover { background: var(--hover); }
-.tm-row.done .task-name { color: var(--text-faint); text-decoration: line-through; }
-.tm-meta { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 12px; }
 .tm-cat { font-weight: 600; }
 .tm-cat.neon { color: #12a35c; } body.dark .tm-cat.neon { color: var(--neon); }
 .tm-cat.purple { color: var(--purple); }
 .tm-cat.gray { color: var(--text-faint); }
 .tm-cat.blue { color: #3b82f6; } .tm-cat.amber { color: #f59e0b; }
 .tm-cat.pink { color: #ec4899; } .tm-cat.teal { color: #14b8a6; }
-.tm-due {
-  color: var(--chip-text); margin-left: auto;
-  font-weight: 600; font-variant-numeric: tabular-nums;
-}
-.tm-due.today { color: var(--accent-text); font-weight: 700; }
-.tm-due.overdue { color: var(--danger-text); font-weight: 700; }
-.tm-row .row-edit { opacity: 0; }
-.tm-row:hover .row-edit { opacity: 1; }
 
 /* ===================== WEEK CALENDAR ===================== */
-.week-nav { display: flex; align-items: center; gap: 6px; margin: 4px 0 18px; }
-.week-btn {
-  background: var(--bg-elev); border: 1px solid var(--border-strong); cursor: pointer;
-  font-family: inherit; font-size: 14px; color: var(--text-soft);
-  min-width: 32px; height: 30px; border-radius: 7px; padding: 0 10px;
-}
-.week-btn:hover { border-color: var(--purple); color: var(--text); }
-.week-today { font-size: 12.5px; font-weight: 600; }
-.week-today.active { background: var(--purple); color: #fff; border-color: var(--purple); }
-.week-label { font-size: 13px; color: var(--text-faint); margin-left: 6px; }
 
 /* ===================== ARCHIVE RESTORE BUTTON ===================== */
 .btn-restore {
@@ -1229,18 +771,12 @@ body.dark .checkbox.neon.checked::after { color: #08130c; }
 .swatch.pink { background: #ec4899; }   .swatch.teal { background: #14b8a6; }
 .swatch.red { background: #ef4444; }    .swatch.gray { background: #9b9a97; }
 
-.cat-dot.red { color: #ef4444; }
 .checkbox.red.checked { background: #ef4444; border-color: #ef4444; }
 .tm-cat.red { color: #ef4444; }
 
 @media (max-width: 760px) {
   /* a seven-across month is unreadable on a phone; shrink the cells rather than
      stacking them, so it still reads as a calendar */
-  .cal-grid { gap: 3px; }
-  .cal-cell { min-height: 58px; padding: 3px 4px; border-radius: 6px; }
-  .cal-daynum { font-size: 11px; }
-  .cal-pill { font-size: 9.5px; padding: 0 3px; }
-  .cal-dow { font-size: 9.5px; }
 }
 
 /* ===================== CREATE / SETTINGS ===================== */
@@ -1458,44 +994,13 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 
 /* ===================== MOBILE / NARROW ===================== */
 @media (max-width: 760px) {
-  .menu-toggle { display: inline-flex; align-items: center; }
-
-  /* sidebar becomes a slide-in drawer */
-  .sidebar {
-    position: fixed; top: 0; left: 0; bottom: 0;
-    width: 248px; z-index: 60;
-    transform: translateX(-100%);
-    transition: transform .25s cubic-bezier(.22,1,.36,1);
-    box-shadow: var(--shadow);
-  }
-  body.sidebar-open .sidebar { transform: none; }
-  body.sidebar-open .sidebar-backdrop {
-    display: block; position: fixed; inset: 0;
-    background: rgba(0, 0, 0, .45); z-index: 55;
-    animation: fade .2s ease;
-  }
-
   /* Today: progress bars on top, task lists scroll below */
-  .page-today { flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-  .bars-col {
-    order: -1; flex: 0 0 auto; width: 100%;
-    border-left: none; border-bottom: 1px solid var(--border);
-    padding: 16px 16px 20px;
-  }
-  .bars-stack { flex-direction: row; gap: 26px; align-items: flex-end; justify-content: center; }
-  .vbar-group { gap: 8px; }
-  .vpct { font-size: 22px; }
 
-  .lists-col { width: 100%; overflow: visible; padding: 20px 18px 64px; gap: 24px; }
   .daily-sec { flex: none; min-height: auto; }            /* natural height on mobile */
-  .weekly-sec .task-list { max-height: none; overflow: visible; }
   .daily-scroll { max-height: none; min-height: 0; overflow: visible; } /* whole page scrolls instead */
 
   /* secondary pages */
-  .page-calendar, .page-archives, .page-settings { padding: 18px 16px; }
-  .cal-cell { min-height: 60px; padding: 4px 5px; }
-  .cal-pill { font-size: 10.5px; }
-  .cal-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .page-archives, .page-settings { padding: 18px 16px; }
   .modal { width: 100%; }
 
   /* The weight and deliver-by chips don't shrink, so on a phone they used to
@@ -1552,7 +1057,6 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
   margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em;
   text-transform: uppercase; color: var(--text-soft);
 }
-.dash-proj { font-style: italic; }
 .dash-day { padding: 6px 0; }
 .dash-day + .dash-day { border-top: 1px solid var(--border); }
 .dash-day.empty .dash-day-head { color: var(--text-faint); font-weight: 500; }
@@ -1787,65 +1291,6 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .ring-done { border-color: var(--ok-text); background: var(--ok-text); color: var(--bg); }
 .ring-overdue { border-color: var(--danger-text); color: var(--danger-text); }
 
-.tally { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; font-size: 11px; }
-.tally-bit { display: flex; align-items: center; gap: 4px; color: var(--text-soft); }
-.tally-bit i { width: 8px; height: 8px; border-radius: 50%; display: block; }
-.tally-bit.is-overdue i { background: var(--danger-text); }
-.tally-bit.is-pending i { background: var(--accent-solid); }
-.tally-bit.is-done i { background: var(--ok-text); }
-
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip {
-  display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 6px;
-  border: 1px solid var(--border); border-radius: 999px; background: var(--bg-elev); max-width: 100%;
-}
-.chip-overdue { border-color: color-mix(in oklab, var(--danger-text) 45%, transparent); }
-.chip-done { opacity: .55; }
-.chip-done .chip-name { text-decoration: line-through; }
-.chip-name {
-  background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 12px;
-  color: var(--text); max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.chip-name:hover { text-decoration: underline; }
-.chip-heavy { width: 5px; height: 5px; border-radius: 50%; background: var(--danger-text); flex: none; }
-.all-clear { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-soft); }
-
-.week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; }
-.wk-col {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  background: none; border: 0; padding: 4px 0; cursor: pointer; border-radius: 8px;
-}
-.wk-col:hover { background: var(--hover); }
-.wk-bar {
-  width: 100%; height: 72px; display: flex; align-items: flex-end;
-  background: var(--track); border-radius: 5px; overflow: hidden;
-}
-.wk-bar i {
-  width: 100%; border-radius: 4px 4px 2px 2px; background: var(--accent-solid); display: block;
-}
-.wk-bar i.empty { background: var(--border-strong); }
-/* A project deadline is a different kind of thing from task load, so it is
-   marked by pattern rather than by yet another colour. */
-.wk-bar i.has-project {
-  background: repeating-linear-gradient(135deg, var(--accent-solid) 0 5px,
-    color-mix(in oklab, var(--accent-solid) 55%, transparent) 5px 10px);
-}
-.wk-n { font-size: 11px; font-weight: 700; color: var(--text); min-height: 14px; }
-.wk-d { font-size: 10px; color: var(--text-faint); }
-
-.obj { display: flex; align-items: center; gap: 12px; }
-.obj-ring { width: 68px; height: 68px; flex: none; }
-.obj-track { fill: none; stroke: var(--track); stroke-width: 7; }
-.obj-fill { fill: none; stroke: var(--c, var(--accent-solid)); stroke-width: 7; stroke-linecap: round; }
-.obj-pct { fill: var(--text); font-size: 15px; font-weight: 700; }
-.obj-side { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.obj-name { font-size: 12px; font-weight: 700; color: var(--text-soft); }
-.obj-next { display: flex; align-items: center; gap: 6px; font-size: 13px; }
-.obj-more { display: flex; align-items: center; gap: 4px; }
-.obj-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); display: block; }
-.obj-dot.is-overdue { background: var(--danger-text); }
-.obj-rest { font-size: 10px; color: var(--text-faint); }
-
 .dash-grid { grid-template-areas: "standing tracked" "now next" "now objective"; }
 .dash-objective { grid-area: objective; }
 @media (max-width: 1040px) {
@@ -1910,30 +1355,7 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .day-action.is-done .ring-done { background: var(--ok-text); color: var(--bg); border-color: var(--ok-text); }
 .day-action:hover { filter: brightness(1.06); }
 
-/* ---------- collapsible sidebar, nav at the foot ---------- */
-.sidebar { transition: width .2s cubic-bezier(.22,1,.36,1); overflow: hidden; }
-.sidebar-head { display: flex; align-items: center; gap: 8px; }
-.sidebar-head .sidebar-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
-.side-collapse {
-  background: none; border: 0; color: var(--text-faint); cursor: pointer;
-  font-size: 15px; line-height: 1; padding: 4px 6px; border-radius: 6px; flex: none;
-}
-.side-collapse:hover { background: var(--hover); color: var(--text); }
 .nav { margin-top: 0; }
-
-body.side-collapsed .sidebar { width: 56px; padding-left: 6px; padding-right: 6px; }
-/* Everything but the nav and the collapse control is hidden rather than
-   squeezed: a 56px column cannot hold an email address or a theme name, and
-   half a word is worse than none. */
-body.side-collapsed .sidebar-title,
-body.side-collapsed .nav-label,
-body.side-collapsed .sidebar-btn,
-body.side-collapsed .account-row,
-body.side-collapsed .app-version { display: none; }
-body.side-collapsed .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
-body.side-collapsed .nav-ico { margin: 0; }
-body.side-collapsed .side-collapse { transform: rotate(180deg); margin: 0 auto; }
-body.side-collapsed .theme-gallery { left: 64px; }
 
 /* ---------- ratings, anchors, boxes ---------- */
 .rt-days {
@@ -1968,19 +1390,16 @@ body.side-collapsed .theme-gallery { left: 64px; }
 .st-keyitem { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--text-soft); }
 .st-keyitem i { width: 8px; height: 8px; border-radius: 2px; background: var(--c, var(--accent-solid)); }
 
-.boxes { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
 .box {
   display: flex; align-items: center; gap: 8px; padding: 8px;
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); min-width: 0;
 }
-.box.is-overdue { border-color: color-mix(in oklab, var(--danger-text) 45%, transparent); }
 .box-body { flex: 1; min-width: 0; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
 .box-name {
   display: block; font-size: 12px; color: var(--text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .box-due { display: block; font-size: 10px; color: var(--text-faint); }
-.box.is-overdue .box-due { color: var(--danger-text); }
 
 .pbox {
   border: 1px solid var(--border); border-left: 2px solid var(--c, var(--accent-solid));
@@ -1991,13 +1410,11 @@ body.side-collapsed .theme-gallery { left: 64px; }
   background: none; border: 0; padding: 0; cursor: pointer; font-weight: 700; font-size: 12px; font-family: inherit;
   color: var(--text); text-transform: uppercase; letter-spacing: .04em;
 }
-.pbox-pct { margin-left: auto; font-size: 11px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .pbox-parts { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); }
 .part {
   border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
   background: var(--bg); min-width: 0;
 }
-.part.is-overdue { border-color: color-mix(in oklab, var(--danger-text) 45%, transparent); }
 .part.is-done { opacity: .55; }
 .part-top { display: flex; align-items: center; gap: 6px; }
 .part-name {
@@ -2063,8 +1480,6 @@ body.dark .part:is(.stat-green, .stat-yellow, .stat-red, .stat-blue, .stat-orang
 .dash-grid > [data-mod] { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
 .ch-plot { height: 111px; }
 .ch-lg .ch-plot { height: 143px; }
-.wk-bar { height: 56px; }
-.obj-ring { width: 56px; height: 56px; }
 .ch-donut { width: 88px; height: 88px; }
 
 @media (max-width: 1500px) {
@@ -2148,9 +1563,7 @@ body.dark .part:is(.stat-green, .stat-yellow, .stat-red, .stat-blue, .stat-orang
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: minmax(0, 1fr) auto;
 }
-.app-body > .sidebar { grid-row: 1; grid-column: 1; }
 .app-body > .page { grid-row: 1; grid-column: 2; }
-.app-body > .sidebar-backdrop { grid-row: 1; grid-column: 1 / -1; }
 .nav-bar {
   grid-row: 2; grid-column: 1 / -1; width: 100%;
   /* .nav is a column in the sidebar; as a bar it has to be a row, or the five
@@ -2166,8 +1579,7 @@ body.dark .part:is(.stat-green, .stat-yellow, .stat-red, .stat-blue, .stat-orang
 .nav-bar .nav-item::before { top: auto; bottom: 0; left: 8px; right: 8px; width: auto; height: 2px;
   border-radius: 2px 2px 0 0; transform: scaleX(0); }
 .nav-bar .nav-item.active::before { transform: scaleX(1); }
-.app-body > .sidebar, .app-body > .page { height: 100%; }
-body.side-collapsed .nav-bar .nav-label { display: inline; }
+.app-body > .page { height: 100%; }
 
 /* ---------- overdue, behind a toggle ---------- */
 .od-toggle {
@@ -2221,7 +1633,6 @@ body.show-due .part-due { opacity: 1; }
 .part { padding: 8px 10px; }
 .part-name { font-size: 13px; }
 .part-next { font-size: 12px; margin-top: 3px; }
-.pbox-pct { font-variant-numeric: tabular-nums; }
 
 /* The shell is a column: the weekly bar takes what it needs, the body the rest. */
 html, body { height: 100%; }
@@ -2343,11 +1754,8 @@ body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [da
 }
 
 /* ---------- graphs fill their module ---------- */
-#dashRatings, #dashHabits, #dashNext, .ch-body { flex: 1; min-height: 0; }
+#dashRatings, #dashHabits, .ch-body { flex: 1; min-height: 0; }
 #dashRatings > .ch-plot, .ch-body > .ch-plot { flex: 1; height: auto; min-height: 55px; }
-.week-strip { flex: 1; align-items: stretch; }
-.wk-col { height: 100%; justify-content: flex-end; }
-.wk-bar { height: auto; flex: 1; min-height: 14px; }
 .ch-donut-wrap { flex: 1; align-items: center; }
 .ch-nums { flex: 1; align-content: center; }
 
@@ -2479,6 +1887,8 @@ body.show-due .dash-grid .part > .part-when { opacity: 0 !important; transition:
 .part .part-steps { justify-content: stretch; margin: 2px 0 0; padding: 0; }
 .part .part-steps i { flex: 1; height: 4px; background: color-mix(in srgb, var(--text) 25%, transparent); }
 .part .part-steps i.on { background: var(--text); }
+/* skip layout for project cards that are off screen */
+.dash-grid > [data-mod^="project:"] { content-visibility: auto; contain-intrinsic-size: auto 300px; }
 /* a card never gets shorter than its name and label need */
 .dash-grid > [data-mod^="project:"] > .pbox-parts { grid-auto-rows: minmax(50px, 1fr); }
 .dash-grid .part { container-type: size; padding: 5px 9px; overflow: hidden; }
@@ -3066,7 +2476,7 @@ body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [d
 body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) :is(.weekly-bar-wrap, .dock) {
   background: var(--bar); border-color: var(--bar);
 }
-body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) .weekly-bar-wrap :is(.weekly-bar-label, .weekly-pct, .menu-toggle) { color: var(--bar-text); }
+body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) .weekly-bar-wrap :is(.weekly-bar-label, .weekly-pct) { color: var(--bar-text); }
 body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) .weekly-dot { background: var(--bar-fill); box-shadow: none; }
 body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) .weekly-bar-track { background: color-mix(in srgb, var(--bar-text) 28%, var(--bar)); }
 body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) .weekly-bar-fill { background: var(--bar-fill); }
@@ -3091,8 +2501,7 @@ body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [d
 body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) :is(.dash-grid, .dash-rail) > .dash-panel > :is(.dash-h, .ch-head, .nw-head) { margin: -10px -12px 6px; padding: 7px 12px 5px; border-radius: 9px 9px 0 0; }
 body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) :is(.dash-grid, .dash-rail) > .dash-panel > .pbox-head { margin: -8px -8px 6px; padding: 5px 8px 3px; border-radius: 6px 9px 0 0; }
 body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) :is(.dash-grid, .dash-rail) > .dash-panel > .cal-top { margin: -6px -8px 3px; padding: 4px 8px 2px; border-radius: 9px 9px 0 0; }
-body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) :is(.dash-grid, .dash-rail) > .dash-panel > :is(.dash-h, .ch-head, .nw-head, .pbox-head, .cal-top) :is(.dash-h, .nw-more, .nw-hidden, .pbox-pct, .pbox-name) { color: var(--text); }
-
+body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [data-theme="saffron"], [data-theme="bloom"]) :is(.dash-grid, .dash-rail) > .dash-panel > :is(.dash-h, .ch-head, .nw-head, .pbox-head, .cal-top) :is(.dash-h, .nw-more, .nw-hidden, .pbox-name) { color: var(--text); }
 
 /* ===================== THEME GALLERY ===================== */
 .theme-gallery {

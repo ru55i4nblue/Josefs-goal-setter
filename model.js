@@ -278,22 +278,8 @@ const CHART_MAX_SERIES = 4;   // past this a line chart is unreadable
 const UPKEEP_STATES = ['idle', 'due', 'today'];
 const UPKEEP_LABEL = { idle: 'Just a reminder', due: 'Needs doing', today: 'Needs doing today' };
 const upkeepOf = (t) => (UPKEEP_STATES.indexOf(t && t.upkeep) >= 0 ? t.upkeep : 'idle');
-const nextUpkeep = (t) =>
-  UPKEEP_STATES[(UPKEEP_STATES.indexOf(upkeepOf(t)) + 1) % UPKEEP_STATES.length];
 const chartRangeDays = (id) => (CHART_RANGES.find((r) => r[0] === id) || CHART_RANGES[1])[1];
 
-// The seven days the weekly graphs cover. Rolling ends today; calendar snaps
-// to the Sunday-to-Saturday week containing today, so the same weekday always
-// sits in the same column and weeks can be compared against each other.
-function weekWindowEnd() {
-  if ((state.settings && state.settings.weekMode) !== 'calendar') return todayKey();
-  const sat = 6 - weekdayOf(todayKey());      // 0 = Sunday ... 6 = Saturday
-  return addDays(todayKey(), sat);
-}
-function weekWindowDays() {
-  const end = weekWindowEnd();
-  return Array.from({ length: 7 }, (_, i) => addDays(end, i - 6));
-}
 // Day of the month, which is what the user asked the axis to read.
 const dayNum = (key) => String(Number(key.slice(8, 10)));
 
@@ -310,60 +296,12 @@ function addDays(key, n) {
   return todayKey(new Date(y, m - 1, d + n));
 }
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-// First day of the week containing `key`, per the user's chosen start day.
-function mondayOf(key) { return weekRangeOf(key).from; }
 function weekDays(startKey) { return Array.from({ length: 7 }, (_, i) => addDays(startKey, i)); }
 /* ---------- month grid ----------
    The calendar is a month at a time. The grid always holds whole weeks starting
    on the user's chosen week-start day, so every row is seven cells and the
    leading/trailing days belong to the neighbouring months. */
-function monthStart(key) { const [y, m] = key.split('-').map(Number); return `${y}-${pad(m)}-01`; }
-function addMonths(key, n) {
-  const [y, m] = key.split('-').map(Number);
-  const d = new Date(y, m - 1 + n, 1);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`;
-}
-function sameMonth(a, b) { return a.slice(0, 7) === b.slice(0, 7); }
-function monthLabel(key) { const p = dateParts(key); return `${p.ML} ${p.y}`; }
-function monthGridDays(key) {
-  const first = monthStart(key);
-  const start = weekRangeOf(first).from;              // back to the week's start day
-  const last = addDays(addMonths(first, 1), -1);
-  const end = weekRangeOf(last).from;
-  const rows = Math.round((new Date(end.slice(0, 4), +end.slice(5, 7) - 1, +end.slice(8))
-    - new Date(start.slice(0, 4), +start.slice(5, 7) - 1, +start.slice(8))) / 6048e5) + 1;
-  return Array.from({ length: rows * 7 }, (_, i) => addDays(start, i));
-}
 
-/* What the calendar shows on a given day. Unlike the category boxes this is
-   purely date-driven: a task appears on the day it's actually due, and recurring
-   work on the days it recurs. Routine never appears — it carries no date at all
-   and is a standing list, so it would repeat in all 35 cells and bury the month. */
-function calendarTasksFor(dateKey) {
-  const oneOffsOnly = (state.settings && state.settings.calendarFilter) === 'oneoffs';
-  const live = topLevelTasks(state.tasks).filter((t) => {
-    if (catType(t.categoryId) === 'routine') return false;
-    if (t.recurring) return !oneOffsOnly && recursOn(t, dateKey);
-    return dueDateOf(t) === dateKey;
-  });
-  if (dateKey >= todayKey()) return live;
-  // Completed one-offs are swept at rollover; the daily archive keeps the last
-  // week of them, so recent days aren't blank.
-  const arch = (state.dailyArchive || []).find((a) => a.date === dateKey);
-  if (!arch) return live;
-  const seen = new Set(live.map((t) => t.id));
-  return live.concat((arch.tasks || []).filter((t) =>
-    t && !seen.has(t.id) && catType(t.categoryId) !== 'routine'
-    && !(oneOffsOnly && t.recurring)));
-}
-
-/* Projects land on the calendar on their deadline — their own if they have one,
-   otherwise the last thing inside them, which is what projectDue() reports.
-   They are not tasks and carry no weight, so they're drawn as their own kind of
-   marker rather than mixed in with the task pills. */
-function calendarProjectsFor(dateKey) {
-  return (state.projects || []).filter((p) => projectDue(p) === dateKey);
-}
 // "3 – 9 Aug", for labelling a week without spelling both dates out in full.
 function weekRangeLabel(startKey) {
   return `${shortDate(startKey)} – ${shortDate(addDays(startKey, 6))}`;
@@ -578,33 +516,6 @@ function lastTouched(partId, today = todayKey()) {
   const part = (state.tasks || []).find((t) => t.id === partId);
   if (!part) return null;
   return [part.completedOn, part.startedOn].filter((d) => d && d <= today).sort().pop() || null;
-}
-
-// when the step was last ticked, if it is ticked now
-function stepDoneOn(partId, stepId, today = todayKey()) {
-  const all = (state.tasks || []).concat(...(state.projectArchive || []).map((e) => e.tasks || []));
-  const part = all.find((t) => t.id === partId);
-  const step = part && stepsOf(part).find((x) => x.id === stepId);
-  return step && step.done ? latestBy(historyIndex().ticks.get(partId + '|' + stepId), today) : null;
-}
-
-// the steps and parts finished between two days and still finished, archived projects too
-function finishedBetween(from, to) {
-  const { ticks, completes } = historyIndex();
-  const out = [];
-  const add = (days, what) => {
-    const d = latestBy(days, to);
-    // ticked again after the range: it was finished then, not in it
-    if (d && d >= from && days[days.length - 1] === d) out.push({ ...what, date: d });
-  };
-  const live = (state.projects || []).map((p) => [p.id, (state.tasks || []).filter((t) => t.parentId === p.id)]);
-  live.concat((state.projectArchive || []).map((e) => [e.id, e.tasks || []])).forEach(([project, parts]) => {
-    parts.forEach((t) => {
-      stepsOf(t).forEach((x) => { if (x.done) add(ticks.get(t.id + '|' + x.id), { project, part: t.id, step: x.id }); });
-      if (t.done) add(completes.get(t.id), { project, part: t.id, step: null });
-    });
-  });
-  return out;
 }
 
 /* ---------- what needs doing, and what has gone quiet ----------
@@ -1215,33 +1126,8 @@ function metricAgg(metricId, days, agg = 'avg', endKey = todayKey()) {
   if (agg === 'count') return vals.length;
   return vals.reduce((a, b) => a + b, 0) / vals.length;
 }
-// Consecutive days up to today with a reading. Today not yet logged does not
-// break the run — the day is not over — so the count starts at yesterday.
-function metricStreak(metricId, endKey = todayKey()) {
-  let n = 0;
-  let date = endKey;
-  if (logValue(metricId, date) === null) date = addDays(date, -1);
-  while (logValue(metricId, date) !== null) { n++; date = addDays(date, -1); }
-  return n;
-}
 function loggedDayCount(metricId, days, endKey = todayKey()) {
   return metricSeries(metricId, days, endKey).filter((p) => p.value !== null).length;
-}
-/* Projects pinned above a category's tasks, soonest deadline first. Taskmaster is
-   the "what now" view, so a project's date leads here regardless of the Big
-   Picture's own ordering; undated projects sink, and ties fall back to manual
-   order so the list can't wobble between renders. */
-function projectsOf(catId) {
-  const manual = (a, b) => (a.order || 0) - (b.order || 0);
-  return (state.projects || []).filter((p) => p.categoryId === catId)
-    .sort((a, b) => {
-      const da = projectDue(a);
-      const db = projectDue(b);
-      if (da && db) return da < db ? -1 : da > db ? 1 : manual(a, b);
-      if (da) return -1;
-      if (db) return 1;
-      return manual(a, b);
-    });
 }
 /* ---- start, end and expected length ----
    `deliverBy` is the end date. A part without its own start or end borrows its
@@ -1360,11 +1246,6 @@ function projectDue(p) {
   const dates = subtasksOf(p.id).map(dueDateOf).filter(Boolean).sort();
   return dates.length ? dates[dates.length - 1] : null;
 }
-// The next thing actually needing doing inside the project.
-function projectNextDue(p) {
-  const dates = subtasksOf(p.id).filter((t) => !t.done).map(dueDateOf).filter(Boolean).sort();
-  return dates.length ? dates[0] : null;
-}
 /* Projects in the order the Big Picture shows them.
      manual   — the order they were added, the drag order everywhere else
      date     — each project's own deadline, falling back to its last sub-task;
@@ -1408,11 +1289,6 @@ function stepProgress(t) {
   const s = stepsOf(t);
   return { total: s.length, done: s.filter((x) => x.done).length };
 }
-
-const projectDone = (p) => {
-  const subs = subtasksOf(p.id);
-  return subs.length > 0 && subs.every((t) => t.done);
-};
 
 /* ---------- category + task queries ---------- */
 function getCat(id) { return state.categories.find((c) => c.id === id); }
@@ -1502,10 +1378,6 @@ function dailyTasksToday(dateKey = todayKey()) {
     .filter((c) => c.type === 'daily' || c.type === 'routine')
     .flatMap((c) => catTasksFor(c.id, dateKey));
 }
-// only weighted categories drive the bar
-function scoredDailyTasks(dateKey = todayKey()) {
-  return dailyTasksToday(dateKey).filter((t) => catHasWeight(t.categoryId));
-}
 function weeklyTasksNow(dateKey = todayKey()) {
   return state.categories.filter((c) => c.type === 'weekly').flatMap((c) => catTasksFor(c.id, dateKey));
 }
@@ -1581,11 +1453,7 @@ function progressForRange(fromKey, toKey, includeOverdue) {
 }
 function progressForDate(dateKey = todayKey()) { return progressForRange(dateKey, dateKey, false); }
 
-// Everything dated on or before `dateKey`, however far back — "how much of the
-// work due by my deadline is actually done".
-const EPOCH_KEY = '0000-01-01';
 const MILESTONE_MAX = 4;
-function progressUpTo(dateKey) { return progressForRange(EPOCH_KEY, dateKey, false); }
 
 // Kept as named wrappers so existing callers (the widget sections) keep reading
 // naturally; both are now date-scoped rather than category-scoped.
@@ -1657,7 +1525,11 @@ function clearedThroughOf(t) {
   let from = t.clearedThrough || t.completedOn || null;
   if (!from && t.deliverBy) from = addDays(t.deliverBy, -1);
   if (!from && t.createdAt) {
-    const c = new Date(t.createdAt);
+    // older saves hold only a clock time ("14:05"): `order` is the creation stamp
+    // unless a reorder has rewritten it, and then the day is unknown: use today
+    const c = /^\d{1,2}:\d{2}$/.test(t.createdAt)
+      ? new Date(t.order > 1e12 ? t.order : Date.now())
+      : new Date(t.createdAt);
     if (!isNaN(c)) from = addDays(todayKey(c), -1);
   }
   return (!from || from < floor) ? floor : from;
@@ -1726,18 +1598,4 @@ function dashboardNow(dateKey = todayKey()) {
     .filter((t) => !t.done && hasDate(t) && catHasWeight(t.categoryId) && dueDateOf(t) === dateKey)
     .sort(byDueThenWeight);
   return { overdue: overdue.map(row), dueToday: dueToday.map(row) };
-}
-
-/* The seven days after today, each with what the calendar would show for it.
-   Top-level only, like the calendar: a project lands on its deadline as a
-   marker, so its sub-tasks aren't repeated underneath it. */
-function upcomingDays(dateKey = todayKey(), n = 7) {
-  return Array.from({ length: n }, (_, i) => {
-    const key = addDays(dateKey, i + 1);
-    return {
-      key,
-      tasks: calendarTasksFor(key).filter((t) => !t.done),
-      projects: calendarProjectsFor(key)
-    };
-  });
 }

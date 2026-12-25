@@ -4,8 +4,6 @@ contextBridge.exposeInMainWorld('goalAPI', {
   toggleFullscreen: () => ipcRenderer.invoke('window:toggle-fullscreen'),
   isFullscreen: () => ipcRenderer.invoke('window:is-fullscreen'),
   onFullscreenChanged: (cb) => ipcRenderer.on('window:fullscreen-changed', (_e, on) => cb(on)),
-  openLogsFolder: () => ipcRenderer.invoke('open-logs-folder'),
-  writeIcs: (filename, content) => ipcRenderer.invoke('write-ics', { filename, content }),
   getVersion: () => ipcRenderer.invoke('app-version'),
   getAutostart: () => ipcRenderer.invoke('get-autostart'),
   setAutostart: (enabled) => ipcRenderer.invoke('set-autostart', enabled),
@@ -18,7 +16,5 @@ contextBridge.exposeInMainWorld('goalAPI', {
   // metric inbox: files another tool drops for the app to ingest
   inboxRead: () => ipcRenderer.invoke('inbox:read'),
   inboxArchive: (file, ok, result) => ipcRenderer.invoke('inbox:archive', { file, ok, result }),
-  writeProjects: (json) => ipcRenderer.invoke('projects:write', json),
-  inboxOpenFolder: () => ipcRenderer.invoke('inbox:open-folder'),
-  inboxPath: () => ipcRenderer.invoke('inbox:path')
+  writeProjects: (json) => ipcRenderer.invoke('projects:write', json)
 });

@@ -75,7 +75,7 @@ body[data-theme="station"] .dock .sidebar-btn:hover { background: #666c70; }
 body[data-theme="station"] .dock .sidebar-btn.on { background: #f4c51c; color: #111214; }
 
 /* ---------- paper: printed timetables in steel frames ---------- */
-body[data-theme="station"] :is(#dashGrid > [data-mod]:not(.tile-slot):not([data-mod^="project:"]):not([data-mod="caution"]):not([data-mod="needs"]), .dash-rail > *, .create-card, .archive-card, .cat-box, .box, .page-log .dash-panel) {
+body[data-theme="station"] :is(#dashGrid > [data-mod]:not(.tile-slot):not([data-mod^="project:"]):not([data-mod="caution"]):not([data-mod="needs"]), .dash-rail > *, .create-card, .archive-card, .box, .page-log .dash-panel) {
   background: #fbfaf5; color: #111214; border: 5px solid #8f9498; border-radius: 4px; box-shadow: 0 3px 7px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(0 0 0 / .35); }
 body[data-theme="station"] .dash-h { font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #111214; }
 body[data-theme="station"] :is(#dashGrid > [data-mod] .dash-h:not(.nw-title), .dash-rail .dash-h, .page-log .dash-panel > .dash-h, .dash-cal > .cal-top) { background: #f4c51c; align-self: stretch; margin: 0 0 7px; padding: 3px 10px 4px; border-radius: 2px; text-align: left; }
@@ -107,7 +107,7 @@ body[data-theme="station"] .theme-gallery { --text: #111214; --text-soft: #33363
 body[data-theme="station"] #toast { background: #f4c51c; color: #111214; border: 0; border-radius: 6px; font-weight: 700; box-shadow: 0 0 0 3px #111214, 0 6px 14px rgb(0 0 0 / .45); }
 body[data-theme="station"] #toast button { color: #fff; background: #111214; border: 0; border-radius: 4px; }
 /* pages that are mostly words */
-body[data-theme="station"] :is(.page-log, .page-archives, .page-settings, .page-calendar, .page-bigpicture) { background: #f3f0e6; border: 6px solid #8f9498; }
+body[data-theme="station"] :is(.page-log, .page-archives, .page-settings) { background: #f3f0e6; border: 6px solid #8f9498; }
 body[data-theme="station"] :is(#dashGrid .empty-hint, .page > p, .wf-list > .empty-hint) { background: #101113; color: #f7f6f1; border-radius: 5px; padding: 8px 12px; font-weight: 700; opacity: 1; }
 
 /* ---------- status: --fc is the flap, --fk the words on it ---------- */
@@ -364,7 +364,7 @@ body[data-theme="station"] .nw-test:hover { color: #fff; }
 body[data-theme="station"] .proj-title { font-size: 28px; line-height: 1.12; font-weight: 700; letter-spacing: -.015em; color: #fff; background: linear-gradient(rgb(255 255 255 / .13), transparent 45%) #143d7c; padding: 8px 20px 10px; border-radius: 7px; box-shadow: inset 0 0 0 3px #143d7c, inset 0 0 0 5px #fff, 0 2px 5px rgb(0 0 0 / .4); overflow-wrap: anywhere; }
 body[data-theme="station"] .proj-bar { height: 14px; border: 0; border-radius: 7px; background: #26292c; box-shadow: inset 0 2px 3px #000, 0 1px 0 rgb(255 255 255 / .5); }
 body[data-theme="station"] .proj-bar-fill { background: #f4c51c; border-radius: 7px; }
-body[data-theme="station"] .proj-head > :is(.proj-sub, .proj-count, .proj-meta, p) { width: fit-content; background: #2d3033; color: #f7f6f1; padding: 2px 11px; border-radius: 4px; font-weight: 700; }
+body[data-theme="station"] .proj-head > :is(.proj-count, p) { width: fit-content; background: #2d3033; color: #f7f6f1; padding: 2px 11px; border-radius: 4px; font-weight: 700; }
 body[data-theme="station"] .plist { padding: 4px 10px 12px; }
 body[data-theme="station"] :is(.plist-head, .plist-group) { color: #f7f6f1; font-size: 16px; font-weight: 700; }
 body[data-theme="station"] .prow, body[data-theme="station"] .prow[class*="stat-"] { --text: #f7f6f1; --text-soft: #f7f6f1; --text-faint: #f7f6f1; position: relative; background: #101113; color: #f7f6f1; border: 0; border-radius: 6px; box-shadow: inset 0 2px 4px #000; min-height: 50px; }

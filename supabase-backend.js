@@ -23,6 +23,7 @@
   let lastPushedRev = null;         // revision id stamped into our last write, to ignore its echo
   let pushTimer = null;
   const authCbs = [];
+  let pushedCb = null;              // told what the cloud has just accepted
 
   // Sync used to fail completely silently: the upsert's error was discarded, so
   // was pull's, and the realtime channel's status was never looked at. A dropped
@@ -95,12 +96,15 @@
       // stamp a revision id into the payload; jsonb reorders keys so comparing
       // serialized JSON is unreliable — an id survives the round-trip intact
       lastPushedRev = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-      const payload = Object.assign({}, obj, { __rev: lastPushedRev });
+      const rev = lastPushedRev;
+      const payload = Object.assign({}, obj, { __rev: rev });
+      const sent = JSON.stringify(payload);   // obj can be edited while this is in flight
       try {
         const { error } = await client.from('user_state').upsert({
           user_id: userId, data: payload, updated_at: lastPushedAt
         });
-        if (error) noteError(error); else noteOk();
+        if (error) noteError(error);
+        else { noteOk(); if (pushedCb) pushedCb(rev, JSON.parse(sent)); }
       } catch (e) { noteError(e); }
     }, 700);
   }
@@ -132,7 +136,10 @@
         .channel('user_state_' + userId)
         .on('postgres_changes',
           { event: '*', schema: 'public', table: 'user_state', filter: 'user_id=eq.' + userId },
-          async () => {
+          async (payload) => {
+            // our own write, recognised without fetching the row back
+            const rev = payload && payload.new && payload.new.data && payload.new.data.__rev;
+            if (rev && rev === lastPushedRev) { noteOk(); return; }
             // Our row changed (likely on another device). The realtime payload may
             // not carry the full row (depends on REPLICA IDENTITY), so re-fetch it.
             const { data, error } = await client
@@ -177,6 +184,8 @@
   window.GoalCloud = {
     available, init, onAuth, getSession, userEmail,
     signIn, signUp, signOut, pull, push, subscribe, backend,
-    status, onStatus
+    status, onStatus,
+    lastRev: () => lastPushedRev,
+    onPushed: (cb) => { pushedCb = cb; }
   };
 })();

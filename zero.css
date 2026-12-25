@@ -41,7 +41,6 @@ body[data-theme="zero"] .page { background:
 body[data-theme="zero"] :is(#page-dashboard, #page-workflow, #page-project) { position: relative; isolation: isolate; }
 body[data-theme="zero"] :focus-visible { outline: 3px solid #17181a; outline-offset: 2px; box-shadow: 0 0 0 2px #fff, 0 0 0 7px #fff !important; }
 
-
 /* ---------- buttons ---------- */
 body[data-theme="zero"] :is(.btn-ghost, .btn-primary, .btn-danger, .btn-small, .due-toggle, .od-toggle, .day-action, .archive-tab, .nw-more, .nw-hidden, .nw-show, .wm-btn, .w-btn, .day-pick button, .log-step, .log-chip, .log-pill, .log-stp, button[id="logNewMetric"]) {
   background: #fbfbfa; color: #17181a; border: 0; border-radius: 0; box-shadow: var(--zr-low); font-weight: 400; }
@@ -82,7 +81,7 @@ body[data-theme="zero"] .dock .sidebar-btn.on { background: #17181a; color: #fbf
 
 /* ---------- a tile: a canvas that stands off the wall ---------- */
 body[data-theme="zero"] :is(#dashGrid > [data-mod]:not(.tile-slot), .dash-rail > *) { background: linear-gradient(125deg, #f7f7f6, #ededeb), #f1f1ef; color: #17181a; border: 0; border-radius: 0; box-shadow: var(--zr-lift); }
-body[data-theme="zero"] :is(.create-card, .archive-card, .cat-box, .box, .page-log .dash-panel) { background: #f1f1ef; color: #17181a; border: 0; border-radius: 0; box-shadow: var(--zr-lift); }
+body[data-theme="zero"] :is(.create-card, .archive-card, .box, .page-log .dash-panel) { background: #f1f1ef; color: #17181a; border: 0; border-radius: 0; box-shadow: var(--zr-lift); }
 body[data-theme="zero"] :is(#dashGrid > [data-mod] .dash-h:not(.nw-title), .dash-rail .dash-h, .page-log .dash-panel > .dash-h) { align-self: stretch; text-align: left; }
 body[data-theme="zero"] .ch-head > .dash-h { flex: 1; }
 body[data-theme="zero"] .dash-h, body[data-theme="zero"] .dash-cal > .cal-top { font: 300 19px / 1.15 var(--zr-face); letter-spacing: 0; text-transform: none; color: #17181a; }
@@ -263,7 +262,7 @@ body[data-theme="zero"] .nw-test:hover { background: #dfe0e0; color: #17181a; }
 /* ---------- project screen and Workflow ---------- */
 body[data-theme="zero"] .proj-bar { height: 10px; border: 0; border-radius: 5px; background: #dfe0e0; box-shadow: var(--zr-sunk); }
 body[data-theme="zero"] .proj-bar-fill { background: #17181a; border-radius: 5px; }
-body[data-theme="zero"] .proj-head > :is(.proj-sub, .proj-count, .proj-meta, p) { width: fit-content; background: var(--zr-wall); color: #17181a; font-weight: 400; }
+body[data-theme="zero"] .proj-head > :is(.proj-count, p) { width: fit-content; background: var(--zr-wall); color: #17181a; font-weight: 400; }
 body[data-theme="zero"] .wm { background: none; padding: 0; gap: 6px; }
 body[data-theme="zero"] .plist { background: none; color: #17181a; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin-top: 10px; display: flex; flex-direction: column; gap: 9px; }
 body[data-theme="zero"] .plist-group { padding: 0; gap: 9px; }

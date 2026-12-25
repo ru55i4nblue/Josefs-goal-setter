@@ -274,7 +274,7 @@ const HwOpening = (() => {
   function name(k, t) {
     const up = tall(), x = W * (up ? .56 : .73), y = H * (up ? .66 : .46), r = (up ? 27 : 40) * U * (1.12 - .12 * ease(t / 1.4)), tilt = -.42 + (1 - ease(t / 1.6)) * .2, o = ease((t - 1.75) / .14) * (t > 2.05 && t < 2.13 ? .25 : 1); ground(BLK); halo(x, y, r, tilt, SAND, false); globe(x, y, r, RED, RUST, t); halo(x, y, r, tilt, SAND, true);
     if (o > 0) crack(x - r * .84, y + r * .02, x + r * .5, y - r * .16, 2.6 * U, 23, PALE);
-    const m = 7 * U, w = up ? W - m * 2 : 64 * U; slam(t, .15, m, H * .3, () => card('Goal', m, up ? 9 * U : H * .12, w, 44 * U, SAND, 'top')); slam(t, .5, m, H * .5, () => card('Setter', m, up ? 36 * U : H * .12 + 34 * U, w, 44 * U, SAND, 'top'));
+    const m = 7 * U, w = up ? W - m * 2 : 64 * U; slam(t, .15, m, H * .3, () => card('JAID', m, up ? 9 * U : H * .12, w, 72 * U, SAND, 'top'));
     const z = 5 * U; if (t > .8) { say(D.episode.replace(':', ' '), m, H - (up ? 14 : 7) * U, z, FIRE); face(z); const e = up ? 0 : g.measureText(D.episode.replace(':', ' ')).width + 5 * U; say(short(`${D.open ? 'NEXT: ' : ''}${D.top.name.toUpperCase()}`, W - m * 2 - e, z), m + e, H - 7 * U, z, SAND); }
     const shut = both((t - 3.15) / .28); if (shut > 0) { box(0, 0, W, H * .5 * shut + 1, BLK); box(0, H - H * .5 * shut - 1, W, H, BLK); } return RUST;
   }

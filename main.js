@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, screen, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -35,13 +35,6 @@ function buildAppMenu() {
     ] }
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
-}
-
-// Folder where daily markdown logs are written so you can hand them to Claude -> Notion.
-function logsDir() {
-  const dir = path.join(app.getPath('documents'), 'Goal Setter', 'logs');
-  fs.mkdirSync(dir, { recursive: true });
-  return dir;
 }
 
 // The main window keeps the shape of the screen it is on, so the dashboard's
@@ -130,10 +123,6 @@ ipcMain.handle('window:toggle-fullscreen', () => {
   if (win) win.setFullScreen(!win.isFullScreen());
 });
 
-ipcMain.handle('open-logs-folder', () => {
-  shell.openPath(logsDir());
-});
-
 /* ---------- metric inbox ----------
    A drop folder so another tool -- in practice Claude, running on this machine
    -- can hand readings to the app without any credential: it writes a small
@@ -207,14 +196,6 @@ ipcMain.handle('inbox:archive', (_e, { file, ok, result } = {}) => {
   } catch (e) { return false; }
 });
 
-ipcMain.handle('inbox:open-folder', () => {
-  fs.mkdirSync(inboxHome(), { recursive: true });
-  shell.openPath(inboxHome());
-  return inboxHome();
-});
-
-ipcMain.handle('inbox:path', () => inboxHome());
-
 // Launch-at-login (Windows/macOS). Reflects/sets the OS startup item for this app.
 // Read package.json directly rather than app.getVersion(): that only reports the
 // app's version when Electron is launched with the app directory, and falls back
@@ -226,17 +207,6 @@ ipcMain.handle('get-autostart', () => app.getLoginItemSettings().openAtLogin);
 ipcMain.handle('set-autostart', (_e, enabled) => {
   app.setLoginItemSettings({ openAtLogin: !!enabled, openAsHidden: false });
   return app.getLoginItemSettings().openAtLogin;
-});
-
-// Write an .ics calendar export and reveal it so the user can import to Google Calendar.
-ipcMain.handle('write-ics', (_e, { filename, content }) => {
-  const safe = filename.replace(/[^a-z0-9._-]/gi, '_');
-  const dir = path.join(app.getPath('documents'), 'Goal Setter', 'exports');
-  fs.mkdirSync(dir, { recursive: true });
-  const full = path.join(dir, safe);
-  fs.writeFileSync(full, content, 'utf8');
-  shell.showItemInFolder(full);
-  return full;
 });
 
 /* ---------- floating always-on-top sticky widgets ----------

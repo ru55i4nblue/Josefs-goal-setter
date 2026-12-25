@@ -51,7 +51,12 @@ function buildSection(sec) {
 
   const head = document.createElement('div');
   head.className = 'sec-head';
-  head.innerHTML = (sec.dot === false ? '' : `<span class="dot ${sec.color}"></span> `) + sec.label;
+  if (sec.dot !== false) {
+    const mark = document.createElement('span');
+    mark.className = `dot ${sec.color}`;
+    head.append(mark, ' ');
+  }
+  head.append(sec.label);
   if (typeof sec.pct === 'number') {
     const pct = document.createElement('span');
     pct.className = 'pct ' + (sec.color === 'neon' ? 'neon-text' : 'purple-text');

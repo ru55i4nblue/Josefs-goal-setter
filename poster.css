@@ -31,7 +31,7 @@ body[data-theme="poster"].po-night { --bg: #35302a; --text: #ece2cd; --text-soft
   --danger-text: #ff9a8c; --ok-text: #8fe0ae; --warn-text: #f3b71b; --accent-text: #ece2cd;
   background: url("poster/wear.png"), var(--bg); }
 /* paper keeps its ink on either ground */
-body[data-theme="poster"] :is(.dash-panel:not(.pbox):not(.nw-need), .dash-rail > *, .modal, .tile-menu, .od-pop, .theme-gallery, .part-panel, .plist, .create-card, .archive-card, .cat-box, .box) {
+body[data-theme="poster"] :is(.dash-panel:not(.pbox):not(.nw-need), .dash-rail > *, .modal, .tile-menu, .od-pop, .theme-gallery, .part-panel, .plist, .create-card, .archive-card, .box) {
   --bg: #ece2cd; --text: #15120f; --text-soft: #40382e; --text-faint: #554b3e; --hover: rgb(21 18 15 / .09); --border: rgb(21 18 15 / .28); --border-strong: rgb(21 18 15 / .75);
   --danger-text: #8f150a; --ok-text: #07401f; --warn-text: #5c3500; --accent-text: #15120f; }
 body[data-theme="poster"] :is(.app-body, .page, .wf-board) { background: transparent; }
@@ -41,7 +41,7 @@ body[data-theme="poster"] :focus-visible { outline: 3px solid #15120f; outline-o
 /* ---------- lettering ---------- */
 body[data-theme="poster"] :is(.archive-title, .proj-title, .dash-h, .pbox-name, .part-name, .prow-name, .nw-name, .nw-title, .nw-calm b, .nw-go, .nw-mb b, .nw-lp > span, .po-pct, .wf-head, .plist-head, .stat-pill, .nw-pill, .nav-item, .btn-primary, .btn-ghost, .btn-danger, .due-toggle, .od-toggle, .panel-name, .panel-head, .modal h2, .cal-top button:nth-child(2), .po-time b, .po-pr b) {
   font-family: var(--po-big); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; }
-body[data-theme="poster"] :is(.proj-count, .proj-note, .proj-due, .nw-of, .pbox-done, .nw-more, .wf-project, .cal-dow) { font-family: var(--po-mono); text-transform: uppercase; }
+body[data-theme="poster"] :is(.proj-count, .proj-note, .proj-due, .nw-of, .pbox-done, .nw-more, .wf-project) { font-family: var(--po-mono); text-transform: uppercase; }
 body[data-theme="poster"] .archive-title { font-size: 52px; line-height: 1.05; padding: 0 2px; -webkit-mask: var(--po-ink) 0 0 / 320px 320px; mask: var(--po-ink) 0 0 / 320px 320px; }
 body[data-theme="poster"] .dash-h { font-size: 24px; color: var(--text); letter-spacing: .01em; }
 
@@ -71,7 +71,7 @@ body[data-theme="poster"] .dock .sidebar-btn { background: #3a342d; color: #ece2
 body[data-theme="poster"] .nav-item::before, body[data-theme="poster"] .nav-item::after { display: none; }
 
 /* ---------- paper: tiles, sheets, dialogs, menus, toasts ---------- */
-body[data-theme="poster"] :is(.dash-grid > [data-mod]:not(.tile-slot):not([data-mod^="project:"]):not([data-mod="caution"]), .dash-rail > *, .dash-panel:not(.pbox):not(.nw-mc):not(.nw-need), .create-card, .archive-card, .cat-box, .box) {
+body[data-theme="poster"] :is(.dash-grid > [data-mod]:not(.tile-slot):not([data-mod^="project:"]):not([data-mod="caution"]), .dash-rail > *, .dash-panel:not(.pbox):not(.nw-mc):not(.nw-need), .create-card, .archive-card, .box) {
   background: url("poster/grime.png"), #ece2cd; color: #15120f; border: 0; box-shadow: none; }
 body[data-theme="poster"] .dash-grid > [data-mod="needs"] { background: transparent; --text: inherit; }
 body[data-theme="poster"] .nw-need { color: inherit; }

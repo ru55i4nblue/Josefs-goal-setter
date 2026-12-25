@@ -39,7 +39,7 @@ body[data-theme="needle"] :is(.page, .dash-body, .wf-board) { background: transp
 body[data-theme="needle"] :focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 2px var(--nd-ink), 0 0 0 6px var(--nd-ink) !important; }
 body[data-theme="needle"] :is(.archive-title, .proj-title):focus-visible { outline: 0; box-shadow: none !important; }   /* the app moves there by itself; it is not a control */
 /* words straight on the felt stand off it a little */
-body[data-theme="needle"] :is(.dash-top, .proj-head, .weekly-bar-wrap, .dock, .plist-head, .wf-head, .wf-top, .pbox-head, .nw-head, .nw-hero, .nw-calm, .nw-mc, .archive-top, .page-title) { text-shadow: 0 1px 2px rgb(20 0 0 / .85); }
+body[data-theme="needle"] :is(.dash-top, .proj-head, .weekly-bar-wrap, .dock, .plist-head, .wf-head, .wf-top, .pbox-head, .nw-head, .nw-hero, .nw-calm, .nw-mc) { text-shadow: 0 1px 2px rgb(20 0 0 / .85); }
 
 /* ---------- buttons: a bright plate to press, a dark one beside it ---------- */
 body[data-theme="needle"] :is(.btn-ghost, .btn-primary, .btn-danger, .btn-small, .due-toggle, .od-toggle, .day-action, .archive-tab, .wm-btn, .w-btn, .day-pick button, .log-step, .log-chip, .log-pill, .log-stp, button[id="logNewMetric"], .nw-go) { background: none; color: #fff; border: 0 solid; border-image: url("needle/gun.webp") 40 48 fill / 14px 17px / 7px stretch; border-radius: 0; box-shadow: none; font-weight: 600; font-size: 12px; line-height: 18px; letter-spacing: .02em; text-shadow: none; text-transform: none; }
@@ -73,7 +73,7 @@ body[data-theme="needle"] :is(.archive-title, .proj-title) { width: fit-content;
 body[data-theme="needle"] .archive-title { background: var(--nd-shine); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 1.5px 1.5px rgb(20 0 0 / .85)); }
 body[data-theme="needle"] .dash-top { margin-bottom: 10px; }
 body[data-theme="needle"] .weekly-bar-wrap { background: url("needle/felt.jpg") 0 0 / 384px 384px var(--nd-felt); border: 0; box-shadow: none; padding-top: 7px; padding-bottom: 3px; }
-body[data-theme="needle"] :is(.weekly-bar-label, .weekly-pct, .menu-toggle) { color: #fff; font-weight: 600; font-size: 13px; }
+body[data-theme="needle"] :is(.weekly-bar-label, .weekly-pct) { color: #fff; font-weight: 600; font-size: 13px; }
 body[data-theme="needle"] .weekly-dot { display: none; }
 /* the week is a needle in a groove */
 body[data-theme="needle"] .weekly-bar-track, body[data-theme="needle"] .proj-bar { height: 7px; background: linear-gradient(#170102, #330305); border: 0; border-radius: 0; box-shadow: 0 1px 0 rgb(255 140 140 / .35); overflow: hidden; }
@@ -94,7 +94,7 @@ body[data-theme="needle"] .dock .sidebar-btn:hover { background: rgb(20 0 0 / .4
 body[data-theme="needle"] .dock .sidebar-btn.on { background: var(--nd-steel); color: var(--nd-ink); text-shadow: none; }
 
 /* ---------- a tile of the page: a dark plate, hollowed at the ends ---------- */
-body[data-theme="needle"] :is(#dashGrid > [data-mod]:not(.tile-slot, [data-mod="needs"], [data-mod="caution"], .pbox), .dash-rail > *, .create-card, .archive-card, .cat-box, .box, .page-log .dash-panel) { color: #fff; background: url("needle/plain.jpg") 0 0 / 256px 128px padding-box, #3a3b41 padding-box; background-blend-mode: multiply; border: 2px solid transparent; border-width: 2px 7px; border-image: var(--nd-frame) 18 / 18px stretch; border-radius: 0; box-shadow: none; filter: drop-shadow(-3px 5px 5px rgb(12 0 0 / .6)); }
+body[data-theme="needle"] :is(#dashGrid > [data-mod]:not(.tile-slot, [data-mod="needs"], [data-mod="caution"], .pbox), .dash-rail > *, .create-card, .archive-card, .box, .page-log .dash-panel) { color: #fff; background: url("needle/plain.jpg") 0 0 / 256px 128px padding-box, #3a3b41 padding-box; background-blend-mode: multiply; border: 2px solid transparent; border-width: 2px 7px; border-image: var(--nd-frame) 18 / 18px stretch; border-radius: 0; box-shadow: none; filter: drop-shadow(-3px 5px 5px rgb(12 0 0 / .6)); }
 body[data-theme="needle"] :is(#dashGrid > [data-mod] .dash-h:not(.nw-title), .dash-rail .dash-h, .page-log .dash-panel > .dash-h) { align-self: stretch; text-align: left; }
 body[data-theme="needle"] .ch-head > .dash-h { flex: 1; }
 body[data-theme="needle"] #dashGrid > .dash-cal { padding: 3px 6px; }
@@ -113,12 +113,12 @@ body[data-theme="needle"] .cal-day.is-today .cal-num { min-width: 20px; text-ali
 body[data-theme="needle"] .cal-line { border-radius: 0; box-shadow: none; background: var(--mark); }
 body[data-theme="needle"] .cal-line.k-black { box-shadow: 0 0 0 1px #9698a2; }
 body[data-theme="needle"] .ch-grid { stroke: #fff; stroke-opacity: .22; }
-body[data-theme="needle"] :is(.ch-num-v, .ch-ring-v) { font-weight: 300; color: #fff; }
+body[data-theme="needle"] :is(.ch-num-v) { font-weight: 300; color: #fff; }
 body[data-theme="needle"] :is(.ch-xaxis, .ch-yaxis) span { letter-spacing: 0; }
 body[data-theme="needle"] .ch-add { background: #0d0d10; color: #fff; }
 body[data-theme="needle"] :is(.modal, .tile-menu, .od-pop, .theme-gallery) { background: url("needle/plain.jpg") 0 0 / 256px 128px, #3a3b41; background-blend-mode: multiply; color: #fff; border: 1px solid; border-color: #c9cad1 #60626a #0b0a0c #9d9fa8; border-radius: 0; box-shadow: -8px 16px 44px rgb(12 0 0 / .75); }
 body[data-theme="needle"] :is(.modal, .theme-gallery) :is(h2, h3) { font-size: 21px; font-weight: 300; line-height: 1.44; letter-spacing: .015em; text-transform: none; }
-body[data-theme="needle"] :is(.modal, .tile-menu, .od-pop, .theme-gallery, .create-card, .archive-card, .cat-box, .box, .page-log, .part-panel) { font-size: 13px; }
+body[data-theme="needle"] :is(.modal, .tile-menu, .od-pop, .theme-gallery, .create-card, .archive-card, .box, .page-log, .part-panel) { font-size: 13px; }
 body[data-theme="needle"] #toast { background: url("needle/plain.jpg") 0 0 / 256px 128px, #f4f5f9; background-blend-mode: soft-light; color: var(--nd-ink); border: 0; border-radius: 0; font-size: 13.5px; font-weight: 600; box-shadow: -5px 9px 22px rgb(12 0 0 / .7), inset 0 1px #fff; }
 body[data-theme="needle"] #toast button { color: #fff; background: var(--nd-ink); border: 0; border-radius: 0; }
 body[data-theme="needle"] .tile-slot { background: rgb(20 0 0 / .35); color: #fff; border-color: #e4e5ea; }

@@ -61,7 +61,7 @@ const Hardware = (() => {
     const crt = make('div', 'hw-crt', document.body);
     crt.id = 'hwCrt';
     crt.setAttribute('aria-hidden', 'true');
-    ['gr', 'ap', 'sl', 'rl', 'vg'].forEach((k) => make('i', 'hw-' + k, crt));
+    ['gr', 'ap', 'sl', 'vg'].forEach((k) => make('i', 'hw-' + k, crt));
     crt.firstChild.style.backgroundImage = `url(${grain()})`;
   }
   function grain() {
@@ -89,7 +89,7 @@ const Hardware = (() => {
     unletter();
     document.querySelectorAll('.hw-lk, .hw-lamp, .hw-conn, .hw-tear, .hw-radar, .hw-anchors, .hw-info, .hw-mapbox, .hw-stamp').forEach((n) => n.remove());
     document.querySelectorAll('[data-hw-stamp]').forEach((n) => delete n.dataset.hwStamp);
-    document.body.classList.remove('hw-screen-full', 'hw-screen-light', 'hw-screen-clean', 'hw-asleep');
+    document.body.classList.remove('hw-screen-full', 'hw-screen-light', 'hw-screen-clean');
     shownPage = '';
     drawn.clear();
     delete kept['hw-info'];
@@ -650,7 +650,6 @@ const Hardware = (() => {
     cancelAnimationFrame(resizing);
     resizing = requestAnimationFrame(() => { drawGround(); drawBand(); connectors(); });
   }
-  const slept = () => document.body.classList.toggle('hw-asleep', document.hidden);
 
   function set(want) {
     if (want === on) { if (on) watch.later(); return; }
@@ -658,7 +657,6 @@ const Hardware = (() => {
     if (!on) {
       watch.stop();
       window.removeEventListener('resize', resized);
-      document.removeEventListener('visibilitychange', slept);
       window.removeEventListener('keydown', spelled);
       demolish();
       return;
@@ -666,7 +664,6 @@ const Hardware = (() => {
     build();
     watch.start();
     window.addEventListener('resize', resized);
-    document.addEventListener('visibilitychange', slept);
     window.addEventListener('keydown', spelled);
     applyScreen();
     drawBand();

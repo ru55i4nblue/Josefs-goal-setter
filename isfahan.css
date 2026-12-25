@@ -66,7 +66,7 @@ body[data-theme="isfahan"] input[type="checkbox"]:checked { background: linear-g
 body[data-theme="isfahan"] :is(.archive-title, .proj-title) { width: fit-content; max-width: 100%; box-sizing: border-box; margin-left: 0; margin-right: 14px; padding: 0; font-size: 32px; line-height: 1.12; color: var(--if-ink); overflow-wrap: anywhere; }
 body[data-theme="isfahan"] .dash-top { margin-bottom: 14px; }
 body[data-theme="isfahan"] .weekly-bar-wrap { background: var(--if-deep); border: 0; box-shadow: none; }
-body[data-theme="isfahan"] :is(.weekly-bar-label, .weekly-pct, .menu-toggle) { color: var(--if-ink); font-weight: 600; }
+body[data-theme="isfahan"] :is(.weekly-bar-label, .weekly-pct) { color: var(--if-ink); font-weight: 600; }
 body[data-theme="isfahan"] .weekly-bar-track { height: 8px; background: var(--if-panel); border-radius: 4px; box-shadow: none; }
 body[data-theme="isfahan"] .weekly-bar-fill { background: var(--if-gold); border-radius: 4px; box-shadow: none; }
 body[data-theme="isfahan"] .weekly-dot { background: var(--if-gold); box-shadow: none; }
@@ -82,7 +82,7 @@ body[data-theme="isfahan"] .dock .sidebar-btn:hover { background: var(--if-panel
 body[data-theme="isfahan"] .dock .sidebar-btn.on { background: var(--if-gold); color: var(--if-night); }
 
 /* ---------- a tile of the page: one flat glaze ---------- */
-body[data-theme="isfahan"] :is(#dashGrid > [data-mod]:not(.tile-slot), .dash-rail > *, .create-card, .archive-card, .cat-box, .box, .page-log .dash-panel) { color: var(--if-ink); background: var(--if-panel); border: 0; border-radius: 6px; box-shadow: none; }
+body[data-theme="isfahan"] :is(#dashGrid > [data-mod]:not(.tile-slot), .dash-rail > *, .create-card, .archive-card, .box, .page-log .dash-panel) { color: var(--if-ink); background: var(--if-panel); border: 0; border-radius: 6px; box-shadow: none; }
 body[data-theme="isfahan"] :is(#dashGrid > [data-mod] .dash-h:not(.nw-title), .dash-rail .dash-h, .page-log .dash-panel > .dash-h) { align-self: stretch; text-align: left; }
 body[data-theme="isfahan"] .ch-head > .dash-h { flex: 1; }
 body[data-theme="isfahan"] .dash-h, body[data-theme="isfahan"] .dash-cal > .cal-top { font-size: 17px; line-height: 1.1; color: #fff; }

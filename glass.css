@@ -77,7 +77,6 @@ body[data-theme="glass"] .proj-title { font-size: 31px; }
 /* ---------- the week along the top, and the dock ---------- */
 body[data-theme="glass"] .weekly-bar-wrap { background: var(--bg-sidebar); border: 0; border-bottom: 3px solid #131217; }
 body[data-theme="glass"] :is(.weekly-bar-label, .weekly-pct) { color: #f8f1de; font-weight: 600; }
-body[data-theme="glass"] .menu-toggle { color: #f8f1de; }
 body[data-theme="glass"] .weekly-bar-track { height: 14px; background: #46424c; border-radius: 3px; box-shadow: 0 0 0 2px #131217, 0 0 0 3px #55545e; }
 body[data-theme="glass"] .weekly-bar-fill { background: repeating-linear-gradient(90deg, transparent 0 27px, #1b1a1f 27px 30px), linear-gradient(rgb(255 255 255 / .35), transparent 60%), repeating-linear-gradient(90deg, #dd1434 0 30px, #1f5be0 30px 60px, #f8ab14 60px 90px, #12a25c 90px 120px, #8c35cf 120px 150px); border-radius: 3px; box-shadow: none; }
 body[data-theme="glass"] .weekly-dot { background: #f8ab14; box-shadow: none; }
@@ -93,7 +92,7 @@ body[data-theme="glass"] .dock .sidebar-btn:hover { background: #55505c; }
 body[data-theme="glass"] .dock .sidebar-btn.on { background: #a50d28; color: #fff; }
 
 /* ---------- a tile: pale glass in small quarries, held in lead ---------- */
-body[data-theme="glass"] :is(#dashGrid > [data-mod]:not(.tile-slot), .dash-rail > *, .create-card, .archive-card, .cat-box, .box, .page-log .dash-panel) {
+body[data-theme="glass"] :is(#dashGrid > [data-mod]:not(.tile-slot), .dash-rail > *, .create-card, .archive-card, .box, .page-log .dash-panel) {
   color: var(--sg-ink); border: 0; border-radius: 3px;
   box-shadow: 0 0 0 1px var(--sg-edge), 0 0 0 4px #1b1a1f, 0 0 0 5px var(--sg-edge), inset 0 0 26px rgb(120 96 40 / .18);
   background: linear-gradient(56deg, transparent calc(50% - .6px), var(--sg-net) calc(50% - .6px) calc(50% + .6px), transparent calc(50% + .6px)) 0 0 / 38px 56px, linear-gradient(-56deg, transparent calc(50% - .6px), var(--sg-net) calc(50% - .6px) calc(50% + .6px), transparent calc(50% + .6px)) 0 0 / 38px 56px, radial-gradient(120% 100% at 50% 0, var(--sg-tile), var(--sg-tile-2)) var(--sg-tile); }
@@ -317,7 +316,7 @@ body[data-theme="glass"] .nw-test:hover { background: #f2ae22; color: #1f1a24; }
 /* ---------- project screen and Workflow ---------- */
 body[data-theme="glass"] .proj-bar { height: 16px; border: 0; border-radius: 3px; background: #46424c; box-shadow: 0 0 0 2px #131217, 0 0 0 3px #6b6a74; }
 body[data-theme="glass"] .proj-bar-fill { background: repeating-linear-gradient(90deg, transparent 0 27px, #1b1a1f 27px 30px), linear-gradient(rgb(255 255 255 / .35), transparent 60%), repeating-linear-gradient(90deg, #dd1434 0 30px, #1f5be0 30px 60px, #f8ab14 60px 90px, #12a25c 90px 120px, #8c35cf 120px 150px); border-radius: 3px; }
-body[data-theme="glass"] .proj-head > :is(.proj-sub, .proj-count, .proj-meta, p) { width: fit-content; color: #f8f1de; font-weight: 600; }
+body[data-theme="glass"] .proj-head > :is(.proj-count, p) { width: fit-content; color: #f8f1de; font-weight: 600; }
 body[data-theme="glass"] .wm { background: none; padding: 3px; gap: 7px; }
 body[data-theme="glass"] .plist { background: #1b1a1f; color: var(--sg-ink); border: 0; border-radius: 3px; box-shadow: 0 0 0 4px #1b1a1f, 0 0 0 5px var(--sg-edge); padding: 0; margin-top: 8px; overflow: hidden; display: flex; flex-direction: column; gap: 5px; }
 body[data-theme="glass"] .plist-group { padding: 0; gap: 5px; }

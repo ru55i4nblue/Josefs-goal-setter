@@ -87,7 +87,7 @@ body[data-theme="tokyo"] :is(.dash-grid > [data-mod]:not(.tile-slot):not([data-m
   background-color: #f5e7cb; color: #1f1d1c; border: 4px solid #1f1d1c; border-radius: 0; box-shadow: inset 0 0 0 3px #f5e7cb, inset 0 0 0 4.5px #1f1d1c;
   background-image: linear-gradient(#1f1d1c 0 0), linear-gradient(#1f1d1c 0 0), linear-gradient(#1f1d1c 0 0), linear-gradient(#1f1d1c 0 0);
   background-position: 2px 2px, calc(100% - 2px) 2px, 2px calc(100% - 2px), calc(100% - 2px) calc(100% - 2px); background-size: 7px 7px; background-repeat: no-repeat; }
-body[data-theme="tokyo"] :is(.create-card, .archive-card, .cat-box, .box) { background: #fbf3e0; border: 3px solid #1f1d1c; border-radius: 0; box-shadow: none; color: #1f1d1c; }
+body[data-theme="tokyo"] :is(.create-card, .archive-card, .box) { background: #fbf3e0; border: 3px solid #1f1d1c; border-radius: 0; box-shadow: none; color: #1f1d1c; }
 body[data-theme="tokyo"] :is(.modal, .tile-menu, .od-pop, .theme-gallery) { background: #f5e7cb; color: #1f1d1c; border: 5px solid #1f1d1c; box-shadow: 0 0 0 3px #f5e7cb; }
 body[data-theme="tokyo"] #toast { background: #1f1d1c; color: #f5e7cb; border: 0; border-radius: 30px; box-shadow: 0 0 0 4px #f3a712; }
 body[data-theme="tokyo"] #toast button { color: #f3a712; }

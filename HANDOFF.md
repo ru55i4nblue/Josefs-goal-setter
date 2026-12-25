@@ -266,7 +266,7 @@ light-family themes.
 ## The inbox
 
 A JSON file dropped in `Documents\Goal Setter\inbox` (or the project-local `.inbox/`)
-is read over IPC — `inbox:read` / `inbox:archive` / `inbox:open-folder` / `inbox:path`
+is read over IPC — `inbox:read` / `inbox:archive`
 — and applied. It can declare `metrics`, `charts`, `projects` (with `parts`) and
 `tasks`, and record `entries` (readings). This is how the owner wants their projects and
 roadmaps maintained: **through a file written for them, not by typing into the app.**

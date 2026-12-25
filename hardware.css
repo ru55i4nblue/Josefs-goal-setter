@@ -108,7 +108,7 @@ body[data-theme="hardware"] .create-h2 { font-family: "Arial Black", Arial, sans
 body[data-theme="hardware"] .dash-grid { grid-template-areas: none; }
 body[data-theme="hardware"] .dash-grid { position: relative; column-gap: 20px; row-gap: 22px; padding-right: 6px; }
 .hw-conn { position: absolute; height: 17px; background: repeating-linear-gradient(var(--hw-ink) 0 3px, transparent 3px 7px); pointer-events: none; }
-body[data-theme="hardware"] :is(.dash-h, .pbox-name, .wf-head, .box-title) {
+body[data-theme="hardware"] :is(.dash-h, .pbox-name, .wf-head) {
   font-family: "Arial Black", Arial, sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -.04em; color: var(--hw-ink);
   text-shadow: 2px 0 rgb(255 40 0 / .5), -2px 0 rgb(0 190 210 / .5); }
 body[data-theme="hardware"] .dash-grid > [data-mod] > :is(.dash-h, .pbox-head) { border-bottom: 3px solid var(--hw-ink); padding-bottom: 5px; }
@@ -194,13 +194,13 @@ body[data-theme="hardware"] .wf-count { color: var(--hw-orange); background: non
 body[data-theme="hardware"] :is(.wf-project, .wf-empty) { color: var(--hw-ink); }
 
 /* ---------- buttons, fields, menus, toast ---------- */
-body[data-theme="hardware"] :is(.due-toggle, .btn-primary, .btn-ghost, .btn-danger, .od-toggle, .wm-btn, .week-btn) {
+body[data-theme="hardware"] :is(.due-toggle, .btn-primary, .btn-ghost, .btn-danger, .od-toggle, .wm-btn) {
   border-radius: 0; border: 2px solid var(--hw-cream); outline: 2px solid var(--hw-ink); background: #45453e; color: var(--hw-cream); font-weight: 600; box-shadow: none; text-shadow: none; }
 body[data-theme="hardware"] :is(.due-toggle, .btn-primary, .btn-ghost, .btn-danger) { position: relative; padding-right: 30px; }
 body[data-theme="hardware"] :is(.due-toggle, .btn-primary, .btn-ghost, .btn-danger)::after {
   content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 20px; border-left: 2px solid var(--hw-cream);
   background: linear-gradient(#77776d, #77776d) 50% / 8px 8px no-repeat, #cfcfc4; }
-body[data-theme="hardware"] :is(.due-toggle, .btn-ghost, .wm-btn, .week-btn):hover { background: #2a2a25; color: var(--hw-cream); }
+body[data-theme="hardware"] :is(.due-toggle, .btn-ghost, .wm-btn):hover { background: #2a2a25; color: var(--hw-cream); }
 body[data-theme="hardware"] :is(.due-toggle, .btn-primary, .btn-ghost, .btn-danger):hover::after { background: linear-gradient(var(--hw-orange), var(--hw-orange)) 50% / 8px 8px no-repeat, #cfcfc4; }
 body[data-theme="hardware"] :is(.btn-primary, .wm-btn.on) { background: var(--hw-orange); color: var(--hw-ink); }
 /* the same case as its neighbours, with a red light */
@@ -262,7 +262,6 @@ body[data-theme="hardware"] :is(.arch-readd, .date-preview, .cat-type, .rec-del,
 body[data-theme="hardware"] .rec-routine.active { background: var(--hw-ink); color: var(--hw-cream); }
 body[data-theme="hardware"] .btn-restore { background: var(--hw-cream) !important; border: 2px solid var(--hw-ink) !important; color: var(--hw-ink) !important; border-radius: 0 !important; }
 body[data-theme="hardware"] .btn-restore:hover { background: var(--hw-orange) !important; }
-body[data-theme="hardware"] :is(.cat-count, .cat-count span) { color: var(--hw-ink); }
 
 /* ---------- the Information box and the territory map ---------- */
 .hw-info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 380px); margin: 26px 6px 8px 0; background: var(--hw-ink); border: 8px solid var(--hw-ink); border-radius: 0 28px 0 28px; box-shadow: 0 0 0 3px var(--hw-bevel), 6px 7px 0 3px rgb(11 11 9 / .5); }
@@ -313,21 +312,11 @@ body[data-theme="hardware"] .hw-boot-b canvas { width: min(100%, 300px); height:
 .hw-ap { background: repeating-linear-gradient(90deg, rgb(255 0 0 / .05) 0 1px, rgb(0 255 0 / .035) 1px 2px, rgb(0 60 255 / .05) 2px 3px); }
 .hw-vg { border-radius: 30px; box-shadow: 0 0 0 60px #000, inset 0 0 120px rgb(20 12 0 / .5), inset 0 0 16px rgb(0 0 0 / .75), inset 60px 40px 120px -60px rgb(255 255 240 / .14); }
 .hw-crt .hw-gr { inset: -128px; opacity: .095; image-rendering: pixelated; background-size: 256px 256px; }
-.hw-crt .hw-rl { height: 120px; bottom: auto; transform: translateY(-140px); background: linear-gradient(transparent, rgb(255 255 240 / .07), transparent); }
 .hw-tear { position: fixed; left: 0; right: 0; z-index: 999; background: #fbfbe9; mix-blend-mode: difference; pointer-events: none; }
-.hw-screen-light :is(.hw-gr, .hw-ap, .hw-rl) { display: none; }
+.hw-screen-light :is(.hw-gr, .hw-ap) { display: none; }
 .hw-screen-light .hw-sl { opacity: .45; }
 .hw-screen-clean .hw-crt { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .hw-rl { animation: hwRoll 9s linear infinite; }
-  .hw-gr { animation: hwGrain .9s steps(1) infinite; }
-  .hw-lamp { animation: hwLamp 1.4s steps(1) infinite; }
-}
-@keyframes hwRoll { from { transform: translateY(-140px); } to { transform: translateY(110vh); } }
-@keyframes hwGrain { 25% { transform: translate(71px, 33px); } 50% { transform: translate(-47px, 90px); } 75% { transform: translate(19px, -61px); } }
-@keyframes hwLamp { 50% { opacity: .25; } }
-.hw-asleep :is(.hw-rl, .hw-gr, .hw-lamp) { animation-play-state: paused !important; }
-@media (prefers-reduced-motion: reduce) { body[data-theme="hardware"] .part:hover > .hw-lk { animation: none; } .hw-crt :is(.hw-gr, .hw-rl) { display: none; } }
+@media (prefers-reduced-motion: reduce) { body[data-theme="hardware"] .part:hover > .hw-lk { animation: none; } .hw-crt .hw-gr { display: none; } }
 
 /* ---------- a short window: thinner frames, so the tiles keep their insides ---------- */
 @media (max-height: 760px) {
@@ -351,7 +340,7 @@ body[data-theme="hardware"] .hw-boot-b canvas { width: min(100%, 300px); height:
   body[data-theme="hardware"] .hw-head .weekly-bar-wrap { display: none; }
   body[data-theme="hardware"] .dock { padding: 3px 14px; }
 }
-body[data-theme="hardware"] :is(.cat-row, .rec-row) span { color: var(--hw-ink); }
+body[data-theme="hardware"] :is(.cat-row) span { color: var(--hw-ink); }
 body[data-theme="hardware"] .cat-row { background: var(--hw-cream); border-radius: 0; }
 /* the Cycle view: the stamp behind the words waits with the checklist */
 body[data-theme="hardware"] .part.has-when::after { transition: opacity .9s ease; }

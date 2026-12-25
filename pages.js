@@ -2,146 +2,15 @@
    JAID — secondary pages, modals, exports, sync, wiring
    ============================================================ */
 
-/* ============================================================
-   Taskmaster — everything ahead, by deliver-by date
-   ============================================================ */
 // Weekly archive entries used to be keyed by ISO week ("2026-W32") and are now
 // keyed by the week's start date. Older entries stay readable as-is.
 function weekArchiveLabel(week) {
   return /^\d{4}-\d{2}-\d{2}$/.test(week || '') ? weekRangeLabel(week) : String(week || '');
 }
 
-function renderGroupedView(body) {
-  const tk = todayKey();
-
-  // sub-tasks stay inside their project rather than flooding this view
-  const rows = topLevelTasks()
-    .filter((t) => !(t.done && !t.recurring))
-    .map((t) => ({ t, due: dueDateOf(t) }))
-    .filter(({ t, due }) => !(t.recurring && t.done && due === tk));
-
-  if (!rows.length) {
-    body.innerHTML = '<div class="empty-hint">Nothing scheduled. Add tasks from the Create page.</div>';
-    return;
-  }
-
-  // Overdue is its own section now that unfinished work carries forward — it
-  // used to be folded into "Due today", which understated how far behind you were.
-  const overdue = rows.filter((r) => r.due && r.due < tk)
-    .sort((a, b) => a.due.localeCompare(b.due) || b.t.weight - a.t.weight);
-  const dueToday = rows.filter((r) => r.due && r.due === tk).sort((a, b) => b.t.weight - a.t.weight);
-  const later = rows.filter((r) => r.due && r.due > tk)
-    .sort((a, b) => a.due.localeCompare(b.due) || b.t.weight - a.t.weight);
-  // This view groups by deliver-by date, so undated work gets its own section
-  // at the bottom rather than being silently dropped.
-  const undated = rows.filter((r) => !r.due).sort((a, b) => b.t.weight - a.t.weight);
-
-  if (overdue.length) {
-    body.appendChild(tmSection('Overdue', overdue, true));
-  }
-  if (dueToday.length) {
-    body.appendChild(tmSection('Due today', dueToday, true));
-  }
-  // group the rest by their deliver-by date
-  const groups = new Map();
-  later.forEach((r) => {
-    if (!groups.has(r.due)) groups.set(r.due, []);
-    groups.get(r.due).push(r);
-  });
-  [...groups.keys()].sort().forEach((date) => {
-    const days = Math.round((new Date(date) - new Date(tk)) / 864e5);
-    const label = `${prettyDate(date)} · in ${days} day${days === 1 ? '' : 's'}`;
-    body.appendChild(tmSection(label, groups.get(date), false));
-  });
-  if (undated.length) body.appendChild(tmSection(NO_DATE_LABEL, undated, false));
-}
-
-function tmSection(label, rows, urgent) {
-  const wrap = el('div', 'tm-section' + (urgent ? ' urgent' : ''));
-  const head = el('div', 'tm-head');
-  head.innerHTML = `<span>${escapeHtml(label)}</span><span class="tm-count">${rows.length}</span>`;
-  wrap.appendChild(head);
-  rows.forEach(({ t, due }) => {
-    const cat = getCat(t.categoryId) || { name: '?', color: 'gray' };
-    const row = el('div', 'tm-row' + (t.done ? ' done' : ''));
-
-    const box = el('div', `checkbox ${cat.color}` + (t.done ? ' checked' : ''));
-    box.onclick = () => toggleTask(t.id);
-    row.appendChild(box);
-
-    const main = el('div', 'task-main');
-    const name = el('div', 'task-name');
-    name.textContent = t.title;
-    main.appendChild(name);
-    const meta = el('div', 'tm-meta');
-    const missed = t.recurring ? missedCount(t) : 0;
-    meta.innerHTML = `<span class="tm-cat ${cat.color}">${escapeHtml(cat.name)}</span>`
-      + (t.recurring ? `<span class="recur-badge">${escapeHtml(recurLabel(t))}</span>` : '')
-      + `<span class="tm-due${!due ? ' undated' : due < todayKey() ? ' overdue' : due === todayKey() ? ' today' : ''}">${escapeHtml(dueLabel(due))}</span>`;
-    main.appendChild(meta);
-    if (missed) {
-      const mb = el('button', 'missed-badge');
-      mb.textContent = `${missed} missed`;
-      mb.title = 'Tick the box to clear the oldest; click here to clear them all.';
-      mb.onclick = (e) => { e.stopPropagation(); clearRecurringBacklog(t.id); };
-      meta.appendChild(mb);
-    }
-    row.appendChild(main);
-
-    if (catHasWeight(t.categoryId)) {
-      const badge = el('span', 'weight-badge w' + t.weight);
-      badge.textContent = '×' + t.weight;
-      row.appendChild(badge);
-    }
-
-    const edit = el('button', 'row-edit');
-    edit.textContent = '✎'; edit.title = 'Edit';
-    edit.onclick = () => openEditModal(t.id);
-    row.appendChild(edit);
-    wrap.appendChild(row);
-  });
-  return wrap;
-}
-
 /* ============================================================
    Dashboard — the home page
-   ------------------------------------------------------------
-   Read-only overview. Every panel is filled by an existing model helper (see
-   dashboardNow / upcomingDays in model.js for the two new compositions); nothing
-   here keeps state of its own. Ticking a row and the pencil reuse the same
-   toggleTask / openEditModal as every other page.
    ============================================================ */
-function dashRow(t, due, project) {
-  const cat = getCat(t.categoryId) || { name: '?', color: 'gray' };
-  const row = el('div', 'tm-row' + (t.done ? ' done' : ''));
-  const box = el('div', `checkbox ${cat.color}` + (t.done ? ' checked' : ''));
-  box.onclick = () => toggleTask(t.id);
-  row.appendChild(box);
-
-  const main = el('div', 'task-main');
-  const name = el('div', 'task-name');
-  name.textContent = t.title;
-  main.appendChild(name);
-  const meta = el('div', 'tm-meta');
-  const tk = todayKey();
-  // A sub-task is labelled with its project; everything else with its category.
-  meta.innerHTML = (project
-      ? `<span class="tm-cat ${cat.color} dash-proj">↳ ${escapeHtml(project.name)}</span>`
-      : `<span class="tm-cat ${cat.color}">${escapeHtml(cat.name)}</span>`)
-    + (t.recurring ? `<span class="recur-badge">${escapeHtml(recurLabel(t))}</span>` : '')
-    + `<span class="tm-due${due < tk ? ' overdue' : ' today'}">${escapeHtml(dueLabel(due))}</span>`;
-  main.appendChild(meta);
-  row.appendChild(main);
-
-  const badge = el('span', 'weight-badge w' + t.weight);
-  badge.textContent = '×' + t.weight;
-  row.appendChild(badge);
-  const edit = el('button', 'row-edit');
-  edit.textContent = '✎'; edit.title = 'Edit';
-  edit.onclick = () => openEditModal(t.id);
-  row.appendChild(edit);
-  return row;
-}
 
 // Moving, resizing and chart options only exist while this is on. It is a mode
 // of this window, so it is neither saved nor synced.
@@ -202,7 +71,7 @@ function renderCatManager() {
   state.categories.forEach((cat, idx) => {
     const row = el('div', 'cat-row tint-' + cat.color);
 
-    // --- reorder (order here drives the order of the boxes on Taskmaster) ---
+    // --- reorder (order here drives the order of the boxes in the widget) ---
     const moves = el('div', 'cat-moves');
     const mv = (label, delta, disabled) => {
       const b = el('button', 'cat-move');
@@ -289,8 +158,11 @@ function renderCatManager() {
     del.onclick = () => {
       if (isLast) return;
       const moving = tasksOf(cat.id);
-      const backup = { cat: { ...cat }, ids: moving.map((t) => t.id), at: state.categories.indexOf(cat) };
+      const projects = state.projects.filter((p) => p.categoryId === cat.id);
+      const backup = { cat: { ...cat }, ids: moving.map((t) => t.id), projectIds: projects.map((p) => p.id),
+        at: state.categories.indexOf(cat) };
       moving.forEach((t) => { t.categoryId = heir.id; });
+      projects.forEach((p) => { p.categoryId = heir.id; });
       state.categories = state.categories.filter((c) => c.id !== cat.id);
       save(); render(); renderCatManager(); pushWidget();
       toast(
@@ -299,6 +171,7 @@ function renderCatManager() {
         () => {
           state.categories.splice(backup.at, 0, backup.cat);
           backup.ids.forEach((id) => { const t = findTask(id); if (t) t.categoryId = backup.cat.id; });
+          backup.projectIds.forEach((id) => { const p = getProject(id); if (p) p.categoryId = backup.cat.id; });
           save(); render(); renderCatManager(); pushWidget();
         }
       );
@@ -469,11 +342,6 @@ function updateDatePreview() {
    Archives — daily, weekly, and one tab per custom category
    ============================================================ */
 let archiveTab = 'daily';
-function archiveTabForCat(cat) {
-  if (cat.type === 'weekly') return 'weekly';
-  if (cat.type === 'custom') return 'cat:' + cat.id;
-  return 'daily';
-}
 function setArchiveTab(tab) { archiveTab = tab; renderArchive(); }
 
 function renderArchive() {
@@ -676,248 +544,6 @@ function renderCustomArchive(catId, body) {
 }
 
 /* ============================================================
-   Calendar
-   ============================================================ */
-function occurrenceDone(t, key) {
-  if (!t.recurring) return t.done;
-  const current = t.cadence === 'weekly'
-    ? weekKeyFromKey(key) === weekKey()
-    : key === todayKey();
-  return current ? t.done : false;
-}
-function tasksForDate(key) {
-  const arch = state.dailyArchive.find((a) => a.date === key);
-  if (arch) return arch.tasks;
-  return dailyTasksToday(key);
-}
-
-// Month the calendar is showing.
-let calMonthStart = monthStart(todayKey());
-
-function renderCalendar() {
-  const wrap = $('#calMonth');
-  if (!wrap) return;
-  wrap.innerHTML = '';
-  const tk = todayKey();
-  const days = monthGridDays(calMonthStart);
-
-  const filter = (state.settings && state.settings.calendarFilter) || 'all';
-  document.querySelectorAll('.calfilter-btn').forEach((b) =>
-    b.classList.toggle('active', b.dataset.calfilter === filter));
-
-  const thisMonth = sameMonth(calMonthStart, tk);
-  $('#weekLabel').textContent = monthLabel(calMonthStart) + (thisMonth ? ' · this month' : '');
-  $('#weekToday').classList.toggle('active', thisMonth);
-
-  // weekday header, following the user's week-start setting
-  const dows = $('#calDows');
-  if (dows) {
-    dows.innerHTML = '';
-    days.slice(0, 7).forEach((k) => {
-      const d = el('div', 'cal-dow');
-      d.textContent = DAYS_SHORT[weekdayOf(k)];
-      dows.appendChild(d);
-    });
-  }
-
-  days.forEach((key) => {
-    const cell = el('div', 'cal-cell');
-    if (!sameMonth(key, calMonthStart)) cell.classList.add('outside');
-    if (key === tk) cell.classList.add('today');
-    else if (key < tk) cell.classList.add('past');
-
-    const num = el('div', 'cal-daynum');
-    num.textContent = Number(key.split('-')[2]);
-    cell.appendChild(num);
-
-    const list = el('div', 'cal-items');
-    // Projects first: a deadline for a whole body of work outranks any one task.
-    const projects = calendarProjectsFor(key);
-    const tasks = calendarTasksFor(key);
-    // A month cell is short. Show what fits and count the rest, like Apple's does.
-    const MAX = 3;
-    const shownProjects = projects.slice(0, MAX);
-    const shownTasks = tasks.slice(0, Math.max(0, MAX - shownProjects.length));
-
-    shownProjects.forEach((p) => {
-      const cat = getCat(p.categoryId);
-      const pill = el('div', 'cal-pill cal-project' + (cat ? ' tint-' + cat.color : ''));
-      const prog = projectProgress(p);
-      pill.textContent = p.name;
-      pill.title = `${p.name} — project, ${Math.round(prog.pct)}% done`;
-      pill.classList.add('editable');
-      pill.onclick = (e) => { e.stopPropagation(); openProject(p.id); };
-      list.appendChild(pill);
-    });
-
-    shownTasks.forEach((t) => {
-      const cat = getCat(t.categoryId);
-      const pill = el('div', 'cal-pill'
-        + (cat ? ' tint-' + cat.color : '')
-        + (t.weight >= 3 ? ' w-hi' : '')
-        + (occurrenceDone(t, key) ? ' done' : ''));
-      pill.textContent = t.title;
-      pill.title = `${t.title}${cat ? ' · ' + cat.name : ''}`
-        + `${catHasWeight(t.categoryId) ? ` (×${t.weight})` : ''}`
-        + `${t.recurring ? ' · repeats' : ''}`;
-      if (key >= tk && t.id) {
-        pill.classList.add('editable');
-        pill.onclick = (e) => { e.stopPropagation(); openEditModal(t.id); };
-      }
-      list.appendChild(pill);
-    });
-
-    const hidden = (projects.length - shownProjects.length) + (tasks.length - shownTasks.length);
-    if (hidden > 0) {
-      const more = el('div', 'cal-more');
-      more.textContent = `+${hidden} more`;
-      list.appendChild(more);
-    }
-    cell.appendChild(list);
-
-    cell.onclick = () => openDayModal(key);
-    wrap.appendChild(cell);
-  });
-}
-function shiftMonth(n) { calMonthStart = addMonths(calMonthStart, n); renderCalendar(); }
-function calendarToToday() { calMonthStart = monthStart(todayKey()); renderCalendar(); }
-
-/* ---------- day view modal ---------- */
-let dayModalKey = null;
-function openDayModal(key) {
-  dayModalKey = key;
-  $('#dayModalTitle').textContent = prettyDate(key) + (key < todayKey() ? ' · archived' : '');
-  $('#dayModalAdd').classList.toggle('hidden', key < todayKey());
-  renderDayModal();
-  $('#dayModal').classList.remove('hidden');
-}
-
-function renderDayModal() {
-  const key = dayModalKey, tk = todayKey();
-  const body = $('#dayModalBody');
-  body.innerHTML = '';
-  const editable = key >= tk;
-
-  const weekly = weeklyTasksNow(key);
-  if (weekly.length) {
-    const wk = weekKeyFromKey(key);
-    body.appendChild(daySection(wk === weekKey() ? 'Weekly · this week' : 'Weekly · ' + wk));
-    body.appendChild(dayList(weekly, editable, key));
-  }
-  body.appendChild(daySection('Daily'));
-  const daily = tasksForDate(key);
-  if (!daily.length) {
-    const e = el('div', 'empty-hint subgroup-empty');
-    e.textContent = 'no tasks on this day';
-    body.appendChild(e);
-  } else {
-    body.appendChild(dayList(daily, editable, key));
-  }
-}
-function daySection(label) {
-  const h = el('div', 'task-subgroup'); h.textContent = label; return h;
-}
-function dayList(tasks, editable, key) {
-  const list = el('div', 'day-drag-list');
-  const sorted = tasks.slice().sort((a, b) =>
-    (occurrenceDone(a, key) ? 1 : 0) - (occurrenceDone(b, key) ? 1 : 0) || orderOf(a, key) - orderOf(b, key));
-  sorted.forEach((t) => list.appendChild(dayTaskRow(t, editable, key, list)));
-  list.ondragover = (e) => {
-    e.preventDefault();
-    const dragging = list.querySelector('.day-task.dragging');
-    if (!dragging) return;
-    const rows = [...list.querySelectorAll('.day-task:not(.dragging)')];
-    let closest = { offset: -Infinity, el: null };
-    for (const r of rows) {
-      const b = r.getBoundingClientRect();
-      const off = e.clientY - b.top - b.height / 2;
-      if (off < 0 && off > closest.offset) closest = { offset: off, el: r };
-    }
-    if (closest.el == null) list.appendChild(dragging);
-    else list.insertBefore(dragging, closest.el);
-  };
-  return list;
-}
-function dayTaskRow(t, editable, key, container) {
-  const done = occurrenceDone(t, key);
-  const row = el('div', 'day-task' + (done ? ' done' : ''));
-  row.dataset.id = t.id;
-  if (editable && t.id) {
-    row.draggable = true;
-    row.ondragstart = () => row.classList.add('dragging');
-    row.ondragend = () => {
-      row.classList.remove('dragging');
-      const ordered = [...container.querySelectorAll('.day-task')]
-        .map((r) => findTask(r.dataset.id)).filter(Boolean);
-      setDayOrder(ordered, key);
-      save(); render(); renderDayModal();
-    };
-    const handle = el('span', 'drag-handle');
-    handle.textContent = '⠿'; handle.title = 'Drag to reorder';
-    row.appendChild(handle);
-  }
-  const mark = el('span', done ? 'ok' : 'no');
-  mark.textContent = done ? '✓' : '○';
-  row.appendChild(mark);
-  const name = el('span', 'day-task-name');
-  name.textContent = t.title;
-  row.appendChild(name);
-  if (t.recurring) {
-    const r = el('span', 'recur-badge'); r.textContent = recurLabel(t); row.appendChild(r);
-  }
-  const badge = el('span', 'weight-badge w' + t.weight);
-  badge.textContent = '×' + t.weight;
-  row.appendChild(badge);
-  if (editable && t.id) {
-    const edit = el('button', 'row-edit');
-    edit.textContent = '✎'; edit.title = 'Edit';
-    edit.onclick = () => { $('#dayModal').classList.add('hidden'); openEditModal(t.id); };
-    const del = el('button', 'row-del');
-    del.textContent = '✕'; del.title = 'Delete';
-    del.onclick = () => { deleteTask(t.id); renderDayModal(); };
-    row.appendChild(edit); row.appendChild(del);
-  }
-  return row;
-}
-
-/* ============================================================
-   Google Calendar (.ics) export — weight >= 2
-   ============================================================ */
-const ICS_BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
-const icsEsc = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
-function buildIcs() {
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JAID//EN', 'CALSCALE:GREGORIAN'];
-  let count = 0;
-  // An undated task has no day to sit on in a calendar, so it can't be exported.
-  topLevelTasks().filter((t) => t.weight >= 2 && hasDate(t)).forEach((t) => {
-    count++;
-    const start = dueDateOf(t).replace(/-/g, '');
-    const end = addDays(dueDateOf(t), 1).replace(/-/g, '');
-    lines.push('BEGIN:VEVENT', `UID:${t.id}@goalsetter`, `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${start}`, `DTEND;VALUE=DATE:${end}`,
-      `SUMMARY:${icsEsc(t.title + ' (×' + t.weight + ')')}`);
-    if (t.note) lines.push(`DESCRIPTION:${icsEsc(t.note)}`);
-    if (t.recurring) {
-      if (t.cadence === 'weekly') lines.push('RRULE:FREQ=WEEKLY');
-      else if (!t.days.length) lines.push('RRULE:FREQ=DAILY');
-      else lines.push(`RRULE:FREQ=WEEKLY;BYDAY=${t.days.map((d) => ICS_BYDAY[d]).join(',')}`);
-    }
-    lines.push('END:VEVENT');
-  });
-  lines.push('END:VCALENDAR');
-  return { ics: lines.join('\r\n'), count };
-}
-async function exportToGoogleCalendar() {
-  const { ics, count } = buildIcs();
-  if (!count) { toast('No weight ≥ 2 tasks to export'); return; }
-  try {
-    await window.goalAPI.writeIcs(`jaid-${todayKey()}.ics`, ics);
-    toast(`Exported ${count} task${count > 1 ? 's' : ''} → .ics`);
-  } catch (e) { toast('Export failed: ' + e.message); }
-}
-
-/* ============================================================
    Cloud sync
    ============================================================ */
 let authMode = 'signin', hydrated = false, unsubRemote = null;
@@ -929,7 +555,6 @@ const cloudSettled = new Promise((resolve) => { cloudSettle = resolve; });
 function refreshFullUI() {
   rolloverIfNeeded();
   render();
-  if (currentPage === 'calendar') renderCalendar();
   if (currentPage === 'archives') renderArchive();
   if (currentPage === 'settings') renderCatManager();
   if (currentPage === 'project') queueProject();
@@ -996,6 +621,47 @@ function isStaleSchema(remote) {
   return !hasV2 && localHasTasks;
 }
 
+/* The cloud copy this device last agreed with: its revision, and a print of the
+   state at that moment. Kept on this device only. While the cloud still holds
+   that revision there is nothing to adopt, and if the print no longer matches,
+   an edit here never got up and is sent again. */
+const SYNC_BASE = 'jaid.syncBase';
+function fingerprint(s) {
+  const json = JSON.stringify(Object.assign({}, s, { __rev: undefined }));
+  let h = 5381;
+  for (let i = 0; i < json.length; i++) h = ((h * 33) ^ json.charCodeAt(i)) >>> 0;
+  return json.length + ':' + h;
+}
+function syncBase() {
+  try {
+    const b = JSON.parse(localStorage.getItem(SYNC_BASE));
+    return b && b.u === window.GoalCloud.userEmail() ? b : null;
+  } catch (e) { return null; }
+}
+function noteBase(rev, held) {
+  try {
+    if (!rev) localStorage.removeItem(SYNC_BASE);
+    else localStorage.setItem(SYNC_BASE,
+      JSON.stringify({ u: window.GoalCloud.userEmail(), rev, print: fingerprint(held) }));
+  } catch (e) { console.error('JAID: sync position not kept', e); }
+}
+// an adopted copy has to be in the local cache before it counts as held
+function keepAdopted(rev) {
+  if (loadFailed) return;
+  try { GoalStore.localBackend.write(state); }
+  catch (e) { console.error('JAID: adopted copy not cached', e); rev = null; }
+  noteBase(rev, state);
+}
+function alreadyHeld(remote) {
+  const rev = remote.__rev;
+  if (!rev || loadFailed) return false;
+  const base = syncBase();
+  const ours = !!(window.GoalCloud.lastRev && window.GoalCloud.lastRev() === rev);
+  if (!ours && !(base && base.rev === rev)) return false;
+  if (!base || base.print !== fingerprint(state)) cloudPush(state);
+  return true;
+}
+
 function applyRemote(remote) {
   window.__goalApplyingRemote = true;
   try {
@@ -1003,6 +669,7 @@ function applyRemote(remote) {
     quiet();
     refreshFullUI();
     scheduleProjectsWrite();
+    keepAdopted(remote.__rev);
   } finally { window.__goalApplyingRemote = false; }
 }
 
@@ -1014,6 +681,7 @@ async function reconcile() {
   const remote = await window.GoalCloud.pull();
   if (!remote || !Object.keys(remote).length) { cloudPush(state); return true; }
   if (isStaleSchema(remote)) { cloudPush(state); return true; }
+  if (alreadyHeld(remote)) return true;
   // A pull that lands right after a local write is almost certainly the copy
   // from before that write, and adopting it throws the write away. The
   // realtime path already treats a recent local edit as authoritative; the
@@ -1055,6 +723,7 @@ function onRemoteState(remote) {
       : 'Ignored an empty update from the cloud — the tasks on this device were kept');
     return;
   }
+  if (alreadyHeld(remote)) return;
   applyRemote(remote);
 }
 async function hydrateFromCloud() {
@@ -1073,9 +742,11 @@ async function firstPull() {
     updateAccountUI();
     return;
   }
-  if (remote && Object.keys(remote).length) {
+  if (remote && Object.keys(remote).length && alreadyHeld(remote)) {
+    refreshFullUI();   // nothing new up there: draw what is already here
+  } else if (remote && Object.keys(remote).length) {
     window.__goalApplyingRemote = true;
-    try { adoptRemote(remote); refreshFullUI(); }
+    try { adoptRemote(remote); refreshFullUI(); keepAdopted(remote.__rev); }
     finally { window.__goalApplyingRemote = false; }
   } else {
     refreshFullUI();
@@ -1146,6 +817,7 @@ async function setupSync() {
   wireAuth();
   await window.GoalCloud.init();
   GoalStore.use(window.GoalCloud.backend());
+  if (window.GoalCloud.onPushed) window.GoalCloud.onPushed(noteBase);
   window.GoalCloud.onAuth(async (s) => {
     if (s) { hideAuth(); await hydrateFromCloud(); updateAccountUI(); }
     else {
@@ -1181,10 +853,8 @@ async function setupSync() {
    ============================================================ */
 function wire() {
   document.querySelectorAll('.nav-item').forEach((b) => {
-    b.onclick = () => { showPage(b.dataset.page); document.body.classList.remove('sidebar-open'); };
+    b.onclick = () => showPage(b.dataset.page);
   });
-  $('#menuToggle').onclick = () => document.body.classList.toggle('sidebar-open');
-  $('#sidebarBackdrop').onclick = () => document.body.classList.remove('sidebar-open');
 
   /* theme gallery: a popover of previews instead of cycling one button */
   const gallery = $('#themeGallery');
@@ -1259,8 +929,7 @@ function wire() {
     addModalStep();
   });
 
-  /* ---- big picture ---- */
-  $('#bpNewBtn').onclick = () => openProjectModal(null);
+  /* ---- projects ---- */
   $('#dashNewProject').onclick = () => openProjectModal(null);
   $('#projectCancel').onclick = closeProjectModal;
   $('#projectSave').onclick = saveProjectModal;
@@ -1271,12 +940,10 @@ function wire() {
   $('#projectDelete').onclick = () => {
     if (projectEditId) deleteProject(projectEditId);
     closeProjectModal();
-    renderBigPicture();
   };
   $('#projectArchive').onclick = () => {
     if (projectEditId) archiveProject(projectEditId);
     closeProjectModal();
-    renderBigPicture();
   };
   $('#projectModal').addEventListener('mousedown', (e) => {
     if (e.target === $('#projectModal')) closeProjectModal();
@@ -1294,44 +961,11 @@ function wire() {
   $('#addCatBtn').onclick = () => { addCategory($('#newCatName').value); $('#newCatName').value = ''; };
   $('#newCatName').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#addCatBtn').click(); });
 
-  /* ---- taskmaster ---- */
-  $('#tmAddBtn').onclick = () => openModal({ categoryId: 'daily' });
-  document.querySelectorAll('.view-btn').forEach((b) => {
-    b.onclick = () => { state.taskmasterView = b.dataset.view; save(); renderTaskArea(); };
-  });
-
-  /* ---- big picture: how the project cards are ordered ---- */
-  document.querySelectorAll('.sort-btn').forEach((b) => {
-    b.onclick = () => {
-      state.settings.projectSort = b.dataset.sort;
-      save(); renderBigPicture(); pushObjective();
-    };
-  });
-
-  /* ---- calendar week nav ---- */
-  $('#weekPrev').onclick = () => shiftMonth(-1);
-  $('#weekNext').onclick = () => shiftMonth(1);
-  $('#weekToday').onclick = calendarToToday;
-  document.querySelectorAll('.calfilter-btn').forEach((b) => {
-    b.onclick = () => {
-      state.settings.calendarFilter = b.dataset.calfilter;
-      save(); renderCalendar();
-    };
-  });
-
-  /* ---- day modal ---- */
-  $('#dayModalClose').onclick = () => $('#dayModal').classList.add('hidden');
-  $('#dayModalAdd').onclick = () => {
-    $('#dayModal').classList.add('hidden');
-    openModal({ categoryId: defaultCatId(), deliverBy: dayModalKey });
-  };
-
   /* ---- settings ---- */
   const applyDateSetting = () => {
     save();
     updateDatePreview();
     render();
-    if (currentPage === 'calendar') renderCalendar();
   };
   $('#setDateFormat').onchange = (e) => { state.settings.dateFormat = e.target.value; applyDateSetting(); };
   $('#setDueDisplay').onchange = (e) => { state.settings.dueDisplay = e.target.value; applyDateSetting(); };
@@ -1341,7 +975,6 @@ function wire() {
     // read as "a new week has begun" and fire an archive + recurring reset.
     state.lastWeek = weekKey();
     save(); updateWeekStartHint(); render();
-    if (currentPage === 'calendar') renderCalendar();
   };
 
   /* ---- widget layout ---- */
@@ -1376,7 +1009,6 @@ function wire() {
   $('#setObjectiveCount').onblur = () => {
     $('#setObjectiveCount').value = state.settings.objectiveCount;
   };
-  $('#exportGcalBtn').onclick = exportToGoogleCalendar;
 
   /* ---- widget ---- */
   updateWidgetToggle();
@@ -1564,8 +1196,6 @@ function logRow(m) {
   block.append(swatch, logControl(m), name, stat);
   return block;
 }
-
-const round1 = (n) => Math.round(n * 10) / 10;
 
 function logControl(m) {
   const ctl = el('span', 'log-ctl');
@@ -2138,7 +1768,7 @@ function statCard(chart, metric) {
   }
   body.appendChild(v);
   const sub = el('div', 'ch-num-s');
-  sub.textContent = `${chart.agg} \u00b7 ${chart.range} \u00b7 ${loggedDayCount(metric.id, days)} logged`;
+  sub.textContent = `${agg} \u00b7 ${chart.range} \u00b7 ${loggedDayCount(metric.id, days)} logged`;
   body.appendChild(sub);
   card.appendChild(body);
   // Rail cards are not tiles, so they get the menu but do not drag.
@@ -3217,170 +2847,6 @@ function statusRing(stateName, tick) {
   return sp;
 }
 
-function chipFor(t, stateName, label) {
-  const chip = el('div', 'chip chip-' + stateName);
-  const ring = statusRing(stateName, { title: t.title,
-    onclick: (e) => { e.stopPropagation(); toggleTask(t.id); renderDashboard(); } });
-  ring.title = stateName === 'done' ? 'Done \u2014 click to undo'
-    : 'Pending \u2014 click to tick off';
-  chip.appendChild(ring);
-  const name = el('button', 'chip-name');
-  name.type = 'button';
-  name.textContent = label || t.title;
-  name.title = t.title + (t.weight ? ` \u00b7 weight ${t.weight}` : '');
-  name.onclick = () => openEditModal(t.id);
-  chip.appendChild(name);
-  if (t.weight > 3) chip.appendChild(el('span', 'chip-heavy')).title = 'heavy';
-  return chip;
-}
-
-function renderTodayGrid() {
-  const host = $('#dashNow');
-  host.innerHTML = '';
-  const now = dashboardNow();
-  const doneToday = (state.tasks || []).filter((t) =>
-    t.done && t.completedOn === todayKey() && catHasWeight(t.categoryId));
-
-  const total = now.overdue.length + now.dueToday.length + doneToday.length;
-  if (!total) {
-    const ok = el('div', 'all-clear');
-    ok.appendChild(statusRing('done'));
-    ok.appendChild(el('span')).textContent = 'Nothing due';
-    host.appendChild(ok);
-    return;
-  }
-  // One count line, then marks. No per-row dates or categories: the colour of
-  // the ring already says overdue, pending or done.
-  const tally = el('div', 'tally');
-  const add = (n, cls, word) => {
-    if (!n) return;
-    const b = el('span', 'tally-bit ' + cls);
-    b.appendChild(el('i'));
-    b.appendChild(document.createTextNode(`${n} ${word}`));
-    tally.appendChild(b);
-  };
-  add(now.overdue.length, 'is-overdue', 'overdue');
-  add(now.dueToday.length, 'is-pending', 'due');
-  add(doneToday.length, 'is-done', 'done');
-  host.appendChild(tally);
-
-  const grid = el('div', 'chips');
-  now.overdue.forEach((r) => grid.appendChild(chipFor(r.t, 'overdue')));
-  now.dueToday.forEach((r) => grid.appendChild(chipFor(r.t, 'pending')));
-  doneToday.forEach((t) => grid.appendChild(chipFor(t, 'done')));
-  host.appendChild(grid);
-}
-
-// Seven bars instead of seven sentences. Height is the weight landing that day,
-// so a heavy day is visible without reading anything.
-function renderWeekStrip() {
-  const host = $('#dashNext');
-  host.innerHTML = '';
-  const days = upcomingDays();
-  const load = days.map(({ key, tasks, projects }) => ({
-    key,
-    weight: tasks.reduce((a, t) => a + (t.weight || 0), 0),
-    count: tasks.length + projects.length,
-    projects: projects.length
-  }));
-  const peak = Math.max(1, ...load.map((d) => d.weight));
-
-  const strip = el('div', 'week-strip');
-  load.forEach((d) => {
-    const col = el('button', 'wk-col');
-    col.type = 'button';
-    col.title = `${prettyDate(d.key)} \u2014 ${d.count ? `${d.count} item${d.count > 1 ? 's' : ''}, weight ${d.weight}` : 'clear'}`;
-    col.onclick = () => openDayModal(d.key);
-    const barWrap = el('span', 'wk-bar');
-    const fill = el('i');
-    // Leave headroom at the top. Scaling the busiest day to the full box makes
-    // a flat week of equal days read as seven maxed-out blocks.
-    fill.style.height = d.weight ? Math.max(10, (d.weight / peak) * 82) + '%' : '4px';
-    if (!d.weight) fill.classList.add('empty');
-    if (d.projects) fill.classList.add('has-project');
-    barWrap.appendChild(fill);
-    col.appendChild(barWrap);
-    const n = el('span', 'wk-n');
-    n.textContent = d.count || '';
-    col.appendChild(n);
-    const lab = el('span', 'wk-d');
-    lab.textContent = ['S', 'M', 'T', 'W', 'T', 'F', 'S'][weekdayOf(d.key)];
-    col.appendChild(lab);
-    strip.appendChild(col);
-  });
-  host.appendChild(strip);
-}
-
-// The objective, as a ring of progress plus the next thing to do.
-function renderObjectivePanel() {
-  const host = $('#dashObjective');
-  if (!host) return;
-  host.innerHTML = '';
-  const p = getProject(state.settings.objectiveProject) || (state.projects || [])[0];
-  if (!p) {
-    host.appendChild(el('p', 'empty-hint')).textContent = 'No project chosen.';
-    return;
-  }
-  const subs = subtasksOf(p.id);
-  const open = subs.filter((t) => !t.done).sort((a, b) => compareDue(a, b) || b.weight - a.weight);
-  const done = subs.length - open.length;
-  const pct = subs.length ? Math.round((done / subs.length) * 100) : 0;
-
-  const wrap = el('div', 'obj');
-  const C = 2 * Math.PI * 26;
-  const svg = document.createElementNS(SVGNS, 'svg');
-  svg.setAttribute('viewBox', '0 0 64 64');
-  svg.setAttribute('class', 'obj-ring tint-' + ((getCat(p.categoryId) || {}).color || 'gray'));
-  svg.appendChild(svgEl('circle', { cx: 32, cy: 32, r: 26, class: 'obj-track' }));
-  svg.appendChild(svgEl('circle', { cx: 32, cy: 32, r: 26, class: 'obj-fill',
-    'stroke-dasharray': `${(pct / 100 * C).toFixed(1)} ${C.toFixed(1)}`,
-    transform: 'rotate(-90 32 32)' }));
-  const txt = svgEl('text', { x: 32, y: 37, 'text-anchor': 'middle', class: 'obj-pct' });
-  txt.textContent = pct + '%';
-  svg.appendChild(txt);
-  wrap.appendChild(svg);
-
-  const side = el('div', 'obj-side');
-  const nm = el('div', 'obj-name');
-  nm.textContent = p.name;
-  side.appendChild(nm);
-  if (open.length) {
-    const next = el('div', 'obj-next');
-    next.appendChild(statusRing(dueDateOf(open[0]) && dueDateOf(open[0]) < todayKey() ? 'overdue' : 'pending'));
-    const b = el('button', 'chip-name');
-    b.type = 'button';
-    b.textContent = open[0].title;
-    b.onclick = () => openEditModal(open[0].id);
-    next.appendChild(b);
-    side.appendChild(next);
-    if (open.length > 1) {
-      const more = el('div', 'obj-more');
-      open.slice(1, 6).forEach((t) => {
-        const d = el('span', 'obj-dot');
-        d.title = t.title;
-        if (dueDateOf(t) && dueDateOf(t) < todayKey()) d.classList.add('is-overdue');
-        more.appendChild(d);
-      });
-      if (open.length > 6) more.appendChild(el('span', 'obj-rest')).textContent = `+${open.length - 6}`;
-      side.appendChild(more);
-    }
-  } else if (subs.length) {
-    const ok = el('div', 'obj-next');
-    ok.appendChild(statusRing('done'));
-    ok.appendChild(el('span')).textContent = 'Complete';
-    side.appendChild(ok);
-  } else {
-    // No sub-tasks is not the same as all of them finished. Saying "Complete"
-    // at 0% is a contradiction the eye catches immediately and trusts less.
-    const none = el('div', 'obj-next');
-    none.appendChild(statusRing('pending'));
-    none.appendChild(el('span')).textContent = 'Nothing planned';
-    side.appendChild(none);
-  }
-  wrap.appendChild(side);
-  host.appendChild(wrap);
-}
-
 /* ===================== hold to confirm ===================== */
 // Replaces confirm() on the destructive buttons. Press and hold: the button
 // fills; let go early and it drains back and nothing happens. A mis-click
@@ -3431,16 +2897,6 @@ function holdToConfirm(btn, onConfirm) {
   });
 }
 
-/* ---- sidebar collapse ---- */
-function applySidebar() {
-  const off = !!state.settings.sidebarCollapsed;
-  document.body.classList.toggle('side-collapsed', off);
-  const b = $('#sidebarCollapse');
-  if (b) {
-    b.setAttribute('aria-expanded', off ? 'false' : 'true');
-    b.title = off ? 'Expand sidebar' : 'Collapse sidebar';
-  }
-}
 function wireSidebar() {
   wireDueToggle();
   wireAddSlot();
@@ -3448,14 +2904,6 @@ function wireSidebar() {
     if (currentPage !== 'dashboard') showPage('dashboard');
     setDashEditing(!dashEditing);
   };
-  const b = $('#sidebarCollapse');
-  if (!b) return;
-  b.onclick = () => {
-    state.settings.sidebarCollapsed = !state.settings.sidebarCollapsed;
-    save();
-    applySidebar();
-  };
-  applySidebar();
 }
 
 /* ===================== ratings, anchors, task + project boxes ===================== */

@@ -5,11 +5,6 @@
 const $ = (sel) => document.querySelector(sel);
 function el(tag, cls) { const e = document.createElement(tag); if (cls) e.className = cls; return e; }
 
-function weightCap() {
-  const w = window.innerWidth, h = window.innerHeight;
-  return Math.max(6, Math.min(30, Math.round((h - 100) / 70 + (w - 1100) / 500)));
-}
-
 /* ---------- state ---------- */
 // Set when load() couldn't understand the saved data. While it's true we refuse
 // to persist anything, because the in-memory state is a blank default and saving
@@ -175,11 +170,9 @@ function findTask(id) { return state.tasks.find((t) => t.id === id); }
 function afterChange() {
   save();
   render();
-  if (currentPage === 'calendar') renderCalendar();
   if (currentPage === 'settings') renderCatManager();
   if (currentPage === 'project') queueProject();
   if (currentPage === 'archives') renderArchive();
-  if (currentPage === 'bigpicture') renderBigPicture();
 }
 
 /* Clearing the whole backlog in one go. It deliberately stops short of today's
@@ -260,7 +253,7 @@ function restoreDeleted(id) {
   state.deleted = state.deleted.filter((x) => x.id !== id);
   const { deletedAt, deletedTime, ...task } = rec;
   // its category may have been removed in the meantime
-  if (!getCat(task.categoryId)) task.categoryId = 'daily';
+  if (!getCat(task.categoryId)) task.categoryId = defaultCatId();
   state.tasks.push(task);
   afterChange();
   toast(`Restored “${task.title}”`);
@@ -286,7 +279,7 @@ function toggleStep(taskId, stepId) {
   afterChange();
 }
 
-/* ---------- big picture projects ---------- */
+/* ---------- projects ---------- */
 function addProject(opts) {
   const name = (opts.name || '').trim();
   if (!name) return null;
@@ -331,7 +324,6 @@ function deleteProject(id) {
   const subs = subtasksOf(id);
   state.projects = state.projects.filter((x) => x.id !== id);
   state.tasks = state.tasks.filter((t) => t.parentId !== id);
-  if (expandedProjectId === id) expandedProjectId = null;
   afterChange();
   toast(`Deleted “${p.name}”${subs.length ? ` · ${subs.length} sub-task${subs.length === 1 ? '' : 's'}` : ''}`,
     'Undo', () => {
@@ -342,8 +334,8 @@ function deleteProject(id) {
 }
 
 /* Clearing a finished project files it away whole — the project and every
-   sub-task inside it — so it stops occupying Taskmaster, the Big Picture and the
-   bars without being destroyed. Deleting is still the other option; this is the
+   sub-task inside it — so it stops occupying the
+   dashboard and workflow without being destroyed. Deleting is still the other option; this is the
    one you want when the work is genuinely done. */
 function archiveProject(id) {
   const p = getProject(id);
@@ -357,7 +349,6 @@ function archiveProject(id) {
   });
   state.projects = state.projects.filter((x) => x.id !== id);
   state.tasks = state.tasks.filter((t) => t.parentId !== id);
-  if (expandedProjectId === id) expandedProjectId = null;
   afterChange();
   toast(`Archived “${p.name}”${subs.length ? ` · ${subs.length} sub-task${subs.length === 1 ? '' : 's'}` : ''}`,
     'Undo', () => {
@@ -387,7 +378,7 @@ function restoreProject(id) {
 function addTask(opts) {
   const title = (opts.title || '').trim();
   if (!title) return null;
-  const cat = getCat(opts.categoryId) || getCat('daily');
+  const cat = getCat(opts.categoryId) || getCat(defaultCatId());
   const recurring = !!opts.recurring;
   const t = {
     id: uid(),
@@ -410,7 +401,7 @@ function addTask(opts) {
     done: false,
     completedAt: null,
     order: Date.now(),
-    createdAt: nowTime()
+    createdAt: new Date().toISOString()
   };
   state.tasks.push(t);
   afterChange();
@@ -484,20 +475,9 @@ function recurLabel(t) {
 
 function render() {
   queuePanel();
-  renderTaskArea();
   renderBars();
   renderDashboard();
   pushWidget();
-}
-
-function renderTaskArea() {
-  const host = $('#categoryCols');
-  if (!host) return;
-  host.innerHTML = '';
-  document.querySelectorAll('.view-btn').forEach((b) =>
-    b.classList.toggle('active', b.dataset.view === state.taskmasterView));
-  if (state.taskmasterView === 'grouped') renderGroupedView(host);
-  else state.categories.forEach((cat) => host.appendChild(categoryBox(cat)));
 }
 
 // Tasks a category box should show: everything still relevant, plus today's
@@ -533,149 +513,6 @@ function catOrderedTasks(cat, dateKey = todayKey()) {
   const later = dated.filter((t) => dueDateOf(t) > dateKey)
     .sort((a, b) => compareDue(a, b) || orderOf(a, dateKey) - orderOf(b, dateKey));
   return { overdue, dueToday, later, undated, all: overdue.concat(dueToday, later, undated) };
-}
-
-function categoryBox(cat) {
-  const dateKey = todayKey();
-  // tint-* sets --c to the category colour; the box's border, header wash and
-  // checkboxes all key off it so each category reads as its own object.
-  const box = el('div', `list-section cat-box tint-${cat.color}`);
-  box.dataset.cat = cat.id;
-
-  const { overdue, dueToday, later, undated, all } = catOrderedTasks(cat, dateKey);
-  const limit = cat.expanded ? all.length : Math.max(1, cat.limit || 3);
-
-  /* ---- header ---- */
-  const head = el('div', 'section-head');
-  const h2 = el('h2');
-  h2.innerHTML = `${escapeHtml(cat.name)} <span class="cat-dot ${cat.color}">●</span>`;
-  const count = el('span', 'cat-count');
-  count.textContent = all.length ? `${all.filter((t) => !t.done).length}/${all.length}` : '0';
-  h2.appendChild(count);
-  head.appendChild(h2);
-
-  const actions = el('div', 'head-actions');
-  const mini = (label, title, fn, active) => {
-    const b = el('button', 'add-mini' + (active ? ' active' : ''));
-    b.textContent = label; b.title = title; b.onclick = fn;
-    actions.appendChild(b);
-    return b;
-  };
-
-  mini('▤', `Open ${cat.name} archive`, () => { showPage('archives'); setArchiveTab(archiveTabForCat(cat)); });
-  if (catHasWeight(cat.id)) {
-    mini(cat.sort === 'weight' ? '⇅' : '↕',
-      cat.sort === 'weight' ? 'Sorting by weight (low→high) — switch to manual' : 'Sort by weight (low→high)',
-      () => { cat.sort = cat.sort === 'weight' ? 'manual' : 'weight'; save(); renderTaskArea(); },
-      cat.sort === 'weight');
-  }
-  if (all.length > (cat.limit || 3)) {
-    mini(cat.expanded ? '⌃' : '⌄',
-      cat.expanded ? 'Collapse to top tasks' : `Expand all ${all.length}`,
-      () => { cat.expanded = !cat.expanded; save(); renderTaskArea(); },
-      cat.expanded);
-  }
-  mini('＋', `Add a ${cat.name} task`, () => openModal({ categoryId: cat.id }));
-  head.appendChild(actions);
-  box.appendChild(head);
-
-  /* ---- projects pinned above everything else ---- */
-  const projects = projectsOf(cat.id);
-  projects.forEach((p) => box.appendChild(pinnedProject(p)));
-
-  /* ---- due today (highlighted) then upcoming ---- */
-  let budget = limit;
-  if (!all.length) {
-    if (!projects.length) {
-      const hint = el('div', 'empty-hint');
-      hint.textContent = `No ${cat.name.toLowerCase()} tasks — add one with ＋`;
-      box.appendChild(hint);
-    }
-  } else {
-    // Overdue leads, in its own alarm-coloured callout — carried-forward misses
-    // are the thing you most need to see when you open the app.
-    if (overdue.length && budget > 0) {
-      const od = el('div', 'due-today-box overdue-box');
-      const oh = el('div', 'due-today-head overdue-head');
-      oh.textContent = `Overdue · ${overdue.length}`;
-      od.appendChild(oh);
-      const ol = el('div', 'task-list');
-      overdue.slice(0, budget).forEach((t) => ol.appendChild(taskRow(t, ol, dateKey, cat)));
-      budget -= Math.min(budget, overdue.length);
-      makeSortable(ol, cat, dateKey);
-      od.appendChild(ol);
-      box.appendChild(od);
-    }
-    if (dueToday.length && budget > 0) {
-      const due = el('div', 'due-today-box');
-      const dh = el('div', 'due-today-head');
-      dh.textContent = `Due today · ${dueToday.length}`;
-      due.appendChild(dh);
-      const dl = el('div', 'task-list');
-      dueToday.slice(0, budget).forEach((t) => dl.appendChild(taskRow(t, dl, dateKey, cat)));
-      budget -= Math.min(budget, dueToday.length);
-      makeSortable(dl, cat, dateKey);
-      due.appendChild(dl);
-      box.appendChild(due);
-    }
-    if (later.length && budget > 0) {
-      const ul = el('div', 'task-list upcoming-list');
-      later.slice(0, budget).forEach((t) => ul.appendChild(taskRow(t, ul, dateKey, cat)));
-      budget -= Math.min(budget, later.length);
-      makeSortable(ul, cat, dateKey);
-      box.appendChild(ul);
-    }
-    // Undated work still has to appear somewhere. Routine is entirely undated, so
-    // it needs no heading — the box is the list. A mixed category gets a label so
-    // the someday pile reads as distinct from the scheduled work above it.
-    if (undated.length && budget > 0) {
-      if (dueToday.length || later.length) {
-        const sub = el('div', 'task-subgroup');
-        sub.textContent = NO_DATE_LABEL;
-        box.appendChild(sub);
-      }
-      const nl = el('div', 'task-list undated-list');
-      undated.slice(0, budget).forEach((t) => nl.appendChild(taskRow(t, nl, dateKey, cat)));
-      makeSortable(nl, cat, dateKey);
-      box.appendChild(nl);
-    }
-  }
-
-  const hiddenCount = all.length - Math.min(all.length, limit);
-  if (hiddenCount > 0) {
-    const more = el('button', 'cat-more-btn');
-    more.textContent = `＋ ${hiddenCount} more — expand`;
-    more.onclick = () => { cat.expanded = true; save(); renderTaskArea(); };
-    box.appendChild(more);
-  }
-
-  return box;
-}
-
-// A project as it appears pinned at the top of its category: name, progress,
-// and the two dates that matter — the next sub-task and the project's own.
-// Clicking it opens the Big Picture tab, same as clicking it there.
-function pinnedProject(p) {
-  const row = el('button', 'pinned-project');
-  row.type = 'button';
-  row.onclick = () => openProject(p.id);
-  row.title = 'Open in Big Picture';
-
-  const head = el('div', 'pp-head');
-  const name = el('span', 'pp-name');
-  name.textContent = p.name;
-  const { wrap, prog } = projectBar(p);
-  const pct = el('span', 'pp-pct');
-  pct.textContent = Math.round(prog.pct) + '%';
-  head.appendChild(name); head.appendChild(pct);
-  row.appendChild(head);
-  row.appendChild(wrap);
-
-  const subs = subtasksOf(p.id);
-  const meta = el('div', 'pp-meta');
-  meta.textContent = `${subs.filter((t) => t.done).length}/${subs.length}  ·  ${projectMetaLine(p)}`;
-  row.appendChild(meta);
-  return row;
 }
 
 function taskRow(t, container, dateKey, cat) {
@@ -759,28 +596,6 @@ function taskRow(t, container, dateKey, cat) {
   return row;
 }
 
-function makeSortable(list, cat, dateKey) {
-  list.ondragover = (e) => {
-    e.preventDefault();
-    const dragging = list.querySelector('.task-row.dragging');
-    if (!dragging) return;
-    const after = dragAfterElement(list, e.clientY);
-    if (after == null) list.appendChild(dragging);
-    else list.insertBefore(dragging, after);
-  };
-}
-
-function dragAfterElement(container, y) {
-  const rows = [...container.querySelectorAll('.task-row:not(.dragging)')];
-  let closest = { offset: -Infinity, el: null };
-  for (const row of rows) {
-    const b = row.getBoundingClientRect();
-    const offset = y - b.top - b.height / 2;
-    if (offset < 0 && offset > closest.offset) closest = { offset, el: row };
-  }
-  return closest.el;
-}
-
 // Day-scoped categories store order per date; persistent ones permute their own slots.
 function commitOrder(container, cat, dateKey) {
   const ordered = [...container.querySelectorAll('.task-row')]
@@ -792,282 +607,15 @@ function commitOrder(container, cat, dateKey) {
 }
 
 /* ============================================================
-   Big Picture — projects as cards, one expandable to fill the pane
-   ============================================================ */
-// transient: which project is open. Deliberately not saved — reopening the app
-// shouldn't drop you inside whatever you last looked at.
-let expandedProjectId = null;
-
-// Shared by the Big Picture cards and the pinned row in Taskmaster.
-function projectMetaLine(p) {
-  const next = projectNextDue(p), due = projectDue(p);
-  const bits = [];
-  bits.push(next ? `next ${shortDate(next)} · ${relativeDue(next)}` : 'nothing outstanding');
-  if (due) bits.push(`due ${shortDate(due)}`);
-  return bits.join('  ·  ');
-}
-
-function projectBar(p) {
-  const prog = projectProgress(p);
-  const wrap = el('div', 'proj-bar');
-  const track = el('div', 'milestone-track');
-  const fill = el('div', 'milestone-fill');
-  fill.style.width = prog.pct + '%';
-  track.appendChild(fill);
-  wrap.appendChild(track);
-  return { wrap, prog };
-}
-
-function renderBigPicture() {
-  const host = $('#bigPictureBody');
-  if (!host) return;
-  host.innerHTML = '';
-  const projects = sortedProjects();
-
-  const mode = (state.settings && state.settings.projectSort) || 'manual';
-  document.querySelectorAll('.sort-btn').forEach((b) =>
-    b.classList.toggle('active', b.dataset.sort === mode));
-  // ordering means nothing while one project fills the pane
-  const sw = $('#bpSortSwitch');
-  if (sw) sw.classList.toggle('hidden', !!(expandedProjectId && getProject(expandedProjectId)));
-
-  if (!projects.length) {
-    const hint = el('div', 'empty-hint');
-    hint.textContent = 'No projects yet. A project holds sub-tasks that each carry their own weight and deliver-by date.';
-    host.appendChild(hint);
-    return;
-  }
-
-  // expanded takes the whole pane; otherwise a grid of cards
-  if (expandedProjectId && getProject(expandedProjectId)) {
-    host.appendChild(projectDetail(getProject(expandedProjectId)));
-    return;
-  }
-
-  const grid = el('div', 'bp-grid');
-  projects.forEach((p) => grid.appendChild(projectCard(p)));
-  host.appendChild(grid);
-}
-
-function projectCard(p) {
-  const cat = getCat(p.categoryId) || { name: '—', color: 'gray' };
-  const card = el('button', `bp-card tint-${cat.color}`);
-  card.type = 'button';
-  card.onclick = () => { expandedProjectId = p.id; renderBigPicture(); };
-  card.title = 'Open project';
-
-  const head = el('div', 'bp-card-head');
-  const name = el('span', 'bp-card-name');
-  name.textContent = p.name;
-  const pct = el('span', 'bp-card-pct');
-  const { wrap, prog } = projectBar(p);
-  pct.textContent = Math.round(prog.pct) + '%';
-  head.appendChild(name); head.appendChild(pct);
-  card.appendChild(head);
-
-  const catLine = el('div', 'bp-card-cat');
-  catLine.innerHTML = `<span class="cat-dot">●</span> ${escapeHtml(cat.name)}`;
-  card.appendChild(catLine);
-
-  card.appendChild(wrap);
-
-  const meta = el('div', 'bp-card-meta');
-  const subs = subtasksOf(p.id);
-  meta.textContent = `${subs.filter((t) => t.done).length}/${subs.length} sub-tasks  ·  ${projectMetaLine(p)}`;
-  card.appendChild(meta);
-  return card;
-}
-
-function projectDetail(p) {
-  const cat = getCat(p.categoryId) || { name: '—', color: 'gray' };
-  const wrap = el('div', `bp-detail tint-${cat.color}`);
-
-  const bar = el('div', 'bp-detail-head');
-  const back = el('button', 'btn-ghost btn-small');
-  back.textContent = '← All projects';
-  back.onclick = () => { expandedProjectId = null; renderBigPicture(); };
-  bar.appendChild(back);
-
-  const actions = el('div', 'bp-detail-actions');
-  const edit = el('button', 'btn-ghost btn-small');
-  edit.textContent = '✎ Edit project';
-  edit.onclick = () => openProjectModal(p.id);
-  const add = el('button', 'btn-primary btn-small');
-  add.textContent = '＋ Sub-task';
-  add.onclick = () => openModal({ categoryId: p.categoryId, parentId: p.id });
-  actions.appendChild(edit); actions.appendChild(add);
-  bar.appendChild(actions);
-  wrap.appendChild(bar);
-
-  const title = el('h2', 'bp-detail-title');
-  title.textContent = p.name;
-  wrap.appendChild(title);
-
-  const sub = el('div', 'bp-detail-sub');
-  sub.innerHTML = `<span class="cat-dot">●</span> ${escapeHtml(cat.name)}  ·  ${escapeHtml(projectMetaLine(p))}`;
-  wrap.appendChild(sub);
-
-  const { wrap: barWrap, prog } = projectBar(p);
-  const pctRow = el('div', 'bp-detail-pct');
-  pctRow.textContent = prog.total
-    ? `${Math.round(prog.pct)}%  ·  ${prog.done}/${prog.total} weight`
-    : 'no weighted sub-tasks yet';
-  wrap.appendChild(pctRow);
-  wrap.appendChild(barWrap);
-
-  if (p.note) {
-    const note = el('div', 'bp-detail-note');
-    note.textContent = p.note;
-    wrap.appendChild(note);
-  }
-
-  const subs = subtasksOf(p.id);
-  if (!subs.length) {
-    const hint = el('div', 'empty-hint');
-    hint.textContent = 'No sub-tasks yet — add one with ＋ Sub-task.';
-    wrap.appendChild(hint);
-  } else {
-    // ordinary task rows, so weights, due badges and drag-ordering come along,
-    // each followed by its own step checklist
-    const list = el('div', 'task-list bp-subtasks');
-    subs.forEach((t) => {
-      list.appendChild(taskRow(t, list, todayKey(), cat));
-      const steps = stepsOf(t);
-      if (!steps.length) return;
-      const sl = el('div', 'step-checklist');
-      steps.forEach((s) => {
-        const r = el('div', 'step-item' + (s.done ? ' done' : ''));
-        const box = el('span', 'step-box' + (s.done ? ' done' : ''));
-        const nm = el('span', 'step-item-name');
-        nm.textContent = s.title;
-        r.appendChild(box); r.appendChild(nm);
-        r.title = 'Click to check off';
-        r.onclick = () => toggleStep(t.id, s.id);
-        sl.appendChild(r);
-      });
-      list.appendChild(sl);
-    });
-    makeSortable(list, cat, todayKey());
-    wrap.appendChild(list);
-  }
-  return wrap;
-}
-
-/* ============================================================
    Progress bars
    ============================================================ */
-let lastWeeklyPct = 0;
-
 function renderBars() {
   const range = weekRangeOf();
-  // The main bar is the week, and it carries the overdue backlog with it — a
-  // week that reads 100% while last week's misses are still open would be a lie.
+  // The bar is the week, and it carries the overdue backlog with it — a week
+  // that reads 100% while last week's misses are still open would be a lie.
   const w = progressForRange(range.from, range.to, true);
-  const overdue = overdueTasks();
-  const mobile = window.innerWidth <= 760;
-  const maxTrack = mobile ? 150 : Math.max(170, Math.min(window.innerHeight * 0.42, 420));
-  const minTrack = mobile ? 84 : Math.max(110, maxTrack * 0.45);
-
   $('#weeklyTopFill').style.width = w.pct + '%';
   $('#weeklyTopPct').textContent = Math.round(w.pct) + '%';
-
-  const cap = weightCap();
-  const grow = Math.min(w.total / cap, 1);
-  $('#mainTrack').style.height = (minTrack + grow * (maxTrack - minTrack)) + 'px';
-
-  const fill = $('#mainBarFill');
-  fill.style.height = w.pct + '%';
-  if (w.pct > lastWeeklyPct + 0.1) {
-    fill.classList.remove('bump'); void fill.offsetWidth; fill.classList.add('bump');
-    emitSparks(w.pct);
-    if (w.pct >= 99.9 && lastWeeklyPct < 99.9) celebrate();
-  }
-  lastWeeklyPct = w.pct;
-
-  $('#mainPct').textContent = Math.round(w.pct) + '%';
-  $('#weekRangeLabel').textContent = `${shortDate(range.from)} – ${shortDate(range.to)}`;
-  $('#weekRangeLabel').title =
-    `Week runs ${prettyDate(range.from)} to ${prettyDate(range.to)} · change the start day in Settings`;
-  $('#mainMeta').textContent = w.total
-    ? `${w.done}/${w.total} weight${overdue.length ? ` · ${overdue.length} overdue` : ''}`
-    : 'add dated tasks to begin';
-
-  renderClearIndicator(overdue);
-  renderProjectBars();
-}
-
-// Projects sit in the bars column as a list of things being tracked.
-function renderProjectBars(host = $('#projectBars')) {
-  if (!host) return;
-  host.innerHTML = '';
-  (state.projects || []).forEach((p) => {
-    const prog = projectProgress(p);
-    const cat = getCat(p.categoryId) || { name: '—', color: 'gray' };
-    const row = el('button', `milestone project-bar tint-${cat.color}`);
-    row.type = 'button';
-    row.onclick = () => openProject(p.id);
-    row.title = `Open “${p.name}” in Big Picture`;
-
-    const head = el('div', 'milestone-head');
-    const nm = el('span', 'milestone-name');
-    nm.textContent = p.name;
-    const pc = el('span', 'milestone-pct');
-    pc.textContent = Math.round(prog.pct) + '%';
-    head.appendChild(nm); head.appendChild(pc);
-    row.appendChild(head);
-
-    const track = el('div', 'milestone-track');
-    const fill = el('div', 'milestone-fill');
-    fill.style.width = prog.pct + '%';
-    track.appendChild(fill);
-    row.appendChild(track);
-
-    const subs = subtasksOf(p.id);
-    const sub = el('div', 'milestone-sub');
-    sub.textContent = `${subs.filter((t) => t.done).length}/${subs.length}  ·  ${projectMetaLine(p)}`;
-    row.appendChild(sub);
-    host.appendChild(row);
-  });
-}
-
-// "Are we straight?" answered before any percentage. Undated work is a someday
-// pile and never counts against being up to date.
-function renderClearIndicator(overdue = overdueTasks(), ids = ['#clearIndicator', '#clearIcon', '#clearText']) {
-  const [box, icon, text] = ids.map((id) => $(id));
-  if (!box) return;
-  const behind = overdue.length > 0;
-  box.classList.toggle('behind', behind);
-  icon.textContent = behind ? '!' : '✓';
-  text.textContent = behind
-    ? `${overdue.length} overdue · ${sumWeight(overdue)} weight`
-    : 'Up to date';
-  box.title = behind
-    ? overdue.map((t) => `${t.title} — ${relativeDue(dueDateOf(t))}`).join('\n')
-    : 'Nothing is past its deliver-by date';
-}
-
-function spark(burst, leftPct, topPct, spread) {
-  const s = el('span', 'spark');
-  s.style.left = leftPct + '%';
-  s.style.top = topPct + '%';
-  const ang = Math.random() * Math.PI * 2;
-  const dist = spread + Math.random() * spread;
-  s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
-  s.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
-  burst.appendChild(s);
-  setTimeout(() => s.remove(), 700);
-}
-function emitSparks(pct) {
-  const burst = $('#mainBurst');
-  for (let i = 0; i < 12; i++) spark(burst, 50, 100 - Math.min(pct, 100), 20);
-}
-function celebrate() {
-  const burst = $('#mainBurst');
-  for (let wave = 0; wave < 3; wave++) {
-    setTimeout(() => {
-      for (let i = 0; i < 14; i++) spark(burst, 20 + Math.random() * 60, Math.random() * 100, 26);
-    }, wave * 180);
-  }
 }
 
 /* ============================================================
@@ -1270,7 +818,7 @@ function fillCategorySelect(sel, selectedId) {
 
 function syncModalFields() {
   const recurring = $('#recurringChk').checked;
-  const cat = getCat(modalCatId) || getCat('daily');
+  const cat = getCat(modalCatId) || getCat(defaultCatId());
   const isWeeklyCat = cat.type === 'weekly';
   // routine chores carry no weight, so hide the picker and its note
   const weighted = catHasWeight(cat.id);
@@ -1298,34 +846,6 @@ function syncModalFields() {
   renderModalSteps();
 }
 
-function openModal(opts = {}) {
-  modalEditId = null;
-  modalWeight = 1;
-  modalDays = new Set();
-  modalParentId = opts.parentId || null;      // set when adding inside a project
-  modalSteps = [];
-  modalCatId = opts.categoryId || defaultCatId();
-  $('#modalTitle').textContent = 'New task';
-  $('#modalSave').textContent = 'Add task';
-  $('#modalDelete').classList.add('hidden');
-  $('#modalDone').classList.add('hidden');
-  $('#taskTitle').value = '';
-  $('#taskNote').value = '';
-  // blank unless the caller supplied one — a date is now opt-in
-  $('#taskDate').value = opts.deliverBy || '';
-  $('#taskStart').value = '';
-  $('#taskLength').value = '7';
-  $('#recurringChk').checked = false;
-  $('#taskCadence').value = 'daily';
-  $('#modalDateNote').classList.add('hidden');
-  fillCategorySelect($('#taskCategory'), modalCatId);
-  document.querySelectorAll('#weightPick .w-btn').forEach((b) => b.classList.toggle('active', b.dataset.w === '1'));
-  document.querySelectorAll('#dayPick button').forEach((b) => b.classList.remove('active'));
-  syncModalFields();
-  $('#modal').classList.remove('hidden');
-  setTimeout(() => $('#taskTitle').focus(), 30);
-}
-
 function openEditModal(id) {
   const t = findTask(id);
   if (!t) return;
@@ -1336,11 +856,7 @@ function openEditModal(id) {
   // a copy, so cancelling the dialog leaves the task's own steps untouched
   modalSteps = stepsOf(t).map((s) => ({ ...s }));
   modalCatId = t.categoryId;
-  $('#modalTitle').textContent = 'Edit task';
-  $('#modalSave').textContent = 'Save changes';
-  $('#modalDelete').classList.remove('hidden');
   const done = $('#modalDone');
-  done.classList.remove('hidden');
   done.textContent = t.done ? '↺ Reopen' : '✓ Mark done';
   done.title = (t.done ? 'Reopen this task' : 'Mark this task done') + ' — unsaved changes in this dialog are discarded';
   $('#taskTitle').value = t.title;
@@ -1388,7 +904,6 @@ function saveModal() {
     if (problem) { $('#taskDateError').textContent = problem; return; }
   }
   if (modalEditId) updateTask(modalEditId, payload);
-  else addTask(payload);
   closeModal();
 }
 
@@ -1433,9 +948,7 @@ function saveProjectModal() {
   if (projectEditId) updateProject(projectEditId, payload);
   const slot = pendingSlot;
   const made = projectEditId ? null : addProject(payload);
-  if (made) expandedProjectId = made.id;
   closeProjectModal();
-  if (currentPage === 'bigpicture') { renderBigPicture(); return; }
   if (!made) return;
   if (slot) fillSlot(slot, 'project:' + made.id);
   goProject(made.id);                       // so parts can be added straight away
@@ -1510,7 +1023,7 @@ function applyPlatformUI() {
   if (!window.goalAPI) {
     // whole cards where every control is desktop-only, individual controls where
     // the card also holds things the phone can use
-    ['#startupToggle', '#exportGcalBtn', '#fullscreenToggle',
+    ['#startupToggle', '#fullscreenToggle',
       '#widgetToggle', '#objectiveToggle',
       '#objectiveCard', '#widgetCard']
       .forEach((s) => { const e = $(s); if (e) e.classList.add('hidden'); });
@@ -1545,7 +1058,7 @@ function setStartupLabel(on) {
 }
 
 let currentPage = 'dashboard';
-const PAGES = ['dashboard', 'taskmaster', 'bigpicture', 'calendar', 'log', 'archives', 'settings', 'project', 'workflow'];
+const PAGES = ['dashboard', 'log', 'archives', 'settings', 'project', 'workflow'];
 function showPage(page) {
   currentPage = page;
   if (page !== 'dashboard') nwStopWatch();
@@ -1557,24 +1070,13 @@ function showPage(page) {
   if (page !== 'dashboard' && dashEditing) setDashEditing(false);
   document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
   if (page === 'archives') renderArchive();
-  if (page === 'calendar') renderCalendar();
   if (page === 'dashboard') renderDashboard();
-  if (page === 'taskmaster') renderTaskArea();
   if (page === 'settings') { renderSettings(); renderCatManager(); }
-  if (page === 'bigpicture') renderBigPicture();
   if (page === 'log') renderLog();
   if (page === 'project') renderProject();
   if (page === 'workflow') renderWorkflow();
   entering = false;
   requestAnimationFrame(() => pageEnter(page));
-}
-
-// Big Picture has no tab any more, so sending someone there would strand them
-// on a page with no way back. Open the project's own editor instead, which
-// works over whatever page they are on.
-function openProject(id) {
-  expandedProjectId = id;
-  openProjectModal(id);
 }
 
 /* ============================================================
@@ -1608,12 +1110,6 @@ setInterval(() => {
   render();
   if (currentPage === 'project') queueProject();
 }, 60 * 1000);
-
-let resizeRaf;
-window.addEventListener('resize', () => {
-  cancelAnimationFrame(resizeRaf);
-  resizeRaf = requestAnimationFrame(renderBars);
-});
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});

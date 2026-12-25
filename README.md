@@ -49,25 +49,7 @@ Want it to start with your computer? Turn on **Launch at startup** in **Settings
 - **Weighted tasks (1–5)** — heavier tasks move the bar more. Each weight can carry
   a **note explaining why it matters and what happens if it slips**, so the number
   has a reason behind it.
-- **Daily bar** (purple, 25% tick marks) whose container **grows as you plan more**,
-  up to a threshold that scales with your window — then the stakes per task shrink.
-- **Weekly bar** (neon green) always visible along the top, plus a vertical twin
-  beside the daily bar.
-- Snappy spring animations, sparks on every completion, and a celebration burst
-  when you hit 100% for the day.
-
-### Taskmaster — your main screen
-Everything you're working on, in one of two layouts you can switch between:
-
-- **Categories** — a box per category, each showing its **due-today tasks in a
-  highlighted panel** with everything upcoming beneath.
-- **Due date** — every task pooled together: due today at the top, then grouped by
-  date.
-
-Every task carries a **deliver-by date** (today by default), shown beside its
-weight with the **days remaining** and flagged when it's due today or overdue.
-Recurring tasks display only their **next uncompleted instance**, so the list never
-fills with repeats.
+- **Weekly bar** (neon green) always visible along the top.
 
 ### Categories, including your own
 - Ships with **Weekly**, **Daily** and **Routine**, and you can **create your own**.
@@ -76,26 +58,15 @@ fills with repeats.
   category's **own archive**, where it can be restored.
 - **Routine** is for everyday chores: it's deliberately **weightless**, so ticking
   off "make bed" never inflates your progress.
-- Per category: **expand / collapse**, **sort by weight**, a **colour** from an
-  eight-colour palette, how many tasks show while collapsed, a jump to its archive,
-  and whether it appears on the widget. **Reorder categories** to control the order
-  of the boxes.
-- Move a task between categories at any time (Routine membership is fixed).
+- Per category: a **colour**, and whether it appears on the widget. **Reorder
+  categories** to control their order.
+- Move a task between categories from its edit dialog.
 
-### Creating and scheduling
-- **Create page** — a full form for title, category, weight, note, deliver-by date
-  and recurrence, plus the category manager.
+### Editing and history
+- Edit a task's title, category, weight, note, deliver-by date, recurrence and
+  steps; deleting has **Undo**.
 - **Recurring tasks** repeat **daily** (optionally only on chosen weekdays, e.g.
   Mon/Wed/Fri) or **weekly**; custom categories pick either per task.
-- **Quick add** — type and press Enter; append `(4)` to set the weight.
-- **Drag to reorder** with per-day ordering, completed tasks sink to the bottom,
-  and deleting has **Undo**.
-
-### Plan ahead
-- **Weekly calendar** opening on the current week, with previous / next / Today
-  navigation. Click any day to view, add, edit, reorder or delete everything on it —
-  including scheduling **weekly tasks for future weeks** (they activate
-  automatically when the week arrives).
 - **Archives** — the last 7 days and 4 weeks with per-day completion bars, an
   archive per custom category, and a **Recently deleted** tab keeping deleted tasks
   for 30 days so you can put them back.
@@ -124,8 +95,6 @@ weight notes and the import button, and toggle launch-at-startup.
 - **Daily markdown log** — everything you set and completed (with times and weight
   notes, grouped by category) written to a file each evening at a time you choose —
   ideal for a journal, Notion, or an AI assistant. Desktop only.
-- **Google Calendar export** — one click writes an `.ics` of your weight-2+ tasks
-  (recurring ones become repeating events) ready to import.
 
 What's new in each version is listed in [CHANGELOG.md](CHANGELOG.md).
 
@@ -138,8 +107,8 @@ What's new in each version is listed in [CHANGELOG.md](CHANGELOG.md).
   security, not just app code).
 - Deleting a task doesn't destroy it immediately — it waits 30 days in **Recently
   deleted**, and you can purge it sooner from there.
-- The daily logs and calendar exports are written to
-  `Documents/Goal Setter/` on your machine.
+- Files the app exchanges with other tools on your machine live in
+  `Documents/Goal Setter/`.
 
 ## Phone (PWA)
 

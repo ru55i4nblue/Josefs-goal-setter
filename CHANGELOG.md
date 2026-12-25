@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Tidier screens: phrases no longer break in the middle, chart dates no longer collide, page edges line up, and Delete no longer competes with Save. On a phone, Delete is no longer cut off in the edit window.
+- Every theme shows how many parts stand where: a row of small counts at the top of the dashboard, Workflow and a project's screen, one for each status in its own colour. Each special theme draws them its own way. When there is little room the most pressing ones stay.
 - Cards can take turns: with Card view set to Cycle in the dashboard's Display menu, each card slowly fades from its checklist into its days left, and back. The title goes with it, or stays if you choose Title and days. Pointing at a card brings its checklist straight back.
 - The floating widgets match the theme you are in: the six special themes have their own frame, lettering and marks there too, Hardware's follows the Screen setting, and the colour themes carry the app's bars and headings. A widget's window also shrinks with its card, so nothing invisible is left over what is under it.
 - The side panel glides in and out. On the dashboard it lies over the page, so the tiles keep their size; on a project's screen and in Workflow the page gives way in step with it.

@@ -59,7 +59,8 @@ body[data-theme="glass"] :is(.btn-ghost, .btn-primary, .btn-danger, .btn-small, 
 body[data-theme="glass"] :is(.btn-ghost, .btn-small, .due-toggle, .od-toggle, .day-action, .archive-tab, .nw-more, .nw-show, .wm-btn, .w-btn, .day-pick button, .log-step, .log-chip, .log-pill, .log-stp, button[id="logNewMetric"]):hover:not(:disabled) { background: linear-gradient(#ffdf8c, #f2ae22) #f2ae22; color: #1f1a24; filter: none; }
 body[data-theme="glass"] :is(.btn-primary, .day-action:not(.is-done), .archive-tab.active, .wm-btn.on, .w-btn.active, .day-pick button.active, .log-pill.on, .log-chip.active) { background: linear-gradient(#2c59c2, #173a90) #173a90; color: #fff; box-shadow: 0 0 0 2px #1b1a1f, 0 0 0 3px var(--sg-edge), inset 0 1px 0 rgb(255 255 255 / .35); }
 body[data-theme="glass"] :is(.btn-primary, .day-action:not(.is-done), .archive-tab.active):hover:not(:disabled) { background: linear-gradient(#3a69d6, #1b429f) #1b429f; color: #fff; filter: none; }
-body[data-theme="glass"] :is(.btn-danger, #overdueToggle) { background: linear-gradient(#c21a38, #960b23) #960b23; color: #fff; }
+body[data-theme="glass"] #overdueToggle { background: linear-gradient(#c21a38, #960b23) #960b23; color: #fff; }
+body[data-theme="glass"] .modal .btn-danger.btn-danger { box-shadow: 0 0 0 2px #1b1a1f, 0 0 0 3px var(--sg-edge), inset 0 0 0 2px #960b23; }
 body[data-theme="glass"] :is(.btn-danger, #overdueToggle):hover:not(:disabled) { background: linear-gradient(#d1264a, #a50d28) #a50d28; color: #fff; }
 body[data-theme="glass"] .day-action .ring { border-color: currentColor; }
 body[data-theme="glass"] .day-action .ring-done { background: #0c6440; color: #fff; border-color: #0c6440; }
@@ -389,3 +390,9 @@ body[data-theme="glass"] .spark-bit.spark-1 { background: #f8ab14; }
 body[data-theme="glass"] .spark-bit.spark-2 { background: #1f5be0; }
 /* each window is its own layer: without it, scrolling repaints every drop shadow on the wall */
 .sg-dz { will-change: transform; }
+
+/* the counts in the header: one small window, a pane of coloured glass for each status */
+body[data-theme="glass"] .counts { --counts-h: 46px; gap: 4px; padding: 3px; background: #1b1a1f; border-radius: 4px; box-shadow: 0 0 0 1px var(--sg-edge); }
+body[data-theme="glass"] .counts > li { padding: 0 9px; align-items: center; border: 0; border-radius: 2px; color: var(--on); background: linear-gradient(var(--edge, transparent) 0 0) 0 100% / 100% 4px no-repeat, var(--sg-grain), radial-gradient(90% 120% at 50% 35%, var(--hi), var(--sc)) var(--sc); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
+body[data-theme="glass"] .counts b { font: 700 18px / 1.05 var(--sg-face); font-variant-numeric: lining-nums; }
+body[data-theme="glass"] .counts span { font-size: 11px; font-weight: 600; line-height: 1.2; }

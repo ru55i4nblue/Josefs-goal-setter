@@ -14,6 +14,15 @@ function nwEl(tag, cls, text) {
   return n;
 }
 
+// Each phrase keeps to one line, so a line breaks between them.
+function nwPhrases(node, phrases) {
+  phrases.forEach((text, i) => {
+    if (i) node.append(' ');
+    node.appendChild(nwEl('span', 'nw-ph', text));
+  });
+  return node;
+}
+
 const nwOn = () => state.settings.showNeeds !== false;
 
 // runs an action once, and remembers where the focus was
@@ -72,7 +81,7 @@ function nwCard(part, index, today) {
   const main = card.appendChild(nwEl('div', 'nw-main'));
   const why = main.appendChild(nwEl('div', 'nw-why'));
   why.appendChild(nwEl('span', 'nw-pill', status.label));
-  why.appendChild(nwEl('b', 'nw-reason', needReason(part, today)));
+  why.appendChild(nwPhrases(nwEl('b', 'nw-reason'), needReason(part, today).split(/(?<=[,.]) /)));
 
   const headline = next ? next.title : part.title;
   const name = main.appendChild(nwEl('button', 'nw-name', headline));
@@ -85,7 +94,7 @@ function nwCard(part, index, today) {
     name.dataset.then = headline;
     name.textContent = striking.text;
   }
-  main.appendChild(nwEl('div', 'nw-of', `${part.title} \u00b7 ${project.name}`));
+  main.appendChild(nwPhrases(nwEl('div', 'nw-of'), [`${part.title} \u00b7`, project.name]));
 
   const acts = main.appendChild(nwEl('div', 'nw-acts'));
   if (!part.startedOn) {

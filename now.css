@@ -28,6 +28,10 @@ body.dark .nw-card:is(.stat-green, .stat-yellow, .stat-red, .stat-blue, .stat-or
 .nw-name { border: 0; background: none; padding: 0; margin: 2px 0 0; font: inherit; font-size: 14px; font-weight: 700; line-height: 1.25; color: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .nw-name.is-striking { text-decoration: line-through; }
 .nw-of { font-size: 12px; color: var(--text-soft); overflow-wrap: anywhere; }
+/* a line breaks between phrases, never inside one that fits */
+.nw-ph { display: inline-block; max-width: 100%; text-wrap: balance; }
+/* the name of the job is the bold line, not the reason above it */
+.nw-reason { font-weight: 400; }
 .nw-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 5px; }
 .nw-go, .nw-later { font: inherit; font-size: 12px; border-radius: 6px; padding: 2px 11px; cursor: pointer; border: 1px solid transparent; }
 .nw-go { background: var(--text); color: var(--card, var(--bg-elev)); font-weight: 700; }
@@ -84,6 +88,7 @@ body[data-theme="hardware"] .hw-mapdash .hw-map { height: 320px; }
 .nw-mb { flex: none; display: grid; gap: 1px; margin: 3px 3px 0; padding: 7px 6px; text-align: center; }
 .nw-mb b { font-size: 16px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
 .nw-mb span { font-size: 12px; }
+:is(.nw-mb, .nw-lp) > span { text-wrap: balance; }
 .nw-mb.nw-seen { color: #ffc247; box-shadow: 0 0 0 2px #0a0a09, 0 0 0 3px #4c4a42, inset 0 0 0 2px #8a641c; }
 .nw-mb.nw-new { color: #1b1100; background: radial-gradient(ellipse at 50% 40%, #ffdf7d, #ffb21f 62%, #d98a06); box-shadow: 0 0 0 2px #0a0a09, 0 0 0 3px #4c4a42, 0 0 14px 1px rgb(255 178 31 / .6); }
 .nw-lamps { flex: 1 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; padding: 2px 3px; }

@@ -1478,6 +1478,7 @@ function applyTheme() {
   // all of them on, every redraw is matched against every theme's rules: twice as slow.
   document.querySelectorAll('link[data-only]').forEach((l) => { if (l.sheet) l.sheet.disabled = l.dataset.only !== t; });
   if (typeof ThemeKit !== 'undefined') ThemeKit.apply(t);
+  queueCounts();                             // each theme's plates are another size
   const btn = $('#themeToggle');
   if (btn) {
     btn.textContent = `${THEME_ICONS[t]} Theme: ${themeLabel(t)}`;

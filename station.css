@@ -47,7 +47,7 @@ body[data-theme="station"] :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, 
 body[data-theme="station"] :is(.wm-btn.on, .w-btn.active, .day-pick button.active, .log-pill.on, .archive-tab.active, .log-chip.active) { background: #143d7c; color: #fff; }
 body[data-theme="station"] .btn-primary, body[data-theme="station"] .day-action:not(.is-done) { background: #f4c51c; color: #111214; border: 0; border-radius: 6px; box-shadow: 0 2px 0 #a98604, 0 3px 4px rgb(0 0 0 / .3); font-weight: 700; }
 body[data-theme="station"] .btn-primary:hover, body[data-theme="station"] .day-action:not(.is-done):hover { background: #ffd940; color: #111214; filter: none; }
-body[data-theme="station"] .btn-danger { background: #b32a21; color: #fff; border: 0; border-radius: 6px; box-shadow: 0 2px 0 #6f1510; font-weight: 700; }
+body[data-theme="station"] .btn-danger { background: #f1efe8; color: #111214; border: 0; border-radius: 6px; box-shadow: inset 0 0 0 2px #b32a21, 0 2px 0 #6f1510; font-weight: 700; }
 body[data-theme="station"] #overdueToggle { background: #cf3127; color: #fff; box-shadow: 0 2px 0 #7c1912, 0 3px 4px rgb(0 0 0 / .3); }
 body[data-theme="station"] #overdueToggle:hover { background: #b92a21; color: #fff; }
 body[data-theme="station"] .day-action .ring { border-color: #111214; }
@@ -84,6 +84,9 @@ body[data-theme="station"] .ch-head > .dash-h { flex: 1; }
 body[data-theme="station"].is-editing #dashGrid .tile-bar { top: 3px; right: 3px; padding: 1px 4px; background: #f1efe8; border-radius: 4px; box-shadow: 0 1px 3px rgb(0 0 0 / .5); }
 body[data-theme="station"].is-editing #dashGrid .tile-bar :is(.tile-grip, .tile-more) { color: #111214; }
 body[data-theme="station"] .dash-cal > .cal-top :is(button, .cal-nav) { color: #111214; font-weight: 700; font-size: 15px; }
+/* the month and its year stay on one line */
+body[data-theme="station"] .dash-cal > .cal-top { padding-inline: 4px; }
+body[data-theme="station"] .dash-cal > .cal-top > button:nth-child(2) { padding-inline: 0; white-space: nowrap; }
 body[data-theme="station"] .dash-cal > .cal-top button:hover { background: #ffe06a; }
 body[data-theme="station"] .cal-names { color: #33363a; font-weight: 700; }
 body[data-theme="station"] .cal-day .cal-num { font-weight: 700; color: #111214; }
@@ -120,7 +123,7 @@ body[data-theme="station"] .stat-pill { background: var(--fc, #25272a); color: v
 
 /* ---------- a flap: two leaves and a hinge pin either side ----------
    No seam runs through words: a line through a name means finished. */
-body[data-theme="station"] :is(.part .part-name, .part .part-meta > :first-child, .prow .prow-name, .prow .stat-pill, .nw-pill, .nw-card:not(.nw-hero) .nw-name, .nw-mb b, .nw-lp em, .sb-c, .sb-wide) {
+body[data-theme="station"] :is(.part .part-name, .part .part-meta > :first-child, .prow .prow-name, .prow .stat-pill, .nw-pill, .nw-card:not(.nw-hero) .nw-name, .nw-mb b, .nw-lp em, .counts b, .sb-c, .sb-wide) {
   background: linear-gradient(#101113 0 0) 0 50% / 3px 9px no-repeat, linear-gradient(#101113 0 0) 100% 50% / 3px 9px no-repeat, linear-gradient(rgb(255 255 255 / .09), transparent 46%, rgb(0 0 0 / .12) 50%, rgb(0 0 0 / .05) 56%) var(--fc, #25272a);
   color: var(--fk, #f7f6f1); border: 0; border-radius: 4px; box-shadow: 0 1px 0 #000, inset 0 1px 0 rgb(255 255 255 / .2); font-weight: 700; text-shadow: none; }
 .sb-c { position: relative; isolation: isolate; display: inline-grid; place-items: center; line-height: 1; white-space: pre; font-variant-numeric: tabular-nums; }
@@ -423,3 +426,10 @@ body[data-theme="station"] .dash-grid[data-when] .part.has-when:not(:hover, :foc
 body[data-theme="station"] .dash-grid[data-alone] .part > .part-when { inset: 0 !important; width: auto !important; height: auto !important; color: var(--fk) !important; border-radius: 6px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .2);
   background: linear-gradient(#101113 0 0) 0 50% / 5px 18px no-repeat, linear-gradient(#101113 0 0) 100% 50% / 5px 18px no-repeat, linear-gradient(transparent calc(50% - 1px), rgb(0 0 0 / .32) 0 calc(50% + 1px), transparent 0), linear-gradient(rgb(255 255 255 / .09), transparent 46%, rgb(0 0 0 / .12) 50%, rgb(0 0 0 / .05) 56%) var(--fc); }
 body[data-theme="station"] .dash-grid[data-alone] .part.stat-black > .part-when { box-shadow: inset 0 0 0 3px #ff3b2a; }
+
+/* the counts in the header: a short board with a flap for each status */
+body[data-theme="station"] .counts { --counts-h: 50px; gap: 4px; padding: 4px; background: linear-gradient(#3b3f43, #2d3033); border-radius: 6px; box-shadow: 0 2px 4px rgb(0 0 0 / .4), inset 0 1px 0 rgb(255 255 255 / .2); }
+body[data-theme="station"] .counts > li { justify-content: space-between; padding: 3px 4px 2px; background: #101113; color: #f7f6f1; border: 0; border-radius: 4px; box-shadow: inset 0 2px 4px #000; text-align: center; }
+body[data-theme="station"] .counts b { font-size: 16px; line-height: 21px; }
+body[data-theme="station"] .counts > .k-black > b { box-shadow: inset 3px 0 0 #ff3b2a, inset -3px 0 0 #ff3b2a; }
+body[data-theme="station"] .counts span { font-size: 11px; font-weight: 700; line-height: 13px; }

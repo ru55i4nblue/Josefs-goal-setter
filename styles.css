@@ -794,7 +794,7 @@ body.dark .vtick { background: #000; opacity: .35; }
 .week-range { font-size: 11.5px; color: var(--chip-text); font-variant-numeric: tabular-nums; }
 
 /* ===================== ARCHIVES PAGE ===================== */
-.page-archives { padding: 26px 36px; overflow-y: auto; }
+.page-archives { padding: 16px 20px; overflow-y: auto; }
 .archive-title { font-size: 26px; margin: 0 0 16px; }
 .archive-tabs { display: flex; gap: 6px; margin-bottom: 22px; border-bottom: 1px solid var(--border); }
 .archive-tab {
@@ -1244,7 +1244,7 @@ body.dark .checkbox.neon.checked::after { color: #08130c; }
 }
 
 /* ===================== CREATE / SETTINGS ===================== */
-.page-create, .page-settings { padding: 26px 36px; overflow-y: auto; }
+.page-create, .page-settings { padding: 16px 20px; overflow-y: auto; }
 .create-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 22px; }
 .create-card {
   border: 1px solid var(--border); border-radius: 10px;
@@ -1296,7 +1296,7 @@ body.dark .tint-gray   { --c: oklch(0.750 0.005 91.5); }
 body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 
 .cat-row {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
   background: var(--bg);
   border-left: 5px solid var(--c, var(--border-strong));
@@ -1306,7 +1306,7 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .cat-row:hover {
   box-shadow: inset 0 0 0 100vw color-mix(in srgb, var(--c, transparent) 13%, transparent);
 }
-.cat-row .rec-title { color: var(--text); font-weight: 600; }
+.cat-row .rec-title { flex-basis: 80px; min-width: 80px; color: var(--text); font-weight: 600; }
 .cat-type {
   font-size: 10px; text-transform: uppercase; letter-spacing: .05em;
   color: var(--text-faint); font-weight: 600;
@@ -1317,17 +1317,25 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
   background: var(--bg-elev); color: var(--text);
   border: 1px solid var(--border-strong); border-radius: 5px;
 }
+/* a phone: the kind sits beside its name, and the controls share the row under it */
+@media (max-width: 760px) {
+  .cat-row .rec-title { flex-basis: calc(100% - 90px); }
+  .cat-row > :last-child { margin-left: auto; }
+}
 .cat-new-row { display: flex; gap: 8px; }
 .cat-new-row .text-input { flex: 1; }
 .widget-cat-list { display: flex; flex-direction: column; gap: 2px; }
 /* a 1–12 count doesn't need the full field width */
 .widget-top-input { width: 92px; font-variant-numeric: tabular-nums; }
 #widgetTopRow .modal-hint { margin-top: 8px; }
+.settings-card .text-input + .modal-hint { margin: 8px 0 0; }
 .date-preview {
   margin-top: 8px; font-size: 12px; color: var(--text-faint);
   background: var(--bg); border: 1px solid var(--border);
-  border-radius: 6px; padding: 7px 10px;
+  border-radius: 6px; padding: 7px 10px; overflow-wrap: anywhere;
 }
+/* no line of one word */
+.modal-hint, .date-preview, .log-note, .proj-note, .empty-hint { text-wrap: pretty; }
 
 /* ===================== MODALS ===================== */
 .modal-overlay {
@@ -1340,6 +1348,7 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
   width: 420px; max-width: calc(100vw - 40px);
   background: var(--bg); border: 1px solid var(--border);
   border-radius: 12px; padding: 22px; box-shadow: var(--shadow);
+  max-height: calc(100vh - 40px); overflow-y: auto;
   animation: modalIn .2s cubic-bezier(.22,1,.36,1);
 }
 @keyframes modalIn { from { transform: translateY(8px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -1373,9 +1382,14 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .day-pick button:hover { border-color: var(--purple); }
 .day-pick button.active { background: var(--purple); color: #fff; border-color: var(--purple); }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
-/* The task dialog carries four buttons, which need a little more room. */
-#modal .modal { width: 440px; max-height: calc(100vh - 40px); overflow-y: auto; }
-#modal .modal-actions button { white-space: nowrap; padding-left: 12px; padding-right: 12px; }
+/* The task and project dialogs carry four buttons, which need a little more room. */
+:is(#modal, #projectModal) .modal { width: 440px; }
+:is(#modal, #projectModal) .modal-actions button { white-space: nowrap; padding-left: 12px; padding-right: 12px; }
+/* A phone has no room for four in a row: saving takes a full row of its own. */
+@media (max-width: 520px) {
+  .modal-actions { flex-wrap: wrap; }
+  :is(#modal, #projectModal) .modal-actions:has(> .btn-danger:not(.hidden)) > .btn-primary { flex: 1 0 100%; }
+}
 .btn-primary {
   background: var(--purple); color: #fff; border: none; cursor: pointer;
   padding: 9px 16px; border-radius: 7px; font-family: inherit; font-size: 14px; font-weight: 600;
@@ -1478,7 +1492,7 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
   .daily-scroll { max-height: none; min-height: 0; overflow: visible; } /* whole page scrolls instead */
 
   /* secondary pages */
-  .page-calendar, .page-archives { padding: 18px 16px; }
+  .page-calendar, .page-archives, .page-settings { padding: 18px 16px; }
   .cal-cell { min-height: 60px; padding: 4px 5px; }
   .cal-pill { font-size: 10.5px; }
   .cal-header { flex-direction: column; align-items: flex-start; gap: 10px; }
@@ -1562,8 +1576,9 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 @media (max-width: 760px) { .page-dashboard { padding: 18px 16px; } }
 
 /* ---------- Log page ---------- */
-.page-log { padding: 24px 24px; }
+.page-log { padding: 16px 20px; }
 .log-head { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.log-head .archive-title { margin: 0; }
 .log-chip {
   background: var(--track); border: 1px solid var(--border); border-radius: 999px;
   padding: 4px 12px; font-size: 11px; color: var(--text-soft);
@@ -1623,6 +1638,8 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 }
 .log-stp:hover { background: var(--hover); }
 .log-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.log-actions > .btn { background: none; color: var(--text-soft); border: 1px solid var(--border-strong); border-radius: 7px; padding: 6px 12px; font-family: inherit; font-size: 13.5px; cursor: pointer; }
+.log-actions > .btn:hover { background: var(--hover); }
 .log-note { font-size: 11px; color: var(--text-faint); }
 .log-note.on { color: var(--ok-text); font-weight: 600; }
 .log-empty { padding: 6px 0 2px; }
@@ -1663,7 +1680,7 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 @media (max-width: 1040px) { .log-cols { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) { .log-wide { grid-column: 1 / -1; } }
 @media (max-width: 760px) {
-  .page-log { padding: 16px 16px; }
+  .page-log { padding: 18px 16px; }
   .log-pill { width: 21px; }
 }
 
@@ -1697,6 +1714,11 @@ body.pond .tint-gray { --c: oklch(0.550 0.020 179); }
 .ch-xaxis { position: relative; height: 13px; flex: none; }
 .ch-xaxis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap;
   font-size: 10px; line-height: 13px; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+/* five dates need about 230px; a narrower chart keeps the ends and the middle */
+.ch-xaxis { container-type: inline-size; }
+@container (max-width: 230px) {
+  .ch-xaxis > :is(:nth-child(2):nth-last-child(4), :nth-child(4):nth-last-child(2)) { display: none; }
+}
 .ch-bar { fill: var(--c, var(--accent-solid)); }
 .ch-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .ch-leg { font-size: 10px; color: var(--text-soft); display: flex; align-items: center; gap: 4px; }
@@ -2235,8 +2257,9 @@ body > .load-warning {
 }
 .tile-menu-h {
   font-size: 9px; text-transform: uppercase; letter-spacing: .08em;
-  color: var(--text-faint); padding: 5px 8px 2px;
+  color: var(--text-faint); padding: 8px 8px 1px;
 }
+.tile-menu-h:first-child { padding-top: 5px; }
 .tile-menu-item {
   background: none; border: 0; text-align: left; cursor: pointer;
   font: inherit; font-size: 12px; color: var(--text); padding: 5px 8px; border-radius: 5px;
@@ -2343,6 +2366,8 @@ body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [da
 .ch-rail .ch-body { flex: 1; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 2px; }
 .ch-rail .ch-nums { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+/* in a very tall card the figure stays near its name */
+.ch-rail .ch-body:has(> :is(.ch-nums, .ch-num-v)) { flex: 0 1 180px; }
 .ch-rail .ch-num { text-align: center; }
 .ch-rail .ch-num-v { font-size: 34px; line-height: 1.05; }
 .ch-rail .ch-num-k { font-size: 10px; }
@@ -2525,6 +2550,20 @@ body.dark :is(.stat-black, .k-black, .stat-green, .stat-yellow, .stat-red, .stat
 .imp i { width: 3px; border-radius: 1px; background: currentColor; opacity: .28; }
 .imp i.on { opacity: 1; }
 
+/* ---------- the counts in a page's header ----------
+   Small cards, filled with their status as the cards are. pages.js says where
+   the row goes; --counts-h is how tall it is, and --counts-clear how far it
+   keeps from what is under the header, or it is left out. */
+.wf-bar, .proj-top { position: relative; }
+.counts { --counts-h: 40px; --counts-clear: 4px; position: absolute; z-index: 1; width: max-content; height: var(--counts-h); box-sizing: border-box; margin: calc(var(--counts-h) / -2) 0 0 auto; padding: 0; list-style: none;
+  display: flex; align-items: stretch; gap: 5px; pointer-events: none; }
+.counts > li { flex: none; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 0 9px; white-space: nowrap;
+  background: var(--card, var(--bg-elev)); color: var(--text); border: 1px solid var(--mark, var(--border-strong)); border-bottom-width: 4px; border-radius: 7px; }
+.counts > .k-black { --card: #0b0b0d; --text: #ffffff; }
+.counts b { font-size: 16px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.counts span { font-size: 11px; font-weight: 600; line-height: 1.2; }
+@media (max-width: 440px) { .dash-top > .counts { display: none; } }
+
 /* ---------- the list on a project's screen ---------- */
 .proj-count { margin: 6px 0 0; font-size: 12px; color: var(--text-soft); }
 .plist { container-type: inline-size; }
@@ -2553,11 +2592,11 @@ body.dark :is(.stat-black, .k-black, .stat-green, .stat-yellow, .stat-red, .stat
   --text: #ffffff; --text-soft: #dcdcdc; --text-faint: #b4b4b4; --border-strong: #55555a; --hover: #26262b; }
 @container (max-width: 640px) {
   .prow { grid-template-columns: 18px 18px minmax(0, 1fr) auto 30px; }
-  .prow-time, .prow-steps { display: none; }
+  .plist .prow > :is(.prow-time, .prow-steps) { display: none; }
 }
 @container (max-width: 420px) {
   .prow { grid-template-columns: 18px 18px minmax(0, 1fr) 30px; }
-  .prow .stat-pill { display: none; }
+  .plist .prow > .stat-pill { display: none; }
 }
 .tile-menu-item.is-danger { color: var(--danger-text); }
 

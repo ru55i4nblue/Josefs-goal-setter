@@ -101,6 +101,7 @@ body[data-theme="hardware"] :is(.dash-grid > [data-mod]:not(.tile-slot), .wf-col
 body[data-theme="hardware"] :is(.page-log .dash-panel, .create-card, .archive-card) { background: var(--hw-cream); color: var(--hw-ink); border: 7px solid var(--hw-ink); border-radius: 0 24px 0 24px; box-shadow: inset 0 0 0 2px var(--hw-bevel), 6px 7px 0 rgb(11 11 9 / .5); }
 body[data-theme="hardware"] :is(.log-pick, .log-head) { color: var(--hw-ink); }
 body[data-theme="hardware"] :is(.log-chip, .log-pick, .archive-tab, .log-step) { border: 2px solid var(--hw-ink); border-radius: 0; background: var(--hw-cream); color: var(--hw-ink); }
+body[data-theme="hardware"] .log-pick { padding: 4px 6px; }
 body[data-theme="hardware"] :is(.archive-tab.active, .log-chip.active) { background: var(--hw-orange); }
 body[data-theme="hardware"] .create-h2 { font-family: "Arial Black", Arial, sans-serif; text-transform: uppercase; }
 /* no rows held open below the last tile, so the Information box sits under the projects */
@@ -114,7 +115,7 @@ body[data-theme="hardware"] .dash-grid > [data-mod] > :is(.dash-h, .pbox-head) {
 body[data-theme="hardware"] .pbox-done { color: var(--hw-ink); font-size: 13px; }
 body[data-theme="hardware"] .proj-ring circle { stroke: #8b8768; }
 body[data-theme="hardware"] .proj-ring .v { stroke: var(--hw-orange); }
-body[data-theme="hardware"] .archive-title { font-family: "Arial Black", Arial, sans-serif; text-transform: uppercase; color: var(--hw-cream); background: var(--hw-ink); padding: 2px 10px; font-size: 16px; letter-spacing: -.03em; }
+body[data-theme="hardware"] .archive-title { font-family: "Arial Black", Arial, sans-serif; text-transform: uppercase; color: var(--hw-cream); background: var(--hw-ink); padding: 2px 10px; font-size: 16px; letter-spacing: -.03em; width: fit-content; }
 body[data-theme="hardware"] .proj-title { font-family: "Arial Black", Arial, sans-serif; text-transform: uppercase; color: var(--hw-cream); background: var(--hw-ink); padding: 2px 10px; font-size: 18px; text-shadow: none; }
 body[data-theme="hardware"] :is(.proj-count, .proj-due, .wf-bar > span) { background: var(--hw-ink); color: var(--hw-cream); padding: 3px 8px; align-self: flex-start; width: fit-content; }
 body[data-theme="hardware"] .proj-bar { height: 14px; border: 3px solid var(--hw-ink); border-radius: 0; background: repeating-linear-gradient(90deg, var(--hw-cream) 0 24px, #8b8768 24px 48px); }
@@ -202,7 +203,14 @@ body[data-theme="hardware"] :is(.due-toggle, .btn-primary, .btn-ghost, .btn-dang
 body[data-theme="hardware"] :is(.due-toggle, .btn-ghost, .wm-btn, .week-btn):hover { background: #2a2a25; color: var(--hw-cream); }
 body[data-theme="hardware"] :is(.due-toggle, .btn-primary, .btn-ghost, .btn-danger):hover::after { background: linear-gradient(var(--hw-orange), var(--hw-orange)) 50% / 8px 8px no-repeat, #cfcfc4; }
 body[data-theme="hardware"] :is(.btn-primary, .wm-btn.on) { background: var(--hw-orange); color: var(--hw-ink); }
-body[data-theme="hardware"] .btn-danger { background: #9d1c10; color: var(--hw-cream); }
+/* the same case as its neighbours, with a red light */
+body[data-theme="hardware"] .btn-danger, body[data-theme="hardware"] .btn-danger:hover { background: #45453e; color: var(--hw-cream); }
+body[data-theme="hardware"] .btn-danger::after, body[data-theme="hardware"] .btn-danger:hover::after { background: linear-gradient(#ff3b2b, #ff3b2b) 50% / 8px 8px no-repeat, #cfcfc4; }
+/* the words stop before the light at the end */
+body[data-theme="hardware"] :is(.btn-primary, .btn-ghost, .btn-danger).btn-small { padding-right: 28px !important; }
+body[data-theme="hardware"] :is(#modal, #projectModal) .modal-actions button { padding-left: 10px; padding-right: 28px; }
+body[data-theme="hardware"] :is(#modal, #projectModal) .modal { width: 500px; }
+@media (max-width: 760px) { body[data-theme="hardware"] :is(#modal, #projectModal) .modal { width: 100%; } }
 body[data-theme="hardware"] .od-toggle { background: #ff5a4b; color: var(--hw-ink); }
 body[data-theme="hardware"] .wm { background: none; border: 0; gap: 5px; padding: 2px; }
 body[data-theme="hardware"] :is(.text-input, .text-area, .log-inp, select) { border: 2px solid var(--hw-ink); border-radius: 0; background: #fffff4; color: var(--hw-ink); }
@@ -348,3 +356,15 @@ body[data-theme="hardware"] .cat-row { background: var(--hw-cream); border-radiu
 /* the Cycle view: the stamp behind the words waits with the checklist */
 body[data-theme="hardware"] .part.has-when::after { transition: opacity .9s ease; }
 body[data-theme="hardware"] .dash-grid[data-when] .part.has-when:not(:hover, :focus-within, .revealed)::after { opacity: 0; }
+
+/* ---------- the counts in the header: Master caution's lamps in one black frame ---------- */
+body[data-theme="hardware"] .counts { --counts-h: 36px; --counts-clear: 8px; gap: 3px; box-shadow: 0 0 0 3px var(--hw-ink), 0 0 0 5px var(--hw-cream); background: var(--hw-ink); }
+body[data-theme="hardware"] .counts > li { --a: #e4e1c4; --b: #b3af8c; padding: 0 8px; border: 0; border-radius: 2px; color: var(--hw-ink); background: repeating-linear-gradient(rgb(0 0 0 / .13) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 40%, var(--a), var(--b) 80%); }
+body[data-theme="hardware"] .counts > .k-black { color: var(--hw-cream); background: var(--hw-ink); box-shadow: inset 0 0 0 2px #ff3b2b; }
+body[data-theme="hardware"] .counts > .k-red { --a: #ffb9ae; --b: #ff7d6d; }
+body[data-theme="hardware"] .counts > .k-orange { --a: #ffc995; --b: #ff9534; }
+body[data-theme="hardware"] .counts > .k-yellow { --a: #ffe9a0; --b: #ffc60a; }
+body[data-theme="hardware"] .counts > .k-blue { --a: #b8e0f0; --b: #62b4d8; }
+body[data-theme="hardware"] .counts > .k-green { --a: #c4e6a6; --b: #86c255; }
+body[data-theme="hardware"] .counts b { font-size: 17px; line-height: 1; }
+body[data-theme="hardware"] .counts span { font-size: 12px; font-weight: 700; line-height: 1.1; }

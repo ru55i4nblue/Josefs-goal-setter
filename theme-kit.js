@@ -30,6 +30,9 @@ const ThemeKit = (() => {
   /* ---- the page watcher: one draw for each batch of changes ---- */
   // the warning panel's flash is a class on its tile, twice in a bit over a second: nothing to draw
   const onlyFlash = (r) => r.type === 'attributes' && r.target.classList.contains('nw-mc');
+  // the counts in the header are the app's own, and each theme draws them in its stylesheet alone
+  const counts = (n) => n.nodeType === 1 && n.classList.contains('counts');
+  const onlyCounts = (r) => r.type === 'childList' && (counts(r.target) || [...r.addedNodes, ...r.removedNodes].every(counts));
   function watcher(draw) {
     let observer = null, queued = false, live = false;
     const run = () => {
@@ -49,7 +52,7 @@ const ThemeKit = (() => {
       settle() { if (observer) observer.takeRecords(); },
       start() {
         live = true;
-        observer = observer || new MutationObserver((list) => { if (!list.every(onlyFlash)) later(); });
+        observer = observer || new MutationObserver((list) => { if (!list.every((r) => onlyFlash(r) || onlyCounts(r))) later(); });
         observer.observe(document.querySelector('.app-body'),
           { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
       },

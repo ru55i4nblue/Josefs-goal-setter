@@ -242,6 +242,7 @@ body[data-theme="needle"] .nw-card:not(.nw-hero) .nw-acts { margin: 0; padding: 
   body[data-theme="needle"] .nw-card:not(.nw-hero) .nw-name { --fs: 15.2px; }
   body[data-theme="needle"] .nw-card:not(.nw-hero) .nw-why { display: block; line-height: 15px; }
   body[data-theme="needle"] .nw-card:not(.nw-hero) :is(.nw-pill, .nw-reason) { display: inline; margin: 0 6px 0 0; }
+  body[data-theme="needle"] .nw-card:not(.nw-hero) .nw-reason > .nw-ph:not(:last-child) { display: inline; }   /* no room for a third line */
   body[data-theme="needle"] .nw-card:not(.nw-hero) :is(.nw-of, .nw-reason) { font-size: 11px; }
   body[data-theme="needle"] .nw-card:not(.nw-hero) .nw-pill { font-size: 12px; line-height: 16px; }
   body[data-theme="needle"] .nw-card:not(.nw-hero) .nw-go { font-size: 13px; padding: 1px 13px; line-height: 18px; }
@@ -369,3 +370,21 @@ body[data-theme="needle"] .spark-bit.spark-1 { background: linear-gradient(90deg
 body[data-theme="needle"] .spark-bit.spark-2 { background: linear-gradient(90deg, #e8e9ee 50%, #55565d 50%); }
 /* the Cycle view: the words stand clear of the needles, which are always there */
 body[data-theme="needle"] .part > .part-when { box-sizing: content-box; padding-bottom: calc(clamp(14px, 34cqh - 14px, 50px) + max(3px, 8cqh - 3px)) !important; }
+
+/* the counts in the header: one brushed plate, cut apart by blades, each piece its status's metal */
+body[data-theme="needle"] .counts { --counts-h: 42px; gap: 2px; filter: drop-shadow(-2px 3px 2px rgb(12 0 0 / .6)); text-shadow: none; }
+body[data-theme="needle"] .counts > li { --l: 1; --r: 1; padding: 0 13px; color: var(--on); border: 0; border-radius: 0;
+  background: linear-gradient(rgb(255 255 255 / .6) 1px, transparent 1px calc(100% - 1px), rgb(0 0 0 / .6) 0), linear-gradient(100deg, transparent 60%, rgb(255 255 255 / .16) 78%, transparent 90%), url("needle/plain.jpg") 0 0 / 200px 100px, var(--b, var(--sc)); background-blend-mode: normal, normal, multiply, normal;
+  clip-path: polygon(calc(var(--l) * 7px) 0, 100% 0, calc(100% - var(--r) * 7px) 100%, 0 100%); }
+/* the grain darkens the metal, so it starts lighter, as Master caution's lamps do */
+body[data-theme="needle"] .counts > .k-black { --b: #4a4c55; }
+body[data-theme="needle"] .counts > .k-red { --b: #cf161e; }
+body[data-theme="needle"] .counts > .k-orange { --b: #ffb86a; }
+body[data-theme="needle"] .counts > .k-yellow { --b: #f3da5c; }
+body[data-theme="needle"] .counts > .k-blue { --b: #2f62b8; }
+body[data-theme="needle"] .counts > .k-green { --b: #1f7a4c; }
+body[data-theme="needle"] .counts > .k-none { --b: #c3c6d1; }
+body[data-theme="needle"] .counts > li:first-child { --l: 0; }
+body[data-theme="needle"] .counts > li:last-child { --r: 0; }
+body[data-theme="needle"] .counts b { font-size: 16.5px; font-weight: 600; line-height: 1.25; }
+body[data-theme="needle"] .counts span { font-size: 11px; font-weight: 600; line-height: 1.4; }

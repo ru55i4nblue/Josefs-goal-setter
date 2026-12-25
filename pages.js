@@ -189,6 +189,7 @@ function drawDashboard() {
   wireRows();
   sizeRows();
   cycleCards();
+  queueCounts();
 }
 
 /* ============================================================
@@ -459,8 +460,9 @@ function renderWidgetSettings() {
 // live sample of the chosen format, using today so it reads naturally
 function updateDatePreview() {
   const sample = addDays(todayKey(), 3);
+  const whole = (text) => text.replace(/ /g, '\u00a0');     // a sample never breaks over two lines
   $('#dateFormatPreview').textContent =
-    `A task due in three days reads as “${dueLabel(sample)}” · the sticky widget uses the compact “${shortDate(sample)} · ${relativeDueShort(sample)}”`;
+    `A task due in three days reads as “${whole(dueLabel(sample))}” · the sticky widget uses the compact “${whole(`${shortDate(sample)} · ${relativeDueShort(sample)}`)}”`;
 }
 
 /* ============================================================
@@ -478,8 +480,8 @@ function renderArchive() {
   const tabs = $('#archiveTabs');
   tabs.innerHTML = '';
   const defs = [
-    { id: 'daily', label: 'Daily (7 days)' },
-    { id: 'weekly', label: 'Weekly (4 weeks)' }
+    { id: 'daily', label: 'Daily (7\u00a0days)' },
+    { id: 'weekly', label: 'Weekly (4\u00a0weeks)' }
   ].concat(state.categories.filter((c) => c.type === 'custom').map((c) => ({ id: 'cat:' + c.id, label: c.name })))
     .concat([{ id: 'projects', label: `Projects${(state.projectArchive || []).length ? ` (${state.projectArchive.length})` : ''}` },
              { id: 'deleted', label: `Recently deleted${state.deleted.length ? ` (${state.deleted.length})` : ''}` }]);
@@ -2382,6 +2384,84 @@ function displayButton(groups, redraw) {
   b.setAttribute('aria-haspopup', 'menu');
   b.onclick = (e) => { e.stopPropagation(); openDisplayMenu(b, groups, redraw); };
   return b;
+}
+
+/* ---- the counts in a page's header ----
+   How many open parts stand where: a small plate for each status, in the widest
+   gap between the header's own things. They lie over the header, so they never
+   move it, and the pressing ones come first when there is no room for all. Each
+   theme draws the plates in its own stylesheet. */
+const COUNTS = ['black', 'red', 'orange', 'yellow', 'blue', 'green', 'none'];
+const COUNTS_SPACE = 24;                       // clear on both sides of the row
+let countsRow = null, countsSign = '', countsHead = null, countsQueued = 0;
+function queueCounts() { if (!countsQueued) countsQueued = requestAnimationFrame(drawCounts); }
+// letters that load late, a button that comes or goes, a theme that moves the title
+const countsMoved = new ResizeObserver(queueCounts);
+document.fonts.addEventListener('loadingdone', () => { countsSign = ''; queueCounts(); });
+
+// from where to where, and how far down the middle is, inside the header
+function countsGap(page, head) {
+  const last = [...head.querySelectorAll('.due-toggle')].filter((n) => n.offsetWidth).pop();
+  if (!last) return null;
+  const middle = (n) => n.offsetTop + n.offsetHeight / 2, y = middle(last);
+  const things = [...head.children].filter((n) => n !== countsRow && n.offsetWidth && !n.classList.contains('od-pop'));
+  const inRow = things.filter((n) => Math.abs(middle(n) - y) < 16);
+  const ends = inRow.map((n) => {
+    const x = n.offsetLeft + Math.round(new DOMMatrixReadOnly(getComputedStyle(n).transform).m41);   // a centred title is shifted
+    return [x, x + n.offsetWidth];
+  }).sort((a, b) => a[0] - b[0]);
+  const inset = Math.round(head.getBoundingClientRect().left - page.getBoundingClientRect().left);
+  ends.push([page.clientWidth - inset]);
+  const gaps = ends.slice(1).map(([x], i) => [ends[i][1] + COUNTS_SPACE, x - COUNTS_SPACE]);
+  const [from, to] = gaps.reduce((best, gap) => (gap[1] - gap[0] > best[1] - best[0] ? gap : best));
+  return { from, to, y, others: things.filter((n) => !inRow.includes(n)) };
+}
+
+function drawCounts() {
+  countsQueued = 0;
+  const page = ['dashboard', 'workflow', 'project'].includes(currentPage) && $('#page-' + currentPage);
+  const head = page && page.querySelector('.dash-top, .wf-bar, .proj-top');
+  const gap = head && countsGap(page, head);
+  if (!gap) return;
+  if (head !== countsHead) {
+    countsHead = head;
+    countsMoved.disconnect();
+    [head, ...head.children].forEach((n) => { if (n !== countsRow) countsMoved.observe(n); });
+  }
+  const { from, to, y, others } = gap, n = {};
+  openParts().forEach((t) => {
+    if (currentPage === 'project' && t.parentId !== currentProjectId) return;
+    const { key } = statusOf(t);
+    n[key] = (n[key] || 0) + 1;
+  });
+  // nothing new: leave the page alone
+  const sign = [document.body.dataset.theme, currentPage, from, to, y, ...COUNTS.map((key) => n[key] || 0)].join();
+  if (sign === countsSign && (!countsRow.firstChild || countsRow.parentNode === head)) return;
+  countsSign = sign;
+  if (!countsRow) {
+    countsRow = el('ul', 'counts');
+    countsRow.setAttribute('aria-label', 'Parts by status');
+  }
+  const plates = to > from ? COUNTS.filter((key) => n[key]).map((key) => {
+    const li = el('li', 'k-' + key);
+    li.appendChild(el('b')).textContent = n[key];
+    li.appendChild(el('span')).textContent = STATUS_LABEL[key] || 'No dates';
+    return li;
+  }) : [];
+  countsRow.replaceChildren(...plates);
+  if (!plates.length) { countsRow.remove(); return; }
+  countsRow.style.cssText = `left:${from}px;right:${head.clientWidth - to}px;top:${y}px`;
+  if (countsRow.parentNode !== head) head.appendChild(countsRow);
+  // as many as there is room for, the pressing ones first
+  const style = getComputedStyle(countsRow), between = parseFloat(style.columnGap) || 0, wide = plates.map((li) => li.offsetWidth + between);
+  let room = to - from - (countsRow.offsetWidth - wide.reduce((sum, w) => sum + w, -between));   // less the row's own frame
+  plates.forEach((li, i) => { if ((room -= wide[i]) <= 0) li.remove(); });
+  // a header on two lines may have something in the way, or too little under it: then none
+  const box = countsRow.getBoundingClientRect(), under = head.nextElementSibling;
+  const covers = others.map((o) => o.getBoundingClientRect())
+    .some((o) => o.left < box.right && o.right > box.left && o.top < box.bottom - 1 && o.bottom > box.top + 1);
+  if (covers || (under && under.getBoundingClientRect().top - box.bottom < parseFloat(style.getPropertyValue('--counts-clear')))) countsRow.replaceChildren();
+  if (!countsRow.firstChild) countsRow.remove();
 }
 
 /* ---- the Days left and Blank views ----
@@ -4753,6 +4833,7 @@ function drawProject() {
   // what the theme hangs under the list goes back first, or the page is too
   // short for a moment and the reader loses their place
   if (typeof ThemeKit !== 'undefined') ThemeKit.listDrawn();
+  queueCounts();
 
   host.scrollTop = scrolled;
   if (keep) {
@@ -5412,6 +5493,7 @@ function drawWorkflow() {
   host.appendChild(board);
   board.querySelectorAll('.wf-column').forEach((n) => { n.querySelector('.wf-list').scrollTop = scrolls.get(n.dataset.col) || 0; });
   if (key) { const again = host.querySelector(`[data-key="${CSS.escape(key)}"]`); if (again) again.focus(); }
+  queueCounts();
 }
 
 function boardCard(part) {

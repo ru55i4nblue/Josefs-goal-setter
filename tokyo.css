@@ -64,7 +64,7 @@ body[data-theme="tokyo"] .od-toggle { color: #8f150a; }
 body[data-theme="tokyo"] .day-action:not(.is-done) .ring { border-color: currentColor; }
 body[data-theme="tokyo"] :is(.btn-primary, .wm-btn.on, .w-btn.active, .day-pick button.active, .log-pill.on, .archive-tab.active, .log-chip.active) { background: #f3a712; color: #1f1d1c; border: 3px solid #1f1d1c; border-radius: 30px; box-shadow: none; }
 body[data-theme="tokyo"] .btn-primary:hover { background: #fff; color: #1f1d1c; filter: none; }
-body[data-theme="tokyo"] .btn-danger { background: #c4260f; color: #fff; border: 3px solid #1f1d1c; border-radius: 30px; box-shadow: none; }
+body[data-theme="tokyo"] .btn-danger { background: #f5e7cb; color: #1f1d1c; border: 3px solid #c4260f; border-radius: 30px; box-shadow: none; }
 body[data-theme="tokyo"] :is(.text-input, .text-area, .log-inp) { background: #fffaf0; color: #1f1d1c; border: 2px solid #1f1d1c; box-shadow: none; }
 body[data-theme="tokyo"] .tk-note { font-size: 12px; font-weight: 700; background: #f5e7cb; color: #1f1d1c; border: 2px solid #1f1d1c; border-radius: 20px; padding: 3px 10px; }
 body[data-theme="tokyo"] .weekly-bar-wrap { background: #1f1d1c; border: 0; border-bottom: 4px solid #f3a712; --text: #f5e7cb; --text-soft: #f5e7cb; color: #f5e7cb; }
@@ -414,3 +414,10 @@ body[data-theme="tokyo"] .spark-bit.spark-2 { background: #f5e7cb; }
 }
 /* the edit bar is wide: the title gives up the middle while it shows */
 body[data-theme="tokyo"] .dash-top:has(> .dash-editbar:not(.hidden)) > .archive-title { position: static; transform: none; }
+
+/* the counts in the header: small paper lanterns, between the buttons and the name board */
+body[data-theme="tokyo"] .counts { --counts-h: 44px; margin-inline: auto; gap: 7px; }
+body[data-theme="tokyo"] .counts > li { padding: 0 5px; align-items: center; color: var(--tk-on); background: repeating-linear-gradient(#0000 0 7px, rgb(31 29 28 / .1) 7px 8.5px), var(--tk-sc); border: 2px solid #1f1d1c; border-block-width: 4px; border-radius: 12px / 40%; box-shadow: 0 0 0 2px #f5e7cb; font-family: var(--tk-big); letter-spacing: .015em; }
+body[data-theme="tokyo"] .counts > .k-red { --tk-sc: #ff6f78; }
+body[data-theme="tokyo"] .counts b { font-size: 16px; font-weight: 400; line-height: 1.05; }
+body[data-theme="tokyo"] .counts span { font-size: 11.5px; font-weight: 400; line-height: 1.2; }

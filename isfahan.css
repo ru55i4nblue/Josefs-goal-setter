@@ -338,3 +338,8 @@ body[data-theme="isfahan"] .if-square.on { background-image: var(--if-star-on); 
 body[data-theme="isfahan"] .spark-bit { width: 12px; height: 12px; border-radius: 0; background: var(--if-gold); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 body[data-theme="isfahan"] .spark-bit.spark-1 { background: var(--if-turquoise); }
 body[data-theme="isfahan"] .spark-bit.spark-2 { background: #f4ead0; }
+
+/* the counts in the header: plain glazed tiles in their status's colour */
+body[data-theme="isfahan"] .counts { --counts-h: 42px; gap: 4px; }
+body[data-theme="isfahan"] .counts > li { padding: 0 9px; background: var(--sc); color: var(--on); border: 0; border-radius: 4px; }
+body[data-theme="isfahan"] .counts b { font: 700 17px / 1.05 var(--if-face); font-variant-numeric: lining-nums; }

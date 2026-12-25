@@ -4,8 +4,8 @@
    shadow to draw with. Colour is only ever a status. The large number on a
    card is days: to its end, to its start, or past it, and nought is now. Each
    step is a peg, and a step that is done has its peg in. The shadows fall away
-   from where the light would be at this hour. At the top of the page is the
-   key: how many parts stand where, and in which colour.
+   from where the light would be at this hour. The counts at the top of the page
+   are the key to the colours.
 
    Nothing here runs unless the theme is on. It adds to what the app has
    already drawn and takes all of it away again when another theme is chosen.
@@ -119,41 +119,6 @@ const Zero = (() => {
     if (top.lastChild.textContent !== words) top.lastChild.textContent = words;
   }
 
-  /* ---- the key: how many parts are where, and which colour that is ---- */
-  const ORDER = [['black', 'Behind', 58], ['red', 'Start now', 68], ['orange', 'No time to spare', 98], ['yellow', 'Starts soon', 74], ['blue', 'On track', 64], ['green', 'Starts later', 76], ['none', 'No dates', 64]];
-  let count = null, shown = '';
-  function uncount() { count?.remove(); count = null; shown = ''; }
-  function countDown() {
-    const page = ['dashboard', 'workflow', 'project'].includes(currentPage) && document.getElementById('page-' + currentPage);
-    const after = page && [...page.querySelectorAll('.display-btn, .dash-top .due-toggle')].filter((n) => n.offsetWidth).pop();
-    if (!after) { uncount(); return; }
-    const at = (n) => { let x = 0, y = 0; for (let m = n; m && m !== page; m = m.offsetParent) { x += m.offsetLeft; y += m.offsetTop; } return [x, y]; };
-    const stop = [...page.querySelectorAll('.day-action, .proj-edit')].find((n) => n.offsetWidth), [x0, y0] = at(after);
-    const from = x0 + after.offsetWidth + 24, to = (stop && Math.abs(at(stop)[1] - y0) < 30 ? at(stop)[0] : page.clientWidth) - 24, project = currentPage === 'project' && currentProjectId;
-    const n = {};
-    state.tasks.forEach((t) => { if (t.parentId && !t.done && !t.archived && (!project || t.parentId === project)) { const { key } = statusOf(t); n[key] = (n[key] || 0) + 1; } });
-    // the pressing ones first; the calm end goes when there is no room
-    let room = to - from;
-    const show = ORDER.filter(([key, , wide]) => n[key] && (room -= wide + 4) > 0), sign = [currentPage, from, to, y0, ...show.map(([key]) => key + n[key])].join();
-    if (sign === shown && count?.parentNode === page) return;
-    shown = sign;
-    if (!show.length) { count?.remove(); count = null; return; }
-    if (count?.parentNode !== page) {
-      count?.remove();
-      count = make('ul', 'zr-count');
-      count.setAttribute('aria-label', 'Parts by status');
-      page.prepend(count);
-    }
-    count.style.cssText = `left:${from}px;top:${y0 + after.offsetHeight / 2 - 25}px;width:${to - from}px`;
-    count.replaceChildren(...show.map(([key, label, wide]) => {
-      const li = make('li', 'k-' + key);
-      li.style.width = wide + 'px';
-      make('b', '', li).textContent = n[key];
-      make('span', '', li).textContent = label;
-      return li;
-    }));
-  }
-
   /* ---- the first card's steps, as many as there is room for ---- */
   function steps() {
     const list = document.querySelector('#dashGrid .nw-hero > .nw-steps');
@@ -181,7 +146,6 @@ const Zero = (() => {
     measuring = 0;
     if (!on) return;
     if (currentPage === 'dashboard') { steps(); ThemeKit.weekBars('zr'); }
-    countDown();
     watch.settle();
   }
   const resized = () => { if (on) watch.later(); };
@@ -194,7 +158,6 @@ const Zero = (() => {
       cancelAnimationFrame(measuring);
       measuring = 0;
       window.removeEventListener('resize', resized);
-      uncount();
       document.querySelectorAll('.zr-day, .zr-bar, .zr-pct, .zr-top, .zr-week, .zr-anchors').forEach((n) => n.remove());
       ['zr-has', 'zr-barred', 'zr-list', 'zr-three', 'zr-all'].forEach((c) => document.querySelectorAll('.' + c).forEach((n) => n.classList.remove(c)));
       document.body.classList.remove(...Object.keys(LIGHTS).map((k) => 'zr-' + k));

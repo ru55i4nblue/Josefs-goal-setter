@@ -1,6 +1,6 @@
 /* ============================================================
    The Zero theme: white canvases on a white wall, drawn by light and shadow.
-   The number on each card, the pegs and the key are added by zero.js.
+   The number on each card and the pegs are added by zero.js.
    ============================================================ */
 
 /* ---------- tokens ---------- */
@@ -229,6 +229,7 @@ body[data-theme="zero"] .nw-card:not(.nw-hero) .nw-acts { margin: 0; padding: 0;
   body[data-theme="zero"] .nw-hero > .nw-main { width: 68%; min-height: 200px; }
   body[data-theme="zero"] .nw-hero > .nw-steps { width: 60%; }
   body[data-theme="zero"] .nw-hero .nw-name { --fs: 27px; }
+  body[data-theme="zero"] .nw-hero > .zr-day > .zr-pegs { width: 76%; align-self: flex-end; margin-left: auto; gap: 4px; }   /* clear of Not today */
 }
 /* nothing to do: zero */
 body[data-theme="zero"] .nw-calm { position: relative; overflow: hidden; color: #17181a; border: 0; border-radius: 0; background: none; }
@@ -394,11 +395,16 @@ body[data-theme="zero"] .nw-hero > .zr-day > small { font-size: 20px; margin-top
 body[data-theme="zero"] .nw-hero .zr-pegs { width: 100%; margin-top: auto; gap: 7px; height: 20px; }
 body[data-theme="zero"] .nw-hero .zr-pegs > :is(i, i.on) { height: 20px; border-radius: 10px; }
 
-/* the key */
-.zr-count { position: absolute; z-index: 1; height: 50px; margin: 0; padding: 0; list-style: none; display: flex; align-items: stretch; justify-content: flex-end; gap: 4px; pointer-events: none; }
-.zr-count > li { flex: none; box-sizing: border-box; padding: 3px 7px 4px 9px; background: linear-gradient(var(--st) 0 0) 0 100% / 100% 6px no-repeat, #fbfbfa; box-shadow: var(--zr-low); color: #17181a; font-family: var(--zr-face); display: flex; flex-direction: column; justify-content: flex-start; }
-.zr-count > li > b { font-size: 21px; font-weight: 400; line-height: 1; }
-.zr-count > li > span { font-size: 11.5px; line-height: 1.1; white-space: nowrap; font-stretch: 80%; }
+/* the counts in the header are the key to the colours */
+body[data-theme="zero"] .counts { --counts-h: 50px; --counts-clear: -6px; gap: 4px; }
+body[data-theme="zero"] .counts > li { width: 64px; justify-content: flex-start; padding: 3px 7px 4px 9px; background: linear-gradient(var(--st) 0 0) 0 100% / 100% 6px no-repeat, #fbfbfa; border: 0; border-radius: 0; box-shadow: var(--zr-low); color: #17181a; }
+body[data-theme="zero"] .counts > .k-black { width: 58px; }
+body[data-theme="zero"] .counts > .k-red { width: 68px; }
+body[data-theme="zero"] .counts > .k-orange { width: 98px; }
+body[data-theme="zero"] .counts > .k-yellow { width: 74px; }
+body[data-theme="zero"] .counts > .k-green { width: 76px; }
+body[data-theme="zero"] .counts b { font-size: 21px; font-weight: 400; line-height: 1; font-variant-numeric: normal; }
+body[data-theme="zero"] .counts span { font-size: 11.5px; font-weight: 400; line-height: 1.1; font-stretch: 80%; }
 
 /* a list row: the number on its status */
 body[data-theme="zero"] .prow, body[data-theme="zero"] .prow[class*="stat-"] { background: linear-gradient(var(--st) 0 0) 0 0 / 108px 100% no-repeat, #fbfbfa; }
@@ -408,6 +414,8 @@ body[data-theme="zero"] .prow > .zr-day { inset: 0 auto 0 0; width: 108px; box-s
 body[data-theme="zero"] .prow > .zr-day > b { font-size: 32px; }
 body[data-theme="zero"] .prow > .zr-day > b.zr-long { font-size: 24px; }
 body[data-theme="zero"] .prow > .zr-day > small { font-size: 12px; color: var(--sn); }
+/* the colour is as wide as the number on it */
+@container (max-width: 480px) { body[data-theme="zero"] .plist .prow.prow { background-size: 58px 100%, auto; } }
 @container (max-width: 480px) { body[data-theme="zero"] .prow > .zr-day { width: 58px; padding: 0 4px; justify-content: center; } body[data-theme="zero"] .prow > .zr-day > small { display: none; } }
 
 /* Master caution's lamps in the same colours */

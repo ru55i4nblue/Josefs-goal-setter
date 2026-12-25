@@ -51,7 +51,7 @@ body[data-theme="poster"] :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .
 body[data-theme="poster"] :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .archive-tab, .log-step, .log-chip, .log-pill, .log-stp, .wm-btn, .w-btn, .day-pick button, button[id="logNewMetric"]):hover:not(:disabled) { background: #fff8e6; color: #15120f; }
 body[data-theme="poster"] :is(.btn-primary, .wm-btn.on, .w-btn.active, .day-pick button.active, .log-pill.on, .archive-tab.active, .log-chip.active) { background: #15120f; color: #ece2cd; border: 1px solid #ece2cd; box-shadow: none; }
 body[data-theme="poster"] .btn-primary:hover { background: #ee3f28; color: #15120f; filter: none; }
-body[data-theme="poster"] .btn-danger { background: #c4260f; color: #fff; border: 1px solid #15120f; box-shadow: none; }
+body[data-theme="poster"] .btn-danger { background: #ece2cd; color: #15120f; border: 2px solid #c4260f; box-shadow: none; }
 body[data-theme="poster"] :is(.text-input, .text-area, .log-inp) { background: #f7f0e0; color: #15120f; border: 1.5px solid #15120f; box-shadow: none; }
 body[data-theme="poster"] input[type="checkbox"] { appearance: none; width: 17px; height: 17px; margin: 0; flex: none; border: 2px solid #15120f; background: #f7f0e0; cursor: pointer; }
 body[data-theme="poster"] input[type="checkbox"]:checked { background: #15120f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 10.5l4.5 5L17 4' fill='none' stroke='%23ece2cd' stroke-width='4'/%3E%3C/svg%3E") center / 100% no-repeat; }
@@ -75,6 +75,12 @@ body[data-theme="poster"] :is(.dash-grid > [data-mod]:not(.tile-slot):not([data-
   background: url("poster/grime.png"), #ece2cd; color: #15120f; border: 0; box-shadow: none; }
 body[data-theme="poster"] .dash-grid > [data-mod="needs"] { background: transparent; --text: inherit; }
 body[data-theme="poster"] .nw-need { color: inherit; }
+/* nothing is drawn round this tile, so its words and cards line up with the tiles */
+body[data-theme="poster"] #dashGrid > .nw-need { padding: 0; }
+/* the row beside it, and so the size of Master caution, follows this height */
+@media (min-width: 1041px) { body[data-theme="poster"] .nw-need > .nw-grid:not(.nw-n1, .nw-n2) { min-height: 259px; } }
+body[data-theme="poster"] .nw-head > :is(.nw-more, .nw-show) { padding-inline: 0; }
+@media (max-width: 1040px) { body[data-theme="poster"] #dashGrid > .pbox { padding-inline: 0; } }
 body[data-theme="poster"] .nw-head :is(.nw-title, .nw-more, .nw-show, .nw-hidden) { color: #15120f; }
 body[data-theme="poster"].po-night .nw-head :is(.nw-title, .nw-more, .nw-show, .nw-hidden) { color: #ece2cd; }
 body[data-theme="poster"] :is(.modal, .tile-menu, .od-pop, .theme-gallery) { background: #ece2cd; color: #15120f; border: 2px solid #15120f; box-shadow: 7px 7px 0 rgb(0 0 0 / .45); }
@@ -509,3 +515,9 @@ body[data-theme="poster"] .part.has-when { --when-bottom: 2px; }
 body[data-theme="poster"] .part > .part-when { translate: 0 1px; }
 body[data-theme="poster"] .part.has-when > .part-steps { transition: opacity .9s ease; }
 body[data-theme="poster"] .dash-grid[data-when] .part.has-when:not(:hover, :focus-within, .revealed) > .part-steps { opacity: 0; }
+
+/* the counts in the header: flat inks that touch, like the colour bar at a sheet's edge */
+body[data-theme="poster"] .counts { --counts-h: 46px; gap: 0; }
+body[data-theme="poster"] .counts > li { padding: 0 8px; background: var(--po-sc); color: var(--po-on); border: 0; font-family: var(--po-big); text-transform: uppercase; letter-spacing: .02em; }
+body[data-theme="poster"] .counts b { font-size: 21px; font-weight: 400; line-height: 1.1; }
+body[data-theme="poster"] .counts span { font-size: 12px; font-weight: 400; line-height: 1.25; }

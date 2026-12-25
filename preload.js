@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('goalAPI', {
   toggleFullscreen: () => ipcRenderer.invoke('window:toggle-fullscreen'),
   isFullscreen: () => ipcRenderer.invoke('window:is-fullscreen'),
   onFullscreenChanged: (cb) => ipcRenderer.on('window:fullscreen-changed', (_e, on) => cb(on)),
+  setGround: (color) => ipcRenderer.send('window:ground', color),
   getVersion: () => ipcRenderer.invoke('app-version'),
   getAutostart: () => ipcRenderer.invoke('get-autostart'),
   setAutostart: (enabled) => ipcRenderer.invoke('set-autostart', enabled),

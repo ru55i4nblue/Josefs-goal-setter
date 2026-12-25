@@ -6,7 +6,7 @@
   "scripts": {
     "start": "electron .",
     "icon": "node build-icon.js && node build-ico.js",
-    "package": "electron-packager . \"Goal Setter\" --platform=win32 --arch=x64 --win32metadata.ProductName=JAID --win32metadata.FileDescription=JAID --icon=build/icon.ico --out=dist --overwrite --ignore=\"(dist|www|\\.claude|electron-.*\\.log|build-ico?n?\\.js)\"",
+    "package": "electron-packager . \"Goal Setter\" --platform=win32 --arch=x64 --win32metadata.ProductName=JAID --win32metadata.FileDescription=JAID --icon=build/icon.ico --out=dist --overwrite --ignore=\"(dist|www|\\.inbox|\\.claude|electron-.*\\.log|build-ico?n?\\.js)\"",
     "check:files": "node scripts/check-package-files.js",
     "dist": "npm run check:files && electron-builder --win --publish never",
     "dist:mac": "npm run check:files && electron-builder --mac --publish never",

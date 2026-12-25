@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Opening JAID again while a widget is still up brings its window back at once. Before, a second copy started, showed a white screen for several seconds and then opened empty.
+- JAID appears once its page is drawn, on the colour of your theme, with no white flash.
 - The floating widget works from your projects: every project is listed in its settings to tick on or off, and it shows what is urgent in them, a section for each, or one project. Before, it left out every task that belonged to a project.
 - Both widgets can also list tasks in progress whose end is near: within 3 days, a week, 2 weeks, a month, or all of them.
 - The Current objective widget can show every urgent task from all your projects: press its title and choose All urgent tasks. Its menu now also lists projects that another tool has just added.

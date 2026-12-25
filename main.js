@@ -12,6 +12,14 @@ let mainWindow;
 app.setName('Goal Setter');
 if (process.platform === 'win32') app.setAppUserModelId('com.goalsetter.app');
 
+// One copy at a time. A widget keeps the app running after its window is closed,
+// and a second copy cannot read the saved data while the first one holds it: it
+// waited six seconds on a white screen and then opened empty. So opening JAID
+// again brings back the copy that is already there.
+const onlyCopy = app.requestSingleInstanceLock();
+if (!onlyCopy) app.exit(0);
+app.on('second-instance', () => app.whenReady().then(showMain));
+
 // On macOS a proper application menu is required for standard editing shortcuts
 // (Cmd+C/V/X/A/Z) to work in text fields; Windows keeps its clean menuless look.
 function buildAppMenu() {
@@ -67,12 +75,28 @@ function tellFullscreen(win, on) {
   if (!win.isDestroyed()) win.webContents.send('window:fullscreen-changed', on);
 }
 
+// The colour the page had last time, so what shows before the first frame matches
+// the theme instead of flashing white.
+const groundFile = () => path.join(app.getPath('userData'), 'ground.json');
+function lastGround() {
+  try {
+    const { color } = JSON.parse(fs.readFileSync(groundFile(), 'utf8'));
+    return /^#[0-9a-f]{6}$/.test(color) ? color : '#ffffff';
+  } catch (e) { return '#ffffff'; }
+}
+ipcMain.on('window:ground', (_e, color) => {
+  if (!/^#[0-9a-f]{6}$/.test(color) || color === lastGround()) return;
+  try { fs.writeFileSync(groundFile(), JSON.stringify({ color }), 'utf8'); } catch (e) { /* white next time */ }
+  if (liveMain()) liveMain().setBackgroundColor(color);
+});
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
     minWidth: MIN_WIDTH,
-    backgroundColor: '#ffffff',
+    show: false,
+    backgroundColor: lastGround(),
     title: 'JAID',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -86,11 +110,18 @@ function createWindow() {
   const win = mainWindow;
   win.on('enter-full-screen', () => tellFullscreen(win, true));
   win.on('leave-full-screen', () => tellFullscreen(win, false));
-  // It always opens over the whole screen. Maximised first, so leaving fullscreen
-  // still fills the screen instead of dropping to a small window
+  // It shows once the page is drawn, over the whole screen. Maximised first, so
+  // leaving fullscreen still fills the screen instead of dropping to a small window
   // (once the page is up: asked for any earlier, Windows leaves it a pixel short)
-  win.maximize();
-  win.webContents.once('did-finish-load', () => win.setFullScreen(true));
+  let opened = false;
+  const open = () => {
+    if (opened || win.isDestroyed()) return;
+    opened = true;
+    win.maximize();
+    win.setFullScreen(true);
+  };
+  win.webContents.once('did-finish-load', open);
+  setTimeout(open, 5000);                    // a page that never finishes must not stay invisible
   mainWindow.loadFile('index.html');
   // Closing the main window doesn't quit while a widget is still open, and the
   // variable would otherwise keep pointing at a destroyed window — every later
@@ -105,7 +136,17 @@ function liveMain() {
   return mainWindow && !mainWindow.isDestroyed() ? mainWindow : null;
 }
 
+// back to the main window, made anew if it was closed while a widget stayed up
+function showMain() {
+  const win = liveMain();
+  if (!win) { createWindow(); return; }
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+
 app.whenReady().then(() => {
+  if (!onlyCopy) return;
   buildAppMenu();
   createWindow();
   app.on('activate', () => {
@@ -285,10 +326,7 @@ ipcMain.on('widget:close', (_e, { id } = {}) => {
 
 // widget -> bring the main app forward, reopening it if it was closed while the
 // widget stayed up (otherwise the button is dead and the app is unreachable)
-ipcMain.on('widget:open-app', () => {
-  const w = liveMain();
-  if (w) { w.show(); w.focus(); } else createWindow();
-});
+ipcMain.on('widget:open-app', showMain);
 
 // widget -> toggle a task done; hand it to the main app to update state
 ipcMain.on('widget:toggle', (_e, payload) => {

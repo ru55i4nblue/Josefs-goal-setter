@@ -954,6 +954,13 @@ function toast(msg, actionLabel, actionFn) {
 /* ============================================================
    Theme / platform / nav
    ============================================================ */
+// the page's own colour, kept by the desktop app for its first moment next time
+function tellGround() {
+  if (!window.goalAPI || !window.goalAPI.setGround) return;
+  const rgb = getComputedStyle(document.body).backgroundColor.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+  if (rgb) window.goalAPI.setGround('#' + rgb.slice(1).map((n) => Number(n).toString(16).padStart(2, '0')).join(''));
+}
+
 function applyTheme() {
   const t = themeId(state.theme);
   // Themes are mutually exclusive classes rather than one boolean, so a third
@@ -967,6 +974,7 @@ function applyTheme() {
   document.querySelectorAll('link[data-only]').forEach((l) => { if (l.sheet) l.sheet.disabled = l.dataset.only !== t; });
   if (typeof ThemeKit !== 'undefined') ThemeKit.apply(t);
   queueCounts();                             // each theme's plates are another size
+  setTimeout(tellGround, 600);               // once any fade between two themes is over
   const btn = $('#themeToggle');
   if (btn) {
     btn.textContent = `${THEME_ICONS[t]} Theme: ${themeLabel(t)}`;

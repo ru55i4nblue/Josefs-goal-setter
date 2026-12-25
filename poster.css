@@ -511,7 +511,7 @@ body[data-theme="poster"] #dashGrid > [data-mod="caution"] .nw-mb b { font-size:
 body[data-theme="poster"] .part.has-when { --when-bottom: 2px; }
 body[data-theme="poster"] .part > .part-when { translate: 0 1px; }
 body[data-theme="poster"] .part.has-when > .part-steps { transition: opacity .9s ease; }
-body[data-theme="poster"] .dash-grid[data-when] .part.has-when:not(:hover, :focus-within, .revealed) > .part-steps { opacity: 0; }
+body[data-theme="poster"] .cycles[data-when] .part.has-when:not(:hover, :focus-within, .revealed) > .part-steps { opacity: 0; }
 
 /* the counts in the header: flat inks that touch, like the colour bar at a sheet's edge */
 body[data-theme="poster"] .counts { --counts-h: 46px; gap: 0; }

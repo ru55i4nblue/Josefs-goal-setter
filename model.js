@@ -363,6 +363,8 @@ function defaultState() {
       partSort: 'manual',  // project cards: manual | colour
       workflowSort: 'colour', // the Workflow board: see BOARD_SORTS
       workflowProject: 'all', // the Workflow board's filter
+      focusShow: 'all',    // Focus: see FOCUS_SHOWS
+      focusView: 'details', // Focus: see FOCUS_VIEWS
       railSize: 'md',     // see RAIL_SIZES
       showNeeds: true,     // the "Needs you now" tile
       showCaution: true,   // the "Master caution" tile
@@ -821,6 +823,8 @@ function migrate(s) {
   if (!TILE_RATIOS.includes(s.settings.tileRatio)) s.settings.tileRatio = 'wide';
   if (!RAIL_POSITIONS.includes(s.settings.railPos)) s.settings.railPos = 'right';
   if (!CARD_VIEWS.some(([v]) => v === s.settings.cardView)) s.settings.cardView = 'details';
+  if (!FOCUS_SHOWS.includes(s.settings.focusShow)) s.settings.focusShow = 'all';
+  if (!FOCUS_VIEWS.some(([v]) => v === s.settings.focusView)) s.settings.focusView = 'details';
   if (!PART_SORTS.some(([v]) => v === s.settings.partSort)) s.settings.partSort = 'manual';
   if (!BOARD_SORTS.some(([v]) => v === s.settings.workflowSort)) s.settings.workflowSort = 'colour';
   if (!RAIL_SIZES.includes(s.settings.railSize)) s.settings.railSize = 'md';
@@ -1197,6 +1201,8 @@ function projectDatesProblem(projectId, startBy, deliverBy) {
 // how a part's box looks on the dashboard
 const CARD_VIEWS = [['details', 'Details'], ['days', 'Days left'], ['cycle', 'Cycle'], ['blank', 'Blank']];
 
+const FOCUS_SHOWS = ['all', 'todo', 'doing'];
+const FOCUS_VIEWS = CARD_VIEWS.filter(([v]) => v !== 'blank');
 const PART_SORTS = [['manual', 'Manual'], ['colour', 'Colour']];
 const BOARD_SORTS = [['colour', 'Colour'], ['date', 'Date'], ['project', 'Project']];
 

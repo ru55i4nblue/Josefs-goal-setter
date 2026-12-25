@@ -428,4 +428,4 @@ body[data-theme="zero"] .zr-top > b { bottom: auto; top: 0; height: 62px; max-wi
 /* the Cycle view says the days in words, so the numeral steps aside meanwhile */
 body[data-theme="zero"] .part.has-when { --when-right: 10px; }
 body[data-theme="zero"] .part.has-when > .zr-day { transition: opacity .9s ease; }
-body[data-theme="zero"] .dash-grid[data-when] .part.has-when:not(:hover, :focus-within, .revealed) > .zr-day { opacity: 0; }
+body[data-theme="zero"] .cycles[data-when] .part.has-when:not(:hover, :focus-within, .revealed) > .zr-day { opacity: 0; }

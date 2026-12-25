@@ -344,7 +344,7 @@ body[data-theme="hardware"] :is(.cat-row) span { color: var(--hw-ink); }
 body[data-theme="hardware"] .cat-row { background: var(--hw-cream); border-radius: 0; }
 /* the Cycle view: the stamp behind the words waits with the checklist */
 body[data-theme="hardware"] .part.has-when::after { transition: opacity .9s ease; }
-body[data-theme="hardware"] .dash-grid[data-when] .part.has-when:not(:hover, :focus-within, .revealed)::after { opacity: 0; }
+body[data-theme="hardware"] .cycles[data-when] .part.has-when:not(:hover, :focus-within, .revealed)::after { opacity: 0; }
 
 /* ---------- the counts in the header: Master caution's lamps in one black frame ---------- */
 body[data-theme="hardware"] .counts { --counts-h: 36px; --counts-clear: 8px; gap: 3px; box-shadow: 0 0 0 3px var(--hw-ink), 0 0 0 5px var(--hw-cream); background: var(--hw-ink); }

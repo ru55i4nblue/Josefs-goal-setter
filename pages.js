@@ -1943,9 +1943,9 @@ const SIZE_CHOICES = () => PART_SIZES.map((v) => [v, v.toUpperCase()]);
 const TEXT_GROUPS = () => [['Title size', 'partTitleSize', SIZE_CHOICES()], ['Subtitle size', 'partSubSize', SIZE_CHOICES()]];
 const DUST_GROUP = () => ['Dust on untouched cards', 'showDust', [['on', 'On'], ['off', 'Off']],
   { get: () => (nwDustOn() ? 'on' : 'off'), set: (v) => { state.settings.showDust = v === 'on'; save(); } }];
-const DISPLAY_DASH = () => [['Card order', 'partSort', PART_SORTS], ['Card view', 'cardView', CARD_VIEWS],
-  ['When it cycles', 'cycleTitle', [['off', 'Days only'], ['on', 'Title and days']],
-    { when: () => state.settings.cardView === 'cycle', get: () => (cycleTitle() ? 'on' : 'off'), set: (v) => { state.settings.cycleTitle = v === 'on'; save(); } }], ...TEXT_GROUPS(),
+const CYCLE_GROUP = (view) => ['When it cycles', 'cycleTitle', [['off', 'Days only'], ['on', 'Title and days']],
+    { when: () => state.settings[view] === 'cycle', get: () => (cycleTitle() ? 'on' : 'off'), set: (v) => { state.settings.cycleTitle = v === 'on'; save(); } }];
+const DISPLAY_DASH = () => [['Card order', 'partSort', PART_SORTS], ['Card view', 'cardView', CARD_VIEWS], CYCLE_GROUP('cardView'), ...TEXT_GROUPS(),
   ['Stats rail position', 'railPos', [['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']]],
   ['Rail size', 'railSize', [['sm', 'S'], ['md', 'M'], ['lg', 'L']]],
   ['Needs you now', 'showNeeds', [['on', 'On'], ['off', 'Off']],
@@ -1953,7 +1953,7 @@ const DISPLAY_DASH = () => [['Card order', 'partSort', PART_SORTS], ['Card view'
   ['Master caution', 'showCaution', [['on', 'On'], ['off', 'Off']],
     { get: () => (mcOn() ? 'on' : 'off'), set: (v) => { state.settings.showCaution = v === 'on'; save(); } }], DUST_GROUP()];
 const DISPLAY_PROJECT = () => [['Card order', 'partSort', PART_SORTS], ...TEXT_GROUPS(), DUST_GROUP()];
-const DISPLAY_BOARD = () => [['Sort', 'workflowSort', BOARD_SORTS], ...TEXT_GROUPS(), DUST_GROUP()];
+const DISPLAY_BOARD = () => [['Sort', 'workflowSort', BOARD_SORTS], ...(focusFrom ? [CYCLE_GROUP('focusView')] : []), ...TEXT_GROUPS(), DUST_GROUP()];
 
 function openDisplayMenu(anchor, groups, redraw) {
   if (tileMenu && tileMenuAnchor === anchor) { closeTileMenus(true); return; }
@@ -2104,11 +2104,17 @@ const BLANK_MARK = { yellow: '?', red: '!', orange: '!', black: '!!!' };
 function daysToEnd(part) {
   const end = endOf(part);
   if (part.done) return { big: '\u2713', small: 'done' };
+  const start = startOf(part);
+  if (!part.startedOn && start) {
+    const away = daysBetween(todayKey(), start);
+    if (away < 0) return { big: String(-away), small: (away === -1 ? 'day' : 'days') + ' late to start \u00b7 ' + shortDate(start) };
+    return away === 0 ? { big: 'Today', small: 'starts \u00b7 ' + shortDate(start) } : { big: String(away), small: (away === 1 ? 'day' : 'days') + ' to start \u00b7 ' + shortDate(start) };
+  }
   if (!end) return { big: '\u2013', small: 'no end date' };
   const n = daysBetween(todayKey(), end);
-  if (n === 0) return { big: '0', small: 'due today' };
+  if (n === 0) return { big: 'Today', small: 'ends \u00b7 ' + shortDate(end) };
   const days = Math.abs(n) === 1 ? 'day' : 'days';
-  return { big: String(Math.abs(n)), small: n > 0 ? days + ' left' : days + ' late' };
+  return { big: String(Math.abs(n)), small: days + (n > 0 ? ' left' : ' late') + ' \u00b7 ' + shortDate(end) };
 }
 
 function faceFor(part, view) {
@@ -2131,7 +2137,7 @@ function faceFor(part, view) {
 function faceLabel(part) {
   const state_ = cardState(part), d = daysToEnd(part);
   const what = state_ || UPKEEP_LABEL[upkeepOf(part)];
-  const when = part.done || !endOf(part) ? d.small : d.small === 'due today' ? d.small : d.big + ' ' + d.small;
+  const when = part.done || (!endOf(part) && d.big === '\u2013') ? d.small : d.big === 'Today' ? d.small.replace(' \u00b7', ' today,') : d.big + ' ' + d.small;
   return [part.title, what, when].filter((x, i, a) => a.indexOf(x) === i).join(', ');
 }
 
@@ -2190,7 +2196,10 @@ function addCountdown(box, part) {
   const host = el('div', 'part-when');
   host.setAttribute('aria-hidden', 'true');      // the card's own words say it already
   const line = host.appendChild(el('div', 'when-words'));
-  words.forEach((text, i) => { if (text) line.appendChild(el(i === 1 ? 'b' : 'span')).textContent = text; });
+  const day = !part.startedOn && startOf(part) ? startOf(part) : endOf(part);
+  // beside a title on the dashboard there is only room for the count itself
+  if (!cycleTitle() || currentPage === 'workflow') words.push(shortDate(day));
+  words.forEach((text, i) => { if (text) line.appendChild(el(i === 1 ? 'b' : 'span', i === 3 ? 'when-day' : '')).textContent = text; });
   box.classList.add('has-when');
   box.appendChild(host);
 }
@@ -2202,7 +2211,7 @@ const cycleTitle = () => state.settings.cycleTitle === true;
 // of steps when the title stays. One size across a project, on one line or stacked.
 function placeCountdowns() {
   const alone = !cycleTitle();
-  const jobs = [...document.querySelectorAll('#dashGrid .part.has-when')].map((box) => {
+  const jobs = [...cycleHost().querySelectorAll('.part.has-when')].map((box) => {
     const host = box.querySelector(':scope > .part-when'), name = box.querySelector('.part-name');
     return { box, host, line: host.firstChild, name, css: getComputedStyle(name) };
   });
@@ -2236,7 +2245,7 @@ function placeCountdowns() {
     const largest = (fits) => { for (let size = most; size >= 11; size -= .5) if (fits(size)) return size; return 0; };
     const row = (set) => largest((size) => size <= job.h + 1 && set.reduce((sum, word) => sum + width(word, size), .28 * size * (set.length - 1)) <= job.w - 1);
     job.one = row(words);
-    job.two = largest((size) => size * 1.08 + Math.max(size * .62, 11) * (words.length - 1) <= job.h && words.every((word) => width(word, size) <= job.w - 1));
+    job.two = largest((size) => size * (words.length > 2 ? 1.3 : 1.08) + Math.max(size * .62, 11) * (words.length - 1) <= job.h && words.every((word) => width(word, size) <= job.w - 1));
     job.last = row(words.filter((word, i) => i || !word.side)) || 11;    // no room at all: the first word goes, and the count still says it
   });
   new Set(jobs.map((job) => job.box.parentNode)).forEach((tile) => {
@@ -2256,7 +2265,7 @@ function placeCountdowns() {
 }
 
 function turnCards() {
-  const grid = $('#dashGrid');
+  const grid = cycleHost();
   if (!document.hidden && grid.offsetParent) {
     if (grid.dataset.when) delete grid.dataset.when;
     else { placeCountdowns(); grid.dataset.when = 'days'; }
@@ -2264,10 +2273,12 @@ function turnCards() {
   cycleTimer = setTimeout(turnCards, grid.dataset.when ? CYCLE_DAYS : CYCLE_STEPS);
 }
 
-// after every draw of the dashboard
+// where the cards are that turn: the dashboard, or Focus
+const cycleHost = () => (currentPage === 'workflow' && $('#page-workflow .is-focus')) || $('#dashGrid');
+// after every draw of either
 function cycleCards() {
-  const grid = $('#dashGrid');
-  if (state.settings.cardView !== 'cycle' || dashEditing || !grid.querySelector('.has-when')) {
+  const grid = cycleHost();
+  if ((grid.id ? state.settings.cardView : state.settings.focusView) !== 'cycle' || dashEditing || !grid.querySelector('.has-when')) {
     clearTimeout(cycleTimer);
     cycleTimer = 0;
     ['when', 'cycle', 'alone'].forEach((key) => delete grid.dataset[key]);
@@ -2278,7 +2289,7 @@ function cycleCards() {
   if (grid.dataset.when) requestAnimationFrame(placeCountdowns);   // redrawn while the days are up
   if (!cycleTimer) cycleTimer = setTimeout(turnCards, CYCLE_FIRST);
 }
-window.addEventListener('resize', () => { if ($('#dashGrid').dataset.when) requestAnimationFrame(placeCountdowns); });
+window.addEventListener('resize', () => { if (cycleHost().dataset.when) requestAnimationFrame(placeCountdowns); });
 document.addEventListener('pointerdown', (e) => {
   if (!revealedPart || (e.target.closest && e.target.closest(`.part[data-part="${CSS.escape(revealedPart)}"]`))) return;
   revealedPart = null;
@@ -3105,7 +3116,13 @@ function partBox(part, { board = false } = {}) {
       };
     }
   }
-  if (board) { nwDust(box, part, meta); return box; }
+  if (board) {
+    const how = focusFrom ? state.settings.focusView : 'details';
+    if (how === 'days') { showAs(box, part, 'days'); box.tabIndex = -1; }      // the card around it takes the keyboard
+    nwDust(box, part, how === 'days' ? null : meta);
+    if (how === 'cycle') addCountdown(box, part);
+    return box;
+  }
   const view = dashEditing ? 'details' : state.settings.cardView;
   const covered = view === 'days' || view === 'blank';
   if (covered) showAs(box, part, view);
@@ -4955,6 +4972,24 @@ function drawWorkflow() {
     bar.appendChild(filter);
     bar.appendChild(uiButton('due-toggle', 'Focus', 'focus', openFocus)).title = 'Only what to start and what is in progress';
   }
+  const all = projects.filter((p) => chosen === 'all' || p.id === chosen).flatMap((p) => subtasksOf(p.id));
+  const parts = focusFrom ? all.filter((t) => inFocus(t)) : all;
+  const show = focusFrom ? state.settings.focusShow : 'all';
+  if (focusFrom) {
+    const n = (col) => parts.filter((t) => columnOf(t) === col).length;
+    const row = (name, key, choices) => {
+      const box = bar.appendChild(el('div', 'wm'));
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', name);
+      const now = state.settings[key];
+      choices.forEach(([value, label]) => {
+        const b = box.appendChild(uiButton('wm-btn' + (now === value ? ' on' : ''), label, key + value, () => { state.settings[key] = value; save(); renderWorkflow(); }));
+        b.setAttribute('aria-pressed', String(now === value));
+      });
+    };
+    row('Which cards', 'focusShow', [['all', 'All ' + parts.length], ['todo', 'To start ' + n('todo')], ['doing', 'In progress ' + n('doing')]]);
+    row('Card view', 'focusView', FOCUS_VIEWS);
+  }
   const add = bar.appendChild(el('button', 'due-toggle'));
   add.type = 'button';
   add.dataset.key = 'newproject';
@@ -4963,10 +4998,8 @@ function drawWorkflow() {
   bar.appendChild(displayButton(DISPLAY_BOARD, renderWorkflow));
   host.appendChild(bar);
 
-  const all = projects.filter((p) => chosen === 'all' || p.id === chosen).flatMap((p) => subtasksOf(p.id));
-  const parts = focusFrom ? all.filter((t) => inFocus(t)) : all;
   const leftOut = focusFrom && focusLeftOut(all);
-  const board = el('div', 'wf-board' + (focusFrom ? ' is-focus' : ''));
+  const board = el('div', 'wf-board' + (focusFrom ? ' is-focus cycles' : '') + (show === 'all' ? '' : ' is-one'));
   if (focusFrom) {
     // the fuller column is the wider one, up to three times, so all of it is in view
     const doing = parts.filter((t) => t.startedOn).length, share = Math.min(.75, Math.max(.25, parts.length ? doing / parts.length : .5));
@@ -4974,7 +5007,7 @@ function drawWorkflow() {
     board.style.setProperty('--doing', share + 'fr');
   }
   const recent = addDays(todayKey(), -13);
-  (focusFrom ? FOCUS_COLUMNS : COLUMNS).forEach(([col, name, empty]) => {
+  (focusFrom ? FOCUS_COLUMNS.filter(([col]) => show === 'all' || show === col) : COLUMNS).forEach(([col, name, empty]) => {
     let list = sortColumn(col, parts.filter((t) => columnOf(t) === col));
     const column = el('section', 'wf-column');
     column.dataset.col = col;
@@ -4989,7 +5022,18 @@ function drawWorkflow() {
       older = all - list.length;
     }
     let group = null;
-    list.forEach((t) => {
+    // in Focus a project's cards stand together, the most pressing project first
+    if (focusFrom) [...new Set(list.map((t) => t.parentId))].forEach((id) => {
+      const mine = list.filter((t) => t.parentId === id), p = getProject(id);
+      const block = body.appendChild(el('section', 'wf-block tint-' + ((getCat(p.categoryId) || {}).color || 'gray')));
+      block.style.setProperty('--n', Math.min(mine.length, 4));
+      const top = block.appendChild(el('div', 'wf-block-head'));
+      top.appendChild(uiButton('wf-project', p.name, 'block' + id, () => goProject(id))).title = 'Open ' + p.name;
+      if (mine.length > 1) top.appendChild(el('span', 'wf-block-n')).textContent = mine.length;
+      const cards = block.appendChild(el('div', 'wf-block-cards'));
+      mine.forEach((t) => cards.appendChild(boardCard(t)));
+    });
+    else list.forEach((t) => {
       if (!focusFrom && col !== 'done' && state.settings.workflowSort === 'project' && t.parentId !== group) {
         group = t.parentId;
         body.appendChild(el('h3', 'wf-group')).textContent = getProject(group).name;
@@ -5010,6 +5054,7 @@ function drawWorkflow() {
   host.appendChild(board);
   board.querySelectorAll('.wf-column').forEach((n) => { n.querySelector('.wf-list').scrollTop = scrolls.get(n.dataset.col) || 0; });
   if (key) { const again = host.querySelector(`[data-key="${CSS.escape(key)}"]`); if (again) again.focus(); }
+  if (focusFrom) cycleCards();
   queueCounts();
 }
 
@@ -5087,6 +5132,13 @@ function placeInColumns() {
   });
   if (!column) return;
   const list = column.querySelector('.wf-list');
+  if (focusFrom) {
+    // a project's block keeps its order: over the card's own column the gap goes home
+    const own = column.contains(drag.item);
+    const [into, before] = own ? [drag.item.parentNode, drag.item] : [list, list.firstChild];
+    if (own ? holder.nextSibling !== drag.item : holder.parentNode !== list) into.insertBefore(holder, before);
+    return;
+  }
   const cards = [...list.querySelectorAll(':scope > .wf-card')].filter((n) => n !== drag.item);
   const ref = cards.find((n) => { const r = restingRect(n); return y < r.top + r.height / 2; })
     || (cards.length ? cards[cards.length - 1].nextSibling : list.firstChild);

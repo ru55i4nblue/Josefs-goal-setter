@@ -103,7 +103,7 @@ function showSkeleton(bounds) {
   let kept;
   try { kept = JSON.stringify(JSON.parse(fs.readFileSync(skeletonFile(), 'utf8'))); } catch (e) { return null; }
   const win = new BrowserWindow({
-    ...bounds, show: false, frame: false, resizable: false, skipTaskbar: true,
+    ...bounds, show: false, frame: false, skipTaskbar: true,
     backgroundColor: lastGround(), title: 'JAID',
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
   });

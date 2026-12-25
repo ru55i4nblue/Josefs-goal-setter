@@ -105,7 +105,7 @@ body[data-theme="glass"] .dash-cal > .cal-top > .cal-nav:not(:first-of-type, :la
 body[data-theme="glass"] .dash-cal > .cal-top :is(button, .cal-nav) { color: var(--sg-ink); }
 body[data-theme="glass"] .dash-cal > .cal-top button:hover { background: #f2ae22; color: #1f1a24; }
 body[data-theme="glass"].is-editing #dashGrid .tile-bar { top: 3px; right: 3px; padding: 1px 4px; background: var(--bg-elev); border-radius: 4px; box-shadow: 0 0 0 2px #1b1a1f; z-index: 6; }
-body[data-theme="glass"].is-editing #dashGrid .tile-bar :is(.tile-grip, .tile-more) { color: var(--sg-ink); }
+body[data-theme="glass"].is-editing #dashGrid .tile-bar .tile-more { color: var(--sg-ink); }
 body[data-theme="glass"] .cal-names { color: var(--sg-ink); font-weight: 600; }
 body[data-theme="glass"] .cal-day .cal-num { font-weight: 600; color: var(--sg-ink); }
 body[data-theme="glass"] .cal-day.is-outside .cal-num { color: var(--sg-soft); font-weight: 400; opacity: 1; }
@@ -152,7 +152,7 @@ body[data-theme="glass"] :is(#dashGrid, .wf-list) .part:is(.stat-orange) { --edg
 body[data-theme="glass"] :is(#dashGrid, .wf-list) .part.is-done { opacity: 1; }
 .sg-dz { position: absolute; z-index: 0; inset: 4px 5px 4px auto; width: 30%; pointer-events: none; }
 .sg-dz > i { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 0 1px rgb(0 0 0 / .5)); }
-body[data-theme="glass"] :is(#dashGrid, .wf-list) .part > :not(.sg-dz, .part-face, .part-due) { position: relative; z-index: 1; }
+body[data-theme="glass"] :is(#dashGrid, .wf-list) .part > :not(.sg-dz, .part-face, .part-due, .part-grip) { position: relative; z-index: 1; }
 body[data-theme="glass"] :is(#dashGrid, .wf-list) .part > .part-top { display: contents; }
 body[data-theme="glass"] :is(#dashGrid, .wf-list) .part .part-name { position: relative; z-index: 1; grid-area: 1 / 1 / 2 / 3; margin-right: 36%; padding-right: 3px; color: var(--on); font: 700 calc(var(--part-title, 14px) + 1.5px) / 1.12 var(--sg-face); letter-spacing: -.015em; }
 body[data-theme="glass"] :is(#dashGrid, .wf-list) .part.is-done .part-name { text-decoration: line-through; text-decoration-thickness: 1.5px; }

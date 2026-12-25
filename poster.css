@@ -160,7 +160,6 @@ body[data-theme="poster"] .part .part-steps i.on { background: #15120f; }
 body[data-theme="poster"] .part .part-steps.po-bar { width: 70px; gap: 1px; }
 body[data-theme="poster"] .part .part-steps.po-bar i { flex: 1; width: auto; min-width: 0; height: 7px; border-radius: 0 !important; border-width: 1px; }
 
-body[data-theme="poster"] .part .part-grip { color: var(--po-on); }
 body[data-theme="poster"] .part > .part-due { inset: 5px; background: #ece2cd; color: #15120f; font-family: var(--po-big); text-transform: uppercase; z-index: 2; }
 body[data-theme="poster"] .part > .part-due.overdue { color: #8f150a; }
 
@@ -231,7 +230,6 @@ body[data-theme="poster"] .pbox-head > .pbox-name:focus-visible { outline-color:
 body[data-theme="poster"] .pbox-head > .pbox-done { color: #ece2cd; font-size: 11px; }
 body[data-theme="poster"] .proj-ring { display: none; }
 body[data-theme="poster"] .po-pct { font-size: 28px; line-height: 1.1; }
-body[data-theme="poster"] .dash-grid > [data-mod^="project:"] > .tile-bar { color: #ece2cd; }
 body[data-theme="poster"] :is(.empty-hint, .page > p) { color: var(--text); opacity: 1; }
 
 /* ---------- words that lie on the ground ---------- */
@@ -433,7 +431,6 @@ body[data-theme="poster"] .part .nw-unt { white-space: normal; min-width: 0; max
 body[data-theme="poster"] .part.stat-green.nw-o3 { --po-fade: 85%; }
 body[data-theme="poster"] .day-action.is-done { background: #ece2cd; color: #15120f; }
 body[data-theme="poster"] .day-action.is-done .ring-done { color: #ece2cd; }
-body[data-theme="poster"] .dash-grid > [data-mod^="project:"] > .tile-bar :is(.tile-grip, .tile-more) { color: #ece2cd; }
 body[data-theme="poster"] .ch-add { background: #ece2cd; color: #15120f; --text-soft: #15120f; --text-faint: #27211b; }
 body[data-theme="poster"] .cal-day.is-outside .cal-num { color: #554b3e; opacity: 1; }
 body[data-theme="poster"] .prow.is-open:focus-visible { outline: 3px dashed #15120f; outline-offset: -8px; }

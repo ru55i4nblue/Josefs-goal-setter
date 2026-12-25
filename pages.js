@@ -2141,7 +2141,7 @@ function statCard(chart, metric) {
   sub.textContent = `${chart.agg} \u00b7 ${chart.range} \u00b7 ${loggedDayCount(metric.id, days)} logged`;
   body.appendChild(sub);
   card.appendChild(body);
-  // Rail cards are not tiles, so they get the menu without the grip.
+  // Rail cards are not tiles, so they get the menu but do not drag.
   if (dashEditing) {
     const bar = el('div', 'tile-bar');
     bar.appendChild(tileMoreButton({ chart }));
@@ -3664,8 +3664,8 @@ function partBox(part, { board = false } = {}) {
   box.dataset.project = part.parentId;
   if (dashEditing) {
     box.tabIndex = 0;
-    box.title = 'Drag, or Alt + arrow keys, to reorder';
     const grip = el('span', 'part-grip');
+    grip.title = 'Drag to reorder, or Alt + arrow keys';
     grip.textContent = '\u2237';
     grip.setAttribute('aria-hidden', 'true');
     box.appendChild(grip);
@@ -4107,9 +4107,8 @@ function moveTile(dragId, overId, after) {
   applyDashLayout();
 }
 
-// Two controls in the corner: a handle that starts the drag, and a menu for
-// everything else. Dragging is handle-only now -- the whole tile being
-// draggable meant a stray click-drag on a chart moved the module.
+// One control in the corner, a menu for the size and everything else. The tile
+// itself is the drag handle (wirePointerDrag), and only while editing.
 const WEEK_LABEL = { rolling: 'Last 7 days', calendar: 'Sun\u2013Sat week' };
 
 function tileChrome(node, id) {
@@ -4117,14 +4116,6 @@ function tileChrome(node, id) {
   if (!dashEditing) { if (old) old.remove(); return; }
   if (old) return;
   const bar = el('div', 'tile-bar');
-
-  const handle = el('button', 'tile-grip');
-  handle.type = 'button';
-  handle.title = 'Drag to move';
-  handle.setAttribute('aria-label', 'Drag to move');
-  handle.textContent = '\u2237';
-  bar.appendChild(handle);
-
   bar.appendChild(tileMoreButton({
     id,
     chart: id.startsWith('chart:')
@@ -4137,7 +4128,8 @@ function tileChrome(node, id) {
 function tileMoreButton(target) {
   const more = el('button', 'tile-more');
   more.type = 'button';
-  more.title = 'Module options';
+  more.title = 'Size and options';
+  more.setAttribute('aria-label', 'Size and options');
   more.setAttribute('aria-haspopup', 'menu');
   more.textContent = '\u22ef';
   more.onclick = (e) => {
@@ -4446,10 +4438,40 @@ function wirePointerDrag() {
 
   grid.addEventListener('pointerdown', (e) => {
     if (!dashEditing || drag || e.button !== 0) return;
-    const grip = e.target.closest('.tile-grip');
-    const item = grip ? grip.closest('[data-mod]') : e.target.closest('.part');
-    if (item) armDrag(e, item, grip ? '[data-mod]' : '.part');
+    // anywhere on a tile moves the tile; a part inside it has its own handle
+    const grip = e.target.closest('.part-grip');
+    const item = e.target.closest(grip ? '.part' : '#dashGrid > [data-mod]');
+    if (!item || e.target.closest('.tile-bar, select, input, textarea') || onScrollbar(e)) return;
+    if (e.pointerType === 'touch' && !grip) holdDrag(e, item);
+    else armDrag(e, item, grip ? '.part' : '[data-mod]');
   });
+  // once a finger has picked a tile up, the page must not scroll with it
+  grid.addEventListener('touchmove', (e) => { if (drag) e.preventDefault(); }, { passive: false });
+}
+
+function onScrollbar(e) {
+  const t = e.target, r = t.getBoundingClientRect();
+  if (!/auto|scroll/.test(getComputedStyle(t).overflow)) return false;
+  return e.clientX >= r.left + t.clientLeft + t.clientWidth || e.clientY >= r.top + t.clientTop + t.clientHeight;
+}
+
+// A swipe scrolls the page, so a finger has to rest on a tile to pick it up.
+function holdDrag(e, item) {
+  const from = { x: e.clientX, y: e.clientY };
+  const stop = () => {
+    clearTimeout(timer);
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', stop);
+    window.removeEventListener('pointercancel', stop);
+  };
+  const move = (m) => { if (Math.hypot(m.clientX - from.x, m.clientY - from.y) > 8) stop(); };
+  const timer = setTimeout(() => {
+    stop();
+    if (dashEditing && !drag && item.isConnected) startDrag(item, '[data-mod]', e.pointerId, from, e);
+  }, 250);
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', stop);
+  window.addEventListener('pointercancel', stop);
 }
 
 // Becomes a drag only once the pointer has travelled, so a click stays a click.
@@ -4467,6 +4489,7 @@ function armDrag(e, item, sel) {
 }
 
 function startDrag(item, sel, pointerId, from, first) {
+  closeTileMenus();
   const box = item.getBoundingClientRect(), cs = getComputedStyle(item);
   const holder = el('div', 'drag-placeholder');
   holder.style.gridColumn = cs.gridColumn;
@@ -4982,6 +5005,7 @@ function wireContextMenus() {
   document.addEventListener('contextmenu', (e) => {
     if (tileMenu && tileMenu.contains(e.target)) { e.preventDefault(); return; }
     const found = !drag && menuFor(e.target);
+    if (drag) e.preventDefault();        // a held finger is dragging, not asking
     if (!found) { closeTileMenus(); return; }
     e.preventDefault();
     show(found, { x: e.clientX, y: e.clientY, back: found.node });

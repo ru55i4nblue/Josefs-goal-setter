@@ -82,7 +82,7 @@ body[data-theme="station"] :is(#dashGrid > [data-mod] .dash-h:not(.nw-title), .d
 body[data-theme="station"] .ch-head > .dash-h { flex: 1; }
 /* while editing, the handles stand on their own plate, clear of the figures under them */
 body[data-theme="station"].is-editing #dashGrid .tile-bar { top: 3px; right: 3px; padding: 1px 4px; background: #f1efe8; border-radius: 4px; box-shadow: 0 1px 3px rgb(0 0 0 / .5); }
-body[data-theme="station"].is-editing #dashGrid .tile-bar :is(.tile-grip, .tile-more) { color: #111214; }
+body[data-theme="station"].is-editing #dashGrid .tile-bar .tile-more { color: #111214; }
 body[data-theme="station"] .dash-cal > .cal-top :is(button, .cal-nav) { color: #111214; font-weight: 700; font-size: 15px; }
 /* the month and its year stay on one line */
 body[data-theme="station"] .dash-cal > .cal-top { padding-inline: 4px; }

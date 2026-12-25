@@ -91,7 +91,7 @@ body[data-theme="isfahan"] .dash-cal > .cal-top > .cal-nav:not(:first-of-type, :
 body[data-theme="isfahan"] .dash-cal > .cal-top :is(button, .cal-nav) { color: #fff; }
 body[data-theme="isfahan"] .dash-cal > .cal-top button:hover { background: var(--if-over); color: #fff; }
 body[data-theme="isfahan"].is-editing #dashGrid .tile-bar { top: 3px; right: 3px; padding: 1px 4px; background: var(--if-over); border-radius: 4px; box-shadow: none; z-index: 6; }
-body[data-theme="isfahan"].is-editing #dashGrid .tile-bar :is(.tile-grip, .tile-more) { color: #fff; }
+body[data-theme="isfahan"].is-editing #dashGrid .tile-bar .tile-more { color: #fff; }
 body[data-theme="isfahan"] .cal-names { color: var(--if-soft); font-weight: 600; }
 body[data-theme="isfahan"] .cal-day .cal-num { font-weight: 600; color: var(--if-ink); }
 body[data-theme="isfahan"] .cal-day.is-outside .cal-num { color: #aebcf5; font-weight: 400; opacity: 1; }
@@ -135,7 +135,6 @@ body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part { --text: var(--on); -
 body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part, body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part:hover { background: var(--sc); }
 body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part.is-done { opacity: 1; }
 body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part > :not(.if-art, .part-face, .part-due, .part-grip) { position: relative; z-index: 1; }
-body[data-theme="isfahan"] .part > .part-grip { z-index: 3; color: #fff; text-shadow: 0 0 3px var(--if-night), 0 0 3px var(--if-night); }
 body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part > .part-top { display: contents; }
 body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part .part-name { position: relative; z-index: 1; grid-area: 1 / 1 / 2 / 3; margin-right: var(--room); color: var(--on); font-size: calc(var(--part-title, 14px) + 2px); line-height: 1.12; }
 body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part.is-done .part-name { text-decoration: none; }

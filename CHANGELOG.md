@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Rearranging the dashboard is easier: in Edit, press anywhere on a card and drag it (on a phone, hold it for a moment first), and the button for its size is much larger. A project's tasks move by the handle in their corner.
 - Goal Setter opens over the whole screen. F11, Esc or the button brings the window back.
 - Tidier screens: phrases no longer break in the middle, chart dates no longer collide, page edges line up, and Delete no longer competes with Save. On a phone, Delete is no longer cut off in the edit window.
 - Every theme shows how many parts stand where: a row of small counts at the top of the dashboard, Workflow and a project's screen, one for each status in its own colour. Each special theme draws them its own way. When there is little room the most pressing ones stay.

@@ -134,7 +134,6 @@ body[data-theme="tokyo"] .part > .part-line .part-next { color: var(--tk-on); }
 body[data-theme="tokyo"] .part .part-tick { appearance: none; border: 2px solid var(--tk-on); border-radius: 50%; background: #fbf3e0; width: 15px; height: 15px; }
 body[data-theme="tokyo"] .part .part-time { color: var(--tk-on); font-weight: 700; }
 body[data-theme="tokyo"] .part .nw-unt { background: #f5e7cb; color: #1f1d1c; border: 1.5px solid #1f1d1c; border-radius: 0; padding: 0 4px; font-size: 10px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-body[data-theme="tokyo"] .part .part-grip { color: var(--tk-on); }
 body[data-theme="tokyo"] .part > .part-due { inset: 0; background: #f5e7cb; color: #1f1d1c; font-family: var(--tk-big); z-index: 4; border-radius: 0; }
 body[data-theme="tokyo"] .part > .part-due.overdue { color: #8f150a; }
 /* half suns for steps, filled when done; past eight, a plain bar */
@@ -198,7 +197,6 @@ body[data-theme="tokyo"] .dash-grid > .pbox > .pbox-head > .pbox-done { grid-col
 body[data-theme="tokyo"] .pbox-head > .pbox-name:focus-visible { outline-color: #f5e7cb; box-shadow: 0 0 0 5px #1f1d1c !important; }
 body[data-theme="tokyo"] .proj-ring { display: none; }
 body[data-theme="tokyo"] .dash-grid > [data-mod^="project:"] > .pbox-parts { padding: 6px 0 0; gap: 6px; }
-body[data-theme="tokyo"] .dash-grid > [data-mod^="project:"] > .tile-bar :is(.tile-grip, .tile-more) { background: #f5e7cb; color: #1f1d1c; }
 body[data-theme="tokyo"] :is(.proj-count, .proj-note, .proj-due, .empty-hint, .page-workflow > p, .page-project > p, .wf-empty) { background: #f5e7cb; color: #1f1d1c; border: 2px solid #1f1d1c; padding: 2px 10px; width: fit-content; max-width: 100%; box-sizing: border-box; opacity: 1; }
 
 /* ---------- project screen and Workflow ---------- */

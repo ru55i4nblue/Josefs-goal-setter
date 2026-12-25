@@ -49,6 +49,7 @@
       "needle-art.js", "needle.js", "needle.css",
       "dune.js", "dune.css",
       "station-flaps.js", "station.js", "station.css",
+      "platform.js", "platform.css", "airport.js", "airport.css",
       "poster/**",
       "needle/**",
       "widget.html",

@@ -8,7 +8,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 - Isfahan has more of a Persian rug in it: a woven border with a fringe down both sides of a large window, a stripe over each project, and medallions where there is room. A card ages as its date comes near: fine cracks, then chips, then flaking, and what is behind crumbles to the brick. No wear touches a word.
 - **Dune**, a new special theme: sandstone halls lit by one low sun, a block of mineral colour for each status, a stair for the steps of a part, and Master caution as a disc with the wall carved around it. The floating widgets have it too.
-- Station board is redrawn: amber lettering on near-black, no tiles behind it, and flaps only where they say something. The Day and Night grounds are gone.
+- **Station board** is now an old subway platform: riveted green columns, enamel signs, page names in mosaic tile, a train along the week's rail, and each project a piece of the subway map with its cards as stops on one line.
+- **Airport**, a new special theme: a terminal window at dusk, a lit yellow sign, flaps for what needs you now, a boarding pass for each card with the days on its stub, and an aeroplane along the week's runway. The floating widgets have it too.
+- Isfahan: a low, narrow card shows its whole name again.
 - Tokyo Underground: Master caution is a sheet of paper with a seal for each thing that is wrong, in place of the stretched lanterns.
 - Needle: in Focus the words of a long card no longer run over its slot when the list has a scroll bar.
 - The app's icon is now the JAID badge from the Hardware theme, drawn separately for every size so it stays sharp in the taskbar. On Android it has its own shape-proof version.

@@ -1,0 +1,204 @@
+/* ============================================================
+   The Airport theme: a 1970s terminal at dusk. A yellow wayfinding sign, a
+   split-flap board, boarding passes, and panels of back-lit glass in brushed
+   aluminium. The shared shapes are in station.css; this is the terminal's own.
+   ============================================================ */
+
+body.dark[data-theme="airport"][data-theme="airport"] {
+  --ap-y: #f6c21c; --ap-ink: #111214; --ap-warm: #f4eedf; --ap-soft: #cbc4b2; --ap-pass: #ece7da;
+  --ap-frame: #565c64 #383d44 #2a2e34 #43484f;
+  --sb-ink: #111214; --sb-amber: #f6c21c; --sb-flap: #2b2e32; --sb-wall: #111a2c; --sb-board: #171e2a; --sb-card: #1f2735;
+  --bg: #111a2c; --bg-elev: #1f2735; --bg-sidebar: #171e2a; --surface: #171e2a;
+  --text: var(--ap-warm); --text-soft: var(--ap-soft); --text-faint: #b0aa9b;
+  --border: #39414e; --border-strong: #5a6373; --hover: #2a3345; --track: #2e3643;
+  --chip-bg: #2b2e32; --chip-text: var(--ap-warm);
+  --purple: var(--ap-y); --neon: var(--ap-y); --accent-text: var(--ap-y); --accent-solid: var(--ap-y); --accent-solid-text: var(--ap-ink);
+  font-family: "Helvetica Neue", Helvetica, "Nimbus Sans", Arial, sans-serif;
+  background: var(--ap-window, linear-gradient(#0f1a33, #25395f 70%, #4a4a5e)) 50% 0 / 100% 100% no-repeat fixed #111a2c;
+
+  & :is(.app-body, .app-body > .page, .dash-body, .page) { background: transparent; }
+
+  /* ---- the runway along the top ---- */
+  & .weekly-bar-wrap { background: linear-gradient(#0b0e13, #11151c); box-shadow: 0 1px 0 #3b424c; }
+  & .weekly-bar-track { position: relative; height: 3px; overflow: visible; border-radius: 0; margin-right: 92px; background: repeating-linear-gradient(90deg, #565d68 0 30px, transparent 30px 48px); }
+  & .weekly-bar-fill { position: relative; height: 3px; overflow: visible; border-radius: 0; background: repeating-linear-gradient(90deg, #ffd34d 0 30px, transparent 30px 48px); }
+  & .weekly-dot { background: var(--ap-y); }
+  & .ap-plane { position: absolute; right: -88px; top: -13px; width: 88px; height: 29px; pointer-events: none; }
+  & .ap-plane svg { display: block; width: 100%; height: 100%; }
+
+  /* ---- the overhead sign: a yellow light box ---- */
+  & :is(.dash-top, .wf-bar, .log-head, #page-archives > .archive-title, #page-settings > .archive-title) {
+    background: radial-gradient(ellipse 62% 150% at 50% 40%, #ffd23c, rgb(255 210 60 / 0)), linear-gradient(90deg, #c99a10, #f2bd1a 14%, #f6c21c 50%, #f2bd1a 86%, #c99a10);
+    border: 4px solid; border-color: var(--ap-frame); border-radius: 4px; padding: 9px 16px; color: var(--ap-ink);
+    box-shadow: 0 0 0 1px #0b0d10, 0 8px 22px rgb(246 194 28 / .16); }
+  & :is(#page-archives, #page-settings) > .archive-title { padding-inline: 18px 22px; margin-bottom: 14px; }
+  & :is(.archive-title, .proj-title) { font-weight: 700; letter-spacing: -.03em; }
+  & .archive-title { color: var(--ap-ink); }
+  & .proj-title { color: #fff; }
+  & :is(.dash-top, .wf-bar) > :is(p, span, .log-date, .archive-sub) { color: var(--ap-ink); }
+  & :is(.dash-top, .wf-bar) :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .day-action, select) { background: var(--ap-ink); color: var(--ap-y); border: 0; border-radius: 3px; }
+  & :is(.dash-top, .wf-bar) :is(#dashFocus, #dashFocus:hover, .day-action:not(.is-done)) { background: var(--ap-ink); color: #fff; box-shadow: inset 0 -3px 0 var(--ap-y); }
+  & .log-head :is(.log-chip, .log-step, .log-arrow, #logDate) { background: var(--ap-ink); color: var(--ap-y); border-color: transparent; }
+  /* the chosen one of a set of buttons on the sign */
+  & :is(.dash-top, .wf-bar) :is(.wm-btn.on, .w-btn.active, button[aria-pressed="true"]) { background: #fff; color: var(--ap-ink); box-shadow: inset 0 0 0 2px var(--ap-ink); }
+  & #overdueToggle { color: #ffab9f; }
+  /* room inside the sign's frame: pages.js counts this padding when it fits the row */
+  & .counts { gap: 12px; padding-right: 22px; }
+  & .counts > li { flex-direction: row; align-items: center; gap: 6px; padding: 0; border: 0; background: none; }
+  & .counts b { display: grid; place-items: center; min-width: 29px; height: 29px; padding: 0 3px; box-sizing: border-box; border-radius: 3px; background: var(--fc); color: var(--fk); font-size: 17px; line-height: 1; box-shadow: 0 0 0 2px var(--ap-ink); }
+  & .counts span { color: var(--ap-warm); font-size: 12px; font-weight: 700; }
+  & :is(.dash-top, .wf-bar) .counts span { color: var(--ap-ink); }
+  /* the shared board gives every card amber lettering: the terminal's is warm white */
+  & :is([class*="stat-"], .part, .prow, .nw-card, .counts > li) { --text: var(--ap-warm); --text-soft: var(--ap-soft); --text-faint: #b0aa9b; }
+  /* black on the yellow sign and on card; on the dark boards it stays a cream lamp */
+  & :is(.counts > .k-black, #dashGrid .part.stat-black, .wf-list .part.stat-black, #dashGrid .part .k-black, .wf-list .part .k-black) { --fc: #17181a; --fk: #fff; }
+
+  /* ---- information panels: back-lit glass in brushed aluminium ---- */
+  & :is(#dashGrid > [data-mod]:not(.tile-slot), .dash-rail > *, .page-log .dash-panel, .plist, .create-card, .archive-card, .box) {
+    color: var(--ap-warm); border: 6px solid transparent; border-radius: 5px;
+    background: linear-gradient(112deg, rgb(170 200 240 / .06) 0 30%, transparent 30.2%) padding-box, radial-gradient(ellipse 90% 80% at 50% 0, #223048, #121a26) padding-box, var(--ap-metal, linear-gradient(#3f454d, #272b31)) border-box;
+    box-shadow: inset 0 0 0 1px #05070a, 0 0 0 1px #07090c, 0 10px 20px rgb(0 0 0 / .4); }
+  & :is([data-mod="ratings"], [data-mod="habits"], .ch-card) .dash-h, & .dash-rail .dash-h { background: linear-gradient(var(--ap-y), var(--ap-y)) 0 100% / 34px 3px no-repeat; padding-bottom: 7px; }
+  & .sb-slot > i { background: linear-gradient(#ffd451, #c99a14); border-radius: 1px; }
+  & .sb-square { border-radius: 2px; }
+  & .cal-day.is-today .cal-num { border-radius: 3px; }
+
+  /* ---- Needs you now: the departures board ---- */
+  & #dashGrid > [data-mod="needs"]:not(.tile-slot) { border: 1px solid #070808; border-radius: 6px; padding: 10px;
+    background: var(--ap-grain, none), linear-gradient(#35373a, #242628 40%, #1b1c1e);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .17), inset 0 -3px 0 rgb(0 0 0 / .4), 0 12px 24px rgb(0 0 0 / .45); }
+  & :is(.nw-card, .nw-calm) { background: #0f1011; border-radius: 3px; box-shadow: inset 0 3px 9px #000, 0 1px 0 rgb(255 255 255 / .12); --ap-lamp: #f4efe0; --text: var(--ap-warm); --text-soft: var(--ap-soft); }
+  & .nw-card.stat-red { --ap-lamp: #ff4b35; }
+  & .nw-card.stat-orange { --ap-lamp: #ff9a1f; }
+  & .nw-card.stat-yellow { --ap-lamp: var(--ap-y); }
+  & .nw-card :is(.nw-reason, .nw-of, .nw-steps li) { font-weight: 700; }
+  /* the status is a small coloured lamp with its words */
+  & .nw-card .nw-pill { background: none; color: #fff; padding: 0 4px 0 2px; }
+  & .nw-pill::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 50%; vertical-align: -1px;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--ap-lamp) 45%); box-shadow: 0 0 0 2px #2c2e31, 0 0 9px 2px color-mix(in srgb, var(--ap-lamp) 70%, transparent); }
+  & :is(.sb-c, .sb-wide) { color: #f6f0df; border-radius: 3px;
+    background: linear-gradient(#383a3e, #2b2d31 49%, #222427 51%, #2c2e32); box-shadow: inset 0 1px 0 rgb(255 255 255 / .13), 0 2px 3px #000; }
+  & .sb-big { gap: 6px 4px; }
+  & .sb-big > .sb-c { font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif; visibility: visible; }
+  /* the hinge: a hairline and a small pin at each side */
+  & .sb-big > .sb-c::after { z-index: 1; top: calc(50% - .5px); height: 1px; background: rgb(0 0 0 / .42); }
+  & .sb-big > .sb-c::before { content: ""; position: absolute; left: -1px; right: -1px; top: calc(50% - 2px); height: 4px; opacity: .55; pointer-events: none;
+    background: linear-gradient(#a6a8a8, #4d5052) 0 0 / 2px 4px no-repeat, linear-gradient(#a6a8a8, #4d5052) 100% 0 / 2px 4px no-repeat; }
+  & .nw-hero > .sb-flip > i { background: #2b2d31 !important; color: #f6f0df !important; }
+  /* a row of small flaps behind the words: a letter's width apart, the seam behind them */
+  & .nw-card:not(.nw-hero) .nw-name.ap-flaps { width: calc(var(--cells) * var(--cell)); padding: 0; overflow: hidden; white-space: pre; text-transform: uppercase;
+    font: 700 calc(var(--cell) - 2px)/29px Consolas, "Roboto Mono", monospace; color: #f6f0df; letter-spacing: calc(var(--cell) - 1ch); text-indent: calc((var(--cell) - 2px - 1ch) / 2);
+    background: repeating-linear-gradient(90deg, transparent 0 calc(var(--cell) - 2px), #0f1011 calc(var(--cell) - 2px) var(--cell)),
+      linear-gradient(#383a3e, #2d2f33 14px, #141516 14px 15px, #222427 15px, #2c2e32); }
+  & .nw-hero > .nw-steps { margin-top: 9px; }
+  & .nw-hero > .nw-steps li::before { background: #0f1011; border-color: var(--ap-soft); }
+  & .nw-hero > .nw-steps li:not(:last-child)::after { background: #55585c; }
+  & .nw-hero > .nw-steps .nw-done::before { background: var(--ap-warm); border-color: var(--ap-warm); }
+  & .nw-hero > .nw-steps .nw-done:not(:last-child)::after { background: var(--ap-warm); }
+  & .nw-hero > .nw-steps .nw-cur { color: #fff; }
+  & .nw-hero > .nw-steps .nw-cur::before { background: var(--ap-y); border-color: var(--ap-y); box-shadow: 0 0 0 3px rgb(246 194 28 / .35); }
+  & .nw-go { box-shadow: 0 2px 0 #7b600c; border-radius: 3px; }
+  & .nw-later { background: #2a2c2f; color: var(--ap-warm); border-radius: 3px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 2px 0 #000; }
+
+  /* ---- Master caution: a flight information notice ---- */
+  & #dashGrid > [data-mod="caution"]:not(.tile-slot) { background: #101214; border: 4px solid; border-color: var(--ap-frame); border-radius: 5px; padding: 0; gap: 0; overflow: hidden; box-shadow: 0 12px 24px rgb(0 0 0 / .45); }
+  & #dashGrid .nw-mb.nw-mb { background: linear-gradient(#ffd136, #f0b913); color: var(--ap-ink); box-shadow: 0 2px 0 #000; padding: 11px 14px; text-align: left; justify-items: start; gap: 3px; border-radius: 0; }
+  & #dashGrid .nw-mb b { background: none; color: var(--ap-ink); font-size: 22px; letter-spacing: -.02em; padding: 0; }
+  & #dashGrid .nw-mb span { color: var(--ap-ink); }
+  & #dashGrid .nw-lamps { padding: 5px 12px; gap: 0; }
+  & #dashGrid .nw-lamps > .nw-lp { grid-template-columns: 12px minmax(0, 1fr) 24px; }
+  & #dashGrid .nw-lamps > .nw-lp:first-child { border-top: 0; }
+  & .nw-lp::before { width: 12px; height: 12px; border-radius: 50%; background: var(--b); opacity: .3; }
+  & .nw-lp.nw-lit::before { opacity: 1; box-shadow: 0 0 8px 1px color-mix(in srgb, var(--b) 65%, transparent); }
+  & #dashGrid .nw-test { padding: 2px 6px 6px; }
+
+  /* ---- projects are gates ---- */
+  & #dashGrid > .pbox:not(.tile-slot) { background: rgb(13 18 27 / .92); border: 1px solid #3c434d; border-radius: 6px; padding: 0 0 8px; overflow: hidden; }
+  & #dashGrid > .pbox > .pbox-head { background: var(--ap-metal, #30353c); margin: 0 0 8px; padding: 7px 10px 7px 8px; align-items: center; gap: 4px 9px; box-shadow: 0 1px 0 #05070a, inset 0 1px 0 rgb(255 255 255 / .12); }
+  & .ap-gate { flex: none; display: grid; place-items: center; min-width: 36px; height: 27px; padding: 0 3px; border-radius: 3px; pointer-events: none;
+    background: linear-gradient(#ffd23c, #eeb712); color: var(--ap-ink); font-size: 16px; font-weight: 700; line-height: 1; }
+  & .pbox-head > .pbox-name { color: #fff; font-size: 17px; letter-spacing: -.015em; }
+  & :is(.pbox-done, .sb-pct) { color: var(--ap-warm); }
+  & .sb-pct .sb-c { background: none; color: #fff; width: auto; box-shadow: none; }
+  & .sb-pct .sb-c::after { display: none; }
+  & #dashGrid > .pbox > .pbox-parts { padding: 0 8px; gap: 7px; }
+
+  /* ---- cards are boarding passes: a status band, a perforated stub with the days ---- */
+  & :is(#dashGrid, .wf-list) .part { background: var(--ap-grain, none), var(--ap-pass); color: var(--ap-ink); border-radius: 6px;
+    --text: var(--ap-ink); --text-soft: #3b372f; --text-faint: #4a463d; --accent-text: var(--ap-ink); --danger-text: #8f1f16; --ok-text: #1d5137; --warn-text: #7a3d00; }
+  /* a card with room for a stub (airport.js says which) is notched where it tears */
+  & :is(#dashGrid, .wf-list) .part.ap-stub { --ap-stub: 56px;
+    mask: radial-gradient(circle 6px at calc(100% - var(--ap-stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 6px at calc(100% - var(--ap-stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat; }
+  & :is(#dashGrid, .wf-list) .part:hover { background: var(--ap-grain, none), #f8f4ea; }
+  & :is(#dashGrid, .wf-list) .part::before { width: 8px; }
+  & :is(#dashGrid, .wf-list) .part.stat-black::before { background: repeating-linear-gradient(-45deg, #141414 0 5px, #6d6a62 5px 8px); }
+  & :is(#dashGrid, .wf-list) .part.ap-stub::after { content: ""; position: absolute; right: calc(var(--ap-stub) - 1px); top: 9px; bottom: 9px; width: 2px; pointer-events: none; background: radial-gradient(circle, #6f6a5f 1px, #0000 1.4px) 0 0 / 2px 6px repeat-y; }
+  /* a face over the whole card (Days left, Blank) hides the perforation with the rest */
+  & :is(#dashGrid, .wf-list) .part.ap-stub[class*="view-"]:not(:hover, :focus-visible, .revealed)::after { display: none; }
+  & :is(#dashGrid, .wf-list) .part :is(.part-name, .sb-u) { color: var(--ap-ink); }
+  & :is(#dashGrid, .wf-list) .part :is(.part-next, .part-time) { color: #2c2a25; }
+  & :is(#dashGrid, .wf-list) .part .part-name { letter-spacing: -.015em; }
+  & :is(#dashGrid, .wf-list) .part .part-tick { border-color: var(--ap-ink); background-color: #fff; }
+  & :is(#dashGrid, .wf-list) .part .part-tick:checked { background-color: var(--ap-y); }
+  & :is(#dashGrid, .wf-list) .part .part-meta > :first-child { border-radius: 2px; }
+  & :is(#dashGrid, .wf-list) .part .imp i { background: var(--ap-ink); opacity: .22; }
+  & :is(#dashGrid, .wf-list) .part .imp i.on { opacity: .9; }
+  & :is(#dashGrid, .wf-list) .part .nw-unt { color: var(--ap-ink); box-shadow: inset 0 0 0 1px #6f6a5f; }
+  /* stops: done ones filled, the current one yellow with a ring */
+  & :is(#dashGrid, .wf-list) .part .part-steps:not(.sb-bar)::before { background: #24262a; }
+  & :is(#dashGrid, .wf-list) .part .part-steps:not(.sb-bar) > i { background: var(--ap-pass); border-color: #24262a; }
+  & :is(#dashGrid, .wf-list) .part .part-steps:not(.sb-bar) > i.on { background: #24262a; }
+  & :is(#dashGrid, .wf-list) .part .part-steps.sb-bar > i { background: #b9b2a1; }
+  & :is(#dashGrid, .wf-list) .part .part-steps > i.on.on { background: #24262a; }
+  & :is(#dashGrid, .wf-list) .part .part-steps > i:nth-child(1 of :not(.on)) { background: var(--ap-y); border-color: #24262a; box-shadow: 0 0 0 2px var(--ap-y); }
+  & :is(#dashGrid, .wf-list) .part.ap-stub > .sb-ft .sb-c { width: auto; height: auto; background: none; box-shadow: none; color: var(--ap-ink); border-radius: 0; font-size: 27px; font-weight: 700; line-height: 1; letter-spacing: -.04em; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub > .sb-ft .sb-3 .sb-c { font-size: 21px; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub > .sb-ft .sb-c::after { display: none; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub > .sb-ft .sb-n { gap: 0; }
+  /* a pass with no days to show carries a quiet mark: a tick when done, else a dash */
+  & :is(#dashGrid, .wf-list) .part.ap-stub > .sb-ft:has(> .sb-u:empty)::before { content: "\2013"; color: #6f6a5f; font-size: 20px; font-weight: 700; line-height: 1; }
+  & :is(#dashGrid, .wf-list) .part.is-done.ap-stub > .sb-ft:has(> .sb-u:empty)::before { content: "\2713"; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub:not(.sb-row) { padding: 7px calc(var(--ap-stub) + 7px) 7px 16px; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub:not(.sb-row) > .sb-ft { grid-area: auto; position: absolute; right: 0; top: 0; bottom: 0; width: var(--ap-stub); box-sizing: border-box; flex-direction: column; justify-content: center; gap: 3px; padding: 4px 5px; text-align: center; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub:not(.sb-row) > .sb-ft > .sb-u { font-size: 10.5px; line-height: 1.15; white-space: normal; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub:not(.sb-row) > .part-steps { grid-area: 4 / 1 / 5 / 3; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub:not(.sb-row) .part-name { font-size: var(--part-title, 14px); letter-spacing: -.02em; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub.sb-row { --ap-stub: 74px; grid-template-columns: minmax(0, 1fr) max-content 56px; gap: 4px 17px; padding: 6px 9px 6px 18px; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub.sb-row .sb-n { grid-area: 1 / 3; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub.sb-row .sb-u { grid-area: 2 / 3; justify-self: center; align-self: center; text-align: center; white-space: normal; font-size: 10.5px; line-height: 1.15; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub.sb-row > .sb-no > .sb-u { grid-area: 1 / 3 / 3 / 4; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub.sb-row > .sb-ft::before { grid-area: 1 / 3 / 3 / 4; justify-self: center; align-self: center; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub.sb-row .part-name { grid-area: 1 / 1; padding: 0; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub.sb-row .part-meta > :first-child { grid-area: 1 / 2; justify-self: end; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub.sb-row > .part-line { grid-area: 2 / 1; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub.sb-row > .part-steps { grid-area: 2 / 2; }
+  /* a finished pass needs only room for its tick, and the name takes the rest */
+  & :is(#dashGrid, .wf-list) .part.is-done.ap-stub:not(.sb-row) { --ap-stub: 30px; }
+  /* a shorter row: the stops go, so the name has its room */
+  & :is(#dashGrid, .wf-list) .part.ap-stub.ap-tight { --ap-stub: 66px; grid-template-columns: minmax(0, 1fr) max-content 48px; gap: 4px 12px; padding-left: 16px; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub.ap-tight > .part-steps { display: none; }
+  & :is(#dashGrid, .wf-list) .part.ap-stub.ap-tight > .part-line { grid-area: 2 / 1 / 3 / 3; }
+
+  /* ---- Workflow: a yellow sign over each column of passes ---- */
+  & .wf-column { background: rgb(13 18 27 / .86); border: 1px solid #3c434d; border-radius: 6px; }
+  & .wf-head { margin: 6px 6px 2px; padding: 8px 12px; border: 3px solid #3c4148; border-radius: 3px; background: radial-gradient(ellipse 65% 160% at 50% 40%, #ffd23c, #f2bd1a 70%, #d2a114); color: var(--ap-ink); }
+  & .wf-head :is(*, .wf-count) { color: var(--ap-ink); }
+  & .wf-card > .wf-top > .wf-project { color: var(--ap-warm); font-weight: 700; }
+
+  /* ---- the counter along the bottom ---- */
+  & .dock { background: var(--ap-metal, #30353c); border-top: 2px solid #ffd95c; box-shadow: 0 -1px 9px rgb(246 194 28 / .45); }
+  & .dock .nav-item:is(:hover, .active) { background: #0c0e11; color: #fff; box-shadow: inset 0 -2px 0 var(--ap-y); }
+}
+
+/* a narrow window: the same colours, lighter frames, no side decoration */
+@media (max-width: 1099px) {
+  body.dark[data-theme="airport"][data-theme="airport"] :is(#dashGrid > [data-mod]:not(.tile-slot), .dash-rail > *, .page-log .dash-panel, .plist, .create-card, .archive-card, .box) { border-width: 3px; }
+  body.dark[data-theme="airport"][data-theme="airport"] #dashGrid > :is([data-mod="needs"], .pbox):not(.tile-slot) { border-width: 1px; }
+  body.dark[data-theme="airport"][data-theme="airport"] :is(.dash-top, .wf-bar, .log-head, #page-archives > .archive-title, #page-settings > .archive-title) { border-width: 3px; padding: 7px 10px; }
+  body.dark[data-theme="airport"][data-theme="airport"] .weekly-bar-track { margin-right: 58px; }
+  body.dark[data-theme="airport"][data-theme="airport"] .ap-plane { right: -54px; top: -8px; width: 54px; height: 18px; }
+}
+@media (min-width: 1100px) {
+  /* one panel alone in the rail keeps its own height, and the window shows below it */
+  body.dark[data-theme="airport"][data-theme="airport"] .dash-body:not([data-rail-pos="top"], [data-rail-pos="bottom"]) > .dash-rail > .dash-panel:only-child { flex: 0 0 auto; height: 330px; align-self: stretch; }
+}

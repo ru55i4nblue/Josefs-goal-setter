@@ -1,14 +1,15 @@
 'use strict';
 /* ============================================================
-   The Station board theme: a split-flap departures board, late at night.
-   Each task is a departure: days, name, status. When something changes, only
-   the flaps that changed turn over.
+   What the Station board and the Airport themes share: each task is a
+   departure, with days, name and status on flaps. When something changes, only
+   the flaps that changed turn over. What each looks like is its skin's: the
+   subway in platform.js, the terminal in airport.js.
 
    Nothing here runs unless the theme is on. It adds to what the app has
    already drawn and takes all of it away again when another theme is chosen.
    The flaps themselves are in station-flaps.js.
    ============================================================ */
-const StationBoard = (() => {
+const stationBoard = (skin) => {
   const { make, watcher } = ThemeKit;
   const WIDE = 340;                        // a card this wide is one line of the board
   let on = false, resizing = 0, measuring = 0, lastBig = {};
@@ -294,6 +295,7 @@ const StationBoard = (() => {
     if (currentPage === 'workflow') cards();
     if (currentPage === 'project') rows();
     panel();
+    skin.draw();
     turnThem();
     if (!measuring) measuring = requestAnimationFrame(measured);
   }
@@ -304,9 +306,11 @@ const StationBoard = (() => {
     if (!on) return;
     if (currentPage === 'dashboard') { bars(); if (moved()) { cards(); needs(); } else if (!sizes.has('hero')) needs(); turnThem(); }   // the rows may have a new height by now
     else if (currentPage === 'workflow' && moved()) { cards(); turnThem(); }
+    skin.measured();
     watch.settle();
   }
   function resized() {
+    skin.resized();
     sizes.clear();
     cancelAnimationFrame(resizing);
     resizing = requestAnimationFrame(() => watch.later());
@@ -322,6 +326,7 @@ const StationBoard = (() => {
       window.removeEventListener('resize', resized);
       document.querySelectorAll('.sb-ft, .sb-pct, .sb-big, .sb-top, .sb-week, .sb-anchors, .sb-flip').forEach((n) => n.remove());
       ['sb-row', 'sb-bar', 'sb-barred', 'sb-has'].forEach((c) => document.querySelectorAll('.' + c).forEach((n) => n.classList.remove(c)));
+      skin.clear();
       was.clear();
       sizes.clear();
       document.querySelectorAll('[data-sb-size]').forEach((n) => delete n.dataset.sbSize);
@@ -334,5 +339,6 @@ const StationBoard = (() => {
     watch.later();
   }
   return { set, groups, listDrawn: () => { if (on) { rows(); panel(); turnThem(); } } };
-})();
-ThemeKit.register('station', StationBoard);
+};
+ThemeKit.register('station', stationBoard(Platform));
+ThemeKit.register('airport', stationBoard(Airport));

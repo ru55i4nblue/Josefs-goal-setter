@@ -1703,8 +1703,8 @@ body > .load-warning {
 .dock .account-actions { display: flex; gap: 4px; }
 /* the hand-made themes draw these two as buttons, so the words need room at the sides. It comes out of the
    box around them: a wider bar would wrap to a second row in the default window */
-body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="glass"], [data-theme="zero"], [data-theme="isfahan"], [data-theme="needle"], [data-theme="dune"]) .dock .account-row { padding-left: 0; padding-right: 0; }
-body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="glass"], [data-theme="zero"], [data-theme="isfahan"], [data-theme="needle"], [data-theme="dune"]) .dock .account-signout { padding: 4px 5px !important; }
+body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="airport"], [data-theme="glass"], [data-theme="zero"], [data-theme="isfahan"], [data-theme="needle"], [data-theme="dune"]) .dock .account-row { padding-left: 0; padding-right: 0; }
+body:is([data-theme="poster"], [data-theme="tokyo"], [data-theme="station"], [data-theme="airport"], [data-theme="glass"], [data-theme="zero"], [data-theme="isfahan"], [data-theme="needle"], [data-theme="dune"]) .dock .account-signout { padding: 4px 5px !important; }
 .dock .nav-bar { border: 0; background: transparent; padding: 0; width: auto; flex: 1; }
 .dock .theme-gallery { bottom: 44px; left: auto; right: 10px; }
 /* a small window: give up the extras first, and wrap before anything is cut off */
@@ -2581,10 +2581,10 @@ body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [d
 .theme-prev-tokyo i { left: 14px; right: 14px; width: auto; top: 8px; bottom: auto; height: 11px; border-radius: 6px; background: #1f1d1c; }
 .theme-prev-tokyo b:nth-of-type(1) { left: 0; right: 0; width: auto; bottom: 0; height: 17px; border-radius: 0; background: radial-gradient(circle at 10px 10px, #f5e7cb 0 3px, #1f5673 3px 6px, #4f8fb4 6px 10px, transparent 10px) 0 0 / 20px 17px, #4f8fb4; border-top: 2px solid #1f1d1c; }
 .theme-prev-tokyo b:nth-of-type(2) { display: none; }
-.theme-prev-station { background: #0f1113; border-color: #34363a; }
-.theme-prev-station i { left: 8%; right: 8%; width: auto; top: 14%; bottom: 14%; height: auto; border-radius: 4px; background: repeating-linear-gradient(90deg, #ffc861 0 7px, #17191c 7px 11px) 5px 5px / calc(100% - 10px) 10px no-repeat, #17191c; }
-.theme-prev-station b:nth-of-type(1) { left: 14%; right: auto; bottom: 22%; width: 34%; height: 8px; border-radius: 2px; background: linear-gradient(90deg, #d63a2e 3px, #2b2e32 0); }
-.theme-prev-station b:nth-of-type(2) { left: 52%; right: auto; bottom: 22%; top: auto; width: 32%; height: 8px; border-radius: 2px; background: linear-gradient(90deg, #f08a24 3px, #2b2e32 0); }
+.theme-prev-station { background: linear-gradient(90deg, #47775f 2px, #214936 9px, #0c0f10 10px calc(100% - 10px), #214936 calc(100% - 9px), #132e23); border-color: #38453f; }
+.theme-prev-station i { left: 18%; right: 18%; width: auto; top: 12%; bottom: auto; height: 26%; border-radius: 2px; background: #182e5c; box-shadow: 0 0 0 2px #b0843e, 0 0 0 3.5px #702220; }
+.theme-prev-station b:nth-of-type(1) { left: 18%; right: 18%; bottom: 12%; top: 54%; width: auto; height: auto; border-radius: 2px; background: linear-gradient(#c8362c 0 0) 0 50% / 100% 4px no-repeat, #bcb5a6; }
+.theme-prev-station b:nth-of-type(2) { left: 50%; right: auto; bottom: auto; top: 73%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid #121210; background: #fff; }
 .theme-prev-zero { background: radial-gradient(circle at 5px 5px, #fff 2.4px, transparent 2.9px) 0 0 / 14px 14px, radial-gradient(circle at 9px 8px, #a9abb0 2.4px, transparent 3.6px) 0 0 / 14px 14px, #e2e2e1; border-color: #b9bbbf; }
 .theme-prev-zero i { left: 10%; right: auto; top: 20%; bottom: auto; width: 42%; height: 58%; border-radius: 0; background: #fbfbfa; box-shadow: 4px 4px 6px rgb(0 0 0 / .32); }
 .theme-prev-zero b:nth-of-type(1) { left: auto; right: 10%; top: 20%; bottom: auto; width: 32%; height: 58%; border-radius: 0; background: #17181a; box-shadow: 5px 5px 7px rgb(0 0 0 / .4); }
@@ -2599,6 +2599,10 @@ body:is(.pond, [data-theme="tide"], [data-theme="clay"], [data-theme="fern"], [d
 .theme-prev-needle i, .theme-prev-needle b:nth-of-type(n) { left: 8%; right: auto; top: 16%; bottom: auto; width: 48%; height: 26%; border-radius: 0; background: linear-gradient(100deg, #6d707a 60%, #d5d7df 84%, #6d707a); clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); }
 .theme-prev-needle b:nth-of-type(1) { left: 68%; width: 24%; background: linear-gradient(100deg, #2f62b8 50%, #a9c6ff 78%, #2f62b8); clip-path: none; }
 .theme-prev-needle b:nth-of-type(2) { top: 60%; background: linear-gradient(100deg, #ec9f4c 60%, #ffe3c2 84%, #ec9f4c); }
+.theme-prev-airport { background: linear-gradient(#1d3157, #3d557c 55%, #a67f62 78%, #10141d 79%); border-color: #39414e; }
+.theme-prev-airport i { left: 8%; right: 8%; width: auto; top: 12%; bottom: auto; height: 26%; border-radius: 2px; background: #f6c21c; box-shadow: 0 0 0 2px #2a2e34; }
+.theme-prev-airport b:nth-of-type(1) { left: 12%; right: auto; bottom: 22%; top: auto; width: 34%; height: 13px; border-radius: 2px; background: linear-gradient(90deg, #d63a2e 4px, #ece7da 0); }
+.theme-prev-airport b:nth-of-type(2) { left: 52%; right: auto; bottom: 22%; top: auto; width: 34%; height: 13px; border-radius: 2px; background: linear-gradient(90deg, #f08a24 4px, #ece7da 0); }
 .theme-prev-dune { background: linear-gradient(125deg, #a88f69 34%, #dcc8a2 34% 66%, #a88f69 66%); border-color: #6b4c2c; }
 .theme-prev-dune i { left: 50%; right: auto; top: 16%; bottom: auto; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; background: radial-gradient(circle, #d2923a 0 8px, #5a3f24 8.5px 10px, #dcc8a2 10px 11.5px, #5a3f24 12px 13.5px, #dcc8a2 13.5px 15px, #5a3f24 15.5px); }
 .theme-prev-dune b:nth-of-type(n) { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 7px; border-radius: 0; background: #702b1b; }

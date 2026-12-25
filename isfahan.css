@@ -373,3 +373,7 @@ body[data-theme="isfahan"] .if-worn > .if-art { z-index: 1; }
 .if-worn-3 > .if-art { filter: saturate(.85) brightness(.95); }
 .if-worn-4 > .if-art { filter: saturate(.7) brightness(.9); }
 body.show-due[data-theme="isfahan"] .dash-grid .part.if-worn > .if-wear { opacity: 1 !important; }
+
+/* a low, narrow card says its status on two lines: they close up, so the name keeps its height */
+@container (max-height: 84px) and (max-width: 299px) { body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part .part-name { min-height: 1.15em; } body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part > .part-meta :is(.part-time, .stat-pill, :first-child) { line-height: 14px; } }
+@container (max-height: 74px) and (max-width: 299px) { body[data-theme="isfahan"] :is(#dashGrid, .wf-list) .part > .part-line { margin-block: -1px; } }

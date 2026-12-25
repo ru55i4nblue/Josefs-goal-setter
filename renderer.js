@@ -975,7 +975,7 @@ function applyTheme() {
   document.body.dataset.theme = t;
   // A hand-made theme's stylesheet is switched off while another theme is on. With
   // all of them on, every redraw is matched against every theme's rules: twice as slow.
-  document.querySelectorAll('link[data-only]').forEach((l) => { if (l.sheet) l.sheet.disabled = l.dataset.only !== t; });
+  document.querySelectorAll('link[data-only]').forEach((l) => { if (l.sheet) l.sheet.disabled = !l.dataset.only.split(' ').includes(t); });
   if (typeof ThemeKit !== 'undefined') ThemeKit.apply(t);
   queueCounts();                             // each theme's plates are another size
   queueSkeleton();

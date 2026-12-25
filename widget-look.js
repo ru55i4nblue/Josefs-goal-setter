@@ -2,7 +2,7 @@
 /* Shared by both floating widgets: which theme they wear, and the choices the
    main window keeps for a few of them (Hardware's screen, day or night glass and
    rays). Both windows read the same storage, so nothing has to be sent over. */
-const WIDGET_DARK = ['dark', 'space', 'ember', 'moss', 'dusk', 'cherry', 'abyss', 'station', 'isfahan', 'needle'];
+const WIDGET_DARK = ['dark', 'space', 'ember', 'moss', 'dusk', 'cherry', 'abyss', 'station', 'airport', 'isfahan', 'needle'];
 let widgetTheme = 'light';
 
 function dressWidget(theme) {

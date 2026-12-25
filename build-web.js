@@ -28,6 +28,7 @@ const files = [
   'dune.js', 'dune.css',
   'tokyo-art.js', 'tokyo.js', 'tokyo.css',
   'station-flaps.js', 'station.js', 'station.css',
+  'platform.js', 'platform.css', 'airport.js', 'airport.css',
   'store.js',
   'supabase-config.js',
   'supabase-backend.js',

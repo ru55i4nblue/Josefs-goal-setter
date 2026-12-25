@@ -1,0 +1,265 @@
+/* The Station board theme: an old subway platform late at night.
+   Loaded after station.css, whose shapes it keeps and whose paint it replaces.
+   The pictures (--pf-*) are painted by platform.js. */
+
+/* ---------- the colours station.css draws with ---------- */
+/* set on one box and read there: its cards need no new styles when it changes */
+@property --pf-route { syntax: "*"; inherits: false; }
+body.dark[data-theme="station"][data-theme="station"] {
+  --cream: #eee8d6; --ink: #121210; --plate: #1a4033;
+  --sb-ink: #121210; --sb-amber: #eee8d6; --sb-flap: #23292a; --sb-wall: #0b0d0e; --sb-board: #16211d; --sb-card: #1f2c27;
+  --bg: #0b0d0e; --bg-elev: #1f2c27; --bg-sidebar: #16211d;
+  --text: #f2eee2; --text-soft: #d5d1c3; --text-faint: #b9b7aa;
+  --border: #38453f; --border-strong: #66746d; --hover: #2b3a34; --track: #38453f;
+  --purple: #eee8d6; --purple-deep: #b8b29c; --neon: #eee8d6; --neon-deep: #b8b29c;
+  --chip-bg: #2b3a34; --chip-text: #f2eee2;
+  --accent-text: #f0cf7a; --accent-tint: rgb(238 232 214 / .14); --accent-line: rgb(238 232 214 / .5);
+  --accent-solid: #eee8d6; --accent-solid-text: #121210;
+  --font: "Helvetica Neue", "Nimbus Sans", Arial, sans-serif;
+  font-family: var(--font); isolation: isolate;
+  background: var(--pf-wall, none) 0 0 / 100% 100% no-repeat fixed #0b0d0e;
+}
+body.dark[data-theme="station"][data-theme="station"] :is(.app-body, .main, .page) { background: transparent; }
+body.dark[data-theme="station"][data-theme="station"] :is(.stat-black, .k-black) { --fc: #0b0b0b; --fk: #fff; --mark: #0b0b0b; }
+body.dark[data-theme="station"][data-theme="station"] :is(.stat-red, .k-red) { --fc: #b92a22; --fk: #fff; --mark: #a81f18; }
+body.dark[data-theme="station"][data-theme="station"] :is(.stat-orange, .k-orange) { --fc: #e8811c; --fk: #121210; --mark: #b45a00; }
+body.dark[data-theme="station"][data-theme="station"] :is(.stat-yellow, .k-yellow) { --fc: #edbd14; --fk: #121210; --mark: #806200; }
+body.dark[data-theme="station"][data-theme="station"] :is(.stat-blue, .k-blue) { --fc: #1f4d8c; --fk: #fff; --mark: #1f4d8c; }
+body.dark[data-theme="station"][data-theme="station"] :is(.stat-green, .k-green) { --fc: #1d6446; --fk: #fff; --mark: #14573a; }
+body.dark[data-theme="station"][data-theme="station"] :is(.stat-none, .k-none) { --fc: #4a4d50; --fk: #fff; --mark: #55585a; }
+body.dark[data-theme="station"][data-theme="station"] :is(.stat-done, .k-done) { --fc: #4a4d50; --fk: #fff; --mark: #6a6d70; }
+
+/* ---------- the lamps of a train coming ---------- */
+.pf-lamps { position: fixed; z-index: -1; right: 108px; bottom: 120px; width: 96px; height: 56px; pointer-events: none;
+  background:
+    radial-gradient(circle at 24px 28px, #fff8e4 0 5px, rgb(255 226 165 / .55) 7px, rgb(255 205 130 / .12) 15px, transparent 24px),
+    radial-gradient(circle at 72px 28px, #fff8e4 0 5px, rgb(255 226 165 / .55) 7px, rgb(255 205 130 / .12) 15px, transparent 24px); }
+.pf-lamps[hidden] { display: none; }
+
+/* ---------- the week: a train along the rails ---------- */
+body.dark[data-theme="station"][data-theme="station"] .weekly-bar-wrap { background: #08090a; box-shadow: 0 2px 0 #000; padding-block: 15px 6px; }
+body.dark[data-theme="station"][data-theme="station"] .weekly-bar-track { position: relative; height: 12px; border-radius: 0; overflow: visible; margin-right: 26px; background: var(--pf-rail) 0 100% repeat-x; }
+body.dark[data-theme="station"][data-theme="station"] .weekly-bar-fill { position: relative; overflow: visible; height: 3px; border-radius: 0; background: #f0b52a; }
+body.dark[data-theme="station"][data-theme="station"] .weekly-bar-fill::after { content: ""; position: absolute; left: max(0px, calc(100% - 106px)); top: -15px; width: 120px; height: 24px; background: var(--pf-train) 0 0 no-repeat; }
+
+/* ---------- the station name, in mosaic, and the frieze under the header ---------- */
+body.dark[data-theme="station"][data-theme="station"] :is(.archive-title, .proj-title) { font-weight: 700; color: var(--text); }
+body.dark[data-theme="station"][data-theme="station"] :is(.archive-title, .proj-title)[data-pf-name] { flex: none; width: var(--pf-w); height: var(--pf-h); padding: 0; overflow: hidden; white-space: nowrap;
+  color: transparent; font-size: 20px; line-height: var(--pf-h); background: var(--pf-tile) 0 0 / 100% 100% no-repeat; box-shadow: 0 4px 10px rgb(0 0 0 / .6); }
+body.dark[data-theme="station"][data-theme="station"] :is(.dash-top, .wf-bar) { position: relative; }
+body.dark[data-theme="station"][data-theme="station"] :is(.dash-top, .wf-bar)::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 8px; background: var(--pf-frieze) repeat-x; pointer-events: none; }
+body.dark[data-theme="station"][data-theme="station"] .dash-top { margin-bottom: 18px; }
+body.dark[data-theme="station"][data-theme="station"] .wf-bar { margin-bottom: 18px; }
+
+/* ---------- buttons: small plates ---------- */
+body.dark[data-theme="station"][data-theme="station"] :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .archive-tab, .log-step, .log-chip, .log-pill, .log-stp, .wm-btn, .w-btn, .day-pick button, button[id="logNewMetric"], .day-action, .ch-add) {
+  background: linear-gradient(#34393a, #222627); color: var(--text); border: 1px solid #5a6162; border-radius: 3px; box-shadow: 0 2px 0 #000; }
+body.dark[data-theme="station"][data-theme="station"] :is(.wm-btn.on, .w-btn.active, .day-pick button.active, .log-pill.on, .archive-tab.active, .log-chip.active, .btn-primary, .nw-go, #dashFocus, .day-action:not(.is-done)):is(*, :hover) {
+  background: var(--cream); color: var(--ink); border-color: transparent; }
+body.dark[data-theme="station"][data-theme="station"] .od-toggle { color: #ff9a8c; }
+
+/* ---------- counts: porcelain line bullets ---------- */
+body.dark[data-theme="station"][data-theme="station"] .counts { --counts-h: 42px; gap: 12px; }
+body.dark[data-theme="station"][data-theme="station"] .counts > li { flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; background: none; border: 0; color: var(--text); }
+body.dark[data-theme="station"][data-theme="station"] .counts > li > b { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; font-size: 15px; line-height: 1; color: var(--fk);
+  background: radial-gradient(circle at 34% 26%, rgb(255 255 255 / .42), rgb(255 255 255 / .04) 34%, rgb(0 0 0 / .28) 100%), var(--fc);
+  box-shadow: 0 0 0 1.5px #e6e0cf, 0 3px 5px rgb(0 0 0 / .7); }
+body.dark[data-theme="station"][data-theme="station"] .counts > li > span { color: var(--cream); font-size: 11px; line-height: 12px; font-weight: 700; }
+@media (min-width: 1800px) {
+  body.dark[data-theme="station"][data-theme="station"] .counts > li { flex-direction: row; gap: 7px; }
+  body.dark[data-theme="station"][data-theme="station"] .counts > li > b { width: 31px; height: 31px; font-size: 17px; }
+  body.dark[data-theme="station"][data-theme="station"] .counts > li > span { font-size: 12.5px; }
+}
+
+/* ---------- the platform edge ---------- */
+body.dark[data-theme="station"][data-theme="station"] .dock { border: 0; padding-top: 16px; padding-bottom: 14px;
+  background: var(--pf-edge) 0 0 repeat-x, var(--pf-track) 0 100% repeat-x, var(--pf-grain), linear-gradient(#4b4a46, #2a2925); }
+body.dark[data-theme="station"][data-theme="station"] .dock :is(.dock-title, .nav-item, .sidebar-btn, .account-email, .sync-status) { color: #f6f3ea; }
+body.dark[data-theme="station"][data-theme="station"] .dock .nav-item { border-radius: 3px; }
+body.dark[data-theme="station"][data-theme="station"] .dock .nav-item:is(:hover, .active) { background: #173f31; color: #fff; box-shadow: inset 0 0 0 1.5px var(--cream); }
+
+/* ---------- enamel plates: lip, four bolts, chips, one colour each ---------- */
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > [data-mod]:not(.tile-slot, .pbox), body.dark[data-theme="station"][data-theme="station"] #dashRail > .dash-panel, body.dark[data-theme="station"][data-theme="station"] #page-log .dash-panel, body.dark[data-theme="station"][data-theme="station"] :is(#page-archives .archive-card, .create-card, .box) {
+  border: 0; border-radius: 8px; color: var(--text);
+  background:
+    var(--pf-bolt) left 4px top 4px no-repeat, var(--pf-bolt) right 4px top 4px no-repeat,
+    var(--pf-bolt) left 4px bottom 4px no-repeat, var(--pf-bolt) right 4px bottom 4px no-repeat,
+    var(--pf-chip1) right -6px top 36% no-repeat, var(--pf-chip2) left 27% bottom -6px no-repeat,
+    var(--pf-grain), linear-gradient(160deg, rgb(255 255 255 / .09), transparent 40%, rgb(0 0 0 / .22)), var(--plate);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -2px 0 rgb(0 0 0 / .5), inset 0 0 0 3px rgb(0 0 0 / .22), inset 0 0 0 4px rgb(255 255 255 / .1), 0 7px 16px rgb(0 0 0 / .6); }
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > [data-mod]:not(.tile-slot, .pbox, [data-mod="caution"]), body.dark[data-theme="station"][data-theme="station"] #dashRail > .dash-panel, body.dark[data-theme="station"][data-theme="station"] #page-log .dash-panel { padding: 14px 16px; }
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > [data-mod="ratings"] { --plate: #1b315a; }
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > [data-mod="habits"] { --plate: #571f1d; }
+body.dark[data-theme="station"][data-theme="station"] #page-log .dash-panel:nth-of-type(even) { --plate: #1b315a; }
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid > [data-mod], .dash-rail, .page-log) .dash-h:not(.nw-title) { border-bottom: 2px solid rgb(238 232 214 / .75); }
+
+/* the calendar is a printed notice, gone brown with age */
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > [data-mod="calendar"] { --plate: #bfb8a6; --text: #121210; --text-soft: #23211c; --text-faint: #383428; color: var(--ink); }
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > [data-mod="calendar"] :is(.dash-h, .cal-top *, .cal-names, .cal-names *, .cal-day .cal-num, .cal-more, small) { color: var(--ink); }
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > [data-mod="calendar"] .cal-day.is-outside .cal-num { color: #383428; }
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > [data-mod="calendar"] .cal-more { font-weight: 700; font-size: 10.5px; }
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > [data-mod="calendar"] .cal-day.is-today .cal-num { background: #8f1d17; color: #fff; border-radius: 50%; }
+body.dark[data-theme="station"][data-theme="station"] .sb-slot > i { background: var(--cream); border-radius: 1px; }
+
+/* ---------- Needs you now: a hanging enamel sign ---------- */
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > [data-mod="needs"] { --plate: #173f31; }
+body.dark[data-theme="station"][data-theme="station"] .nw-head { padding-inline: 4px; }
+body.dark[data-theme="station"][data-theme="station"] .nw-grid { gap: 0; border-top: 2px solid rgb(238 232 214 / .7); }
+body.dark[data-theme="station"][data-theme="station"] :is(.nw-card, .nw-calm) { background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--text); }
+body.dark[data-theme="station"][data-theme="station"] .nw-card + .nw-card { border-left: 2px solid rgb(238 232 214 / .55); }
+body.dark[data-theme="station"][data-theme="station"] .nw-card ~ .nw-card ~ .nw-card { border-top: 2px solid rgb(238 232 214 / .55); }
+body.dark[data-theme="station"][data-theme="station"] .nw-card :is(.nw-reason, .nw-of), body.dark[data-theme="station"][data-theme="station"] .nw-calm > span { color: #dfe6da; }
+body.dark[data-theme="station"][data-theme="station"] .nw-card:not(.nw-hero) .nw-name, body.dark[data-theme="station"][data-theme="station"] .nw-calm > b { color: #fff; }
+body.dark[data-theme="station"][data-theme="station"] .nw-hero > .sb-big, body.dark[data-theme="station"][data-theme="station"] .nw-calm > .sb-big { display: none; }
+body.dark[data-theme="station"][data-theme="station"] .nw-hero .nw-name { display: block; align-content: center; color: #fff; font-size: var(--pf-size, 34px); font-weight: 700; line-height: 1.1; letter-spacing: -.02em;
+  white-space: normal; overflow-wrap: anywhere; text-align: left; text-shadow: 0 1px 1px rgb(0 0 0 / .5); background: none; }
+body.dark[data-theme="station"][data-theme="station"] .nw-calm > b { font-size: 34px; align-self: center; }
+body.dark[data-theme="station"][data-theme="station"] .nw-pill { border-radius: 2px; box-shadow: 0 0 0 1.5px var(--cream); }
+body.dark[data-theme="station"][data-theme="station"] .nw-go { background: var(--cream); color: var(--ink); border-radius: 3px; box-shadow: 0 2px 0 rgb(0 0 0 / .55); }
+body.dark[data-theme="station"][data-theme="station"] .nw-later { background: rgb(0 0 0 / .25); color: #fff; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--cream); }
+/* its steps are stops on a thick line */
+body.dark[data-theme="station"][data-theme="station"] .nw-hero > .nw-steps li { color: #dfe6da; }
+body.dark[data-theme="station"][data-theme="station"] .nw-hero > .nw-steps li { padding-top: 21px; }
+body.dark[data-theme="station"][data-theme="station"] .nw-hero > .nw-steps li::before { width: 15px; height: 15px; background: var(--ink); border-color: #fff; border-width: 3px; }
+body.dark[data-theme="station"][data-theme="station"] .nw-hero > .nw-steps li:not(:last-child)::after { top: 4px; height: 7px; left: 14px; background: #5d6f66; }
+body.dark[data-theme="station"][data-theme="station"] .nw-hero > .nw-steps .nw-done::before { background: #fff; border-color: var(--ink); box-shadow: 0 0 0 1.5px #fff; }
+body.dark[data-theme="station"][data-theme="station"] .nw-hero > .nw-steps .nw-done:not(:last-child)::after { background: var(--cream); }
+body.dark[data-theme="station"][data-theme="station"] .nw-hero > .nw-steps .nw-cur::before { background: #edbd14; border-color: #fff; }
+
+/* ---------- Master caution: a service plate ---------- */
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > [data-mod="caution"] { --plate: #cb9d1d; --text: #161104; --text-soft: #161104; padding: 13px 13px 12px; color: #161104; }
+body.dark[data-theme="station"][data-theme="station"] .nw-mb, body.dark[data-theme="station"][data-theme="station"] .nw-mb:is(.nw-new, .nw-seen, .nw-off), body.dark[data-theme="station"][data-theme="station"] .nw-testing .nw-mb { color: #161104; border-bottom: 3px solid #161104; border-radius: 0; }
+body.dark[data-theme="station"][data-theme="station"] .nw-mb b { background: none; color: #161104; }
+body.dark[data-theme="station"][data-theme="station"] .nw-mb.nw-new b, body.dark[data-theme="station"][data-theme="station"] .nw-testing .nw-mb b { background: #161104; color: #ffd766; border-radius: 2px; }
+body.dark[data-theme="station"][data-theme="station"] .nw-mb span, body.dark[data-theme="station"][data-theme="station"] .nw-test { color: #161104; }
+body.dark[data-theme="station"][data-theme="station"] .nw-lamps > .nw-lp, body.dark[data-theme="station"][data-theme="station"] .nw-lamps > .nw-lp.nw-lit, body.dark[data-theme="station"][data-theme="station"] .nw-testing .nw-lp { color: #161104; border-top: 1px solid rgb(22 17 4 / .45); grid-template-columns: 13px minmax(0, 1fr) 24px; }
+body.dark[data-theme="station"][data-theme="station"] .nw-lamps > .nw-lp:hover { background: rgb(255 255 255 / .2); }
+body.dark[data-theme="station"][data-theme="station"] .nw-lp::before { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1.5px #161104; }
+body.dark[data-theme="station"][data-theme="station"] .nw-lp > em { background: none; color: #161104; }
+
+/* ---------- projects and lists: a piece of the subway map in a steel frame ---------- */
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > .pbox, body.dark[data-theme="station"][data-theme="station"] .wf-list, body.dark[data-theme="station"][data-theme="station"] #page-project .plist {
+  --text: #121210; --text-soft: #26241e; --text-faint: #383428; --border: #6f6a5c; --border-strong: #38352c; --track: #8d877a;
+  color: var(--ink); border: 6px solid; border-color: #9aa09f #5f6566 #4c5253 #7f8685; border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .55), 0 7px 16px rgb(0 0 0 / .6); }
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > .pbox { background: var(--pf-map) #bcb5a6; padding: 5px 4px 6px; }
+body.dark[data-theme="station"][data-theme="station"] .wf-list, body.dark[data-theme="station"][data-theme="station"] #page-project .plist { background: var(--pf-route, none) 0 0 no-repeat local, var(--pf-map) local #bcb5a6; position: relative; }
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > .pbox > .pbox-parts { position: relative; background: var(--pf-route, none) 0 0 no-repeat local; }
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > .pbox > .pbox-parts.pf-across { padding-top: 17px; }
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > .pbox > .pbox-head { margin: 0 2px; padding: 1px 4px 6px; border-bottom: 3px solid var(--ink); align-items: center; }
+body.dark[data-theme="station"][data-theme="station"] .pbox-head::before { content: attr(data-pf-letter); flex: none; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%;
+  color: #fff; font-size: 15px; font-weight: 700; background: #c8362c; }
+body.dark[data-theme="station"][data-theme="station"] .pbox[data-pf-line="1"] > .pbox-head::before { background: #1c55a0; }
+body.dark[data-theme="station"][data-theme="station"] .pbox[data-pf-line="2"] > .pbox-head::before { background: #1d7f45; }
+body.dark[data-theme="station"][data-theme="station"] .pbox[data-pf-line="3"] > .pbox-head::before { background: #8c3b8f; }
+body.dark[data-theme="station"][data-theme="station"] .pbox[data-pf-line="4"] > .pbox-head::before { background: #b34e0c; }
+body.dark[data-theme="station"][data-theme="station"] .pbox[data-pf-line="5"] > .pbox-head::before { background: #7a5c0a; }
+body.dark[data-theme="station"][data-theme="station"] .pbox[data-pf-line="6"] > .pbox-head::before { background: #0d6b7f; }
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > .pbox :is(.pbox-name, .pbox-done, .sb-pct) { color: var(--ink); }
+body.dark[data-theme="station"][data-theme="station"] #dashGrid > .pbox .sb-pct .sb-c { background: none; color: var(--ink); width: auto; }
+body.dark[data-theme="station"][data-theme="station"] .sb-pct .sb-c::after { display: none; }
+
+/* a card is a station: its marker on the line, its words on the map */
+body.dark[data-theme="station"][data-theme="station"] :is(.part, .prow, .prow[class*="stat-"]) { --text: #121210; --text-soft: #26241e; --text-faint: #383428; }
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part, body.dark[data-theme="station"][data-theme="station"] .prow, body.dark[data-theme="station"][data-theme="station"] .prow[class*="stat-"] { background: none; color: var(--ink); border: 0; border-radius: 3px; box-shadow: none; }
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part:hover, body.dark[data-theme="station"][data-theme="station"] .prow[class*="stat-"]:hover { background: rgb(255 255 255 / .28); }
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part, body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row { padding-left: 33px; }
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-face { padding-inline: 8px; }
+body.dark[data-theme="station"][data-theme="station"] .prow, body.dark[data-theme="station"][data-theme="station"] .prow[class*="stat-"] { padding-left: 36px; }
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid .part, .wf-list .part, .prow)::before { left: 9px; top: min(13px, calc(50% - 8px)); bottom: auto; width: 16px; height: 16px; box-sizing: border-box;
+  border-radius: 50%; background: #fff; border: 4px solid var(--ink); z-index: 2; }
+body.dark[data-theme="station"][data-theme="station"] .part.is-done::before, body.dark[data-theme="station"][data-theme="station"] .prow.is-done::before { background: var(--ink); border-color: #fff; box-shadow: 0 0 0 1.5px var(--ink); }
+body.dark[data-theme="station"][data-theme="station"] :is(.part, .prow) :is(.part-name, .prow-name, .part-next, .prow-next, .part-time, .prow-time, .prow-more, .sb-u) { color: var(--ink); }
+body.dark[data-theme="station"][data-theme="station"] .part .sb-u { font-weight: 700; }
+/* the status flies from a little flag */
+body.dark[data-theme="station"][data-theme="station"] :is(.part .part-meta > .stat-pill, .prow .stat-pill) { border-radius: 0; padding-right: 14px; clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%); }
+body.dark[data-theme="station"][data-theme="station"] :is(.part-tick, .prow-tick), body.dark[data-theme="station"][data-theme="station"] .part input[type="checkbox"] { border: 2px solid var(--ink); background-color: #eee9db; }
+body.dark[data-theme="station"][data-theme="station"] .part input[type="checkbox"]:checked { background-color: var(--cream); }
+body.dark[data-theme="station"][data-theme="station"] .part .sb-c { background: var(--ink); color: #fff; border-radius: 2px; }
+body.dark[data-theme="station"][data-theme="station"] .part .imp i { background: #7d776a; opacity: 1; }
+body.dark[data-theme="station"][data-theme="station"] .part .imp i.on { background: var(--ink); }
+body.dark[data-theme="station"][data-theme="station"] :is(.part-steps, .prow-steps):not(.sb-bar)::before { background: var(--ink); }
+body.dark[data-theme="station"][data-theme="station"] :is(.part-steps, .prow-steps):not(.sb-bar) > i { background: #eee9db; border-color: var(--ink); }
+body.dark[data-theme="station"][data-theme="station"] :is(.part-steps, .prow-steps) > i.on, body.dark[data-theme="station"][data-theme="station"] :is(.part-steps, .prow-steps):not(.sb-bar) > i.on { background: var(--ink); }
+body.dark[data-theme="station"][data-theme="station"] :is(.part-steps, .prow-steps):not(.sb-bar) > i:nth-child(1 of :not(.on)) { background: #edbd14; border-color: var(--ink); }
+body.dark[data-theme="station"][data-theme="station"] :is(.part-steps, .prow-steps).sb-bar > i { background: #7d776a; }
+body.dark[data-theme="station"][data-theme="station"] :is(.part-steps, .prow-steps).sb-bar > i.on { background: var(--ink); }
+body.dark[data-theme="station"][data-theme="station"] .part .nw-unt { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+/* Days left, Cycle, Blank and due dates: an enamel plate beside the line */
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-face, body.dark[data-theme="station"][data-theme="station"] .cycles[data-alone] .part > .part-when {
+  --text: #fff; --text-soft: #fff; --up: #fff; background: #1d2a26; color: #fff; border-radius: 4px; box-shadow: inset 0 0 0 2px rgb(238 232 214 / .55); }
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-face, body.dark[data-theme="station"][data-theme="station"] .cycles[data-alone] .part > .part-when { left: 30px !important; }
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-face > *, body.dark[data-theme="station"][data-theme="station"] .part > .part-when { color: #fff !important; }
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-due { background: #1d2a26; color: #fff; left: 30px; border-radius: 4px; }
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-due.overdue { color: #ffb0a4; }
+
+/* ---------- Workflow ---------- */
+body.dark[data-theme="station"][data-theme="station"] .wf-column { background: none; }
+body.dark[data-theme="station"][data-theme="station"] .wf-head { --plate: #1d3560; margin-bottom: 6px; padding: 11px 20px; border-radius: 7px; color: #fff;
+  background:
+    var(--pf-bolt) left 5px center no-repeat, var(--pf-bolt) right 5px center no-repeat,
+    var(--pf-grain), linear-gradient(160deg, rgb(255 255 255 / .09), transparent 40%, rgb(0 0 0 / .22)), var(--plate);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -2px 0 rgb(0 0 0 / .5), 0 6px 12px rgb(0 0 0 / .6); }
+body.dark[data-theme="station"][data-theme="station"] .wf-column[data-col="doing"] > .wf-head { --plate: #1e4a37; }
+body.dark[data-theme="station"][data-theme="station"] .wf-column[data-col="done"] > .wf-head { --plate: #3d3f40; }
+body.dark[data-theme="station"][data-theme="station"] .wf-head :is(*, .wf-count) { color: #fff; }
+body.dark[data-theme="station"][data-theme="station"] .wf-card { background: none; border: 0; box-shadow: none; }
+body.dark[data-theme="station"][data-theme="station"] .wf-list .wf-project { color: var(--ink); font-weight: 700; }
+body.dark[data-theme="station"][data-theme="station"] .wf-card > .wf-top { justify-content: flex-start; padding-left: 33px; }
+body.dark[data-theme="station"][data-theme="station"] .wf-list > .empty-hint { color: var(--ink); }
+body.dark[data-theme="station"][data-theme="station"] .wf-block { background: none; border: 0; border-bottom: 2px solid rgb(18 18 16 / .45); border-radius: 0; padding: 8px 2px 10px; gap: 20px; }
+body.dark[data-theme="station"][data-theme="station"] .wf-block:last-of-type { border-bottom: 0; }
+/* a project's name stands clear of the line running down past it */
+body.dark[data-theme="station"][data-theme="station"] .wf-block-head { padding-left: 33px; }
+body.dark[data-theme="station"][data-theme="station"] .wf-board.is-focus .wf-block .wf-block-head > :is(.wf-project, .wf-block-n) { color: var(--ink); font-weight: 700; }
+
+/* ---------- a project's page and its side panel ---------- */
+body.dark[data-theme="station"][data-theme="station"] #page-project .plist { padding-block: 6px 12px; }
+body.dark[data-theme="station"][data-theme="station"] .plist :is(.plist-head, .plist-group, .empty-hint) { color: var(--ink); }
+body.dark[data-theme="station"][data-theme="station"] .prow.is-open, body.dark[data-theme="station"][data-theme="station"] .prow.is-open:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+body.dark[data-theme="station"][data-theme="station"] .proj-bar { background: #23292a; }
+body.dark[data-theme="station"][data-theme="station"] .proj-bar-fill { background: #edbd14; }
+body.dark[data-theme="station"][data-theme="station"] .part-panel { background: #13201b; }
+body.dark[data-theme="station"][data-theme="station"] .part-panel > .sb-top { background: #173f31; }
+
+/* ---------- menus and dialogs ---------- */
+body.dark[data-theme="station"][data-theme="station"] :is(.modal, .tile-menu, .od-pop, .theme-gallery) { background: #15211c; border-color: #8a948f; }
+body.dark[data-theme="station"][data-theme="station"] .tile-menu-item.on, body.dark[data-theme="station"][data-theme="station"] .btn-restore:hover { color: var(--ink) !important; }
+
+/* ---------- small windows: the same colours, less iron ---------- */
+@media (max-width: 1099px) {
+  body.dark[data-theme="station"][data-theme="station"] { background: #0b0d0e; }
+  body.dark[data-theme="station"][data-theme="station"] .weekly-bar-fill::after { display: none; }
+  body.dark[data-theme="station"][data-theme="station"] #dashGrid > [data-mod], body.dark[data-theme="station"][data-theme="station"] #dashRail > .dash-panel { box-shadow: 0 3px 8px rgb(0 0 0 / .5); }
+}
+@media (min-width: 1360px) {
+  body.dark[data-theme="station"][data-theme="station"] :is(#page-dashboard, #page-workflow, #page-project, #page-log, #page-archives, #page-settings) { padding-left: 76px; padding-right: 76px; }
+}
+body.dark[data-theme="station"][data-theme="station"] #page-project .plist .plist-head { padding-left: 64px; }
+/* the large days keep the card's status colour down their side */
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-face, body.dark[data-theme="station"][data-theme="station"] .cycles[data-alone] .part > .part-when { border-left: 8px solid var(--fc, #55585a); }
+/* pages.js measures the header as if the page had 24px at the sides; with the columns it has 76 */
+@media (min-width: 1360px) {
+  body.dark[data-theme="station"][data-theme="station"] :is(.wf-bar, .dash-top:not(:has(.day-action))) > .counts { margin-right: 52px; }
+}
+body.dark[data-theme="station"][data-theme="station"] .dock .sidebar-btn.on, body.dark[data-theme="station"][data-theme="station"] .dock .sidebar-btn.on:hover { background: var(--cream); color: var(--ink); }
+/* the tile menu's dark button keeps light dots on the pale signs too */
+body.dark[data-theme="station"][data-theme="station"] .tile-more.tile-more.tile-more { color: #f2eee2 !important; }
+@media (max-width: 700px) {
+  body.dark[data-theme="station"][data-theme="station"] :is(.dash-top, .wf-bar) { padding-bottom: 16px; }
+}
+body.dark[data-theme="station"][data-theme="station"] .day-action:not(.is-done) .ring { border-color: var(--ink); }
+/* the words were sized for the whole card, and the plate beside the line is narrower */
+body.dark[data-theme="station"][data-theme="station"] .cycles[data-alone] .part > .part-when > .when-words { zoom: .92; }
+/* a short row gives the stops' room to its words, and a small card finds room for its days */
+@container (max-width: 400px) {
+  body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row { grid-template-columns: 58px minmax(0, 1fr) max-content; }
+  body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row > .part-steps { display: none; }
+  body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row > .part-line { grid-column: 2 / 4; }
+}
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) { padding-left: 31px; padding-right: 5px; }
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-meta { gap: 4px; }
+body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-time { font-size: 11.5px; letter-spacing: -.01em; }
+@container (max-width: 400px) {
+  body.dark[data-theme="station"][data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .part-name { font-size: 16.5px; letter-spacing: -.015em; }
+}

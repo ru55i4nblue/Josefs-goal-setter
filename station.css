@@ -4,7 +4,7 @@
    First the shapes, then the paint. The flaps and digits are added by station.js.
    ============================================================ */
 
-body[data-theme="station"] {
+body:is([data-theme="station"], [data-theme="airport"]) {
   --sb-ink: #17130a; --sb-amber: #ffc861; --sb-flap: #2b2e32; --sb-wall: #0f1113; --sb-board: #17191c; --sb-card: #1e2124;
   --bg: #0f1113; --bg-elev: #1e2124; --bg-sidebar: #17191c;
   --text: #ffc861; --text-soft: #c4ae86; --text-faint: #ad9a76;
@@ -24,63 +24,63 @@ body[data-theme="station"] {
   font-family: "Franklin Gothic Medium", "Libre Franklin", "Arial Narrow", Arial, sans-serif;
 }
 /* a status: --fc its colour, --fk the words on it, --mark its line in the calendar */
-body[data-theme="station"] :is(.stat-none, .k-none) { --fc: #3b3e42; --fk: #d9d3c6; --mark: #7d8084; }
-body[data-theme="station"] :is(.stat-black, .k-black) { --fc: #f1e6cf; --fk: #17130a; --mark: #f1e6cf; }
-body[data-theme="station"] :is(.stat-red, .k-red) { --fc: #d63a2e; --fk: #fff; --mark: #e4483b; }
-body[data-theme="station"] :is(.stat-orange, .k-orange) { --fc: #f08a24; --fk: #17130a; --mark: #f08a24; }
-body[data-theme="station"] :is(.stat-yellow, .k-yellow) { --fc: #f4c51c; --fk: #17130a; --mark: #d9ab00; }
-body[data-theme="station"] :is(.stat-blue, .k-blue) { --fc: #2c4a70; --fk: #cfe0f7; --mark: #4f7fc0; }
-body[data-theme="station"] :is(.stat-green, .k-green) { --fc: #24503f; --fk: #c4ecd9; --mark: #3b8a6b; }
-body[data-theme="station"] :is(.stat-done, .k-done) { --fc: #2b2e32; --fk: #c4ae86; --mark: #5b5e62; }
-body[data-theme="station"] .nw-mb { --fc: #2b2e32; --fk: #ffc861; }
-body[data-theme="station"] .nw-mb.nw-new, body[data-theme="station"] .nw-testing .nw-mb { --fc: #ffc861; --fk: #17130a; }
-body[data-theme="station"] .nw-mb.nw-seen { --fc: #6b5426; --fk: #ffe2a8; }
-body[data-theme="station"] .nw-l-behind { --b: #f1e6cf; }
-body[data-theme="station"] .nw-l-now { --b: #e4483b; }
-body[data-theme="station"] .nw-l-tight { --b: #f08a24; }
-body[data-theme="station"] :is(.nw-l-stale, .nw-l-log, .nw-l-sync) { --b: #b9a37c; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.stat-none, .k-none) { --fc: #3b3e42; --fk: #d9d3c6; --mark: #7d8084; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.stat-black, .k-black) { --fc: #f1e6cf; --fk: #17130a; --mark: #f1e6cf; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.stat-red, .k-red) { --fc: #d63a2e; --fk: #fff; --mark: #e4483b; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.stat-orange, .k-orange) { --fc: #f08a24; --fk: #17130a; --mark: #f08a24; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.stat-yellow, .k-yellow) { --fc: #f4c51c; --fk: #17130a; --mark: #d9ab00; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.stat-blue, .k-blue) { --fc: #2c4a70; --fk: #cfe0f7; --mark: #4f7fc0; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.stat-green, .k-green) { --fc: #24503f; --fk: #c4ecd9; --mark: #3b8a6b; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.stat-done, .k-done) { --fc: #2b2e32; --fk: #c4ae86; --mark: #5b5e62; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-mb { --fc: #2b2e32; --fk: #ffc861; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-mb.nw-new, body:is([data-theme="station"], [data-theme="airport"]) .nw-testing .nw-mb { --fc: #ffc861; --fk: #17130a; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-mb.nw-seen { --fc: #6b5426; --fk: #ffe2a8; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-l-behind { --b: #f1e6cf; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-l-now { --b: #e4483b; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-l-tight { --b: #f08a24; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.nw-l-stale, .nw-l-log, .nw-l-sync) { --b: #b9a37c; }
 
-body[data-theme="station"] :is(button, input, select, textarea) { font-family: inherit; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(button, input, select, textarea) { font-family: inherit; }
 /* the station wall: glazed tiles, one still picture behind the page that scrolls */
-body[data-theme="station"] :focus-visible { outline-offset: 2px; }
+body:is([data-theme="station"], [data-theme="airport"]) :focus-visible { outline-offset: 2px; }
 /* everything on dark steel */
 /* ---------- page top: an enamel name plate ---------- */
-body[data-theme="station"] .archive-title { width: fit-content; max-width: 100%; box-sizing: border-box; font-size: 30px; line-height: 1.12; font-weight: 700; letter-spacing: -.015em; text-transform: none; padding: 0 8px 0 0; }
-body[data-theme="station"] .dash-top { margin-bottom: 12px; }
-body[data-theme="station"] :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .archive-tab, .log-step, .log-chip, .log-pill, .log-stp, .wm-btn, .w-btn, .day-pick button, button[id="logNewMetric"], .day-action) { font-weight: 700; }
-body[data-theme="station"] :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .btn-primary, .day-action, .nw-go, .nw-later):active { transform: translateY(2px); }
-body[data-theme="station"] .btn-primary, body[data-theme="station"] .day-action:not(.is-done) { font-weight: 700; }
-body[data-theme="station"] .btn-danger { font-weight: 700; }
-body[data-theme="station"] input[type="checkbox"] { appearance: none; width: 17px; height: 17px; margin: 0; flex: none; cursor: pointer; box-sizing: border-box; }
+body:is([data-theme="station"], [data-theme="airport"]) .archive-title { width: fit-content; max-width: 100%; box-sizing: border-box; font-size: 30px; line-height: 1.12; font-weight: 700; letter-spacing: -.015em; text-transform: none; padding: 0 8px 0 0; }
+body:is([data-theme="station"], [data-theme="airport"]) .dash-top { margin-bottom: 12px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .archive-tab, .log-step, .log-chip, .log-pill, .log-stp, .wm-btn, .w-btn, .day-pick button, button[id="logNewMetric"], .day-action) { font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .btn-primary, .day-action, .nw-go, .nw-later):active { transform: translateY(2px); }
+body:is([data-theme="station"], [data-theme="airport"]) .btn-primary, body:is([data-theme="station"], [data-theme="airport"]) .day-action:not(.is-done) { font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .btn-danger { font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) input[type="checkbox"] { appearance: none; width: 17px; height: 17px; margin: 0; flex: none; cursor: pointer; box-sizing: border-box; }
 /* ---------- the week along the top, and the dock behind the yellow platform edge ---------- */
-body[data-theme="station"] .dock { position: relative; }
-body[data-theme="station"] .dock .dock-title { font-weight: 700; }
-body[data-theme="station"] .dock .nav-item { font-weight: 700; }
-body[data-theme="station"] .nav-item::before, body[data-theme="station"] .nav-item::after { display: none; }
+body:is([data-theme="station"], [data-theme="airport"]) .dock { position: relative; }
+body:is([data-theme="station"], [data-theme="airport"]) .dock .dock-title { font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .dock .nav-item { font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .nav-item::before, body:is([data-theme="station"], [data-theme="airport"]) .nav-item::after { display: none; }
 /* ---------- paper: printed timetables in steel frames ---------- */
-body[data-theme="station"] .dash-h { font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; }
-body[data-theme="station"] :is(#dashGrid > [data-mod] .dash-h:not(.nw-title), .dash-rail .dash-h, .page-log .dash-panel > .dash-h, .dash-cal > .cal-top) { align-self: stretch; margin: 0 0 7px; padding: 0 2px 4px; text-align: left; }
-body[data-theme="station"] .ch-head > .dash-h { flex: 1; }
+body:is([data-theme="station"], [data-theme="airport"]) .dash-h { font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid > [data-mod] .dash-h:not(.nw-title), .dash-rail .dash-h, .page-log .dash-panel > .dash-h, .dash-cal > .cal-top) { align-self: stretch; margin: 0 0 7px; padding: 0 2px 4px; text-align: left; }
+body:is([data-theme="station"], [data-theme="airport"]) .ch-head > .dash-h { flex: 1; }
 /* while editing, the handles stand on their own plate, clear of the figures under them */
-body[data-theme="station"].is-editing #dashGrid .tile-bar { top: 3px; right: 3px; padding: 1px 4px; }
-body[data-theme="station"] .dash-cal > .cal-top :is(button, .cal-nav) { font-weight: 700; font-size: 15px; }
+body:is([data-theme="station"], [data-theme="airport"]).is-editing #dashGrid .tile-bar { top: 3px; right: 3px; padding: 1px 4px; }
+body:is([data-theme="station"], [data-theme="airport"]) .dash-cal > .cal-top :is(button, .cal-nav) { font-weight: 700; font-size: 15px; }
 /* the month and its year stay on one line */
-body[data-theme="station"] .dash-cal > .cal-top { padding-inline: 4px; }
-body[data-theme="station"] .dash-cal > .cal-top > button:nth-child(2) { padding-inline: 0; white-space: nowrap; }
-body[data-theme="station"] .cal-names { font-weight: 700; }
-body[data-theme="station"] .cal-day .cal-num { font-weight: 700; }
-body[data-theme="station"] .cal-day.is-outside .cal-num { font-weight: 400; opacity: 1; }
-body[data-theme="station"] .is-compact .cal-num { font-weight: 400; letter-spacing: -.03em; }
-body[data-theme="station"] .ch-grid { stroke: rgb(17 18 20 / .28); }
-body[data-theme="station"] .ch-num-v { font-weight: 700; letter-spacing: -.02em; }
-body[data-theme="station"] #toast { font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .dash-cal > .cal-top { padding-inline: 4px; }
+body:is([data-theme="station"], [data-theme="airport"]) .dash-cal > .cal-top > button:nth-child(2) { padding-inline: 0; white-space: nowrap; }
+body:is([data-theme="station"], [data-theme="airport"]) .cal-names { font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .cal-day .cal-num { font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .cal-day.is-outside .cal-num { font-weight: 400; opacity: 1; }
+body:is([data-theme="station"], [data-theme="airport"]) .is-compact .cal-num { font-weight: 400; letter-spacing: -.03em; }
+body:is([data-theme="station"], [data-theme="airport"]) .ch-grid { stroke: rgb(17 18 20 / .28); }
+body:is([data-theme="station"], [data-theme="airport"]) .ch-num-v { font-weight: 700; letter-spacing: -.02em; }
+body:is([data-theme="station"], [data-theme="airport"]) #toast { font-weight: 700; }
 /* pages that are mostly words */
-body[data-theme="station"] :is(#dashGrid .empty-hint, .page > p, .wf-list > .empty-hint) { padding: 8px 12px; font-weight: 700; opacity: 1; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid .empty-hint, .page > p, .wf-list > .empty-hint) { padding: 8px 12px; font-weight: 700; opacity: 1; }
 /* ---------- status: --fc is the flap, --fk the words on it ---------- */
-body[data-theme="station"] .stat-pill { font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .stat-pill { font-weight: 700; }
 /* ---------- a flap: two leaves and a hinge pin either side ----------
    No seam runs through words: a line through a name means finished. */
-body[data-theme="station"] :is(.part .part-name, .part .part-meta > :first-child, .prow .prow-name, .prow .stat-pill, .nw-pill, .nw-card:not(.nw-hero) .nw-name, .nw-mb b, .nw-lp em, .counts b, .sb-c, .sb-wide) { font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.part .part-name, .part .part-meta > :first-child, .prow .prow-name, .prow .stat-pill, .nw-pill, .nw-card:not(.nw-hero) .nw-name, .nw-mb b, .nw-lp em, .counts b, .sb-c, .sb-wide) { font-weight: 700; }
 .sb-c { position: relative; isolation: isolate; display: inline-grid; place-items: center; line-height: 1; white-space: pre; font-variant-numeric: tabular-nums; }
 /* the seam shows only on a flap that holds one character, and behind it */
 .sb-c::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - .75px); height: 1.5px; }
@@ -90,12 +90,12 @@ body[data-theme="station"] :is(.part .part-name, .part .part-meta > :first-child
 .sb-flip > .up { clip-path: inset(0 0 50% 0); }
 .sb-flip > .lo { clip-path: inset(50% 0 0 0); }
 /* ---------- boards of painted steel ---------- */
-body[data-theme="station"] #dashGrid > .pbox { padding: 7px; }
-body[data-theme="station"] #dashGrid > .pbox > .pbox-head { justify-content: flex-start; flex-wrap: wrap; gap: 2px 8px; margin-bottom: 4px; padding: 0 4px; }
-body[data-theme="station"] .pbox-head > .pbox-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; text-align: left; font-size: 16px; font-weight: 700; letter-spacing: 0; text-transform: none; }
-body[data-theme="station"] .pbox-head > .pbox-done { font-size: 12px; font-weight: 700; }
-body[data-theme="station"] .pbox-head .proj-ring { display: none; }
-body[data-theme="station"] #dashGrid > .pbox > .pbox-parts { gap: 6px; padding: 0; }
+body:is([data-theme="station"], [data-theme="airport"]) #dashGrid > .pbox { padding: 7px; }
+body:is([data-theme="station"], [data-theme="airport"]) #dashGrid > .pbox > .pbox-head { justify-content: flex-start; flex-wrap: wrap; gap: 2px 8px; margin-bottom: 4px; padding: 0 4px; }
+body:is([data-theme="station"], [data-theme="airport"]) .pbox-head > .pbox-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; text-align: left; font-size: 16px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+body:is([data-theme="station"], [data-theme="airport"]) .pbox-head > .pbox-done { font-size: 12px; font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .pbox-head .proj-ring { display: none; }
+body:is([data-theme="station"], [data-theme="airport"]) #dashGrid > .pbox > .pbox-parts { gap: 6px; padding: 0; }
 .sb-pct { display: flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 700; }
 .sb-pct .sb-c { width: 16px; height: 22px; font-size: 15px; }
 .sb-n { display: flex; gap: 2px; flex: none; }
@@ -103,391 +103,399 @@ body[data-theme="station"] #dashGrid > .pbox > .pbox-parts { gap: 6px; padding: 
 :is(.sb-n, .sb-pct) .sb-c::after { z-index: -1; height: 1px; }
 /* ---------- a card, stacked: name, step, status, then days and stops ----------
    Heights asked about here are the room inside the padding, 14px under the card's own. */
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: space-between; gap: 3px 6px; padding: 7px 11px 7px 16px; position: relative; overflow: hidden; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part.is-done { opacity: 1; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part > :is(.part-top, .part-line, .part-meta) { grid-column: 1 / -1; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part .part-top { gap: 6px; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part .part-name { padding: 0; font-size: calc(var(--part-title, 14px) + 2.5px); line-height: 24px; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part.is-done .part-name { text-decoration: line-through; text-decoration-thickness: 1.5px; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part .part-line { padding: 0; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part .part-next { font-size: 13px; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part .part-tick { width: 15px; height: 15px; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part .part-meta { gap: 7px; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part .part-meta > :first-child { flex: 0 1 auto; max-width: 100%; box-sizing: border-box; padding: 0 8px; font-size: 12px; line-height: 19px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part .part-time { display: none; flex: 0 1 auto; min-width: 0; font-size: 12px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: space-between; gap: 3px 6px; padding: 7px 11px 7px 16px; position: relative; overflow: hidden; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.is-done { opacity: 1; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part > :is(.part-top, .part-line, .part-meta) { grid-column: 1 / -1; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part .part-top { gap: 6px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part .part-name { padding: 0; font-size: calc(var(--part-title, 14px) + 2.5px); line-height: 24px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.is-done .part-name { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part .part-line { padding: 0; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part .part-next { font-size: 13px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part .part-tick { width: 15px; height: 15px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part .part-meta { gap: 7px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part .part-meta > :first-child { flex: 0 1 auto; max-width: 100%; box-sizing: border-box; padding: 0 8px; font-size: 12px; line-height: 19px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part .part-time { display: none; flex: 0 1 auto; min-width: 0; font-size: 12px; }
 .sb-ft { grid-area: 4 / 1; display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 23px; padding: 0 1px; }
 .sb-ft .sb-c { width: 17px; height: 23px; font-size: 16px; }
 .sb-ft .sb-3 .sb-c { width: 14px; font-size: 15px; }
 .sb-u { font-size: 12px; line-height: 1; font-weight: 700; white-space: nowrap; }
-body[data-theme="station"] .part:not(.sb-row) > .sb-no > .sb-n { display: none; }
+body:is([data-theme="station"], [data-theme="airport"]) .part:not(.sb-row) > .sb-no > .sb-n { display: none; }
 /* steps are stops on a line; too many for the room, a bar */
-body[data-theme="station"] :is(.part-steps, .prow-steps) { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0; height: 11px; margin: 0; min-width: 0; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-steps { grid-area: 4 / 2; align-self: center; margin: 0; }
-body[data-theme="station"] :is(.part-steps, .prow-steps):not(.sb-bar)::before { content: ""; position: absolute; left: 4px; right: 4px; top: 4.5px; height: 2px; }
-body[data-theme="station"] :is(.part-steps, .prow-steps):not(.sb-bar) > i { position: relative; flex: none; width: 9px; height: 9px; box-sizing: border-box; border-width: 2px; border-style: solid; border-radius: 50%; }
-body[data-theme="station"] :is(.part-steps, .prow-steps).sb-bar { gap: 1px; }
-body[data-theme="station"] :is(.part-steps, .prow-steps).sb-bar > i { flex: 1; height: 6px; }
-/* 1. no room for the last line: the app's own words come back beside the status */
+body:is([data-theme="station"], [data-theme="airport"]) :is(.part-steps, .prow-steps) { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0; height: 11px; margin: 0; min-width: 0; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part > .part-steps { grid-area: 4 / 2; align-self: center; margin: 0; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.part-steps, .prow-steps):not(.sb-bar)::before { content: ""; position: absolute; left: 4px; right: 4px; top: 4.5px; height: 2px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.part-steps, .prow-steps):not(.sb-bar) > i { position: relative; flex: none; width: 9px; height: 9px; box-sizing: border-box; border-width: 2px; border-style: solid; border-radius: 50%; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.part-steps, .prow-steps).sb-bar { gap: 1px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.part-steps, .prow-steps).sb-bar > i { flex: 1; height: 6px; }
+/* 1. tighter lines, so the days still fit */
 @container (max-height: 93px) {
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) > :is(.sb-ft, .part-steps) { display: none; }
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-time { display: block; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-name { line-height: 21px; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-line { height: 17px; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-meta > :first-child { line-height: 17px; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) > .sb-ft { min-height: 18px; margin-top: -2px; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) > .sb-ft .sb-c { width: 14px; height: 18px; font-size: 13px; }
 }
-/* 2. smaller, still all three lines */
+/* 2. no room for the last line: the app's own words come back beside the status */
+@container (max-height: 78px) {
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) > :is(.sb-ft, .part-steps) { display: none; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-time { display: block; }
+}
+/* 3. smaller, still all three lines */
 @container (max-height: 67px) {
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-name { line-height: 20px; font-size: 14px; }
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-line { height: 16px; }
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-tick { width: 13px; height: 13px; }
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-next { font-size: 12px; }
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-meta > :first-child { line-height: 17px; font-size: 12px; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-name { line-height: 20px; font-size: 14px; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-line { height: 16px; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-tick { width: 13px; height: 13px; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-next { font-size: 12px; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-meta > :first-child { line-height: 17px; font-size: 12px; }
 }
-/* 3. the step goes. The name and the status stay */
+/* 4. the step goes. The name and the status stay */
 @container (max-height: 52px) {
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-line { display: none; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-line { display: none; }
 }
 @container (max-width: 133px) {
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-time { display: none; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-time { display: none; }
 }
 @container (max-width: 148px) {
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-name { font-size: 13px; letter-spacing: -.01em; }
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-top { gap: 4px; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-name { font-size: 13px; letter-spacing: -.01em; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-top { gap: 4px; }
 }
 /* ---------- a card 340px wide or more: one line of the board ---------- */
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row { grid-template-columns: 62px minmax(0, 1fr) 132px; gap: 4px 10px; align-content: center; padding: 5px 10px 5px 14px; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row > :is(.part-meta, .part-top, .sb-ft) { display: contents; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .imp { display: none; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .sb-n { grid-area: 1 / 1; gap: 3px; justify-content: center; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .sb-c { width: 27px; height: 32px; font-size: 23px; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .sb-3 .sb-c { width: 19px; font-size: 20px; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .sb-u { grid-area: 2 / 1; text-align: center; white-space: normal; align-self: center; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .part-name { grid-area: 1 / 2; padding: 0; line-height: 32px; font-size: calc(var(--part-title, 14px) + 2px); }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .part-meta > :first-child { grid-area: 1 / 3; align-self: center; justify-self: end; line-height: 22px; padding: 0 9px; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row > .part-line { grid-area: 2 / 2; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row > .part-steps { grid-area: 2 / 3; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row { grid-template-columns: 62px minmax(0, 1fr) 132px; gap: 4px 10px; align-content: center; padding: 5px 10px 5px 14px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row > :is(.part-meta, .part-top, .sb-ft) { display: contents; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .imp { display: none; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .sb-n { grid-area: 1 / 1; gap: 3px; justify-content: center; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .sb-c { width: 27px; height: 32px; font-size: 23px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .sb-3 .sb-c { width: 19px; font-size: 20px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .sb-u { grid-area: 2 / 1; text-align: center; white-space: normal; align-self: center; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .part-name { grid-area: 1 / 2; padding: 0; line-height: 32px; font-size: calc(var(--part-title, 14px) + 2px); }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .part-meta > :first-child { grid-area: 1 / 3; align-self: center; justify-self: end; line-height: 22px; padding: 0 9px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row > .part-line { grid-area: 2 / 2; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row > .part-steps { grid-area: 2 / 3; }
 /* one line only: the app's words sit inside the end of the name's flap */
 @container (max-height: 53px) {
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row > :is(.part-line, .part-steps), body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .sb-u { display: none; }
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .part-time { display: block; grid-area: 1 / 2; justify-self: end; align-self: center; padding-right: 11px; }
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .part-name { padding-right: 120px; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row > :is(.part-line, .part-steps), body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .sb-u { display: none; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .part-time { display: block; grid-area: 1 / 2; justify-self: end; align-self: center; padding-right: 11px; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .part-name { padding-right: 120px; }
 }
 @container (max-height: 40px) {
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row :is(.part-name, .part-meta > :first-child) { line-height: 26px; }
-  body[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .sb-c { height: 26px; font-size: 19px; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row :is(.part-name, .part-meta > :first-child) { line-height: 26px; }
+  body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .sb-c { height: 26px; font-size: 19px; }
 }
 /* going stale: the flaps hang crooked, and the app's words are a paper label. No dust */
-body[data-theme="station"] .nw-dust { display: none; }
-body[data-theme="station"] .nw-unt { flex: none; padding: 1px 6px; font-weight: 700; transform: rotate(-1.5deg); }
-body[data-theme="station"] .part.sb-row .nw-unt { grid-area: 2 / 2; justify-self: end; align-self: center; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part.nw-dusty > :is(.part-meta, .part-steps) { margin-right: 0; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-dust { display: none; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-unt { flex: none; padding: 1px 6px; font-weight: 700; transform: rotate(-1.5deg); }
+body:is([data-theme="station"], [data-theme="airport"]) .part.sb-row .nw-unt { grid-area: 2 / 2; justify-self: end; align-self: center; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.nw-dusty > :is(.part-meta, .part-steps) { margin-right: 0; }
 /* a tile with a label in it is as tall as its words, so its cards sit closer */
-body[data-theme="station"] #dashGrid .pbox-parts:has(.nw-unt) > .part:not(.sb-row) { row-gap: 1px; padding: 5px 10px 5px 15px; }
-body[data-theme="station"] #dashGrid .pbox-parts:has(.nw-unt) > .part:not(.sb-row) .part-name { line-height: 24px; }
-body[data-theme="station"] #dashGrid .pbox-parts:has(.nw-unt) > .part:not(.sb-row) .part-meta { gap: 2px 4px; }
-body[data-theme="station"] #dashGrid .pbox-parts:has(.nw-unt) > .part:not(.sb-row) .part-meta > :first-child { padding: 0 6px; line-height: 20px; }
-body[data-theme="station"] #dashGrid .part.nw-dusty:not(.sb-row) .nw-unt { padding: 1px 4px; }
+body:is([data-theme="station"], [data-theme="airport"]) #dashGrid .pbox-parts:has(.nw-unt) > .part:not(.sb-row) { row-gap: 1px; padding: 5px 10px 5px 15px; }
+body:is([data-theme="station"], [data-theme="airport"]) #dashGrid .pbox-parts:has(.nw-unt) > .part:not(.sb-row) .part-name { line-height: 24px; }
+body:is([data-theme="station"], [data-theme="airport"]) #dashGrid .pbox-parts:has(.nw-unt) > .part:not(.sb-row) .part-meta { gap: 2px 4px; }
+body:is([data-theme="station"], [data-theme="airport"]) #dashGrid .pbox-parts:has(.nw-unt) > .part:not(.sb-row) .part-meta > :first-child { padding: 0 6px; line-height: 20px; }
+body:is([data-theme="station"], [data-theme="airport"]) #dashGrid .part.nw-dusty:not(.sb-row) .nw-unt { padding: 1px 4px; }
 .nw-o1 .sb-n > .sb-c:last-child { transform: rotate(5deg) translateY(1px); }
 :is(.nw-o2, .nw-o3) .sb-n > .sb-c:last-child { transform: rotate(10deg) translateY(2px); }
-body[data-theme="station"] :is(.nw-o2, .nw-o3) .part-meta > :first-child { transform-origin: 3px 50%; transform: rotate(1deg); }
-body[data-theme="station"] .nw-o3 .part-name { transform-origin: 3px 50%; transform: rotate(.8deg); }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.nw-o2, .nw-o3) .part-meta > :first-child { transform-origin: 3px 50%; transform: rotate(1deg); }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-o3 .part-name { transform-origin: 3px 50%; transform: rotate(.8deg); }
 /* Days left and Blank: the whole card is one flap. Pointing at it shows the card underneath */
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-face { --up: var(--fk); }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-face > * { position: relative; z-index: 1; }
-body[data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-due { z-index: 3; font-weight: 700; }
-body.show-due[data-theme="station"] .dash-grid .part > :not(.part-due) { opacity: 0 !important; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part > .part-face { --up: var(--fk); }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part > .part-face > * { position: relative; z-index: 1; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part > .part-due { z-index: 3; font-weight: 700; }
+body.show-due:is([data-theme="station"], [data-theme="airport"]) .dash-grid .part > :not(.part-due) { opacity: 0 !important; }
 /* ---------- Needs you now ---------- */
-body[data-theme="station"] .nw-head { margin-bottom: 5px; }
-body[data-theme="station"] .nw-head > .nw-title { font-size: 17px; font-weight: 700; letter-spacing: 0; text-transform: none; }
-body[data-theme="station"] .nw-head > :is(.nw-more, .nw-show, .nw-hidden) { font-weight: 700; }
-body[data-theme="station"] .nw-grid { gap: 7px; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
-body[data-theme="station"] .nw-grid.nw-n1 { grid-template-columns: minmax(0, 1fr); }
-body[data-theme="station"] .nw-card { position: relative; }
-body[data-theme="station"] .nw-pill { font-size: 13px; line-height: 23px; padding: 0 9px; }
-body[data-theme="station"] .nw-reason { font-size: 13px; }
-body[data-theme="station"] :is(.nw-go, .nw-later) { padding: 4px 14px 5px; font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-head { margin-bottom: 5px; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-head > .nw-title { font-size: 17px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-head > :is(.nw-more, .nw-show, .nw-hidden) { font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-grid { gap: 7px; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-grid.nw-n1 { grid-template-columns: minmax(0, 1fr); }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-card { position: relative; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-pill { font-size: 13px; line-height: 23px; padding: 0 9px; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-reason { font-size: 13px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.nw-go, .nw-later) { padding: 4px 14px 5px; font-weight: 700; }
 /* the first: the big board. Its letters take the room that is left and never ask for more */
-body[data-theme="station"] .nw-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px 12px; padding: 7px 10px 8px; }
-body[data-theme="station"] .nw-hero > .nw-main { display: contents; }
-body[data-theme="station"] .nw-hero .nw-why { grid-area: 1 / 1; gap: 4px 8px; margin: 0; }
-body[data-theme="station"] .nw-hero .nw-of { grid-area: 1 / 2 / 2 / 4; max-width: 32cqw; margin: 0; text-align: right; align-self: center; font-weight: 700; line-height: 1.15; }
-body[data-theme="station"] .nw-hero .nw-name { grid-area: 2 / 1 / 3 / 4; z-index: 1; margin: 0; overflow: hidden; font-size: 15px; }
-body[data-theme="station"] .nw-hero > .sb-big { grid-area: 2 / 1 / 3 / 4; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px 12px; padding: 7px 10px 8px; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-main { display: contents; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-hero .nw-why { grid-area: 1 / 1; gap: 4px 8px; margin: 0; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-hero .nw-of { grid-area: 1 / 2 / 2 / 4; max-width: 32cqw; margin: 0; text-align: right; align-self: center; font-weight: 700; line-height: 1.15; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-hero .nw-name { grid-area: 2 / 1 / 3 / 4; z-index: 1; margin: 0; overflow: hidden; font-size: 15px; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .sb-big { grid-area: 2 / 1 / 3 / 4; }
 .sb-big { position: relative; contain: size; min-height: 44px; align-self: stretch; display: grid; align-content: center; justify-content: space-between; gap: 5px 3px; grid-template-columns: repeat(var(--n), var(--w)); }
 .sb-big > .sb-c { height: var(--h); font-size: calc(var(--w) * 1.06); }
 .sb-big.sb-one { grid-template-columns: minmax(0, 1fr); align-content: stretch; }
 .sb-wide { display: grid; align-items: center; padding: 6px 14px; font-size: 20px; line-height: 1.15; overflow-wrap: anywhere; }
-body[data-theme="station"] .nw-hero .nw-acts { grid-area: 3 / 3; margin: 0; padding: 0 0 2px; flex-wrap: nowrap; align-self: end; }
-body[data-theme="station"] .nw-hero .nw-go { font-size: 15px; padding: 7px 24px 8px; }
-body[data-theme="station"] .nw-hero .nw-later { padding: 7px 12px 8px; }
-body[data-theme="station"] .nw-hero > .nw-steps { grid-area: 3 / 1 / 4 / 3; align-self: end; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; min-width: 0; margin: 0; padding: 0; font-size: 12px; line-height: 1.15; }
-body[data-theme="station"] .nw-hero > .nw-steps li { position: relative; padding: 17px 8px 0 0; overflow-wrap: break-word; hyphens: auto; }
-body[data-theme="station"] .nw-hero > .nw-steps li::before { left: 0; top: 0; z-index: 1; width: 13px; height: 13px; box-sizing: border-box; border-width: 3px; border-style: solid; border-radius: 50%; box-shadow: none; }
-body[data-theme="station"] .nw-hero > .nw-steps li:not(:last-child)::after { content: ""; position: absolute; left: 12px; right: 0; top: 5px; height: 3px; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-hero .nw-acts { grid-area: 3 / 3; margin: 0; padding: 0 0 2px; flex-wrap: nowrap; align-self: end; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-hero .nw-go { font-size: 15px; padding: 7px 24px 8px; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-hero .nw-later { padding: 7px 12px 8px; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps { grid-area: 3 / 1 / 4 / 3; align-self: end; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; min-width: 0; margin: 0; padding: 0; font-size: 12px; line-height: 1.15; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps li { position: relative; padding: 17px 8px 0 0; overflow-wrap: break-word; hyphens: auto; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps li::before { left: 0; top: 0; z-index: 1; width: 13px; height: 13px; box-sizing: border-box; border-width: 3px; border-style: solid; border-radius: 50%; box-shadow: none; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps li:not(:last-child)::after { content: ""; position: absolute; left: 12px; right: 0; top: 5px; height: 3px; }
 /* the other two keep to the height the row already has */
-body[data-theme="station"] .nw-card:not(.nw-hero) { padding: 6px 9px 7px; }
-body[data-theme="station"] .nw-card:not(.nw-hero) > .nw-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; align-content: space-between; }
-body[data-theme="station"] .nw-card:not(.nw-hero) :is(.nw-why, .nw-name) { grid-column: 1 / -1; margin: 0; }
-body[data-theme="station"] .nw-card:not(.nw-hero) .nw-why { flex-wrap: nowrap; width: 100%; }
-body[data-theme="station"] .nw-card:not(.nw-hero) .nw-reason { flex: 1; min-width: 0; font-size: 12px; line-height: 1.1; }
-body[data-theme="station"] .nw-card:not(.nw-hero) .nw-name { width: 100%; padding: 0; font-size: 20px; line-height: 1.15; }
-body[data-theme="station"] .nw-card:not(.nw-hero) .nw-of { align-self: center; margin: 0; line-height: 1.1; }
-body[data-theme="station"] .nw-card:not(.nw-hero) .nw-acts { margin: 0; padding: 0 0 2px; flex-wrap: nowrap; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-card:not(.nw-hero) { padding: 6px 9px 7px; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-card:not(.nw-hero) > .nw-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; align-content: space-between; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-card:not(.nw-hero) :is(.nw-why, .nw-name) { grid-column: 1 / -1; margin: 0; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-card:not(.nw-hero) .nw-why { flex-wrap: nowrap; width: 100%; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-card:not(.nw-hero) .nw-reason { flex: 1; min-width: 0; font-size: 12px; line-height: 1.1; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-card:not(.nw-hero) .nw-name { width: 100%; padding: 0; font-size: 20px; line-height: 1.15; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-card:not(.nw-hero) .nw-of { align-self: center; margin: 0; line-height: 1.1; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-card:not(.nw-hero) .nw-acts { margin: 0; padding: 0 0 2px; flex-wrap: nowrap; }
 /* a narrow board: lamps and step names go before any words the app shows */
 @container (max-width: 760px) {
-  body[data-theme="station"] .nw-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
-  body[data-theme="station"] .nw-hero { grid-template-rows: auto auto minmax(0, 1fr) auto; }
-  body[data-theme="station"] .nw-hero .nw-why { grid-area: 1 / 1 / 2 / 4; }
-  body[data-theme="station"] .nw-hero .nw-of { grid-area: 2 / 1 / 3 / 4; max-width: none; text-align: left; }
-  body[data-theme="station"] .nw-hero :is(.nw-name, .sb-big) { grid-row: 3; }
-  body[data-theme="station"] .nw-hero > .sb-big { grid-row: 3; }
-  body[data-theme="station"] .nw-hero .nw-acts { grid-row: 4; }
-  body[data-theme="station"] .nw-hero > .nw-steps { grid-row: 4; align-self: center; }
-  body[data-theme="station"] .nw-hero > .nw-steps li { font-size: 0; padding: 14px 0 0; }
-  body[data-theme="station"] .nw-card:not(.nw-hero) > .nw-main { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  body[data-theme="station"] .nw-card:not(.nw-hero) :is(.nw-go, .nw-later) { padding: 2px 12px 3px; }
-  body[data-theme="station"] .nw-card:not(.nw-hero) .nw-name { font-size: 16px; }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-hero { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-hero .nw-why { grid-area: 1 / 1 / 2 / 4; }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-hero .nw-of { grid-area: 2 / 1 / 3 / 4; max-width: none; text-align: left; }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-hero :is(.nw-name, .sb-big) { grid-row: 3; }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .sb-big { grid-row: 3; }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-hero .nw-acts { grid-row: 4; }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps { grid-row: 4; align-self: center; }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps li { font-size: 0; padding: 14px 0 0; }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-card:not(.nw-hero) > .nw-main { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-card:not(.nw-hero) :is(.nw-go, .nw-later) { padding: 2px 12px 3px; }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-card:not(.nw-hero) .nw-name { font-size: 16px; }
 }
 @container (max-width: 480px) {
-  body[data-theme="station"] .nw-grid { grid-template-columns: minmax(0, 1fr); }
-  body[data-theme="station"] .nw-hero > .sb-big { min-height: 84px; }
-  body[data-theme="station"] .nw-hero > .nw-steps { display: none; }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-grid { grid-template-columns: minmax(0, 1fr); }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .sb-big { min-height: 84px; }
+  body:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps { display: none; }
 }
 /* nothing to do: the board says so itself */
-body[data-theme="station"] .nw-calm { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(90px, 1fr) auto; gap: 8px; padding: 10px; text-align: center; }
-body[data-theme="station"] .nw-calm > b { grid-area: 1 / 1; z-index: 1; font-size: 15px; }
-body[data-theme="station"] .nw-calm > .sb-big { grid-area: 1 / 1; }
-body[data-theme="station"] .nw-calm > span { grid-area: 2 / 1; font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-calm { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(90px, 1fr) auto; gap: 8px; padding: 10px; text-align: center; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-calm > b { grid-area: 1 / 1; z-index: 1; font-size: 15px; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-calm > .sb-big { grid-area: 1 / 1; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-calm > span { grid-area: 2 / 1; font-weight: 700; }
 /* ---------- Master caution: a service board with pairs of lamps ---------- */
-body[data-theme="station"] #dashGrid > [data-mod="caution"] { padding: 9px; gap: 6px; }
-body[data-theme="station"] :is(.nw-mb, .nw-lp) { margin: 0; }
-body[data-theme="station"] .nw-mb { position: relative; display: grid; gap: 5px; padding: 2px 6px; }
-body[data-theme="station"] .nw-mb b { font-size: 19px; line-height: 1.1; letter-spacing: 0; text-transform: none; padding: 5px 4px; }
-body[data-theme="station"] .nw-mb span { font-weight: 700; }
-body[data-theme="station"] .nw-lamps { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 0; }
-body[data-theme="station"] .nw-lamps > .nw-lp { display: grid; grid-template-columns: 5px minmax(0, 1fr) 24px; gap: 9px; align-items: center; place-items: center start; min-height: 22px; padding: 2px 6px; text-align: left; font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; }
-body[data-theme="station"] .nw-lp::before { content: ""; width: 5px; height: 15px; }
-body[data-theme="station"] .nw-new::after { content: none; }
-body[data-theme="station"] .nw-lp > em { position: static; width: 24px; line-height: 21px; text-align: center; font-size: 14px; font-style: normal; }
-body[data-theme="station"] .nw-test { font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) #dashGrid > [data-mod="caution"] { padding: 9px; gap: 6px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.nw-mb, .nw-lp) { margin: 0; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-mb { position: relative; display: grid; gap: 5px; padding: 2px 6px; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-mb b { font-size: 19px; line-height: 1.1; letter-spacing: 0; text-transform: none; padding: 5px 4px; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-mb span { font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-lamps { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 0; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-lamps > .nw-lp { display: grid; grid-template-columns: 5px minmax(0, 1fr) 24px; gap: 9px; align-items: center; place-items: center start; min-height: 22px; padding: 2px 6px; text-align: left; font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-lp::before { content: ""; width: 5px; height: 15px; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-new::after { content: none; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-lp > em { position: static; width: 24px; line-height: 21px; text-align: center; font-size: 14px; font-style: normal; }
+body:is([data-theme="station"], [data-theme="airport"]) .nw-test { font-weight: 700; }
 /* ---------- project screen and Workflow ---------- */
-body[data-theme="station"] .proj-title { font-size: 28px; line-height: 1.12; font-weight: 700; letter-spacing: -.015em; padding: 0 8px 0 0; overflow-wrap: anywhere; }
-body[data-theme="station"] .proj-bar { height: 14px; }
-body[data-theme="station"] .proj-head > :is(.proj-count, p) { width: fit-content; padding: 2px 11px; font-weight: 700; }
-body[data-theme="station"] .plist { padding: 4px 10px 12px; }
-body[data-theme="station"] :is(.plist-head, .plist-group) { font-size: 16px; font-weight: 700; }
-body[data-theme="station"] .prow, body[data-theme="station"] .prow[class*="stat-"] { position: relative; min-height: 50px; }
-body[data-theme="station"] .prow .prow-main { gap: 3px; }
-body[data-theme="station"] .prow .prow-name { padding: 0; line-height: 25px; font-size: calc(var(--part-title, 14px) + 2px); }
-body[data-theme="station"] .prow .prow-next { padding: 0; }
-body[data-theme="station"] .prow .stat-pill { padding: 0 10px; line-height: 22px; text-align: center; font-size: 13px; box-sizing: border-box; }
+body:is([data-theme="station"], [data-theme="airport"]) .proj-title { font-size: 28px; line-height: 1.12; font-weight: 700; letter-spacing: -.015em; padding: 0 8px 0 0; overflow-wrap: anywhere; }
+body:is([data-theme="station"], [data-theme="airport"]) .proj-bar { height: 14px; }
+body:is([data-theme="station"], [data-theme="airport"]) .proj-head > :is(.proj-count, p) { width: fit-content; padding: 2px 11px; font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .plist { padding: 4px 10px 12px; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.plist-head, .plist-group) { font-size: 16px; font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .prow, body:is([data-theme="station"], [data-theme="airport"]) .prow[class*="stat-"] { position: relative; min-height: 50px; }
+body:is([data-theme="station"], [data-theme="airport"]) .prow .prow-main { gap: 3px; }
+body:is([data-theme="station"], [data-theme="airport"]) .prow .prow-name { padding: 0; line-height: 25px; font-size: calc(var(--part-title, 14px) + 2px); }
+body:is([data-theme="station"], [data-theme="airport"]) .prow .prow-next { padding: 0; }
+body:is([data-theme="station"], [data-theme="airport"]) .prow .stat-pill { padding: 0 10px; line-height: 22px; text-align: center; font-size: 13px; box-sizing: border-box; }
 @container (min-width: 701px) {
-  body[data-theme="station"] .prow .stat-pill { width: 130px; }
+  body:is([data-theme="station"], [data-theme="airport"]) .prow .stat-pill { width: 130px; }
 }
-body[data-theme="station"] .prow .prow-time { font-weight: 700; }
-body[data-theme="station"] .prow.is-done .prow-name { text-decoration: line-through; text-decoration-thickness: 1.5px; }
-body[data-theme="station"] .wf-head { padding: 9px 14px 4px; font-size: 18px; font-weight: 700; letter-spacing: 0; text-transform: none; }
-body[data-theme="station"] .wf-list { padding: 6px 9px 10px; gap: 10px; }
-body[data-theme="station"] .wf-card { padding: 0; }
-body[data-theme="station"] .wf-card > .wf-top > .wf-project { font-weight: 700; opacity: 1; }
-body[data-theme="station"] .wf-card > .part { container-type: inline-size; }
+body:is([data-theme="station"], [data-theme="airport"]) .prow .prow-time { font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .prow.is-done .prow-name { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+body:is([data-theme="station"], [data-theme="airport"]) .wf-head { padding: 9px 14px 4px; font-size: 18px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+body:is([data-theme="station"], [data-theme="airport"]) .wf-list { padding: 6px 9px 10px; gap: 10px; }
+body:is([data-theme="station"], [data-theme="airport"]) .wf-card { padding: 0; }
+body:is([data-theme="station"], [data-theme="airport"]) .wf-card > .wf-top > .wf-project { font-weight: 700; opacity: 1; }
+body:is([data-theme="station"], [data-theme="airport"]) .wf-card > .part { container-type: inline-size; }
 /* ---------- side panel: a ticket with a punched edge ---------- */
-body[data-theme="station"] .part-panel { position: relative; mask: radial-gradient(circle at 0 50%, transparent 6px, #000 6.5px) 0 0 / 100% 20px; padding-left: 24px; }
-body[data-theme="station"] .part-panel.sb-has { padding-top: 100px; }
-body[data-theme="station"] .part-panel > .sb-top { position: absolute; left: 0; right: 0; top: 0; height: 86px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 10px 16px 10px 24px; font-size: 19px; line-height: 1.1; font-weight: 700; }
-body[data-theme="station"] .sb-top .sb-c { width: 44px; height: 60px; font-size: 44px; }
-body[data-theme="station"] .sb-top .sb-3 .sb-c { width: 36px; font-size: 38px; }
-body[data-theme="station"] .panel-name { font-size: 18px; font-weight: 700; }
-body[data-theme="station"] .panel-head { font-size: 14px; font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .part-panel { position: relative; mask: radial-gradient(circle at 0 50%, transparent 6px, #000 6.5px) 0 0 / 100% 20px; padding-left: 24px; }
+body:is([data-theme="station"], [data-theme="airport"]) .part-panel.sb-has { padding-top: 100px; }
+body:is([data-theme="station"], [data-theme="airport"]) .part-panel > .sb-top { position: absolute; left: 0; right: 0; top: 0; height: 86px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 10px 16px 10px 24px; font-size: 19px; line-height: 1.1; font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .sb-top .sb-c { width: 44px; height: 60px; font-size: 44px; }
+body:is([data-theme="station"], [data-theme="airport"]) .sb-top .sb-3 .sb-c { width: 36px; font-size: 38px; }
+body:is([data-theme="station"], [data-theme="airport"]) .panel-name { font-size: 18px; font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .panel-head { font-size: 14px; font-weight: 700; }
 /* ---------- ratings and anchors ---------- */
-body[data-theme="station"] .sb-barred > :is(.ch-plot, .ch-legend) { display: none; }
-body[data-theme="station"] .sb-barred { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-body[data-theme="station"] .sb-week { flex: 1; min-height: 0; max-height: 240px; width: 100%; max-width: 560px; align-self: center; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 7px 9px; }
-body[data-theme="station"] .sb-week > :nth-last-child(-n+2) { align-self: start; height: 13px; }
-body[data-theme="station"] .sb-week-name { align-self: end; max-width: 90px; font-size: 12px; line-height: 13px; font-weight: 700; overflow-wrap: anywhere; }
-body[data-theme="station"] :is(.sb-week-row, .sb-week-days) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; min-height: 0; }
-body[data-theme="station"] .sb-week-days { text-align: center; font-size: 11px; line-height: 13px; font-weight: 700; }
-body[data-theme="station"] .sb-slot { display: flex; align-items: flex-end; min-height: 0; height: 100%; }
-body[data-theme="station"] .sb-slot > i { width: 100%; }
-body[data-theme="station"] #dashHabits:has(> .sb-anchors) > :not(.sb-anchors) { display: none; }
-body[data-theme="station"] .sb-anchors { display: grid; grid-template-columns: minmax(0, auto) repeat(7, minmax(0, 1fr)); gap: 5px 3px; align-items: center; }
-body[data-theme="station"] .sb-anchor-name { overflow-wrap: anywhere; max-width: 100px; font-weight: 700; font-size: 13px; line-height: 1.15; }
-body[data-theme="station"] .sb-square { justify-self: center; width: 100%; max-width: 19px; aspect-ratio: 1; padding: 0; font-size: 0; cursor: pointer; box-sizing: border-box; }
+body:is([data-theme="station"], [data-theme="airport"]) .sb-barred > :is(.ch-plot, .ch-legend) { display: none; }
+body:is([data-theme="station"], [data-theme="airport"]) .sb-barred { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+body:is([data-theme="station"], [data-theme="airport"]) .sb-week { flex: 1; min-height: 0; max-height: 240px; width: 100%; max-width: 560px; align-self: center; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 7px 9px; }
+body:is([data-theme="station"], [data-theme="airport"]) .sb-week > :nth-last-child(-n+2) { align-self: start; height: 13px; }
+body:is([data-theme="station"], [data-theme="airport"]) .sb-week-name { align-self: end; max-width: 90px; font-size: 12px; line-height: 13px; font-weight: 700; overflow-wrap: anywhere; }
+body:is([data-theme="station"], [data-theme="airport"]) :is(.sb-week-row, .sb-week-days) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; min-height: 0; }
+body:is([data-theme="station"], [data-theme="airport"]) .sb-week-days { text-align: center; font-size: 11px; line-height: 13px; font-weight: 700; }
+body:is([data-theme="station"], [data-theme="airport"]) .sb-slot { display: flex; align-items: flex-end; min-height: 0; height: 100%; }
+body:is([data-theme="station"], [data-theme="airport"]) .sb-slot > i { width: 100%; }
+body:is([data-theme="station"], [data-theme="airport"]) #dashHabits:has(> .sb-anchors) > :not(.sb-anchors) { display: none; }
+body:is([data-theme="station"], [data-theme="airport"]) .sb-anchors { display: grid; grid-template-columns: minmax(0, auto) repeat(7, minmax(0, 1fr)); gap: 5px 3px; align-items: center; }
+body:is([data-theme="station"], [data-theme="airport"]) .sb-anchor-name { overflow-wrap: anywhere; max-width: 100px; font-weight: 700; font-size: 13px; line-height: 1.15; }
+body:is([data-theme="station"], [data-theme="airport"]) .sb-square { justify-self: center; width: 100%; max-width: 19px; aspect-ratio: 1; padding: 0; font-size: 0; cursor: pointer; box-sizing: border-box; }
 /* finishing a part: the dots a ticket punch leaves */
-body[data-theme="station"] .spark-bit { width: 8px; height: 8px; }
+body:is([data-theme="station"], [data-theme="airport"]) .spark-bit { width: 8px; height: 8px; }
 /* the Cycle view: the words stand on the black board, whatever colour the name's flaps are */
-body[data-theme="station"] .part.has-when > .sb-ft { transition: opacity .9s ease; }
-body[data-theme="station"] .cycles[data-when] .part.has-when:not(:hover, :focus-within, .revealed) > .sb-ft { opacity: 0; }
+body:is([data-theme="station"], [data-theme="airport"]) .part.has-when > .sb-ft { transition: opacity .9s ease; }
+body:is([data-theme="station"], [data-theme="airport"]) .cycles[data-when] .part.has-when:not(:hover, :focus-within, .revealed) > .sb-ft { opacity: 0; }
 /* without the title the whole card is one flap in its status colour, as in Days left */
-body[data-theme="station"] .cycles[data-alone] .part > .part-when { inset: 0 !important; width: auto !important; height: auto !important; }
+body:is([data-theme="station"], [data-theme="airport"]) .cycles[data-alone] .part > .part-when { inset: 0 !important; width: auto !important; height: auto !important; }
 /* the counts in the header: a short board with a flap for each status */
-body[data-theme="station"] .counts { --counts-h: 50px; gap: 4px; padding: 4px; }
-body[data-theme="station"] .counts > li { justify-content: space-between; padding: 3px 4px 2px; text-align: center; }
-body[data-theme="station"] .counts b { font-size: 16px; line-height: 21px; }
-body[data-theme="station"] .counts span { font-size: 11px; font-weight: 700; line-height: 13px; }
+body:is([data-theme="station"], [data-theme="airport"]) .counts { --counts-h: 50px; gap: 4px; padding: 4px; }
+body:is([data-theme="station"], [data-theme="airport"]) .counts > li { justify-content: space-between; padding: 3px 4px 2px; text-align: center; }
+body:is([data-theme="station"], [data-theme="airport"]) .counts b { font-size: 16px; line-height: 21px; }
+body:is([data-theme="station"], [data-theme="airport"]) .counts span { font-size: 11px; font-weight: 700; line-height: 13px; }
 
 /* ============================================================
    Paint: one near-black, amber lettering, colour for what is in trouble.
    A status shows twice at most: a bar down the edge and one small tag.
    ============================================================ */
-body.dark[data-theme="station"] .app-body { background: var(--sb-wall); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .app-body { background: var(--sb-wall); }
 /* page top and buttons */
-body.dark[data-theme="station"] :is(.archive-title, .proj-title) { color: var(--text); font-size: 34px; }
-body.dark[data-theme="station"] :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .archive-tab, .log-step, .log-chip, .log-pill, .log-stp, .wm-btn, .w-btn, .day-pick button, button[id="logNewMetric"], .day-action, .ch-add) { background: var(--sb-card); color: var(--text); border: 1px solid var(--border); border-radius: 5px; }
-body.dark[data-theme="station"] :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .archive-tab, .log-step, .log-chip, .log-pill, .log-stp, .wm-btn, .w-btn, .day-pick button, button[id="logNewMetric"], .day-action):hover:not(:disabled) { background: var(--hover); color: var(--text); }
-body.dark[data-theme="station"] :is(.wm-btn.on, .w-btn.active, .day-pick button.active, .log-pill.on, .archive-tab.active, .log-chip.active, .btn-primary, .nw-go, #dashFocus, .day-action:not(.is-done)):is(*, :hover) { background: var(--sb-amber); color: var(--sb-ink); border-color: transparent; }
-body.dark[data-theme="station"] :is(.btn-primary, .nw-go, #dashFocus, .day-action:not(.is-done)):hover { background: #ffd98f; color: var(--sb-ink); filter: none; }
-body.dark[data-theme="station"] .btn-danger { background: var(--sb-card); color: var(--danger-text); border: 1px solid var(--danger-line); border-radius: 5px; }
-body.dark[data-theme="station"] #overdueToggle { color: var(--danger-text); }
-body.dark[data-theme="station"] :is(.text-input, .text-area, .log-inp, select) { background: var(--sb-card); color: var(--text); border: 1px solid var(--border-strong); border-radius: 5px; box-shadow: none; }
-body.dark[data-theme="station"] input[type="checkbox"] { border: 1.5px solid var(--text-soft); border-radius: 3px; background: none; }
-body.dark[data-theme="station"] input[type="checkbox"]:checked { border-color: var(--sb-amber); background: var(--sb-amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5' fill='none' stroke='%2317130a' stroke-width='2.4'/%3E%3C/svg%3E") center / 100% no-repeat; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.archive-title, .proj-title) { color: var(--text); font-size: 34px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .archive-tab, .log-step, .log-chip, .log-pill, .log-stp, .wm-btn, .w-btn, .day-pick button, button[id="logNewMetric"], .day-action, .ch-add) { background: var(--sb-card); color: var(--text); border: 1px solid var(--border); border-radius: 5px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .archive-tab, .log-step, .log-chip, .log-pill, .log-stp, .wm-btn, .w-btn, .day-pick button, button[id="logNewMetric"], .day-action):hover:not(:disabled) { background: var(--hover); color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.wm-btn.on, .w-btn.active, .day-pick button.active, .log-pill.on, .archive-tab.active, .log-chip.active, .btn-primary, .nw-go, #dashFocus, .day-action:not(.is-done)):is(*, :hover) { background: var(--sb-amber); color: var(--sb-ink); border-color: transparent; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.btn-primary, .nw-go, #dashFocus, .day-action:not(.is-done)):hover { background: #ffd98f; color: var(--sb-ink); filter: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .btn-danger { background: var(--sb-card); color: var(--danger-text); border: 1px solid var(--danger-line); border-radius: 5px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) #overdueToggle { color: var(--danger-text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.text-input, .text-area, .log-inp, select) { background: var(--sb-card); color: var(--text); border: 1px solid var(--border-strong); border-radius: 5px; box-shadow: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) input[type="checkbox"] { border: 1.5px solid var(--text-soft); border-radius: 3px; background: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) input[type="checkbox"]:checked { border-color: var(--sb-amber); background: var(--sb-amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5' fill='none' stroke='%2317130a' stroke-width='2.4'/%3E%3C/svg%3E") center / 100% no-repeat; }
 /* the counts: a coloured line, the figure, its name */
-body.dark[data-theme="station"] .counts { gap: 14px; padding: 0; background: none; }
-body.dark[data-theme="station"] .counts > li { align-items: flex-start; padding: 3px 2px 0; background: none; border: 0; border-top: 4px solid var(--fc); border-radius: 0; color: var(--text); }
-body.dark[data-theme="station"] .counts b { padding: 0; font-size: 18px; line-height: 1.05; color: var(--text); }
-body.dark[data-theme="station"] .counts span { color: var(--text-soft); font-weight: 400; font-size: 11.5px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .counts { gap: 14px; padding: 0; background: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .counts > li { align-items: flex-start; padding: 3px 2px 0; background: none; border: 0; border-top: 4px solid var(--fc); border-radius: 0; color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .counts b { padding: 0; font-size: 18px; line-height: 1.05; color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .counts span { color: var(--text-soft); font-weight: 400; font-size: 11.5px; }
 /* top bar and dock */
-body.dark[data-theme="station"] .weekly-bar-wrap { background: var(--sb-board); border: 0; }
-body.dark[data-theme="station"] .weekly-bar-wrap :is(.weekly-bar-label, .weekly-pct) { color: var(--text); }
-body.dark[data-theme="station"] .weekly-bar-track { background: var(--sb-flap); }
-body.dark[data-theme="station"] :is(.weekly-bar-fill, .weekly-dot) { background: var(--sb-amber); box-shadow: none; }
-body.dark[data-theme="station"] .dock { background: var(--sb-board); border: 0; border-top: 1px solid var(--border); }
-body.dark[data-theme="station"] .dock :is(.dock-title, .nav-item, .sidebar-btn, .account-email, .sync-status) { color: var(--text); }
-body.dark[data-theme="station"] .dock .nav-item { border-radius: 6px; }
-body.dark[data-theme="station"] .dock .nav-item:is(:hover, .active) { background: var(--sb-flap); color: var(--text); }
-body.dark[data-theme="station"] .dock .sidebar-btn { background: none; border-radius: 5px; }
-body.dark[data-theme="station"] .dock .sidebar-btn:hover { background: var(--sb-flap); }
-body.dark[data-theme="station"] .dock .sidebar-btn.on { background: var(--sb-amber); color: var(--sb-ink); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .weekly-bar-wrap { background: var(--sb-board); border: 0; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .weekly-bar-wrap :is(.weekly-bar-label, .weekly-pct) { color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .weekly-bar-track { background: var(--sb-flap); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.weekly-bar-fill, .weekly-dot) { background: var(--sb-amber); box-shadow: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .dock { background: var(--sb-board); border: 0; border-top: 1px solid var(--border); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .dock :is(.dock-title, .nav-item, .sidebar-btn, .account-email, .sync-status) { color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .dock .nav-item { border-radius: 6px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .dock .nav-item:is(:hover, .active) { background: var(--sb-flap); color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .dock .sidebar-btn { background: none; border-radius: 5px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .dock .sidebar-btn:hover { background: var(--sb-flap); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .dock .sidebar-btn.on { background: var(--sb-amber); color: var(--sb-ink); }
 /* boards */
-body.dark[data-theme="station"] :is(#dashGrid > [data-mod]:not(.tile-slot), .dash-rail > *, .wf-column, .plist, .create-card, .archive-card, .box, .page-log .dash-panel) { background: var(--sb-board); color: var(--text); border: 0; border-radius: 8px; box-shadow: none; }
-body.dark[data-theme="station"] :is(.modal, .tile-menu, .od-pop, .theme-gallery) { background: #202327; color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: 0 10px 30px rgb(0 0 0 / .6); }
-body.dark[data-theme="station"] #toast { background: var(--sb-amber); color: var(--sb-ink); border: 0; border-radius: 6px; }
-body.dark[data-theme="station"] #toast button { background: var(--sb-ink); color: var(--sb-amber); border: 0; border-radius: 4px; }
-body.dark[data-theme="station"] :is(.dash-h, .pbox-name, .plist-head, .plist-group, .wf-head, .wf-count, .panel-name, .panel-head) { color: var(--text); }
-body.dark[data-theme="station"] :is(.pbox-done, .sb-pct, .sb-u, .wf-project) { color: var(--text-soft); font-weight: 500; }
-body.dark[data-theme="station"].is-editing #dashGrid .tile-bar { background: var(--sb-flap); border-radius: 4px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid > [data-mod]:not(.tile-slot), .dash-rail > *, .wf-column, .plist, .create-card, .archive-card, .box, .page-log .dash-panel) { background: var(--sb-board); color: var(--text); border: 0; border-radius: 8px; box-shadow: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.modal, .tile-menu, .od-pop, .theme-gallery) { background: #202327; color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: 0 10px 30px rgb(0 0 0 / .6); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) #toast { background: var(--sb-amber); color: var(--sb-ink); border: 0; border-radius: 6px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) #toast button { background: var(--sb-ink); color: var(--sb-amber); border: 0; border-radius: 4px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.dash-h, .pbox-name, .plist-head, .plist-group, .wf-head, .wf-count, .panel-name, .panel-head) { color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.pbox-done, .sb-pct, .sb-u, .wf-project) { color: var(--text-soft); font-weight: 500; }
+body.dark:is([data-theme="station"], [data-theme="airport"]).is-editing #dashGrid .tile-bar { background: var(--sb-flap); border-radius: 4px; }
 /* calendar and charts */
-body.dark[data-theme="station"] :is(.cal-names, .cal-day .cal-num) { color: var(--text); font-weight: 500; }
-body.dark[data-theme="station"] .cal-day.is-outside .cal-num { color: var(--text-faint); }
-body.dark[data-theme="station"] .cal-day.is-today .cal-num { background: var(--sb-amber); color: var(--sb-ink); border-radius: 6px; }
-body.dark[data-theme="station"] .cal-line { height: 3px; border-radius: 2px; background: var(--mark); }
-body.dark[data-theme="station"] .ch-grid { stroke: var(--border); }
-body.dark[data-theme="station"] :is(#dashGrid, .dash-rail, .page-log) :is(.ch-line, .ch-dot) { stroke: color-mix(in srgb, var(--c, #6fa3f2) 58%, #fff); }
-body.dark[data-theme="station"] :is(#dashGrid, .dash-rail) .ch-num-v { color: color-mix(in srgb, var(--c, #ffc861) 52%, #fff); }
-body.dark[data-theme="station"] .sb-slot > i { background: #6d5f49; border-radius: 3px; }
-body.dark[data-theme="station"] .sb-square { border: 1.5px solid var(--text-soft); border-radius: 50%; background: none; }
-body.dark[data-theme="station"] .sb-square.on { background: var(--sb-amber); border-color: var(--sb-amber); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.cal-names, .cal-day .cal-num) { color: var(--text); font-weight: 500; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .cal-day.is-outside .cal-num { color: var(--text-faint); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .cal-day.is-today .cal-num { background: var(--sb-amber); color: var(--sb-ink); border-radius: 6px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .cal-line { height: 3px; border-radius: 2px; background: var(--mark); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .ch-grid { stroke: var(--border); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .dash-rail, .page-log) :is(.ch-line, .ch-dot) { stroke: color-mix(in srgb, var(--c, #6fa3f2) 58%, #fff); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .dash-rail) .ch-num-v { color: color-mix(in srgb, var(--c, #ffc861) 52%, #fff); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .sb-slot > i { background: #6d5f49; border-radius: 3px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .sb-square { border: 1.5px solid var(--text-soft); border-radius: 50%; background: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .sb-square.on { background: var(--sb-amber); border-color: var(--sb-amber); }
 /* flaps */
-body.dark[data-theme="station"] .sb-c, body.dark[data-theme="station"] .sb-wide { background: var(--sb-flap); color: var(--sb-amber); border-radius: 3px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .sb-c, body.dark:is([data-theme="station"], [data-theme="airport"]) .sb-wide { background: var(--sb-flap); color: var(--sb-amber); border-radius: 3px; }
 .sb-c::after { background: rgb(0 0 0 / .45); z-index: -1; }
 .sb-c.sb-blank { visibility: hidden; }
 .sb-flip > i { background: var(--fc, #2b2e32); color: var(--fk, #ffc861); border-radius: 3px; }
 /* cards: every one in the same lettering, whatever its status */
-body.dark[data-theme="station"] :is([class*="stat-"], .part, .prow, .nw-card, .counts > li) { --text: #ffc861; --text-soft: #c4ae86; --text-faint: #ad9a76; }
-body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part { background: var(--sb-card); color: var(--text); border: 0; border-radius: 5px; box-shadow: none; }
-body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part:hover { background: var(--hover); }
-body.dark[data-theme="station"] :is(#dashGrid .part, .wf-list .part, .prow)::before { content: ""; position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: 5px; background: var(--fc); }
-body.dark[data-theme="station"] .part .part-name { color: var(--text); }
-body.dark[data-theme="station"] .part :is(.part-next, .part-time) { color: var(--text-soft); }
-body.dark[data-theme="station"] .part .part-tick { border-color: var(--text-soft); }
-body.dark[data-theme="station"] .stat-pill, body.dark[data-theme="station"] .nw-pill { background: var(--fc); color: var(--fk); border: 0; border-radius: 3px; }
-body.dark[data-theme="station"] .imp i { background: var(--text-soft); opacity: .28; }
-body.dark[data-theme="station"] .imp i.on { opacity: 1; }
-body.dark[data-theme="station"] :is(.part-steps, .prow-steps):not(.sb-bar)::before { background: var(--border-strong); }
-body.dark[data-theme="station"] :is(.part-steps, .prow-steps):not(.sb-bar) > i { background: var(--sb-card); border-color: var(--text-soft); }
-body.dark[data-theme="station"] :is(.part-steps, .prow-steps) > i.on, body.dark[data-theme="station"] :is(.part-steps, .prow-steps):not(.sb-bar) > i.on { background: var(--text-soft); }
-body.dark[data-theme="station"] :is(.part-steps, .prow-steps):not(.sb-bar) > i:nth-child(1 of :not(.on)) { background: var(--sb-amber); border-color: var(--sb-amber); }
-body.dark[data-theme="station"] :is(.part-steps, .prow-steps).sb-bar > i { background: var(--border-strong); }
-body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-face, body.dark[data-theme="station"] .cycles[data-alone] .part > .part-when { --text: var(--sb-amber); --text-soft: #b9a37c; --up: var(--sb-amber); background: var(--sb-flap); color: var(--sb-amber); border-radius: 5px; box-shadow: none; }
-body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-face { padding-inline: 14px 10px; }
-body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-face > * { color: var(--sb-amber); }
-body.dark[data-theme="station"] .part > .part-when { color: var(--sb-amber) !important; }
-body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-due { background: var(--sb-flap); color: var(--text); }
-body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part > .part-due.overdue { color: var(--danger-text); }
-body.dark[data-theme="station"] .nw-unt { background: none; color: var(--text-soft); box-shadow: inset 0 0 0 1px var(--border-strong); border-radius: 3px; }
-body.dark[data-theme="station"] .wf-block { background: var(--sb-board); border-color: var(--border); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is([class*="stat-"], .part, .prow, .nw-card, .counts > li) { --text: #ffc861; --text-soft: #c4ae86; --text-faint: #ad9a76; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part { background: var(--sb-card); color: var(--text); border: 0; border-radius: 5px; box-shadow: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:hover { background: var(--hover); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid .part, .wf-list .part, .prow)::before { content: ""; position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: 5px; background: var(--fc); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .part .part-name { color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .part :is(.part-next, .part-time) { color: var(--text-soft); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .part .part-tick { border-color: var(--text-soft); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .stat-pill, body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-pill { background: var(--fc); color: var(--fk); border: 0; border-radius: 3px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .imp i { background: var(--text-soft); opacity: .28; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .imp i.on { opacity: 1; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.part-steps, .prow-steps):not(.sb-bar)::before { background: var(--border-strong); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.part-steps, .prow-steps):not(.sb-bar) > i { background: var(--sb-card); border-color: var(--text-soft); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.part-steps, .prow-steps) > i.on, body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.part-steps, .prow-steps):not(.sb-bar) > i.on { background: var(--text-soft); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.part-steps, .prow-steps):not(.sb-bar) > i:nth-child(1 of :not(.on)) { background: var(--sb-amber); border-color: var(--sb-amber); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.part-steps, .prow-steps).sb-bar > i { background: var(--border-strong); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part > .part-face, body.dark:is([data-theme="station"], [data-theme="airport"]) .cycles[data-alone] .part > .part-when { --text: var(--sb-amber); --text-soft: #b9a37c; --up: var(--sb-amber); background: var(--sb-flap); color: var(--sb-amber); border-radius: 5px; box-shadow: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part > .part-face { padding-inline: 14px 10px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part > .part-face > * { color: var(--sb-amber); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .part > .part-when { color: var(--sb-amber) !important; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part > .part-due { background: var(--sb-flap); color: #fff; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part > .part-due.overdue { color: #ffb0a4; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-unt { background: none; color: var(--text-soft); box-shadow: inset 0 0 0 1px var(--border-strong); border-radius: 3px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .wf-block { background: var(--sb-board); border-color: var(--border); }
 /* in Focus a long name or step takes the lines it needs */
-body.dark[data-theme="station"] #page-workflow .wf-board.is-focus .wf-card > .part > .part-top > .part-name { display: block; overflow: visible; line-height: 1.25; }
-body.dark[data-theme="station"] #page-workflow .is-focus .wf-card > .part > .part-line { align-items: flex-start; }
-body.dark[data-theme="station"] #page-workflow .is-focus .wf-card > .part > .part-line > .part-tick { flex: none; margin-top: 1px; }
-body.dark[data-theme="station"] #page-workflow .is-focus .wf-card > .part .part-next { white-space: normal; overflow-wrap: anywhere; text-wrap: pretty; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) #page-workflow .wf-board.is-focus .wf-card > .part > .part-top > .part-name { display: block; overflow: visible; line-height: 1.25; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) #page-workflow .is-focus .wf-card > .part > .part-line { align-items: flex-start; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) #page-workflow .is-focus .wf-card > .part > .part-line > .part-tick { flex: none; margin-top: 1px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) #page-workflow .is-focus .wf-card > .part .part-next { white-space: normal; overflow-wrap: anywhere; text-wrap: pretty; }
 /* needs you now */
-body.dark[data-theme="station"] :is(.nw-card, .nw-calm) { background: var(--sb-card); color: var(--text); border: 0; border-radius: 5px; box-shadow: none; }
-body.dark[data-theme="station"] .nw-head > :is(.nw-title, .nw-more, .nw-show, .nw-hidden) { color: var(--text); background: none; }
-body.dark[data-theme="station"] .nw-card :is(.nw-reason, .nw-of), body.dark[data-theme="station"] .nw-calm > span { color: var(--text-soft); }
-body.dark[data-theme="station"] .nw-hero > .nw-steps { border: 0; }
-body.dark[data-theme="station"] .nw-hero > .nw-steps li { border: 0; color: var(--text-soft); }
-body.dark[data-theme="station"] .nw-hero > .nw-steps .nw-cur { color: var(--text); }
-body.dark[data-theme="station"] .nw-card:not(.nw-hero) .nw-name { color: var(--text); }
-body.dark[data-theme="station"] .nw-hero .nw-name, body.dark[data-theme="station"] .nw-calm > b { color: transparent; background: none; }
-body.dark[data-theme="station"] .nw-hero > .nw-steps li::before { background: var(--sb-card); border-color: var(--text-soft); }
-body.dark[data-theme="station"] .nw-hero > .nw-steps li:not(:last-child)::after { background: var(--border-strong); }
-body.dark[data-theme="station"] .nw-hero > .nw-steps .nw-done::before { background: var(--text); border-color: var(--text); }
-body.dark[data-theme="station"] .nw-hero > .nw-steps .nw-done:not(:last-child)::after { background: var(--text); }
-body.dark[data-theme="station"] .nw-hero > .nw-steps .nw-cur::before { background: var(--sb-amber); border-color: var(--sb-amber); }
-body.dark[data-theme="station"] :is(.nw-go, .nw-later) { border-radius: 5px; box-shadow: none; }
-body.dark[data-theme="station"] .nw-later { background: none; color: var(--text-soft); box-shadow: inset 0 0 0 1px var(--border-strong); }
-body.dark[data-theme="station"] .nw-later:hover { background: var(--hover); color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.nw-card, .nw-calm) { background: var(--sb-card); color: var(--text); border: 0; border-radius: 5px; box-shadow: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-head > :is(.nw-title, .nw-more, .nw-show, .nw-hidden) { color: var(--text); background: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-card :is(.nw-reason, .nw-of), body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-calm > span { color: var(--text-soft); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps { border: 0; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps li { border: 0; color: var(--text-soft); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps .nw-cur { color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-card:not(.nw-hero) .nw-name { color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-hero .nw-name, body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-calm > b { color: transparent; background: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps li::before { background: var(--sb-card); border-color: var(--text-soft); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps li:not(:last-child)::after { background: var(--border-strong); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps .nw-done::before { background: var(--text); border-color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps .nw-done:not(:last-child)::after { background: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-hero > .nw-steps .nw-cur::before { background: var(--sb-amber); border-color: var(--sb-amber); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(.nw-go, .nw-later) { border-radius: 5px; box-shadow: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-later { background: none; color: var(--text-soft); box-shadow: inset 0 0 0 1px var(--border-strong); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-later:hover { background: var(--hover); color: var(--text); }
 /* master caution: a sign and a list */
-body.dark[data-theme="station"] .nw-mb, body.dark[data-theme="station"] .nw-mb:is(.nw-new, .nw-seen, .nw-off), body.dark[data-theme="station"] .nw-testing .nw-mb { background: none; color: var(--text-soft); border: 0; box-shadow: none; }
-body.dark[data-theme="station"] .nw-mb b { background: var(--fc); color: var(--fk); border-radius: 5px; }
-body.dark[data-theme="station"] .nw-mb span { color: var(--text-soft); }
-body.dark[data-theme="station"] .nw-lp, body.dark[data-theme="station"] .nw-lp.nw-lit, body.dark[data-theme="station"] .nw-testing .nw-lp { background: none; color: var(--text-soft); border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; outline: 0; }
-body.dark[data-theme="station"] .nw-lp.nw-lit, body.dark[data-theme="station"] .nw-testing .nw-lp { color: var(--text); }
-body.dark[data-theme="station"] .nw-lp:hover { background: var(--hover); }
-body.dark[data-theme="station"] .nw-lamps > .nw-lp { font-weight: 500; }
-body.dark[data-theme="station"] .nw-lamps > .nw-lp.nw-lit { font-weight: 700; }
-body.dark[data-theme="station"] .nw-lp.nw-lit::before, body.dark[data-theme="station"] .nw-testing .nw-lp::before { background: var(--b); }
-body.dark[data-theme="station"] .nw-dark .nw-lp.nw-new::before { opacity: .3; }
-body.dark[data-theme="station"] .nw-lp > em { background: var(--sb-flap); color: var(--text); border-radius: 3px; }
-body.dark[data-theme="station"] .nw-test { color: var(--text-soft); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-mb, body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-mb:is(.nw-new, .nw-seen, .nw-off), body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-testing .nw-mb { background: none; color: var(--text-soft); border: 0; box-shadow: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-mb b { background: var(--fc); color: var(--fk); border-radius: 5px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-mb span { color: var(--text-soft); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-lp, body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-lp.nw-lit, body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-testing .nw-lp { background: none; color: var(--text-soft); border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; outline: 0; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-lp.nw-lit, body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-testing .nw-lp { color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-lp:hover { background: var(--hover); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-lamps > .nw-lp { font-weight: 500; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-lamps > .nw-lp.nw-lit { font-weight: 700; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-lp.nw-lit::before, body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-testing .nw-lp::before { background: var(--b); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-dark .nw-lp.nw-new::before { opacity: .3; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-lp > em { background: var(--sb-flap); color: var(--text); border-radius: 3px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-test { color: var(--text-soft); }
 /* project screen */
-body.dark[data-theme="station"] .proj-bar { background: var(--sb-flap); border-radius: 4px; }
-body.dark[data-theme="station"] .proj-bar-fill { background: var(--sb-amber); border-radius: 4px; }
-body.dark[data-theme="station"] .prow, body.dark[data-theme="station"] .prow[class*="stat-"] { background: var(--sb-card); color: var(--text); border: 0; border-radius: 5px; box-shadow: none; overflow: hidden; padding-left: 17px; }
-body.dark[data-theme="station"] .prow[class*="stat-"]:hover { background: var(--hover); }
-body.dark[data-theme="station"] .prow.is-open, body.dark[data-theme="station"] .prow.is-open:hover { box-shadow: inset 0 0 0 2px var(--sb-amber); }
-body.dark[data-theme="station"] .prow .prow-name { color: var(--text); }
-body.dark[data-theme="station"] .prow :is(.prow-next, .prow-time, .prow-more) { color: var(--text-soft); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .proj-bar { background: var(--sb-flap); border-radius: 4px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .proj-bar-fill { background: var(--sb-amber); border-radius: 4px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .prow, body.dark:is([data-theme="station"], [data-theme="airport"]) .prow[class*="stat-"] { background: var(--sb-card); color: var(--text); border: 0; border-radius: 5px; box-shadow: none; overflow: hidden; padding-left: 17px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .prow[class*="stat-"]:hover { background: var(--hover); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .prow.is-open, body.dark:is([data-theme="station"], [data-theme="airport"]) .prow.is-open:hover { box-shadow: inset 0 0 0 2px var(--sb-amber); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .prow .prow-name { color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .prow :is(.prow-next, .prow-time, .prow-more) { color: var(--text-soft); }
 /* side panel */
-body.dark[data-theme="station"] .part-panel { background: #1b1d20; color: var(--text); }
-body.dark[data-theme="station"] .part-panel > .sb-top { background: var(--sb-flap); color: var(--text); }
-body.dark[data-theme="station"] .sb-top .sb-c { background: var(--sb-wall); }
-body.dark[data-theme="station"] .panel-project { color: var(--text-soft); }
-body.dark[data-theme="station"] .spark-bit { background: var(--sb-amber); border-radius: 50%; }
-body.dark[data-theme="station"] .spark-bit.spark-1 { background: #f1e6cf; }
-body.dark[data-theme="station"] .spark-bit.spark-2 { background: #d63a2e; }
-body.dark[data-theme="station"] .log-pickbtn.on { color: var(--sb-ink); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .part-panel { background: #1b1d20; color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .part-panel > .sb-top { background: var(--sb-flap); color: var(--text); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .sb-top .sb-c { background: var(--sb-wall); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .panel-project { color: var(--text-soft); }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .spark-bit { background: var(--sb-amber); border-radius: 50%; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .spark-bit.spark-1 { background: #f1e6cf; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .spark-bit.spark-2 { background: #d63a2e; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .log-pickbtn.on { color: var(--sb-ink); }
 
 /* the face covers the status bar when it stands alone */
-body.dark[data-theme="station"] .cycles[data-alone] .part.has-when::before { z-index: 4 !important; }
-body.dark[data-theme="station"] .tile-menu-item.on { color: #17130a; }
-body.dark[data-theme="station"] .btn-restore:hover { color: #17130a !important; }
-body.dark[data-theme="station"] .wm { background: none; padding: 0; gap: 4px; }
-body.dark[data-theme="station"] .nw-unt { border: 0; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .cycles[data-alone] .part.has-when::before { z-index: 4 !important; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .tile-menu-item.on { color: #17130a; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .btn-restore:hover { color: #17130a !important; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .wm { background: none; padding: 0; gap: 4px; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) .nw-unt { border: 0; }
 /* a wide row: the name runs as far as its status, and words alone stand in the middle of their column */
-body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row { grid-template-columns: 62px minmax(0, 1fr) 44px max-content; }
-body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .part-name { grid-area: 1 / 2 / 2 / 4; }
-body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .part-meta > :first-child { grid-area: 1 / 4; max-width: none; }
-body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row > .part-steps { grid-area: 2 / 3 / 3 / 5; }
-body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row > .sb-no > .sb-u { grid-row: 1 / 3; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row { grid-template-columns: 62px minmax(0, 1fr) 44px max-content; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .part-name { grid-area: 1 / 2 / 2 / 4; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .part-meta > :first-child { grid-area: 1 / 4; max-width: none; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row > .part-steps { grid-area: 2 / 3 / 3 / 5; }
+body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row > .sb-no > .sb-u { grid-row: 1 / 3; }
 /* not so wide: the step's words before its stops */
 @container (max-width: 345px) {
-  body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row > .part-steps { display: none; }
-  body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row > .part-line { grid-area: 2 / 2 / 3 / 5; }
+  body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row > .part-steps { display: none; }
+  body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row > .part-line { grid-area: 2 / 2 / 3 / 5; }
 }
 /* and low as well: the name over its days, with no flaps */
 @container (max-width: 420px) and (max-height: 53px) {
-  body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .sb-n { display: none; }
-  body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .part-name { grid-area: 1 / 1 / 2 / 4; padding-right: 0; line-height: 24px; }
-  body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .part-time { grid-area: 2 / 1 / 3 / 4; justify-self: start; padding: 0; }
-  body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .part-meta > :first-child { grid-area: 1 / 4 / 3 / 5; }
+  body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .sb-n { display: none; }
+  body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .part-name { grid-area: 1 / 1 / 2 / 4; padding-right: 0; line-height: 24px; }
+  body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .part-time { grid-area: 2 / 1 / 3 / 4; justify-self: start; padding: 0; }
+  body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .part-meta > :first-child { grid-area: 1 / 4 / 3 / 5; }
 }
 @container (max-width: 420px) and (max-height: 40px) {
-  body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .part-time { display: none; }
+  body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .part-time { display: none; }
 }
 /* two lines of words do not fit beside each other here: the status stays, and it is whole */
 @container (max-width: 168px) {
-  body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-time { display: none; }
+  body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part:not(.sb-row) .part-time { display: none; }
 }
 @container (max-width: 325px) {
-  body.dark[data-theme="station"] :is(#dashGrid, .wf-list) .part.sb-row .part-name { font-size: var(--part-title, 14px); }
+  body.dark:is([data-theme="station"], [data-theme="airport"]) :is(#dashGrid, .wf-list) .part.sb-row .part-name { font-size: var(--part-title, 14px); }
 }

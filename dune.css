@@ -74,6 +74,9 @@ body[data-theme="dune"] :is(.part-steps, .prow-steps) i:nth-child(1) { height: 4
 body[data-theme="dune"] :is(.part-steps, .prow-steps) i:nth-child(2) { height: 7px; }
 body[data-theme="dune"] :is(.part-steps, .prow-steps) i:nth-child(3) { height: 10px; }
 
+@container (max-height: 80px) { body[data-theme="dune"] .part .part-steps { display: none; } }
+@container (min-height: 42px) and (min-width: 200px) { body[data-theme="dune"] .dash-grid .part .part-time { display: block; } }
+
 /* ---------- buttons: slots with battered sides ---------- */
 body[data-theme="dune"] :is(.due-toggle, .od-toggle, .btn, .btn-ghost, .btn-primary, .btn-danger, .day-action, .nw-go, .nw-later, .log-chip, .log-step, .log-arrow, .log-pickbtn, .archive-tab) { border: 0; padding-left: 14px; padding-right: 14px; background: linear-gradient(rgb(40 22 8 / .42) 0 2px, transparent 2px calc(100% - 1px), rgb(255 246 220 / .8) 0), #bda47b; color: #150c04; box-shadow: none; clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 100%, 0 100%); }
 body[data-theme="dune"] :is(.due-toggle, .od-toggle, .btn, .btn-ghost, .day-action, .log-chip, .log-step, .log-arrow, .log-pickbtn, .archive-tab):hover:not(:disabled) { background-color: #cdb68f; color: #150c04; }
@@ -138,7 +141,7 @@ body[data-theme="dune"] .weekly-bar-track { height: 6px; background: #35261a; bo
 body[data-theme="dune"] .weekly-bar-fill { background: var(--dn-water); box-shadow: none; }
 
 /* ---------- the floor: a rust carpet, its medallions clear of the words ---------- */
-body[data-theme="dune"] .dock { border: 0; background: linear-gradient(90deg, #702b1b 200px, transparent 0 calc(50% - 420px), #702b1b 0 calc(50% + 420px), transparent 0 calc(100% - 330px), #702b1b 0), var(--dn-carpet) 50% 50% repeat-x, #702b1b; box-shadow: inset 0 3px 0 #3d150e, inset 0 5px 0 #a8603a, inset 0 -3px 0 #3d150e, 0 -3px 0 rgb(40 22 8 / .45); }
+body[data-theme="dune"] .dock { border: 0; background: var(--dn-cover, linear-gradient(#702b1b 0 0)), var(--dn-carpet) 50% 50% repeat-x, #702b1b; box-shadow: inset 0 3px 0 #3d150e, inset 0 5px 0 #a8603a, inset 0 -3px 0 #3d150e, 0 -3px 0 rgb(40 22 8 / .45); }
 body[data-theme="dune"] .app-shell .dock .dock-title, body[data-theme="dune"] .dock .dock-title.dock-title { color: #fbeed5; text-shadow: none; }
 body[data-theme="dune"] .dock :is(.app-version, .account-email, .sync-status, .nav-item, .sidebar-btn, .account-signout) { color: #fbeed5; }
 body[data-theme="dune"] .dock .nav-item { background: none; border: 0; box-shadow: none; }
@@ -188,7 +191,6 @@ body[data-theme="dune"] .archive-tabs { gap: 8px; border-bottom: 2px solid rgb(6
 body[data-theme="dune"] .dn-foot { background: var(--dn-foot) 50% 100% no-repeat, var(--dn-stone) var(--dn-slab); }
 
 @container (max-width: 270px) { body[data-theme="dune"] .nw-mc .nw-lp:has(> em) { padding: 3px 15px 3px 5px; } }
-@media (max-width: 1500px) { body[data-theme="dune"] .dock { background-image: var(--dn-weave); } }
 @container (max-width: 150px) { body[data-theme="dune"] .stat-pill { padding: 0 6px; } }
 @media (max-width: 760px) {
   body[data-theme="dune"] { --dn-block: inset 1px 1px 0 rgb(255 246 220 / .7), inset -1px -1px 0 rgb(60 34 12 / .34), 3px 4px 0 rgb(52 30 12 / .32); }

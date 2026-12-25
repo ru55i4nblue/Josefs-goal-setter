@@ -161,6 +161,24 @@ const DuneTheme = (() => {
     root.setProperty('--dn-sun', side(w * .6, h * .82, 1) + ', ' + side(w * .9, h * .9 / .58, -1));
   }
 
+  /* ---- the carpet's medallions, only where the bar has no words. Whole ones: a gap is cut to the pattern ---- */
+  function floor() {
+    const dock = document.querySelector('.dock');
+    if (!on || !dock) return;
+    const box = dock.getBoundingClientRect(), STEP = 118, start = box.width / 2 - STEP / 2;
+    const words = [...dock.querySelectorAll('button, .dock-title, .app-version, .account-email, .sync-status')].map((n) => n.getBoundingClientRect())
+      .filter((r) => r.width && r.height).map((r) => [r.left - box.left - 14, r.right - box.left + 14]).sort((a, b) => a[0] - b[0]);
+    const stops = [];
+    let at = 0;
+    if (box.height < 90) words.forEach(([from, to]) => {
+      const a = start + Math.ceil((at - start) / STEP) * STEP, b = start + Math.floor((from - start) / STEP) * STEP;
+      if (b > a) stops.push(`#702b1b 0 ${a}px`, `transparent 0 ${b}px`);
+      at = Math.max(at, to);
+    });
+    root.setProperty('--dn-cover', stops.length ? `linear-gradient(90deg, ${stops.join(', ')}, #702b1b 0)` : 'linear-gradient(#702b1b 0 0)');
+  }
+  const moved = new ResizeObserver(floor);
+
   /* ---- the draw ---- */
   function decorate() {
     if (!on) return;
@@ -198,15 +216,17 @@ const DuneTheme = (() => {
     if (on) {
       surfaces();
       blade();
+      document.querySelectorAll('.dock, .dock > *, .dock button').forEach((n) => moved.observe(n));
       watch.start();
       window.addEventListener('resize', resized);
       watch.later();
       return;
     }
     watch.stop();
+    moved.disconnect();
     cancelAnimationFrame(frame);
     window.removeEventListener('resize', resized);
-    ['--dn-stone', '--dn-wall', '--dn-carpet', '--dn-weave', '--dn-foot', '--dn-sun'].forEach((p) => root.removeProperty(p));
+    ['--dn-stone', '--dn-wall', '--dn-carpet', '--dn-weave', '--dn-foot', '--dn-sun', '--dn-cover'].forEach((p) => root.removeProperty(p));
     document.querySelectorAll('.dn-carved, .dn-foot').forEach((n) => { n.classList.remove('dn-carved', 'dn-foot'); n.style.removeProperty('--dn-carving'); delete n.dataset.dn; });
     kept.forEach((p) => p.then((u) => URL.revokeObjectURL(u)));
     kept.clear();

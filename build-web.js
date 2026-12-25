@@ -47,7 +47,7 @@ fs.cpSync(path.join(root, 'needle'), path.join(out, 'needle'), { recursive: true
 
 // icons (used by the manifest + apple-touch-icon)
 fs.mkdirSync(path.join(out, 'build'), { recursive: true });
-for (const ic of ['icon.png', 'icon-180.png', 'icon-192.png', 'icon-512.png']) {
+for (const ic of ['icon.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']) {
   fs.copyFileSync(path.join(root, 'build', ic), path.join(out, 'build', ic));
 }
 

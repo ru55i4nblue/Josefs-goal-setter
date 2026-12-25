@@ -61,6 +61,8 @@ const Needle = (() => {
     if (currentPage !== 'workflow') return;
     const tall = [...document.querySelectorAll('.wf-board.is-focus .wf-card > .part')].map((card) => {
       const last = card.matches('[class*="view-"]') ? null : card.querySelector(':scope > .part-meta');
+      // the words are measured again when the lettering has loaded or a card changes width
+      card.querySelectorAll(':scope > :is(.part-top, .part-line, .part-meta)').forEach((n) => moved.observe(n));
       const foot = last ? last.offsetTop + last.offsetHeight + 6 : 0;
       return [card, foot > 88 ? Math.ceil((foot - 17) / .58) + 'px' : ''];
     });

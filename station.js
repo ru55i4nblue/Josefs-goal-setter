@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================
-   The Station board theme: a split-flap departures board in a tiled station.
+   The Station board theme: a split-flap departures board, late at night.
    Each task is a departure: days, name, status. When something changes, only
    the flaps that changed turn over.
 
@@ -38,14 +38,11 @@ const StationBoard = (() => {
   }
 
   /* ---- choices kept on this device ---- */
-  const keptGround = ThemeKit.choice('sbGround', ['day', 'night']), keptSound = ThemeKit.choice('sbSound', ['off', 'on']);
-  const ground = { get: keptGround.get, set: (v) => { keptGround.set(v); dress(); } };
+  const keptSound = ThemeKit.choice('sbSound', ['off', 'on']);
   const sound = { get: keptSound.get, set: (v) => { keptSound.set(v); if (v === 'on') clatter(4); } };
   const groups = () => [
-    ['Ground', 'sbGround', [['day', 'Day'], ['night', 'Night']], ground],
     ['Flap sound', 'sbSound', [['off', 'Off'], ['on', 'On']], sound]
   ];
-  const dress = () => document.body.classList.toggle('sb-night', ground.get() === 'night');
 
   /* ---- the sound of flaps turning: short clicks of noise, made here ---- */
   let audio = null, click = null;
@@ -74,8 +71,9 @@ const StationBoard = (() => {
 
   /* ---- what every flap says, so that only a changed one turns ---- */
   const COLOURS = {
-    black: ['#25272a', '#fff'], red: ['#cf3127', '#fff'], orange: ['#f08a24', '#111214'], yellow: ['#f4c51c', '#111214'],
-    blue: ['#1f5fb8', '#fff'], green: ['#35a57e', '#111214'], none: ['#c2c5c6', '#111214'], done: ['#f1efe8', '#111214'], dark: ['#25272a', '#f7f6f1']
+    black: ['#f1e6cf', '#17130a'], red: ['#d63a2e', '#fff'], orange: ['#f08a24', '#17130a'], yellow: ['#f4c51c', '#17130a'],
+    blue: ['#2c4a70', '#cfe0f7'], green: ['#24503f', '#c4ecd9'], none: ['#3b3e42', '#d9d3c6'], done: ['#2b2e32', '#c4ae86'], dark: ['#2b2e32', '#ffc861'],
+    name: ['#1e2124', '#ffc861'], sign: ['#ffc861', '#17130a'], seen: ['#6b5426', '#ffe2a8']
   };
   const KEYS = {
     'Behind': 'black', 'Start now': 'red', 'Do today': 'red', 'No time to spare': 'orange', 'Starts soon': 'yellow', 'Due': 'yellow',
@@ -103,13 +101,15 @@ const StationBoard = (() => {
     clatter(list.length);
   }
 
-  function digits(host, n, dark) {
+  // only a digit has a flap: an empty one beside it is one more box to look at
+  function digits(host, n) {
     const all = Flaps.digits(n), box = make('span', 'sb-n' + (all.length === 3 ? ' sb-3' : ''), host);
     box.setAttribute('aria-hidden', 'true');
-    (all.length ? all : [' ', ' ']).forEach((c) => { make('b', 'sb-c' + (dark || !all.length ? ' sb-dark' : ''), box).textContent = c; });
+    all.filter((c) => c !== ' ').forEach((c) => { make('b', 'sb-c', box).textContent = c; });
     return box;
   }
-  const seeDigits = (id, box, host, key) => box.querySelectorAll('.sb-c').forEach((c, i) => see(id + i, c, host, c.textContent, c.classList.contains('sb-dark') ? 'dark' : key, 'char'));
+  // counted from the right, so 10 becoming 9 turns the units
+  const seeDigits = (id, box, host) => [...box.querySelectorAll('.sb-c')].reverse().forEach((c, i) => see(id + i, c, host, c.textContent, 'dark', 'char'));
 
   /* ---- cards on the dashboard and Workflow ----
      Everything is added first, then every size is read at once, then set. */
@@ -144,8 +144,8 @@ const StationBoard = (() => {
       if (steps) steps.classList.toggle('sb-bar', steps.children.length * 12 > room);
       const id = (flow ? 'w' : 'c') + part.id, label = card.querySelector('.part-meta > :first-child'), name = card.querySelector('.part-name');
       if (label) see(id + 's', label, card, status.label, status.key, 'label');
-      if (name) see(id + 'n', name, card, part.title, status.key);
-      seeDigits(id + 'd', foot, card, status.key);
+      if (name) see(id + 'n', name, card, part.title, 'name');
+      seeDigits(id + 'd', foot, card);
     });
   }
 
@@ -163,15 +163,16 @@ const StationBoard = (() => {
         out.dataset.sb = pct;
         out.setAttribute('role', 'img');
         out.setAttribute('aria-label', pct + '% done, by importance');
-        digits(out, String(pct), true);
+        digits(out, String(pct));
         out.append('%');
       }
-      seeDigits('p' + project.id, out, box, 'dark');
+      seeDigits('p' + project.id, out, box);
     });
   }
 
   /* ---- Needs you now: the step spelled out, a letter a flap ---- */
-  function spell(host, words, text, key) {
+  function spell(host, words, text) {
+    const key = 'dark';
     let big = host.querySelector(':scope > .sb-big');
     if (!big) {
       big = make('div', 'sb-big');
@@ -192,7 +193,7 @@ const StationBoard = (() => {
         big.style.setProperty('--h', fit.tall + 'px');
         fit.lines.forEach((line) => {
           const letters = [...line];
-          for (let x = 0; x < fit.cols; x++) make('span', 'sb-c', big).textContent = letters[x] || ' ';
+          for (let x = 0; x < fit.cols; x++) make('span', 'sb-c' + ((letters[x] || ' ') === ' ' ? ' sb-blank' : ''), big).textContent = letters[x] || ' ';
         });
       }
     }
@@ -214,15 +215,15 @@ const StationBoard = (() => {
       if (!part) return;
       const { key, label } = statusOf(part), name = card.querySelector('.nw-name');
       see('n' + i + 's', card.querySelector('.nw-pill'), card, label, key, 'label');
-      if (card.classList.contains('nw-hero')) spell(card, card.querySelector('.nw-main'), name.textContent, key);
-      else see('n' + i + 'n', name, card, name.textContent, key);
+      if (card.classList.contains('nw-hero')) spell(card, card.querySelector('.nw-main'), name.textContent);
+      else see('n' + i + 'n', name, card, name.textContent, 'name');
     });
     const calmBox = tile.querySelector('.nw-calm');
-    if (calmBox) spell(calmBox, calmBox.querySelector('b'), calmBox.querySelector('b').textContent.replace(/\.$/, ''), 'dark');
+    if (calmBox) spell(calmBox, calmBox.querySelector('b'), calmBox.querySelector('b').textContent.replace(/\.$/, ''));
   }
   function service() {
     const sign = document.querySelector('#dashGrid .nw-mb b');
-    if (sign) see('mb', sign, sign.parentNode, sign.textContent, sign.parentNode.classList.contains('nw-new') ? 'yellow' : sign.parentNode.classList.contains('nw-seen') ? 'orange' : 'green');
+    if (sign) see('mb', sign, sign.parentNode, sign.textContent, sign.parentNode.classList.contains('nw-new') ? 'sign' : sign.parentNode.classList.contains('nw-seen') ? 'seen' : 'dark');
   }
 
   /* ---- project rows, and the side panel's strip ---- */
@@ -232,7 +233,7 @@ const StationBoard = (() => {
       if (!part) return;
       const { key, label } = statusOf(part), steps = row.querySelector('.prow-steps');
       see('r' + part.id + 's', row.querySelector('.stat-pill'), row, label, key, 'label');
-      see('r' + part.id + 'n', row.querySelector('.prow-name'), row, part.title, key);
+      see('r' + part.id + 'n', row.querySelector('.prow-name'), row, part.title, 'name');
       if (steps) steps.classList.toggle('sb-bar', steps.children.length > 6);
     });
   }
@@ -252,7 +253,7 @@ const StationBoard = (() => {
       make('span', '', top).textContent = time.unit || label;
       host.classList.add('sb-has');
     }
-    seeDigits('@' + part.id, top, top, key);
+    seeDigits('@' + part.id, top, top);
   }
 
   /* ---- ratings: a row a rating, seven bars of painted lines ---- */
@@ -321,7 +322,6 @@ const StationBoard = (() => {
       window.removeEventListener('resize', resized);
       document.querySelectorAll('.sb-ft, .sb-pct, .sb-big, .sb-top, .sb-week, .sb-anchors, .sb-flip').forEach((n) => n.remove());
       ['sb-row', 'sb-bar', 'sb-barred', 'sb-has'].forEach((c) => document.querySelectorAll('.' + c).forEach((n) => n.classList.remove(c)));
-      document.body.classList.remove('sb-night');
       was.clear();
       sizes.clear();
       document.querySelectorAll('[data-sb-size]').forEach((n) => delete n.dataset.sbSize);
@@ -329,7 +329,6 @@ const StationBoard = (() => {
       lastBig = {};
       return;
     }
-    dress();
     watch.start();
     window.addEventListener('resize', resized);
     watch.later();

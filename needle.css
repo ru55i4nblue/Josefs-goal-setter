@@ -182,13 +182,15 @@ body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-steps { display
   body[data-theme="needle"] :is(#dashGrid, .wf-list) .part :is(.part-next, .part-meta > *) { font-size: 14px; }
 }
 /* in Focus the words keep one size however tall the plate, and a step is shown whole (needle.js makes room) */
+body[data-theme="needle"] #page-workflow .wf-board.is-focus .wf-list { scrollbar-gutter: stable; } /* a bar that comes and goes would rewrap the names it was measured from */
 body[data-theme="needle"] #page-workflow .is-focus .wf-card > .part > .part-top { padding-top: 9px; }
 body[data-theme="needle"] #page-workflow .is-focus .wf-card > .part .part-name { font-size: calc(var(--part-title, 14px) + 1.5px); }
+body[data-theme="needle"] #page-workflow .wf-board.is-focus .wf-card > .part > .part-top > .part-name { display: block; overflow: visible; }
 body[data-theme="needle"] #page-workflow .is-focus .wf-card > .part .part-next { font-size: calc(var(--part-sub, 12.5px) - .5px); }
 body[data-theme="needle"] #page-workflow .is-focus .wf-card > .part .part-meta > * { font-size: 12px; }
 body[data-theme="needle"] #page-workflow .is-focus .wf-card > .part:not([class*="view-"]) > .part-line { align-items: flex-start; }
 body[data-theme="needle"] #page-workflow .is-focus .wf-card > .part:not([class*="view-"]) > .part-line > .part-tick { flex: none; margin-top: 2px; }
-body[data-theme="needle"] #page-workflow .is-focus .wf-card > .part:not([class*="view-"]) .part-next { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow-wrap: anywhere; text-wrap: balance; }
+body[data-theme="needle"] #page-workflow .is-focus .wf-card > .part:not([class*="view-"]) .part-next { white-space: normal; display: block; overflow-wrap: anywhere; text-wrap: balance; }
 @container (max-height: 70px) { body[data-theme="needle"] :is(#dashGrid, .wf-list) .part > .part-line { display: none; } }
 @container (max-height: 54px) { body[data-theme="needle"] :is(#dashGrid, .wf-list) .part .part-name { font-size: 12px; } body[data-theme="needle"] :is(#dashGrid, .wf-list) .part .part-meta > * { font-size: 10.5px; } }
 /* untouched: the shine goes off it */

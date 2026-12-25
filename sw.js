@@ -1,7 +1,7 @@
 /* JAID service worker — offline app shell.
    Caches the static UI so the PWA opens offline; lets all cross-origin
    requests (e.g. Supabase API/realtime) pass straight through to the network. */
-const CACHE = 'goal-setter-v29';
+const CACHE = 'goal-setter-v31';
 const ASSETS = [
   './',
   './index.html',
@@ -20,6 +20,7 @@ const ASSETS = [
   './glass-art.js', './glass.js', './glass.css',
   './isfahan-art.js', './isfahan.js', './isfahan.css',
   './needle-art.js', './needle.js', './needle.css',
+  './dune.js', './dune.css',
   './needle/BigShouldersDisplay.ttf', './needle/OFL.txt', './needle/brass.webp', './needle/burst.webp', './needle/dial4.jpg', './needle/dial8.jpg', './needle/felt.jpg', './needle/gun.webp', './needle/hub.webp', './needle/light.webp', './needle/nav.webp', './needle/off.webp', './needle/on.webp', './needle/plain.jpg', './needle/red.webp', './needle/sheet.jpg', './needle/star.webp',
   './tokyo-art.js', './tokyo.js', './tokyo.css',
   './station-flaps.js', './station.js', './station.css',

@@ -385,14 +385,19 @@ body[data-theme="bloom"] {
 
 /* the hand-made themes: their plain colours; frames, lettering and Hardware are in widget-themes.css */
 body[data-theme="station"] {
-  --bg: #2d3033; --text: #f7f6f1; --text-soft: #d5d6d4; --text-faint: #b4b8ba;
-  --border: #45494d; --border-strong: #6c7175; --track: #17181a;
-  --purple: #f4c51c; --neon: #f4c51c; --chip-text: #f7f6f1; --accent-text: #f4c51c; --accent-tint: #45494d;
+  --bg: #17191c; --text: #ffc861; --text-soft: #c4ae86; --text-faint: #ad9a76;
+  --border: #34363a; --border-strong: #55585d; --track: #2b2e32;
+  --purple: #ffc861; --neon: #ffc861; --chip-text: #ffc861; --accent-text: #ffc861; --accent-tint: #2b2e32;
 }
 body[data-theme="tokyo"] {
   --bg: #f5e7cb; --text: #1f1d1c; --text-soft: #4a433c; --text-faint: #5f564b;
   --border: #d6c193; --border-strong: #1f1d1c; --track: #d6c193;
   --purple: #1f1d1c; --neon: #c8202d; --chip-text: #1f1d1c; --accent-text: #1f1d1c; --accent-tint: #f3d99a;
+}
+body[data-theme="dune"] {
+  --bg: #dbc7a1; --text: #150c04; --text-soft: #2b1d10; --text-faint: #3a2815;
+  --border: #b39b74; --border-strong: #6b5238; --track: #b39b74;
+  --purple: #261b12; --neon: #97301f; --chip-text: #150c04; --accent-text: #4e1609; --accent-tint: #c9b38b;
 }
 body[data-theme="poster"] {
   --bg: #ece2cd; --text: #15120f; --text-soft: #40382e; --text-faint: #5a5042;

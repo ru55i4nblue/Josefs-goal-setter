@@ -25,6 +25,7 @@ const files = [
   'glass-art.js', 'glass.js', 'glass.css',
   'isfahan-art.js', 'isfahan.js', 'isfahan.css',
   'needle-art.js', 'needle.js', 'needle.css',
+  'dune.js', 'dune.css',
   'tokyo-art.js', 'tokyo.js', 'tokyo.css',
   'station-flaps.js', 'station.js', 'station.css',
   'store.js',

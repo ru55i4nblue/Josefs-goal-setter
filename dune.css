@@ -1,0 +1,196 @@
+/* ============================================================
+   The Dune theme: halls cut from sandstone, lit by one low sun.
+   dune.js makes the stone, the carpet and the two carved walls, and says where
+   the blade of sun falls; everything else is here.
+   ============================================================ */
+@font-face { font-family: DuneCut; font-weight: 400; src: local("Copperplate Gothic Light"), local("CopperplateGothic-Light"), local("Copperplate-Light"); }
+@font-face { font-family: DuneCut; font-weight: 700; src: local("Copperplate Gothic Bold"), local("CopperplateGothic-Bold"), local("Copperplate-Bold"); }
+
+/* ---------- tokens ---------- */
+body[data-theme="dune"] {
+  --dn-ink: #150c04; --dn-pale: #fbf0d8; --dn-slab: #dbc7a1; --dn-dark: #261b12; --dn-water: #9ccbe2; --dn-rust: #702b1b;
+  --dn-face: DuneCut, "Copperplate", "Palatino Linotype", Palatino, Georgia, serif;
+  --dn-shade: rgb(43 24 8 / .22);
+  /* a slab: its lit and unlit edges, one groove cut around it, and the hard shadow of a low sun */
+  --dn-block: inset 2px 2px 0 rgb(255 246 220 / .72), inset -2px -2px 0 rgb(60 34 12 / .34), 6px 8px 0 -1px rgb(52 30 12 / .32), 12px 16px 18px -5px rgb(52 30 12 / .36);
+  --dn-brick: inset 1px 1px 0 rgb(255 246 220 / .5), inset -2px -2px 0 rgb(30 14 4 / .3), 3px 4px 0 rgb(52 30 12 / .4), 5px 7px 8px -2px rgb(52 30 12 / .3);
+  --dn-sunk: inset 2px 3px 0 rgb(40 22 8 / .34), inset -1px -1px 0 rgb(255 246 220 / .6);
+  --bg: #cdb68f; --bg-elev: #dbc7a1; --bg-sidebar: #702b1b;
+  --text: #150c04; --text-soft: #2b1d10; --text-faint: #352515;
+  --border: rgb(60 36 16 / .24); --border-strong: rgb(60 36 16 / .5); --hover: rgb(60 36 16 / .13); --track: rgb(60 36 16 / .22);
+  --modal-backdrop: rgb(38 22 8 / .55);
+  --purple: #261b12; --purple-glow: transparent; --purple-deep: #150c04;
+  --neon: #97301f; --neon-glow: transparent; --neon-deep: #702b1b;
+  --chip-bg: rgb(60 36 16 / .15); --chip-text: #22160b;
+  --accent-text: #4e1609; --accent-tint: rgb(60 36 16 / .16); --accent-line: #4a2f18;
+  --accent-solid: #261b12; --accent-solid-text: #fbf0d8;
+  --danger-text: #6a1608; --danger-tint: rgb(151 48 31 / .16); --danger-line: #7d2515;
+  --ok-text: #2d3a10; --ok-tint: rgb(88 106 38 / .2); --ok-line: #4d5c25;
+  --warn-text: #4f2c04; --warn-tint: rgb(194 96 15 / .2); --warn-line: #8a4a0c;
+  --radius: 0; --shadow: var(--dn-block);
+  color: var(--text); background: var(--dn-wall) #cdb68f;
+}
+body[data-theme="dune"] *:not(.dot, .weekly-dot, .menu-dot, .log-dot, .proj-ring, .nw-mb) { border-radius: 0; }
+body[data-theme="dune"] :is(.app-body, .page, .dash-body, .dash-grid, .dash-rail, .wf-board) { background: transparent; }
+/* the shade on either side of the sun lies over everything but dialogs and menus */
+body[data-theme="dune"]::after { content: ""; position: fixed; inset: 0; z-index: 20; pointer-events: none; background: var(--dn-sun, none); }
+
+/* ---------- carved capitals, for headings only ---------- */
+body[data-theme="dune"] :is(.archive-title, .proj-title, .dash-h, .wf-head, .pbox-name, .plist-head, .dock .dock-title, .modal h2, .nw-mb b, .nw-calm b, .weekly-bar-label > span:nth-child(2)) { font-family: var(--dn-face); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text); text-shadow: 0 1px 0 rgb(255 246 220 / .6); }
+body[data-theme="dune"] :is(.archive-title, .proj-title) { font-size: 27px; font-weight: 400; letter-spacing: .17em; line-height: 1.15; text-shadow: 0 -1px 0 rgb(40 22 8 / .45), 0 1px 0 rgb(255 246 220 / .75); }
+body[data-theme="dune"] :is(.dash-h, .pbox-name, .plist-head) { font-size: 13px; }
+body[data-theme="dune"] .pbox-name { overflow-wrap: anywhere; }
+body[data-theme="dune"] .modal h2 { font-size: 18px; }
+
+/* ---------- slabs ---------- */
+body[data-theme="dune"] :is(.dash-panel, .wf-column, .part-panel, .modal, .card, .settings-card, .archive-card, .log-card) { border: 0; background: var(--dn-stone) var(--dn-slab); box-shadow: var(--dn-block); }
+body[data-theme="dune"] :is(.dash-panel, .wf-column, .settings-card, .archive-card) { outline: 1px solid rgb(60 36 16 / .3); outline-offset: -7px; }
+body[data-theme="dune"] .wf-head { margin: 8px 12px 0; padding: 8px 6px 8px; background: none; border: 0; border-bottom: 2px solid rgb(60 36 16 / .42); box-shadow: 0 1px 0 rgb(255 246 220 / .6); }
+body[data-theme="dune"] .wf-project { color: var(--text-soft); }
+
+/* ---------- pigment blocks: one mineral for each status ---------- */
+body[data-theme="dune"] :is(.stat-black, .k-black) { --card: #261b12; --mark: #a53820; --mark-text: #fffaf0; }
+body[data-theme="dune"] :is(.stat-red, .k-red) { --card: #8f2b1a; --mark: #210d07; --mark-text: #fdf2dc; }
+body[data-theme="dune"] :is(.stat-orange, .k-orange) { --card: #dd8a37; --mark: #351a06; --mark-text: #ffeccc; }
+body[data-theme="dune"] :is(.stat-yellow, .k-yellow) { --card: #e2ba56; --mark: #372703; --mark-text: #ffefbd; }
+body[data-theme="dune"] :is(.stat-blue, .k-blue) { --card: #92b3c0; --mark: #0f2a37; --mark-text: #dcf0fa; }
+body[data-theme="dune"] :is(.stat-green, .k-green) { --card: #a5af7c; --mark: #1c2709; --mark-text: #eef3d2; }
+body[data-theme="dune"] :is(.stat-none, .k-none, .k-done, .is-done) { --card: #cdc5b4; --mark: #443e33; --mark-text: #f3eee0; }
+body[data-theme="dune"] :is(.part, .nw-card, .prow, .counts > li) { --text: #150c04; --text-soft: #1b1109; --text-faint: #241809; border: 0; background: var(--dn-stone) var(--card, #cdc5b4); color: var(--text); box-shadow: var(--dn-brick); }
+body[data-theme="dune"] :is(.part, .nw-card, .prow, .counts > li):is(.stat-black, .k-black, .stat-red, .k-red):not(.is-done) { --text: #fdf2dc; --text-soft: #fbeed5; --text-faint: #f6e6cb; }
+body[data-theme="dune"] :is(.part, .prow).is-done { opacity: 1; }
+body[data-theme="dune"] :is(.part, .nw-card, .prow):hover { filter: none; background-color: color-mix(in srgb, var(--card, #cdc5b4) 90%, #fff); }
+body[data-theme="dune"] :is(.stat-pill, .nw-pill) { background: var(--mark); color: var(--mark-text); border: 0; padding: 0 9px; clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 100%, 0 100%); }
+body[data-theme="dune"] .nw-unt { border-bottom-color: currentColor; }
+body[data-theme="dune"] .counts > li { padding: 2px 12px 3px; }
+body[data-theme="dune"] :is(input[type="checkbox"], .part-tick) { appearance: none; -webkit-appearance: none; flex: none; width: 14px; height: 14px; margin: 0 2px 0 0; border: 0; background: #f0e4c8; box-shadow: inset 2px 3px 0 rgb(30 16 6 / .5), 0 0 0 1px rgb(30 16 6 / .45); }
+body[data-theme="dune"] input[type="checkbox"]:checked { background: linear-gradient(#150c04 0 0) center / 8px 8px no-repeat #f0e4c8; box-shadow: 0 0 0 1px rgb(30 16 6 / .6); }
+
+/* a stair: each step stands a little higher than the last */
+body[data-theme="dune"] :is(.part-steps, .prow-steps) { gap: 0; align-items: flex-end; height: 13px; }
+body[data-theme="dune"] :is(.part-steps, .prow-steps) i { height: 13px; background: currentColor; opacity: .3; border-left: 1px solid var(--card); }
+body[data-theme="dune"] :is(.part-steps, .prow-steps) i.on { opacity: .92; background: currentColor; }
+body[data-theme="dune"] :is(.part-steps, .prow-steps) i:nth-child(1) { height: 4px; border-left: 0; }
+body[data-theme="dune"] :is(.part-steps, .prow-steps) i:nth-child(2) { height: 7px; }
+body[data-theme="dune"] :is(.part-steps, .prow-steps) i:nth-child(3) { height: 10px; }
+
+/* ---------- buttons: slots with battered sides ---------- */
+body[data-theme="dune"] :is(.due-toggle, .od-toggle, .btn, .btn-ghost, .btn-primary, .btn-danger, .day-action, .nw-go, .nw-later, .log-chip, .log-step, .log-arrow, .log-pickbtn, .archive-tab) { border: 0; padding-left: 14px; padding-right: 14px; background: linear-gradient(rgb(40 22 8 / .42) 0 2px, transparent 2px calc(100% - 1px), rgb(255 246 220 / .8) 0), #bda47b; color: #150c04; box-shadow: none; clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 100%, 0 100%); }
+body[data-theme="dune"] :is(.due-toggle, .od-toggle, .btn, .btn-ghost, .day-action, .log-chip, .log-step, .log-arrow, .log-pickbtn, .archive-tab):hover:not(:disabled) { background-color: #cdb68f; color: #150c04; }
+body[data-theme="dune"] :is(.log-step, .log-arrow) { padding-left: 9px; padding-right: 9px; }
+body[data-theme="dune"] :is(.btn-primary, .nw-go, .due-toggle.on, .due-toggle[aria-pressed="true"], .archive-tab.active, .log-chip.on, .log-chip.active, .log-pickbtn.on) { background: linear-gradient(#000 0 2px, transparent 2px calc(100% - 1px), #7a5f42 0), #261b12; color: #fbf0d8; }
+body[data-theme="dune"] :is(.btn-primary, .nw-go):hover:not(:disabled) { background-color: #3d2c1d; color: #fbf0d8; filter: none; }
+body[data-theme="dune"] .btn-danger { background-color: #8f2b1a; color: #fdf2dc; }
+body[data-theme="dune"] .od-toggle { color: #430b02; }
+body[data-theme="dune"] .nw-later { background: rgb(0 0 0 / .14); color: inherit; }
+body[data-theme="dune"] .nw-later:hover { background: rgb(0 0 0 / .26); }
+body[data-theme="dune"] .nw-card.stat-black .nw-go { background: #f1e5c9; color: #150c04; }
+body[data-theme="dune"] .nw-card.stat-black .nw-later { background: #4b3927; }
+body[data-theme="dune"] .nw-card.stat-red .nw-later { background: #6b1c0f; }
+body[data-theme="dune"] :is(button, a, select, input, textarea, [tabindex]):focus-visible { outline: 3px solid #0f3346; outline-offset: 2px; clip-path: none; }
+body[data-theme="dune"] .dock button:focus-visible { outline-color: #bfe3f4; outline-offset: -3px; }
+body[data-theme="dune"] :is(select, input:not([type="checkbox"], [type="range"], [type="color"], [type="radio"]), textarea) { background-color: #eadcbb; border: 0; box-shadow: var(--dn-sunk); color: #150c04; }
+body[data-theme="dune"] ::placeholder { color: #4d3b26; opacity: 1; }
+body[data-theme="dune"] .wm { background: rgb(60 36 16 / .24); padding: 3px; box-shadow: var(--dn-sunk); }
+body[data-theme="dune"] .wm-btn { color: #150c04; }
+body[data-theme="dune"] .wm-btn:is(.on, .active, [aria-pressed="true"]) { background: #261b12; color: #fbf0d8; box-shadow: none; }
+
+/* ---------- needs you now ---------- */
+body[data-theme="dune"] .nw-card { padding: 9px 13px 10px; }
+body[data-theme="dune"] .nw-hero { padding: 13px 16px 14px; }
+body[data-theme="dune"] .nw-steps li::before { border-radius: 50%; background: var(--card); }
+body[data-theme="dune"] .nw-steps .nw-done { color: inherit; }
+body[data-theme="dune"] .nw-steps .nw-done::before { background: currentColor; }
+body[data-theme="dune"] .nw-more { color: var(--text-soft); }
+
+/* ---------- master caution ----------
+   In a tile of the usual shape it is the disc a wall is carved around. In any
+   other shape it is a plain plate of the same stone. */
+body[data-theme="dune"] #dashGrid > [data-mod="caution"] { border: 0; color: var(--text); background: var(--dn-stone) var(--dn-slab); box-shadow: var(--dn-block); padding: 14px; }
+body[data-theme="dune"] .nw-mb { margin: 0; padding: 9px 8px; color: #f3e6c8; background: #46331f; box-shadow: var(--dn-brick); }
+body[data-theme="dune"] .nw-mc .nw-mb.nw-mb b { color: inherit; text-shadow: none; }
+body[data-theme="dune"] .nw-mb.nw-seen { color: #ffd98a; }
+body[data-theme="dune"] .nw-mb.nw-new, body[data-theme="dune"] .nw-testing .nw-mb { color: #150a00; background: #d2923a; }
+body[data-theme="dune"] .nw-lamps { gap: 7px; padding: 0; }
+body[data-theme="dune"] .nw-lp { padding: 3px 14px 3px 8px; font-size: 10.5px; letter-spacing: .01em; outline: 0; color: #1b1109; background: #b89f77; box-shadow: none; clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 100%, 0 100%); }
+body[data-theme="dune"] .nw-lp:not(.nw-lit) { background: linear-gradient(rgb(40 22 8 / .4) 0 3px, transparent 3px calc(100% - 1px), rgb(255 246 220 / .8) 0), #b89f77; }
+body[data-theme="dune"] .nw-lp em { top: auto; bottom: 3px; right: 7px; font-size: 11px; }
+body[data-theme="dune"] .nw-lp.nw-lit, body[data-theme="dune"] .nw-testing .nw-lp { color: #150c04; background: var(--dn-lamp); box-shadow: none; }
+body[data-theme="dune"] .nw-l-behind { --dn-lamp: #261b12; } body[data-theme="dune"] .nw-l-now { --dn-lamp: #8f2b1a; } body[data-theme="dune"] .nw-l-tight { --dn-lamp: #dd8a37; }
+body[data-theme="dune"] .nw-l-stale { --dn-lamp: #efe3c6; } body[data-theme="dune"] .nw-l-log { --dn-lamp: #92b3c0; } body[data-theme="dune"] .nw-l-sync { --dn-lamp: #fff8e6; }
+body[data-theme="dune"] :is(.nw-l-behind, .nw-l-now).nw-lit, body[data-theme="dune"] .nw-testing :is(.nw-l-behind, .nw-l-now) { color: #fdf2dc; }
+body[data-theme="dune"] .nw-test { color: var(--text); font-weight: 600; }
+body[data-theme="dune"] .nw-test:hover { color: var(--text); }
+body[data-theme="dune"] #dashGrid > .dn-carved[data-mod="caution"] { display: block; position: relative; background: var(--dn-carving) 0 0 / 100% 100% no-repeat, var(--dn-stone) var(--dn-slab); }
+body[data-theme="dune"] .dn-carved .nw-mb { position: absolute; left: calc(50% - 68px); top: 36px; width: 136px; height: 136px; padding: 10px; box-sizing: border-box; border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; background: none; box-shadow: none; }
+body[data-theme="dune"] .dn-carved .nw-mb.nw-new { background: none; }
+body[data-theme="dune"] .dn-carved .nw-mb b { font-size: 16px; line-height: 1.15; letter-spacing: .07em; }
+body[data-theme="dune"] .dn-carved .nw-mb span { font-size: 11.5px; line-height: 1.25; font-weight: 600; max-width: 112px; }
+body[data-theme="dune"] .dn-carved .nw-lamps { position: absolute; left: 14px; right: 14px; bottom: 13px; height: 80px; grid-template-rows: 1fr 1fr; grid-auto-rows: auto; }
+body[data-theme="dune"] .dn-carved .nw-lp { min-height: 0; line-height: 1.1; }
+body[data-theme="dune"] .dn-carved .nw-test { position: absolute; right: 11px; top: 11px; padding: 1px 8px 2px; background: #cbb48c; }
+
+/* ---------- the top course, with its one cold sliver ---------- */
+body[data-theme="dune"] .weekly-bar-wrap { border: 0; border-bottom: 3px solid rgb(52 30 12 / .6); background: var(--dn-stone) #cbb48c; }
+body[data-theme="dune"] :is(.weekly-bar-label, .weekly-pct) { color: var(--text); }
+body[data-theme="dune"] .weekly-dot { background: #2f6f8c; box-shadow: none; }
+body[data-theme="dune"] .weekly-bar-track { height: 6px; background: #35261a; box-shadow: 0 1px 0 rgb(255 246 220 / .7); }
+body[data-theme="dune"] .weekly-bar-fill { background: var(--dn-water); box-shadow: none; }
+
+/* ---------- the floor: a rust carpet, its medallions clear of the words ---------- */
+body[data-theme="dune"] .dock { border: 0; background: linear-gradient(90deg, #702b1b 200px, transparent 0 calc(50% - 420px), #702b1b 0 calc(50% + 420px), transparent 0 calc(100% - 330px), #702b1b 0), var(--dn-carpet) 50% 50% repeat-x, #702b1b; box-shadow: inset 0 3px 0 #3d150e, inset 0 5px 0 #a8603a, inset 0 -3px 0 #3d150e, 0 -3px 0 rgb(40 22 8 / .45); }
+body[data-theme="dune"] .app-shell .dock .dock-title, body[data-theme="dune"] .dock .dock-title.dock-title { color: #fbeed5; text-shadow: none; }
+body[data-theme="dune"] .dock :is(.app-version, .account-email, .sync-status, .nav-item, .sidebar-btn, .account-signout) { color: #fbeed5; }
+body[data-theme="dune"] .dock .nav-item { background: none; border: 0; box-shadow: none; }
+body[data-theme="dune"] .dock .nav-item:hover { background: rgb(0 0 0 / .22); color: #fff; }
+body[data-theme="dune"] .dock .nav-item.active { background: #260e07; color: #fff6e2; }
+body[data-theme="dune"] .dock .nav-item::before { background: var(--dn-water); }
+body[data-theme="dune"] .dock .sidebar-btn { background: none; border: 0; box-shadow: none; }
+body[data-theme="dune"] .dock .sidebar-btn:hover { background: rgb(0 0 0 / .28); color: #fff; }
+
+/* ---------- charts, anchors and the calendar in mineral pigments ---------- */
+body[data-theme="dune"] .tint-blue { --c: #2b4e60; } body[data-theme="dune"] .tint-red { --c: #641507; } body[data-theme="dune"] .tint-neon { --c: #323e12; } body[data-theme="dune"] .tint-pink { --c: #704508; }
+body[data-theme="dune"] .tint-purple { --c: #52324a; } body[data-theme="dune"] .tint-amber { --c: #6b4506; } body[data-theme="dune"] .tint-teal { --c: #26493f; } body[data-theme="dune"] .tint-gray { --c: #4c4335; }
+body[data-theme="dune"] .cal-line.k-black { background: #150c04; border: 0; }
+body[data-theme="dune"] .cal-line.k-red { background: #9c2a17; }
+body[data-theme="dune"] .cal-line.k-orange { background: #c2600f; }
+body[data-theme="dune"] .cal-line.k-yellow { background: #a57a08; }
+body[data-theme="dune"] .cal-line.k-blue { background: #346277; }
+body[data-theme="dune"] .cal-line.k-green { background: #586a26; }
+body[data-theme="dune"] .cal-line:is(.k-done, .k-none) { background: #7d735f; }
+body[data-theme="dune"] .cal-day.is-today .cal-num { background: #261b12; color: #fbf0d8; }
+body[data-theme="dune"] .cal-day.is-outside .cal-num { opacity: .85; }
+body[data-theme="dune"] .page svg text, body[data-theme="dune"] :is(.cal-more, .ch-num-s) { fill: #1b1109; color: #1b1109; opacity: 1; }
+
+/* ---------- dialogs, menus and the message at the foot ---------- */
+body[data-theme="dune"] :is(.menu, .ctx-menu, .popover, .dd-menu) { border: 0; background: var(--dn-stone) #e6d6b3; box-shadow: var(--dn-block); color: var(--text); }
+body[data-theme="dune"] .modal { background-color: #e0cda8; }
+body[data-theme="dune"] .toast { border: 0; background: var(--dn-weave) #702b1b; color: #fbeed5; box-shadow: 4px 6px 0 rgb(38 20 8 / .45); }
+body[data-theme="dune"] .toast-action { background: #260e07; color: #fff6e2; border: 0; }
+body[data-theme="dune"] .theme-card { border: 0; background: var(--dn-stone) #dbc7a1; box-shadow: var(--dn-brick); }
+
+/* ---------- Focus: a name and its next step are shown whole ---------- */
+body[data-theme="dune"] #page-workflow .wf-board.is-focus .wf-card > .part :is(.part-name, .part-next) { white-space: normal; overflow: visible; text-overflow: clip; display: block; overflow-wrap: anywhere; }
+
+body[data-theme="dune"] #page-workflow .wf-board.is-focus .wf-card > .part { min-height: 134px; }
+
+/* ---------- project screen, log, archives ---------- */
+body[data-theme="dune"] .proj-bar, body[data-theme="dune"] .arch-bar { height: 7px; background: #35261a; box-shadow: 0 1px 0 rgb(255 246 220 / .7); }
+body[data-theme="dune"] .prow { padding-left: 13px; }
+body[data-theme="dune"] .panel-project { color: var(--text); }
+body[data-theme="dune"] .card { padding: 16px 18px; }
+body[data-theme="dune"] .cat-row .rec-title { padding: 3px 8px; }
+body[data-theme="dune"] .prow-more { color: inherit; }
+body[data-theme="dune"] .log-block { border: 0; background: var(--dn-stone) #e6d6b3; box-shadow: var(--dn-brick); }
+body[data-theme="dune"] .archive-tabs { gap: 8px; border-bottom: 2px solid rgb(60 36 16 / .42); }
+
+/* ---------- the wall at the foot of Done ---------- */
+body[data-theme="dune"] .dn-foot { background: var(--dn-foot) 50% 100% no-repeat, var(--dn-stone) var(--dn-slab); }
+
+@container (max-width: 270px) { body[data-theme="dune"] .nw-mc .nw-lp:has(> em) { padding: 3px 15px 3px 5px; } }
+@media (max-width: 1500px) { body[data-theme="dune"] .dock { background-image: var(--dn-weave); } }
+@container (max-width: 150px) { body[data-theme="dune"] .stat-pill { padding: 0 6px; } }
+@media (max-width: 760px) {
+  body[data-theme="dune"] { --dn-block: inset 1px 1px 0 rgb(255 246 220 / .7), inset -1px -1px 0 rgb(60 34 12 / .34), 3px 4px 0 rgb(52 30 12 / .32); }
+  body[data-theme="dune"] :is(.archive-title, .proj-title) { font-size: 22px; letter-spacing: .1em; }
+}

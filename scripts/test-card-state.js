@@ -38,8 +38,15 @@ const cases = [
   [{ done: true }, 'done']
 ];
 
+const typedDate = vm.runInContext('typedDate', ctx);
 let failed = 0;
+[['x (by 27 Dec)', '2026-12-27'], ['x (26 Dec)', '2026-12-26'], ['x (by 3 Jan)', '2027-01-03'], ['x (by 31 Feb)', null], ['x (2 min)', null], ['x', null]]
+  .forEach(([name, want]) => { const got = typedDate(name, '2026-12-25'); if (got !== want) { failed++; console.error(name + ': expected ' + want + ', got ' + got); } });
 const expect = (label, got, want) => { if (got !== want) { failed++; console.error(`${label}: expected ${want}, got ${got}`); } };
+const stepped = (due, done = false, extra = {}) => ({ ...part({ left: 20, ...extra }), steps: [{ id: 'a', title: 'a', done, due }] });
+[[stepped(addDays(today, -1)), 'black'], [stepped(today), 'orange'], [stepped(today, false, { started: false, startIn: 9 }), 'red'],
+  [stepped(addDays(today, -1), true), 'blue'], [stepped(addDays(today, 3)), 'blue']]
+  .forEach(([p, want], i) => expect('step date ' + i, cardState(p, today), want));
 cases.forEach(([spec, want]) => expect(JSON.stringify(spec), cardState(part(spec), today), want));
 expect('no start date', cardState({ ...part({}), startBy: null }, today), null);
 expect('no end date', cardState({ ...part({}), deliverBy: null }, today), null);

@@ -63,7 +63,7 @@ function nwSteps(part, current) {
   const from = Math.max(0, Math.min(at - 2, steps.length - NW_STEPS));
   const list = nwEl('ol', 'nw-steps');
   steps.slice(from, from + NW_STEPS).forEach((s) => {
-    const item = list.appendChild(nwEl('li', s.done ? 'nw-done' : s === current ? 'nw-cur' : '', s.title));
+    const item = list.appendChild(nwEl('li', s.done ? 'nw-done' : s === current ? 'nw-cur' : '', stepText(s)));
     if (s === current) item.setAttribute('aria-current', 'step');
     item.setAttribute('aria-label', s.title + (s.done ? ', done' : s === current ? ', next' : ''));
   });
@@ -83,7 +83,7 @@ function nwCard(part, index, today) {
   why.appendChild(nwEl('span', 'nw-pill', status.label));
   why.appendChild(nwPhrases(nwEl('b', 'nw-reason'), needReason(part, today).split(/(?<=[,.]) /)));
 
-  const headline = next ? next.title : part.title;
+  const headline = next ? stepText(next) : part.title;
   const name = main.appendChild(nwEl('button', 'nw-name', headline));
   name.type = 'button';
   name.setAttribute('aria-label', `Open ${part.title}: ${headline}`);

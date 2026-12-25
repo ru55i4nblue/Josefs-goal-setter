@@ -264,7 +264,7 @@ function normaliseSteps(list) {
   return (Array.isArray(list) ? list : [])
     .map((x) => (typeof x === 'string' ? { title: x } : x))
     .filter((x) => x && String(x.title || '').trim())
-    .map((x) => ({ id: x.id || uid(), title: String(x.title).trim().slice(0, 120), done: !!x.done }))
+    .map(cleanStep)
     .slice(0, STEP_MAX);
 }
 
@@ -732,7 +732,7 @@ function objectivePayload() {
       // every step, always — the widget is there to say what the next move is,
       // and a task's steps are that. They stay read-only: a step carries no
       // weight, so ticking one here would move no bar and mislead.
-      steps: stepsOf(t).map((s) => ({ id: s.id, title: s.title, done: s.done }))
+      steps: stepsOf(t).map((s) => ({ id: s.id, title: stepText(s), done: s.done }))
     }))
   };
 }

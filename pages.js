@@ -2480,7 +2480,7 @@ function projectsSnapshot() {
         id: t.id, title: t.title, upkeep: upkeepOf(t), due: t.deliverBy || null, weight: t.weight,
         start: t.startBy || null, end: t.deliverBy || null, length: lengthName(t.estDays), started: t.startedOn || null,
         note: t.note || '', done: !!t.done,
-        steps: stepsOf(t).map((s) => ({ id: s.id, title: s.title, done: !!s.done }))
+        steps: stepsOf(t).map((s) => ({ id: s.id, title: s.title, done: !!s.done, due: s.due || null }))
       }))
     }))
   };
@@ -2557,9 +2557,12 @@ function editPart(e, fail) {
     const s = stepsOf(now()).find((x) => x.id === e.step);
     if (!s) fail('no step with that id');
     else {
-      const f = goodFields(e.set, { title: isText, done: PART_FIELDS.done }, fail);
+      const f = goodFields(e.set, { title: isText, done: PART_FIELDS.done, due: PART_FIELDS.due }, fail);
       if (f.title !== undefined && f.title.slice(0, 120) !== s.title) {
         patchPart(id, { steps: stepsOf(now()).map((x) => (x.id === s.id ? { ...x, title: f.title } : x)) });
+      }
+      if (f.due !== undefined && f.due !== (stepsOf(now()).find((x) => x.id === s.id).due || null)) {
+        patchPart(id, { steps: stepsOf(now()).map((x) => (x.id === s.id ? { ...x, title: x.title.replace(TYPED_DATE, '') || x.title, due: f.due } : x)) });
       }
       if (f.done !== undefined && f.done !== !!stepsOf(now()).find((x) => x.id === s.id).done) toggleStep(id, s.id);
     }
@@ -3074,7 +3077,7 @@ function partBox(part, { board = false } = {}) {
     tick.onchange = () => thenResort(part.id, () => tickStep(part.id, nextStep.id));
   }
   const next = line.appendChild(el('span', 'part-next'));
-  next.textContent = part.done ? 'Done' : nextStep ? nextStep.title : steps.length ? 'All steps done' : 'No steps yet';
+  next.textContent = part.done ? 'Done' : nextStep ? stepText(nextStep) : steps.length ? 'All steps done' : 'No steps yet';
 
   const meta = box.appendChild(el('div', 'part-meta'));
   meta.appendChild(statusPill(part));
@@ -4373,7 +4376,7 @@ function importanceBars(weight) {
 const nextLine = (part) => {
   const steps = stepsOf(part), next = steps.find((s) => !s.done);
   if (part.done) return 'Done';
-  return next ? 'Next: ' + next.title : steps.length ? 'All steps done' : 'No steps yet';
+  return next ? 'Next: ' + stepText(next) : steps.length ? 'All steps done' : 'No steps yet';
 };
 
 // A change to a whole part, with an Undo that puts it back exactly.
@@ -4793,9 +4796,17 @@ function renderPanel() {
     };
     line.appendChild(liveField(el('input', 'text-input pstep-title'), id + ':step:' + s.id, s.title, (v) => {
       // an emptied name removes the step, as it would fail to save anyway
-      setSteps(stepsOf(findTask(id)).map((x) => (x.id === s.id ? { ...x, title: v } : x)));
+      setSteps(stepsOf(findTask(id)).map((x) => (x.id === s.id ? { ...x, title: v, due: typedDate(v) || x.due } : x)));
       queuePanel();
     })).setAttribute('aria-label', 'Step name');
+    const day = line.appendChild(el('input', 'text-input pstep-due' + (s.due ? '' : ' is-empty')));
+    day.type = 'date';
+    day.setAttribute('aria-label', 'Date for ' + s.title);
+    // picking or clearing a date takes a typed one out of the name, so they can't disagree
+    liveField(day, id + ':due:' + s.id, s.due || '', (v) => {
+      setSteps(stepsOf(findTask(id)).map((x) => (x.id === s.id ? { ...x, title: x.title.replace(TYPED_DATE, '') || x.title, due: v || null } : x)));
+      queuePanel();
+    });
     const del = line.appendChild(uiButton('pstep-del', '\u2715', id + ':sd:' + s.id, () => setSteps(stepsOf(findTask(id)).filter((x) => x.id !== s.id))));
     del.setAttribute('aria-label', 'Delete step');
     list.appendChild(line);

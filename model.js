@@ -563,6 +563,9 @@ function needReason(part, today = todayKey()) {
     const s = [a, b].filter(Boolean).join(', ');
     return s.charAt(0).toUpperCase() + s.slice(1);
   };
+  const due = stepDue(part);
+  if (due && due < today) return say('this step was due ' + shortDate(due), stepsLeft);
+  if (due === today) return say('this step is due today', stepsLeft);
   if (key === 'black') return left < 0 ? say(time, stepsLeft) : say(stepsLeft, time) + '. Not enough time';
   if (key === 'orange') return say(stepsLeft, time) + '. No room to slip';
   if (key === 'red') {
@@ -955,12 +958,11 @@ function migrate(s) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(t.completedOn || '')) t.completedOn = t.done ? (s.lastDay || null) : null;
     // a sub-task whose project is gone becomes an ordinary task again rather
     // than an invisible orphan nothing renders
-    // Steps are a plain checklist: title + done, nothing else. Anything that
-    // arrived carrying a weight or a date has it stripped here rather than being
-    // allowed to look like a task.
+    // Steps are a plain checklist: title, done and an optional date. Anything
+    // else is stripped here rather than being allowed to look like a task.
     t.steps = (Array.isArray(t.steps) ? t.steps : [])
       .filter((x) => x && String(x.title || '').trim())
-      .map((x) => ({ id: x.id || uid(), title: String(x.title).trim().slice(0, 120), done: !!x.done }))
+      .map(cleanStep)
       .slice(0, STEP_MAX);
     if (UPKEEP_STATES.indexOf(t.upkeep) < 0) t.upkeep = 'idle';
     cleanTaskDates(t);
@@ -1211,6 +1213,13 @@ function timeLeft(part, today = todayKey()) {
 const daysBetween = (from, to) => Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000);
 function cardState(part, today = todayKey()) {
   if (part.done) return 'done';
+  const colour = runState(part, today), due = stepDue(part);
+  if (due && due < today) return 'black';
+  if (due === today && colour !== 'black') return part.startedOn ? 'orange' : 'red';
+  return colour;
+}
+// the colour from the part's own start and end
+function runState(part, today) {
   const start = startOf(part), end = endOf(part);
   if (!start || !end) return null;
   if (!part.startedOn) {
@@ -1280,10 +1289,34 @@ function sortedProjects() {
 
 /* ---------- steps ----------
    The third level: a plain checklist inside a task. Steps deliberately carry no
-   weight and no date — the task above them already holds both, and giving a step
-   either would double-count it against the bars. They're kept on the task rather
+   weight, which would double-count them against the bars. A step may carry a
+   date (`due`), which counts while it is the next one open. They're kept on the task rather
    than in state.tasks precisely because they are not tasks. */
 const STEP_MAX = 30;
+// a date typed at the end of a name, "(by 27 Dec)" or "(26 Dec)". It stays in the
+// name, so a device on an older version, which drops `due`, loses nothing.
+const TYPED_DATE = /\s*\((?:by |due )?(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\)\s*$/i;
+function typedDate(title, today = todayKey()) {
+  const m = TYPED_DATE.exec(String(title));
+  if (!m) return null;
+  const month = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase()) / 3 + 1;
+  const at = (y) => y + '-' + String(month).padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  // no year is typed: take the one that lands closest to today
+  const year = Number(today.slice(0, 4));
+  const near = [year - 1, year, year + 1].map(at)
+    .sort((a, b) => Math.abs(daysBetween(today, a)) - Math.abs(daysBetween(today, b)))[0];
+  return new Date(near + 'T00:00:00Z').toISOString().slice(0, 10) === near ? near : null;
+}
+function cleanStep(x) {
+  const step = { id: x.id || uid(), title: String(x.title).trim().slice(0, 120), done: !!x.done };
+  const due = cleanDay(x.due) || typedDate(step.title);
+  if (due) step.due = due;
+  return step;
+}
+// the name, with its date when the name doesn't already say it
+const stepText = (s) => (s.due && !TYPED_DATE.test(s.title) ? s.title + ' (by ' + shortDate(s.due) + ')' : s.title);
+// the date of the next open step
+const stepDue = (part) => (stepsOf(part).find((s) => !s.done) || {}).due || null;
 const stepsOf = (t) => (Array.isArray(t.steps) ? t.steps : []);
 function stepProgress(t) {
   const s = stepsOf(t);

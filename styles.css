@@ -2036,7 +2036,10 @@ body.dark :is(.stat-black, .k-black, .stat-green, .stat-yellow, .stat-red, .stat
 .panel-head { margin: 8px 0 0; font-size: 13px; color: var(--text-soft); }
 .psteps { display: flex; flex-direction: column; gap: 4px; }
 .pstep.is-done .pstep-title { text-decoration: line-through; color: var(--text-soft); }
-.pstep-title { flex: 1; font-size: 13px; padding-top: 4px; padding-bottom: 4px; }
+.pstep-title { flex: 1; min-width: 0; font-size: 13px; padding-top: 4px; padding-bottom: 4px; }
+.psteps .pstep { flex-wrap: wrap; }
+.pstep-due { order: 1; flex: 0 0 calc(100% - 66px); margin: -2px 20px 4px 46px; font-size: 11px; padding: 2px 4px; }
+.pstep-due.is-empty { opacity: .45; }
 .pgrip { cursor: grab; touch-action: none; }
 .pgrip, .pstep-del { border: 0; background: none; color: var(--text-faint); font: inherit; font-size: 12px; padding: 2px 4px; }
 .pstep-del { cursor: pointer; }

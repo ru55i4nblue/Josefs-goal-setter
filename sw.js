@@ -1,7 +1,7 @@
 /* JAID service worker — offline app shell.
    Caches the static UI so the PWA opens offline; lets all cross-origin
    requests (e.g. Supabase API/realtime) pass straight through to the network. */
-const CACHE = 'goal-setter-v38';
+const CACHE = 'goal-setter-v39';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './hardware.css',
   './theme-kit.js',
   './now.js',
+  './newproject.js',
   './skeleton.js',
   './now.css',
   './poster.js', './poster.css',

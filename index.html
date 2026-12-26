@@ -76,6 +76,7 @@
 
     <!-- ===================== PROJECT SCREEN (opened from a tile) ===================== -->
     <main id="page-project" class="page page-project hidden"></main>
+    <main id="page-newproject" class="page page-newproject hidden"></main>
 
     <aside id="partPanel" class="part-panel hidden" aria-label="Part"></aside>
 
@@ -139,7 +140,7 @@
         <p class="modal-hint" id="weekStartHint"></p>
       </section>
 
-      <section class="create-card settings-card">
+      <section id="categoriesCard" class="create-card settings-card">
         <h2 class="create-h2">Categories</h2>
         <p class="modal-hint">Custom categories hold tasks that stay put until you complete or
           delete them. Completed ones move to that category's own archive.</p>
@@ -338,16 +339,14 @@
   <!-- PROJECT MODAL -->
   <div id="projectModal" class="modal-overlay hidden">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
-      <h3 id="projectModalTitle">New project</h3>
-      <p class="modal-hint">A project groups sub-tasks that each carry their own
-        weight and deliver-by date. It sits pinned at the top of its category.</p>
+      <h3 id="projectModalTitle">Edit project</h3>
 
       <label class="field-label" for="projectName">Project name</label>
       <input id="projectName" class="text-input" type="text" maxlength="60"
              placeholder="e.g. ENCH394 design report" />
 
-      <label class="field-label" for="projectCategory">Category</label>
-      <select id="projectCategory" class="text-input"></select>
+      <span class="field-label">Colour</span>
+      <div id="projectColour"></div>
 
       <label class="field-label" for="projectNote">What this is / why it matters</label>
       <textarea id="projectNote" class="text-area note-area"
@@ -360,7 +359,7 @@
       </div>
 
       <label class="field-label" for="projectDate">End date
-        <span class="field-optional">optional — defaults to the last sub-task</span></label>
+        <span class="field-optional">optional — defaults to the last card</span></label>
       <div class="date-field">
         <input id="projectDate" class="text-input" type="date" />
         <button id="projectClearDate" type="button" class="btn-ghost btn-small hidden"
@@ -373,7 +372,7 @@
         <button id="projectArchive" class="btn-ghost hidden"
                 title="File this project and its sub-tasks away in Archives">✓ Clear</button>
         <button id="projectCancel" class="btn-ghost">Cancel</button>
-        <button id="projectSave" class="btn-primary">Add project</button>
+        <button id="projectSave" class="btn-primary">Save changes</button>
       </div>
     </div>
   </div>
@@ -529,6 +528,7 @@
   <script src="needle.js"></script>
   <script src="dune.js"></script>
   <script src="now.js"></script>
+  <script src="newproject.js"></script>
   <script src="skeleton.js"></script>
   <script src="renderer.js"></script>
 </body>

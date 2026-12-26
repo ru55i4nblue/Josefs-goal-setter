@@ -71,6 +71,8 @@ function drawDashboard() {
 function renderCatManager() {
   const host = $('#catManager');
   if (!host) return;
+  // categories only sort tasks that are in no project; without any, there is nothing to set
+  $('#categoriesCard').classList.toggle('hidden', !state.tasks.some((t) => !isSubtask(t)));
   host.innerHTML = '';
   state.categories.forEach((cat, idx) => {
     const row = el('div', 'cat-row tint-' + cat.color);
@@ -414,10 +416,9 @@ function renderProjectArchive(body) {
     return;
   }
   list.forEach((entry) => {
-    const cat = getCat(entry.categoryId);
     const subs = entry.tasks || [];
     const done = subs.filter((t) => t.done).length;
-    const card = el('div', 'archive-card' + (cat ? ' tint-' + cat.color : ''));
+    const card = el('div', 'archive-card tint-' + projectColour(entry));
     card.innerHTML = `
       <h3>${escapeHtml(entry.name)}</h3>
       <div class="arch-sub">${done}/${subs.length} sub-task${subs.length === 1 ? '' : 's'} done
@@ -928,11 +929,11 @@ function wire() {
   });
 
   /* ---- projects ---- */
-  $('#dashNewProject').onclick = () => openProjectModal(null);
+  $('#dashNewProject').onclick = () => openNewProject();
   $('#dashFocus').onclick = openFocus;
   $('#projectCancel').onclick = closeProjectModal;
   $('#projectSave').onclick = saveProjectModal;
-  // Enter in the name or a date adds it; in the note it starts a new line
+  // Enter in the name or a date saves; in the note it starts a new line
   $('#projectModal').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.isComposing || !e.target.matches('input')) return;
     e.preventDefault();
@@ -2436,36 +2437,48 @@ function declareProjects(list) {
     // Never a second project of the same name: re-applying must not duplicate.
     let proj = (state.projects || []).find((x) => normName(x.name) === normName(name));
     if (!proj) {
-      const cat = catByName.get(normName(d.category)) || getCat(defaultCatId());
-      const end = d.end || d.due || null;
-      proj = addProject({ name, categoryId: cat && cat.id, deliverBy: end,
-        startBy: partDatesProblem(null, d.start, end) ? null : d.start, note: d.note || '' });
+      const cat = catByName.get(normName(d.category));
+      proj = createProject({ ...d, name, categoryId: cat && cat.id });
       if (!proj) return;
       made.push(name);
+      return;
     }
-    (Array.isArray(d.parts) ? d.parts : []).forEach((part) => {
-      const title = String((part && part.title) || part || '').trim();
-      if (!title) return;
-      const have = subtasksOf(proj.id).find((x) => normName(x.title) === normName(title));
-      // A part that already exists is not re-made, but its upkeep is still
-      // adopted: re-sending the file is how upkeep gets changed in bulk.
-      if (have) {
-        if (part && UPKEEP_STATES.indexOf(part.upkeep) >= 0) setUpkeep(have.id, part.upkeep);
-        return;
-      }
-      addTask({
-        title, categoryId: proj.categoryId, parentId: proj.id,
-        weight: Number(part && part.weight) || 2,
-        deliverBy: (part && (part.end || part.due)) || null,
-        // a start after the end is left off rather than saved
-        startBy: part && !partDatesProblem(proj, part.start, part.end || part.due) ? part.start : null,
-        estDays: part && LENGTHS[part.length], startedOn: part && part.started,
-        upkeep: part && part.upkeep,
-        steps: (part && Array.isArray(part.steps)) ? part.steps.map((x) => ({ title: String(x) })) : []
-      });
-    });
+    addCards(proj, d.parts);
   });
   return made;
+}
+
+// One project with its cards: what both the New project page and the inbox call,
+// so a project made by hand and one made by another tool are the same thing.
+function createProject(d) {
+  const end = d.end || d.due || null;
+  const proj = addProject({ name: d.name, categoryId: d.categoryId, color: d.color, deliverBy: end,
+    startBy: partDatesProblem(null, d.start, end) ? null : d.start, note: d.note || '' });
+  if (proj) addCards(proj, d.parts);
+  return proj;
+}
+function addCards(proj, parts) {
+  (Array.isArray(parts) ? parts : []).forEach((part) => {
+    const title = String((part && part.title) || part || '').trim();
+    if (!title) return;
+    const have = subtasksOf(proj.id).find((x) => normName(x.title) === normName(title));
+    // A part that already exists is not re-made, but its upkeep is still
+    // adopted: re-sending the file is how upkeep gets changed in bulk.
+    if (have) {
+      if (part && UPKEEP_STATES.indexOf(part.upkeep) >= 0) setUpkeep(have.id, part.upkeep);
+      return;
+    }
+    addTask({
+      title, categoryId: proj.categoryId, parentId: proj.id, note: String((part && part.note) || ''),
+      weight: Number(part && part.weight) || 2,
+      deliverBy: (part && (part.end || part.due)) || null,
+      // a start after the end is left off rather than saved
+      startBy: part && !partDatesProblem(proj, part.start, part.end || part.due) ? part.start : null,
+      estDays: part && LENGTHS[part.length], startedOn: part && part.started,
+      upkeep: part && part.upkeep,
+      steps: (part && Array.isArray(part.steps)) ? part.steps.map((x) => ({ title: String(x) })) : []
+    });
+  });
 }
 
 function declareTasks(list) {
@@ -3057,7 +3070,7 @@ function renderProjectBoxes() {
   if (!grid) return;
   grid.querySelectorAll('[data-mod^="project:"]').forEach((n) => n.remove());
   sortedProjects().filter((p) => !isAway('project:' + p.id)).forEach((p) => {
-    const colour = (getCat(p.categoryId) || {}).color || 'gray';
+    const colour = projectColour(p);
     const tile = el('section', 'dash-panel pbox tint-' + colour);
     tile.dataset.mod = 'project:' + p.id;
     const head = el('div', 'pbox-head');
@@ -3069,7 +3082,7 @@ function renderProjectBoxes() {
     const parts = shownParts(p.id);
     tile.appendChild(head);
     const inner = el('div', 'pbox-parts');
-    if (!parts.length) inner.appendChild(el('p', 'empty-hint')).textContent = 'No parts yet.';
+    if (!parts.length) inner.appendChild(el('p', 'empty-hint')).textContent = 'No cards yet.';
     else parts.forEach((part) => inner.appendChild(partBox(part)));
     if (parts.length) head.appendChild(projectRing(p, parts));
     tile.appendChild(inner);
@@ -3709,7 +3722,7 @@ function openTileMenu(anchor, { id, chart, projectId }) {
     if (activeMetrics().length) {
       item('New chart here\u2026', false, () => { openChartModal(); pendingSlot = id; });
     }
-    item('New project\u2026', false, () => { openProjectModal(null); pendingSlot = id; });
+    item('New project\u2026', false, () => openNewProject(id));
     item('Remove blank', false, () => removeModule(id));
   }
   // Only the week graphs have a week to choose.
@@ -4342,10 +4355,9 @@ function drawProject() {
   host.innerHTML = '';
   drawingProject = false;
 
-  const cat = getCat(p.categoryId);
   const btn = uiButton;
 
-  const head = el('div', 'proj-head tint-' + (cat ? cat.color : 'gray'));
+  const head = el('div', 'proj-head tint-' + projectColour(p));
   head.id = 'projHead';
   const top = el('div', 'proj-top');
   top.appendChild(btn('btn-ghost', projectFrom === 'workflow' ? (focusFrom ? '\u2039 Focus' : '\u2039 Workflow') : '\u2039 Dashboard', 'back', leaveProject));
@@ -4361,8 +4373,8 @@ function drawProject() {
   top.appendChild(displayButton(DISPLAY_PROJECT, () => { applyPartText(); renderProject(); }));
   const acts = top.appendChild(el('div', 'proj-acts'));   // the two keep together when the row wraps
   acts.appendChild(btn('btn-ghost', 'Edit project', 'edit', () => openProjectModal(p.id)));
-  acts.appendChild(btn('btn-primary', '\uff0b Add part', 'add', () => {
-    const made = addTask({ title: 'New part', parentId: p.id, categoryId: p.categoryId, weight: 1 });
+  acts.appendChild(btn('btn-primary', '\uff0b Add card', 'add', () => {
+    const made = addTask({ title: 'New card', parentId: p.id, categoryId: p.categoryId, weight: 1 });
     if (!made) return;
     setTimeout(() => openPart(made.id, { selectName: true }), 0);   // to be named straight away
   }));
@@ -4383,7 +4395,7 @@ function drawProject() {
 
   const parts = shownParts(p.id);
   const count = el('p', 'proj-count');
-  count.textContent = `${parts.filter((t) => t.done).length} of ${parts.length} ${parts.length === 1 ? 'part' : 'parts'} done`;
+  count.textContent = `${parts.filter((t) => t.done).length} of ${parts.length} ${parts.length === 1 ? 'card' : 'cards'} done`;
   head.appendChild(count);
   host.appendChild(partList(parts));
   // what the theme hangs under the list goes back first, or the page is too
@@ -4495,8 +4507,8 @@ function projectMenuItems(project) {
   return [
     { label: 'Open', act: () => goProject(id) },
     { label: 'Edit details', act: () => openProjectModal(id) },
-    { label: 'Add part', act: () => {
-      const made = addTask({ title: 'New part', parentId: id, categoryId: project.categoryId, weight: 1 });
+    { label: 'Add card', act: () => {
+      const made = addTask({ title: 'New card', parentId: id, categoryId: project.categoryId, weight: 1 });
       if (!made) return;
       setTimeout(() => openPart(made.id, { selectName: true }), 0);
       toast(`Added a part to \u201c${project.name}\u201d`, 'Undo', () => {
@@ -4679,7 +4691,7 @@ function partRow(part) {
 
 function partList(parts) {
   const list = el('div', 'plist');
-  if (!parts.length) list.appendChild(el('p', 'empty-hint')).textContent = 'No parts yet.';
+  if (!parts.length) list.appendChild(el('p', 'empty-hint')).textContent = 'No cards yet.';
   GROUPS.forEach(([group, name]) => {
     const own = parts.filter((t) => columnOf(t) === group);
     if (!own.length) return;
@@ -4803,8 +4815,7 @@ function renderPanel() {
   host.innerHTML = '';
   drawingProject = false;
   host.classList.remove('hidden');
-  const cat = getCat(project.categoryId);
-  host.className = 'part-panel tint-' + (cat ? cat.color : 'gray') + (currentPage === 'dashboard' ? ' is-over' : '');
+  host.className = 'part-panel tint-' + projectColour(project) + (currentPage === 'dashboard' ? ' is-over' : '');
 
   const top = host.appendChild(el('div', 'panel-top'));
   const name = liveField(el('input', 'text-input panel-name'), id + ':title', part.title, (v) => { patchPart(id, { title: v }); queuePanel(); });
@@ -4824,7 +4835,7 @@ function renderPanel() {
 
   const main = part.done ? ['Reopen', () => completePart(id)]
     : part.startedOn ? ['Mark complete', () => completePart(id)]
-    : ['Start this part', () => thenResort(id, () => startCard(id))];
+    : ['Start this card', () => thenResort(id, () => startCard(id))];
   host.appendChild(uiButton('btn-primary panel-main', main[0], 'panel:main', main[1]));
 
   const field = (label) => {
@@ -5079,7 +5090,7 @@ function drawWorkflow() {
   add.type = 'button';
   add.dataset.key = 'newproject';
   add.textContent = '\uff0b New project';
-  add.onclick = () => openProjectModal(null);
+  add.onclick = () => openNewProject();
   bar.appendChild(displayButton(DISPLAY_BOARD, renderWorkflow));
   host.appendChild(bar);
 
@@ -5110,7 +5121,7 @@ function drawWorkflow() {
     // in Focus a project's cards stand together, the most pressing project first
     if (focusFrom) [...new Set(list.map((t) => t.parentId))].forEach((id) => {
       const mine = list.filter((t) => t.parentId === id), p = getProject(id);
-      const block = body.appendChild(el('section', 'wf-block tint-' + ((getCat(p.categoryId) || {}).color || 'gray')));
+      const block = body.appendChild(el('section', 'wf-block tint-' + (projectColour(p))));
       block.style.setProperty('--n', Math.min(mine.length, 4));
       const top = block.appendChild(el('div', 'wf-block-head'));
       top.appendChild(uiButton('wf-project', p.name, 'block' + id, () => goProject(id))).title = 'Open ' + p.name;
@@ -5145,7 +5156,7 @@ function drawWorkflow() {
 
 function boardCard(part) {
   const p = getProject(part.parentId);
-  const card = el('div', 'wf-card tint-' + ((getCat(p.categoryId) || {}).color || 'gray'));
+  const card = el('div', 'wf-card tint-' + (projectColour(p)));
   card.dataset.part = part.id;
   card.dataset.key = part.id;
   card.tabIndex = 0;

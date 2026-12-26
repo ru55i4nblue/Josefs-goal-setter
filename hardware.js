@@ -152,7 +152,7 @@ const Hardware = (() => {
     g.putImageData(img, 0, 0);
 
     const project = page === 'proj' && getProject(currentProjectId);
-    const word = (project ? project.name : currentPage === 'dashboard' ? 'WHAT NOW' : currentPage === 'workflow' ? 'MOVE IT' : currentPage).toUpperCase();
+    const word = (project ? project.name : currentPage === 'dashboard' ? 'WHAT NOW' : currentPage === 'workflow' ? 'MOVE IT' : currentPage === 'newproject' ? 'BUILD IT' : currentPage).toUpperCase();
     if (page === 'flow') {
       g.fillStyle = 'rgba(69,69,62,.8)';
       for (let y = 0, j = 0; y < H; y += 6, j++) {
@@ -313,7 +313,7 @@ const Hardware = (() => {
     const title = document.getElementById('hwTitle');
     if (!title) return;
     const project = currentPage === 'project' && getProject(currentProjectId);
-    const name = project ? project.name : currentPage.charAt(0).toUpperCase() + currentPage.slice(1);
+    const name = project ? project.name : currentPage === 'newproject' ? 'New project' : currentPage.charAt(0).toUpperCase() + currentPage.slice(1);
     if (title.textContent !== name) { title.textContent = name; title.title = name; }
 
     const parts = (state.projects || []).flatMap((p) => subtasksOf(p.id));

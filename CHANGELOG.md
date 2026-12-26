@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- **New project** is a page of its own: name, reason, dates and colour on one side, and its cards with their dates and steps on the other, all made at once. Enter starts the next card and a pasted list becomes one card per line. It makes projects exactly as the inbox does.
+- A project has its own colour, picked on that page or in Edit project, and no longer asks for a category. Categories show in Settings only while there are tasks outside a project.
 - A theme picked on one device shows on the others as soon as they sync. Before, they kept the old look until JAID was restarted.
 - A project's page is a list with the details of one part beside it, together in the middle of the window, so there is no reading from one edge of the screen to the other.
 - Any module can be taken off the dashboard: in Edit, press the cross in its corner. Undo puts it back, and so does an empty space's menu later. Removing a project's tile keeps the project and all its parts.

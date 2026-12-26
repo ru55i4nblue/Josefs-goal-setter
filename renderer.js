@@ -167,7 +167,14 @@ function rolloverIfNeeded() {
    ============================================================ */
 function findTask(id) { return state.tasks.find((t) => t.id === id); }
 
+// many changes that are one to the owner: saved and drawn once, at the end
+let oneGo = 0;
+function inOneGo(change) {
+  oneGo += 1;
+  try { return change(); } finally { oneGo -= 1; afterChange(); }
+}
 function afterChange() {
+  if (oneGo) return;
   save();
   render();
   if (currentPage === 'settings') renderCatManager();
@@ -283,12 +290,16 @@ function toggleStep(taskId, stepId) {
 function addProject(opts) {
   const name = (opts.name || '').trim();
   if (!name) return null;
-  const cat = getCat(opts.categoryId) || getCat(defaultCatId());
-  if (!cat) return null;
+  let cat = getCat(opts.categoryId) || getCat(defaultCatId());
+  if (!cat) {          // every category was deleted, and a project still files under one
+    cat = { id: 'c_' + uid(), name: 'Projects', builtin: false, type: 'custom', color: 'purple', widget: false, expanded: false, sort: 'manual', limit: 3 };
+    state.categories.push(cat);
+  }
   const p = {
     id: 'p_' + uid(),
     name: name.slice(0, 60),
     categoryId: cat.id,
+    color: CAT_COLORS.some(([id]) => id === opts.color) ? opts.color : nextProjectColour(),
     deliverBy: opts.deliverBy || null,
     startBy: cleanDay(opts.startBy),
     note: opts.note || '',
@@ -307,6 +318,7 @@ function updateProject(id, patch) {
   if (patch.deliverBy !== undefined) p.deliverBy = patch.deliverBy || null;
   if (patch.startBy !== undefined) p.startBy = cleanDay(patch.startBy);
   if (typeof patch.note === 'string') p.note = patch.note;
+  if (patch.color) p.color = patch.color;
   if (patch.categoryId && getCat(patch.categoryId)) {
     p.categoryId = patch.categoryId;
     // sub-tasks follow their project, so the two can never disagree
@@ -592,7 +604,7 @@ function widgetTask(t, today, named) {
   const status = statusOf(t, today), urgent = isUrgent(t, today), project = getProject(t.parentId);
   return {
     id: t.id, kind: t.categoryId, title: t.title, done: t.done,
-    color: (getCat(project.categoryId) || {}).color || 'gray',
+    color: projectColour(project),
     project: named ? project.name : null,
     due: (urgent ? '' : timeLeft(t, today)) || status.label,
     now: urgent, overdue: status.key === 'black'
@@ -602,7 +614,7 @@ function widgetTask(t, today, named) {
 function widgetSection(p, today) {
   const open = subtasksOf(p.id).filter((t) => !t.done);
   return {
-    key: p.id, label: p.name, color: (getCat(p.categoryId) || {}).color || 'gray',
+    key: p.id, label: p.name, color: projectColour(p),
     pct: Math.round(projectProgress(p).pct),
     tasks: byColour(open).slice(0, state.settings.widgetTop).map((t) => widgetTask(t, today))
   };
@@ -681,8 +693,7 @@ function objectivePayload() {
   const p = getProject(state.settings.objectiveProject) || (state.projects || [])[0];
   // the whole list travels with every push so the widget can offer a switcher
   // without a round trip; each carries its own colour for the picker's dots
-  const catColor = (x) => ((getCat(x.categoryId) || {}).color || 'gray');
-  const projects = sortedProjects().map((x) => ({ id: x.id, name: x.name, color: catColor(x) }));
+  const projects = sortedProjects().map((x) => ({ id: x.id, name: x.name, color: projectColour(x) }));
   if (projects.length) projects.unshift({ id: OBJECTIVE_URGENT, name: OBJECTIVE_URGENT_NAME, color: 'red' });
   if (p && state.settings.objectiveUrgent) return urgentPayload(projects);
   if (!p) return { theme: state.theme, project: null, projects, tasks: [], remaining: 0 };
@@ -696,7 +707,7 @@ function objectivePayload() {
     theme: state.theme,
     project: p.name,
     projectId: p.id,
-    color: catColor(p),          // the project's category colour, for the widget's tint
+    color: projectColour(p),     // for the widget's tint
     projects,
     pct: Math.round(projectProgress(p).pct),
     remaining: Math.max(0, open.length - shown.length),
@@ -882,27 +893,26 @@ function saveModal() {
   closeModal();
 }
 
-/* ---------- project modal ---------- */
-let projectEditId = null;
+/* ---------- edit a project (a new one has a page of its own, newproject.js) ---------- */
+let projectEditId = null, projectEditColour = null;
 
 function openProjectModal(id) {
-  projectEditId = id || null;
-  pendingSlot = null;      // a dialog that was escaped leaves no blank waiting
-  const p = id ? getProject(id) : null;
-  $('#projectModalTitle').textContent = p ? 'Edit project' : 'New project';
-  $('#projectSave').textContent = p ? 'Save changes' : 'Add project';
-  $('#projectDelete').classList.toggle('hidden', !p);
-  $('#projectArchive').classList.toggle('hidden', !p);
-  $('#projectName').value = p ? p.name : '';
-  $('#projectNote').value = p ? (p.note || '') : '';
-  $('#projectDate').value = p ? (p.deliverBy || '') : '';
-  $('#projectStart').value = p ? (p.startBy || '') : '';
-  fillCategorySelect($('#projectCategory'), p ? p.categoryId : defaultCatId());
+  const p = getProject(id);
+  if (!p) return;
+  projectEditId = id;
+  projectEditColour = null;                // only a colour that was picked is saved
+  $('#projectName').value = p.name;
+  $('#projectNote').value = p.note || '';
+  $('#projectDate').value = p.deliverBy || '';
+  $('#projectStart').value = p.startBy || '';
+  $('#projectColour').replaceChildren(colourPick(projectColour(p), (c) => { projectEditColour = c; }));
+  $('#projectDelete').classList.remove('hidden');
+  $('#projectArchive').classList.remove('hidden');
   syncProjectModal();
   $('#projectModal').classList.remove('hidden');
   setTimeout(() => $('#projectName').focus(), 30);
 }
-function closeProjectModal() { $('#projectModal').classList.add('hidden'); pendingSlot = null; }
+function closeProjectModal() { $('#projectModal').classList.add('hidden'); }
 function syncProjectModal() {
   $('#projectClearDate').classList.toggle('hidden', !$('#projectDate').value);
   $('#projectClearStart').classList.toggle('hidden', !$('#projectStart').value);
@@ -911,28 +921,20 @@ function syncProjectModal() {
 function saveProjectModal() {
   const payload = {
     name: $('#projectName').value,
-    categoryId: $('#projectCategory').value,
     note: $('#projectNote').value.trim(),
     deliverBy: $('#projectDate').value || null,
-    startBy: $('#projectStart').value || null
+    startBy: $('#projectStart').value || null,
+    color: projectEditColour
   };
   if (!payload.name.trim()) {
     $('#projectDateError').textContent = 'Give the project a name first.';
     $('#projectName').focus();
     return;
   }
-  const problem = projectEditId ? projectDatesProblem(projectEditId, payload.startBy, payload.deliverBy)
-    : partDatesProblem(null, payload.startBy, payload.deliverBy);
+  const problem = projectDatesProblem(projectEditId, payload.startBy, payload.deliverBy);
   if (problem) { $('#projectDateError').textContent = problem; return; }
-  if (projectEditId) updateProject(projectEditId, payload);
-  const slot = pendingSlot;
-  const made = projectEditId ? null : addProject(payload);
-  // the dialog stays open with what was typed rather than closing on nothing
-  if (!projectEditId && !made) { $('#projectDateError').textContent = 'Not added: make a category on Settings first.'; return; }
+  updateProject(projectEditId, payload);
   closeProjectModal();
-  if (!made) return;
-  if (slot) fillSlot(slot, 'project:' + made.id);
-  goProject(made.id);                       // so parts can be added straight away
 }
 
 function escapeHtml(s) {
@@ -1033,7 +1035,7 @@ function wireFullscreen() {
   b.onclick = () => window.goalAPI.toggleFullscreen();
   window.goalAPI.onFullscreenChanged(show);
   window.goalAPI.isFullscreen().then(show);
-  const taken = () => dashEditing || currentPage === 'project'
+  const taken = () => dashEditing || currentPage === 'project' || currentPage === 'newproject'
     || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)
     || document.querySelector('.modal-overlay:not(.hidden), .tile-menu, .od-pop:not(.hidden), #themeGallery:not(.hidden)');
   window.addEventListener('keydown', (e) => {
@@ -1052,7 +1054,7 @@ function setStartupLabel(on) {
 }
 
 let currentPage = 'dashboard';
-const PAGES = ['dashboard', 'log', 'archives', 'settings', 'project', 'workflow'];
+const PAGES = ['dashboard', 'log', 'archives', 'settings', 'project', 'workflow', 'newproject'];
 function showPage(page) {
   currentPage = page;
   if (page !== 'dashboard') nwStopWatch();
@@ -1069,6 +1071,7 @@ function showPage(page) {
   if (page === 'settings') { renderSettings(); renderCatManager(); }
   if (page === 'log') renderLog();
   if (page === 'project') renderProject();
+  if (page === 'newproject') renderNewProject();
   if (page === 'workflow') renderWorkflow();
   entering = false;
   requestAnimationFrame(() => pageEnter(page));

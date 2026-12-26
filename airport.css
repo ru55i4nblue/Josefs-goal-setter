@@ -34,6 +34,7 @@ body.dark[data-theme="airport"][data-theme="airport"] {
   & :is(#page-archives, #page-settings) > .archive-title { padding-inline: 18px 22px; margin-bottom: 14px; }
   & :is(.archive-title, .proj-title) { font-weight: 700; letter-spacing: -.03em; }
   & .archive-title { color: var(--ap-ink); }
+  & .np-head > .archive-title { color: #fff; }
   & .proj-title { color: #fff; }
   & :is(.dash-top, .wf-bar) > :is(p, span, .log-date, .archive-sub) { color: var(--ap-ink); }
   & :is(.dash-top, .wf-bar) :is(.btn-ghost, .due-toggle, .od-toggle, .btn-small, .day-action, select) { background: var(--ap-ink); color: var(--ap-y); border: 0; border-radius: 3px; }

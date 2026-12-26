@@ -976,6 +976,7 @@ function migrate(s) {
       deliverBy: /^\d{4}-\d{2}-\d{2}$/.test(p.deliverBy || '') ? p.deliverBy : null,
       note: typeof p.note === 'string' ? p.note : '',
       startBy: cleanDay(p.startBy),
+      ...(CAT_COLORS.some(([id]) => id === p.color) ? { color: p.color } : {}),
       order: typeof p.order === 'number' ? p.order : i
     }));
 
@@ -1368,6 +1369,14 @@ function stepProgress(t) {
 
 /* ---------- category + task queries ---------- */
 function getCat(id) { return state.categories.find((c) => c.id === id); }
+// a project's own colour, or its category's for one made before it could have one
+function projectColour(p) { return (p && (p.color || (getCat(p.categoryId) || {}).color)) || 'gray'; }
+// the colour fewest projects wear, so a new one tells itself apart
+function nextProjectColour() {
+  const worn = state.projects.map(projectColour);
+  const n = (c) => worn.filter((x) => x === c).length;
+  return CAT_COLORS.map(([id]) => id).filter((c) => c !== 'gray').reduce((best, c) => (n(c) < n(best) ? c : best));
+}
 function catType(id) { const c = getCat(id); return c ? c.type : 'custom'; }
 // Any category can be deleted now, so nothing may assume 'daily' exists. Prefer a
 // dated, weighted category to land new work in; fall back to whatever is left.
